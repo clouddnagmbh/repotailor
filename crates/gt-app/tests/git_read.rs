@@ -73,7 +73,8 @@ struct Fixture {
 
 fn fixture() -> Fixture {
     let tmp = tempfile::tempdir().unwrap();
-    let root = std::fs::canonicalize(tmp.path()).unwrap().join("app");
+    // `tk_git::canonical` is what the core reports (plain drive paths on Windows).
+    let root = tk_git::canonical(tmp.path()).unwrap().join("app");
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);
     write(&root, "README.md", "# App\nfirst\n");

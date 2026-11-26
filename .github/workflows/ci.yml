@@ -71,6 +71,11 @@ jobs:
         run: npm run build -w apps/desktop
       - name: No vendor hosts in the Free build (product principle 2)
         run: node scripts/check-no-vendor-hosts.mjs
+      # G-11: the Git views on the real core in the real shell. Playwright attaches to WebView2's
+      # debugging port, which only Windows has (WKWebView and WebKitGTK offer none).
+      - name: Playwright against the Tauri shell (Windows)
+        if: runner.os == 'Windows'
+        run: npm run e2e:tauri -w apps/dev
 
   # The UI: type check (including the Rust contract), unit tests, and Playwright on the mock
   # backend in the installed Chrome.

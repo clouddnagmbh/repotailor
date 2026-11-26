@@ -50,7 +50,7 @@ fn repo(parent: &Path) -> PathBuf {
     git_cli(&dir, &["commit", "-q", "-a", "-m", "Describe the app"]);
     std::fs::write(dir.join("README.md"), "# App\nmore\nedited\n").unwrap();
     std::fs::write(dir.join("new.txt"), "new\n").unwrap();
-    std::fs::canonicalize(dir).unwrap()
+    dir
 }
 
 macro_rules! handler {
@@ -145,7 +145,7 @@ fn the_commands_answer_for_the_active_tab_with_the_kits_wire_types() {
     let tmp = tempfile::tempdir().unwrap();
     let root = repo(tmp.path());
     let (tabs, _) = Tabs::load(&tmp.path().join("config"), None);
-    tabs.open(&root).unwrap();
+    let root_id = tabs.open(&root).unwrap().active.unwrap();
     let (app, window) = app(tabs);
     let c =
         |cmd: &str, args: Value| call(&window, cmd, args).unwrap_or_else(|e| panic!("{cmd}: {e}"));
@@ -249,7 +249,7 @@ fn the_commands_answer_for_the_active_tab_with_the_kits_wire_types() {
         Value::Null,
         "empty repository, no branch yet"
     );
-    tabs.activate(&root.display().to_string()).unwrap();
+    tabs.activate(&root_id).unwrap();
     assert_eq!(c("git_status", json!({}))["branch"], "main");
 }
 

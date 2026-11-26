@@ -37,7 +37,7 @@ async fn on_active<T: Send + 'static>(
 
 #[tauri::command]
 pub async fn git_status(tabs: State<'_, Tabs>) -> Result<GitStatus, AppError> {
-    on_active(&tabs, move |p| read::status(p)).await
+    on_active(&tabs, read::status).await
 }
 
 #[tauri::command]
@@ -52,7 +52,7 @@ pub async fn git_log(limit: u32, tabs: State<'_, Tabs>) -> Result<Vec<GitCommit>
 
 #[tauri::command]
 pub async fn git_branches(tabs: State<'_, Tabs>) -> Result<Vec<GitBranch>, AppError> {
-    on_active(&tabs, move |p| read::branches(p)).await
+    on_active(&tabs, read::branches).await
 }
 
 #[tauri::command]
@@ -88,7 +88,7 @@ pub async fn git_graph(
 
 #[tauri::command]
 pub async fn git_refs(tabs: State<'_, Tabs>) -> Result<Vec<GitRef>, AppError> {
-    on_active(&tabs, move |p| read::refs(p)).await
+    on_active(&tabs, read::refs).await
 }
 
 #[tauri::command]
@@ -115,22 +115,22 @@ pub async fn git_file_diff(
 
 #[tauri::command]
 pub async fn git_remotes(tabs: State<'_, Tabs>) -> Result<Vec<GitRemote>, AppError> {
-    on_active(&tabs, move |p| read::remotes(p)).await
+    on_active(&tabs, read::remotes).await
 }
 
 #[tauri::command]
 pub async fn git_stashes(tabs: State<'_, Tabs>) -> Result<Vec<GitStash>, AppError> {
-    on_active(&tabs, move |p| read::stashes(p)).await
+    on_active(&tabs, read::stashes).await
 }
 
 #[tauri::command]
 pub async fn git_last_action(tabs: State<'_, Tabs>) -> Result<Option<GitUndoEntry>, AppError> {
-    on_active(&tabs, move |p| read::last_action(p)).await
+    on_active(&tabs, read::last_action).await
 }
 
 #[tauri::command]
 pub async fn git_working_copy(tabs: State<'_, Tabs>) -> Result<GitWorkingCopy, AppError> {
-    on_active(&tabs, move |p| read::working_copy(p)).await
+    on_active(&tabs, read::working_copy).await
 }
 
 #[tauri::command]
