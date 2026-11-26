@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 The GitTailor Authors */
+
+/* The shell's global rules on top of the shared tokens and base styles of tailor-kit
+   (`@tailor-kit/ui/styles`, imported in index.ts). Only what is GitTailor's own lives here:
+   the document frame and the brand accent on filled controls. */
+
+:root,
+:root:not([data-theme="light"]),
+[data-theme="dark"] {
+  --rt-accent-solid: #f2b705;
+  --rt-accent-solid-hover: #dba604;
+  --rt-accent-solid-fg: #1c1b1a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--rt-bg);
+  color: var(--rt-fg);
+  font: var(--rt-font-body);
+}
+
+#app {
+  height: 100%;
+}

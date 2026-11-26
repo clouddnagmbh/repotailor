@@ -8,6 +8,8 @@ import { expect, test, type Page } from "@playwright/test";
 
 const view = (page: Page, kind: string) => page.locator(`[data-testid="git-view"][data-kind="${kind}"]`);
 
+const entry = (page: Page, path: string) => page.locator(`[data-testid="tree-entry"][data-path="${path}"]`);
+
 test("opening a repository shows its Git panel in the sidebar", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Open repository" }).first().click();
@@ -44,24 +46,25 @@ test("the file tree lists the files and opens one", async ({ page }) => {
   await page.goto("/?open=1");
   await page.getByTestId("git-tool-gt-files").click();
   await expect(view(page, "file")).toBeVisible();
-  const entry = (path: string) => page.locator(`[data-testid="tree-entry"][data-path="${path}"]`);
-  await expect(entry("/src")).toBeVisible();
-  await expect(entry("/README.md")).toBeVisible();
-  await entry("/src").click();
-  await entry("/src/app.txt").click();
-  await expect(entry("/src/app.txt")).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByTestId("file-main")).toContainText("app v3");
+  await expect(entry(page, "/docs")).toHaveAttribute("data-kind", "dir");
+  await expect(entry(page, "/src")).toHaveAttribute("data-kind", "dir");
+  await entry(page, "/src").click();
+  await expect(entry(page, "/src/new.txt")).toHaveAttribute("data-state", "untracked");
+  await entry(page, "/README.md").click();
+  await expect(entry(page, "/README.md")).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("file-main")).toContainText("A small project with a longer description.");
+  await expect(page.getByTestId("file-main")).toContainText("(edited here)");
 });
 
 test("blame of a file shows its lines with the commits that changed them", async ({ page }) => {
   await page.goto("/?open=1");
   await page.getByTestId("git-tool-gt-files").click();
-  await page.locator('[data-testid="tree-entry"][data-path="/src"]').click();
-  await page.locator('[data-testid="tree-entry"][data-path="/src/app.txt"]').click();
+  await entry(page, "/README.md").click();
   await page.getByRole("button", { name: "Blame" }).click();
-  await expect(page.getByTestId("blame-view")).toHaveAttribute("data-path", "/src/app.txt");
-  await expect(page.getByTestId("blame-line")).toHaveCount(1);
-  await expect(page.getByTestId("blame-commit").first()).toContainText("Rewrite the app");
+  await expect(page.getByTestId("blame-view")).toHaveAttribute("data-path", "/README.md");
+  await expect(page.getByTestId("blame-line")).toHaveCount(3);
+  // The title line is from the first commit, the description from a later one.
+  await expect(page.getByTestId("blame-commit")).toHaveText(["Initial commit", "Describe the project better"]);
 });
 
 test("switching tabs closes the open Git view", async ({ page }) => {

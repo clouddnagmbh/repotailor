@@ -53,10 +53,10 @@
   .bar {
     display: flex;
     align-items: stretch;
-    gap: var(--gt-space-1);
-    padding: var(--gt-space-1) var(--gt-space-2) 0;
-    background: var(--gt-bg-subtle);
-    border-bottom: 1px solid var(--gt-border);
+    gap: var(--rt-space-2);
+    padding: var(--rt-space-2) var(--rt-space-4) 0;
+    background: var(--rt-bg-panel);
+    border-bottom: 1px solid var(--rt-border);
     min-height: 34px;
   }
   .tabs {
@@ -70,48 +70,48 @@
     align-items: center;
     border: 1px solid transparent;
     border-bottom: none;
-    border-radius: var(--gt-radius) var(--gt-radius) 0 0;
+    border-radius: var(--rt-radius-md) var(--rt-radius-md) 0 0;
     max-width: 220px;
   }
   .tab.active {
-    background: var(--gt-bg);
-    border-color: var(--gt-border);
-    box-shadow: inset 0 2px 0 var(--gt-accent);
+    background: var(--rt-bg);
+    border-color: var(--rt-border);
+    box-shadow: inset 0 2px 0 var(--rt-accent-solid);
   }
   .tab:not(.active):hover {
-    background: var(--gt-bg-hover);
+    background: var(--rt-bg-hover);
   }
   .label {
     border: none;
     background: none;
-    padding: var(--gt-space-1) var(--gt-space-1) var(--gt-space-1) var(--gt-space-3);
+    padding: var(--rt-space-2) var(--rt-space-2) var(--rt-space-2) var(--rt-space-5);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     cursor: default;
   }
   .linked {
-    color: var(--gt-text-muted);
+    color: var(--rt-fg-muted);
     margin-right: 2px;
   }
   .close,
   .open {
     border: none;
     background: none;
-    color: var(--gt-text-muted);
-    border-radius: var(--gt-radius);
+    color: var(--rt-fg-muted);
+    border-radius: var(--rt-radius-md);
     width: 22px;
     height: 22px;
     align-self: center;
     line-height: 1;
   }
   .close {
-    margin-right: var(--gt-space-1);
+    margin-right: var(--rt-space-2);
   }
   .close:hover,
   .open:hover {
-    background: var(--gt-bg-hover);
-    color: var(--gt-text);
+    background: var(--rt-bg-hover);
+    color: var(--rt-fg);
   }
   .open {
     font-size: 16px;

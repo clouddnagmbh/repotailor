@@ -1,17 +1,36 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Copyright 2026 The GitTailor Authors -->
 <script lang="ts">
+  import { GitViewHost, GitViews, provideGitViews, setGitHost } from "@tailor-kit/git-ui";
+  import { DialogHost } from "@tailor-kit/shell";
+  import { untrack } from "svelte";
+
   import type { AppState } from "../state/app.svelte";
+  import { createGitHost } from "../state/git-host";
   import RepoTabs from "./RepoTabs.svelte";
   import Sidebar from "./Sidebar.svelte";
   import StatusBar from "./StatusBar.svelte";
 
   let { app }: { app: AppState } = $props();
 
+  // The Git views talk to the host, not to `AppState` (seam N6); the app is fixed for the shell.
+  // svelte-ignore state_referenced_locally
+  const views = provideGitViews(new GitViews());
+  // svelte-ignore state_referenced_locally
+  setGitHost(createGitHost(app, views));
+
+  // Another repository shows its own views: the open one belongs to the tab it was opened in.
+  $effect(() => {
+    void app.set.active;
+    untrack(() => views.close());
+  });
+
+  const dialog = $derived(app.dialog ? { seq: app.dialog.seq, title: app.dialog.dialog.title, width: app.dialog.dialog.width, open: app.dialog.dialog } : null);
+
   const mac = typeof navigator !== "undefined" && /Mac/.test(navigator.platform);
 
   // Shortcuts of the shell: ⌘O / Ctrl+O opens, ⌘1…9 / Ctrl+1…9 picks a tab, Ctrl+Tab and
-  // Ctrl+Shift+Tab cycle. The command palette (⌘P) arrives with packages/shell (strand K4).
+  // Ctrl+Shift+Tab cycle. The command palette (⌘P) comes after wave 0.
   function keydown(e: KeyboardEvent) {
     const mod = mac ? e.metaKey : e.ctrlKey;
     if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "o") {
@@ -36,10 +55,14 @@
   <RepoTabs {app} />
   {#if app.activeTab}
     <div class="body">
-      <Sidebar tab={app.activeTab} />
-      <main data-testid="repository-view" aria-label={app.activeTab.name}>
-        <h1>{app.activeTab.name}</h1>
-        <p class="muted">Graph, changes, files and blame appear here once the Git core of tailor-kit is connected.</p>
+      <Sidebar {app} tab={app.activeTab} />
+      <main data-testid="repository-view" aria-label={app.activeTab.name} class:viewing={views.current !== null}>
+        {#if views.current}
+          <GitViewHost {views} />
+        {:else}
+          <h1>{app.activeTab.name}</h1>
+          <p class="muted">Choose Graph, all changes or Browse files in the sidebar.</p>
+        {/if}
       </main>
     </div>
   {:else if app.ready}
@@ -55,6 +78,12 @@
   <StatusBar {app} />
 </div>
 
+<DialogHost {dialog} onclose={() => app.closeDialog()}>
+  {#snippet content(open)}
+    <open.open.component close={(result?: unknown) => app.closeDialog(result)} props={open.open.props ?? {}} />
+  {/snippet}
+</DialogHost>
+
 <style>
   .shell {
     display: grid;
@@ -63,20 +92,26 @@
   }
   .body {
     display: grid;
-    grid-template-columns: 240px 1fr;
+    grid-template-columns: 320px 1fr;
     min-height: 0;
   }
   main {
-    padding: var(--gt-space-4);
+    padding: var(--rt-space-6);
     overflow: auto;
   }
+  main.viewing {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    min-height: 0;
+  }
   h1 {
-    margin: 0 0 var(--gt-space-2);
+    margin: 0 0 var(--rt-space-4);
     font-size: 16px;
   }
   .muted {
-    color: var(--gt-text-muted);
-    margin: 0 0 var(--gt-space-3);
+    color: var(--rt-fg-muted);
+    margin: 0 0 var(--rt-space-5);
   }
   .empty {
     display: flex;
@@ -85,15 +120,15 @@
     justify-content: center;
   }
   .primary {
-    background: var(--gt-accent);
-    color: var(--gt-accent-text);
+    background: var(--rt-accent-solid);
+    color: var(--rt-accent-solid-fg);
     border: none;
-    border-radius: var(--gt-radius);
-    padding: var(--gt-space-2) var(--gt-space-4);
+    border-radius: var(--rt-radius-md);
+    padding: var(--rt-space-4) var(--rt-space-6);
     font-weight: 600;
   }
   .hint {
-    margin-top: var(--gt-space-2);
-    font-size: var(--gt-size-small);
+    margin-top: var(--rt-space-4);
+    font-size: var(--rt-text-small);
   }
 </style>
