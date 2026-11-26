@@ -4,6 +4,9 @@
 // The mock backend: everything in memory, same rules as the Rust side (crates/gt-app/src/repos.rs;
 // mock.test.ts repeats its cases). Used by apps/dev, Playwright and the unit tests; never shipped.
 
+import { createMockGitBackend, type MockGit, type MockRepositories } from "@tailor-kit/git-ui/mock";
+import type { ReviewApi } from "@tailor-kit/git-ui/api";
+
 import { BackendError, type Backend, type RepositoryTabsApi } from "./backend";
 import type { RepoSet, RepoTab } from "./types";
 
@@ -20,6 +23,10 @@ export interface MockOptions {
   /** Answers of the folder picker, in order; `null` is a cancelled picker. Default: the
    *  repositories of `MOCK_REPOSITORIES` that are not open, one per call. */
   picks?: (string | null)[];
+  /** The state of the one mock repository every tab shows (`MockGit.scenario`); default
+   *  `showcase`: branches, a merge, a tag and a working tree with a modified, a new and a
+   *  deleted file. */
+  scenario?: Parameters<MockGit["scenario"]>[0];
 }
 
 function clone(set: RepoSet): RepoSet {
@@ -89,8 +96,17 @@ export class MockTabs implements RepositoryTabsApi {
 export class MockBackend implements Backend {
   readonly kind = "mock" as const;
   readonly tabs: MockTabs;
+  /** The Git part is the kit's in-memory Git: one demo repository behind every tab. */
+  readonly git: MockGit;
+  readonly repositories: MockRepositories;
+  readonly review: ReviewApi;
 
   constructor(options: MockOptions = {}) {
     this.tabs = new MockTabs(options);
+    const git = createMockGitBackend();
+    git.git.scenario(options.scenario ?? "showcase");
+    this.git = git.git;
+    this.repositories = git.repositories;
+    this.review = git.review;
   }
 }

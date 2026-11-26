@@ -3,8 +3,10 @@
 
 // The one boundary between the UI and the core. Two implementations: Tauri (apps/desktop) and
 // the mock (./mock.ts, used by apps/dev and the unit tests). There is no web
-// backend (decided 2026-11-25). Git, review and AI parts join from tailor-kit (strand K4), with
-// the `GitHost` interface of packages/git-ui (seam N6).
+// backend (decided 2026-11-25). The Git part is the `GitHostBackend` of `@tailor-kit/git-ui`
+// (seam N6): `git`, `repositories` and `review`. The AI part joins later.
+
+import type { GitHostBackend } from "@tailor-kit/git-ui/api";
 
 import type { AppError, RepoSet } from "./types";
 
@@ -21,7 +23,10 @@ export interface RepositoryTabsApi {
   reorder(id: string, to: number): Promise<RepoSet>;
 }
 
-export interface Backend {
+/** The repository tabs plus what the Git views call (`git`, `repositories`, `review`, `kind`).
+ *  The real Git core arrives with the gate point G-11; until then the Tauri backend rejects
+ *  every Git call and only the mock answers. */
+export interface Backend extends GitHostBackend {
   /** "tauri" or "mock", for diagnostics only. */
   readonly kind: "tauri" | "mock";
   readonly tabs: RepositoryTabsApi;

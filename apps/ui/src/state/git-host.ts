@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The GitTailor Authors
+
+// GitTailor's `GitHost` (seam N6): the Git views of `@tailor-kit/git-ui` talk to this, not to
+// `AppState`. Reads are getters so they stay reactive. GitTailor has no files of its own, so there
+// is no `content` part: the views work as plain Git. Nothing here is persisted (the repository is
+// the truth): the per-device storage the views ask for lives in memory only.
+
+import {
+  type GitBrand,
+  type GitExtension,
+  type GitHost,
+  type GitViews,
+  type RepositoryEntry,
+} from "@tailor-kit/git-ui";
+import { HintStore, type Command, type ShellStorage } from "@tailor-kit/shell";
+
+import type { AppState } from "./app.svelte";
+
+export const GT_BRAND: GitBrand = {
+  productName: "GitTailor",
+  commitMime: "application/x-gittailor-commit",
+  refNamespace: "gittailor",
+  scopeNoun: "repository",
+  webRepositoryHint: null,
+};
+
+/** Per-device settings of the views, kept for the session only. */
+export function memoryStorage(): ShellStorage {
+  const values = new Map<string, unknown>();
+  return {
+    load: (key, fallback, valid) => {
+      const value = values.get(key);
+      return valid(value) ? value : fallback;
+    },
+    store: (key, value) => {
+      if (value === undefined) values.delete(key);
+      else values.set(key, value);
+    },
+  };
+}
+
+/** GitTailor's own Git actions, offered through the views' extension point: the file view and the
+ *  changes list have no built-in way to blame the chosen file, so they get it from here. */
+function coreExtension(views: GitViews): GitExtension {
+  return {
+    id: "gittailor",
+    gitActions: (_ctx, target) =>
+      target.kind === "file"
+        ? [{ id: "blame", label: "Blame", icon: "user", inline: true, run: () => views.open({ kind: "blame", path: target.path, rev: target.rev }) }]
+        : [],
+  };
+}
+
+export function createGitHost(app: AppState, views: GitViews): GitHost {
+  const storage = memoryStorage();
+  const extensions = { extensions: [coreExtension(views)], ctx: null };
+  const host: GitHost = {
+    backend: app.backend,
+    brand: GT_BRAND,
+    get activeRepository() {
+      return app.activeTab?.id ?? null;
+    },
+    get repositories(): readonly RepositoryEntry[] {
+      return app.set.tabs.map((t) => ({ id: t.id, name: t.name, location: t.location, root: t.id, linked: t.linked }));
+    },
+    get reloadCount() {
+      return app.reloadCount;
+    },
+    cacheScope: null,
+    commitPrefill: null,
+    get dialogOpen() {
+      return app.dialog !== null;
+    },
+    unsaved: () => [],
+    reload: () => app.reload(),
+    show: (view) => views.open(view),
+    showDialog: (dialog) => app.showDialog(dialog),
+    takeCommitPrefill: () => null,
+    adoptRepository: (entry) => app.open(entry.root),
+    notifyError: (message) => {
+      app.error = message;
+    },
+    commands: (v): Command[] => [{ id: "gt-files", label: "Git: Browse files", run: () => v.open({ kind: "file", path: "/" }) }],
+    extensions,
+    storage,
+    hints: new HintStore(storage),
+  };
+  return host;
+}

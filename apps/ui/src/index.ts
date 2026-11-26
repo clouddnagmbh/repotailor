@@ -14,6 +14,7 @@ export type { Backend, RepositoryTabsApi } from "./commands/backend";
 export { BackendError } from "./commands/backend";
 export type { AppError, RepoSet, RepoTab } from "./commands/types";
 export { AppState } from "./state/app.svelte";
+export { createGitHost, GT_BRAND } from "./state/git-host";
 
 /** Resolves in the first task after the next animation frame: the shell is painted and its main
  *  thread accepts input. Deliberately no timeout: a hidden window renders no frames, so the
