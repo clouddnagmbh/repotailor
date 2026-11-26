@@ -1,0 +1,84 @@
+# Performance budgets (product principle 5). They are release gates: exceeding one fails the build.
+# Measured by scripts/perf/run.mjs (writes perf/results.json); checked by
+# `node scripts/check-perf-budgets.mjs --require-all`, so a missing measurement fails as well.
+# What each metric measures, and how: perf/README.md.
+#
+# `pending = "<wave, strand>"` names the strand that builds the measurement; until it lands a
+# missing value does not fail `--require-all` (a measured value must still hold). The strand
+# removes `pending` in the commit that adds the measurement. Thresholds marked "start value" are
+# confirmed or corrected by the interface commit of their wave with a first measurement.
+
+# Release gate: shared CI runners are too noisy for app start and memory (same rule as
+# RequestTailor, decided 2026-11-25). CI measures and reports only.
+[metrics.cold_start]
+description = "Desktop app cold start until the first interactive frame (median of 9 starts, release build)"
+unit = "ms"
+max = 500
+gate = "release"
+pending = "wave 0, strand G2"
+
+[metrics.idle_memory]
+description = "Memory of the desktop app and its webview processes, idle, one repository open"
+unit = "MB"
+max = 150
+gate = "release"
+pending = "wave 0, strand G2"
+
+# Taken over from RequestTailor (wave 15); the measurement moves with tk-git (wave 0, strand K4).
+[metrics.git_status_large]
+description = "Working copy of a repository with 50 000 tracked files, 100 changed, natively (release, warm, median of 9)"
+unit = "ms"
+max = 300
+pending = "wave 0, strand K4"
+
+[metrics.git_graph_large]
+description = "Commit graph of a repository with 100 000 commits: first page native plus first rows visible (median of 5)"
+unit = "ms"
+max = 1500
+pending = "wave 0, strand K4"
+
+[metrics.git_graph_frame]
+description = "p95 frame time while scrolling the commit graph"
+unit = "ms"
+# 20 ms separates on-time frames (16.7 ms +- jitter) from dropped ones (>= 33.3 ms).
+max = 20
+pending = "wave 0, strand G2"
+
+# New in GitTailor, wave 1. Start values.
+[metrics.commit_keystrokes]
+description = "Keystrokes from app start to a commit (the last repository reopens; typing the message is not counted)"
+unit = "keys"
+max = 3
+pending = "wave 1, strand F"
+
+[metrics.repo_switch]
+description = "Switching between two open repository tabs until the changes view is interactive (median of 9)"
+unit = "ms"
+max = 150
+pending = "wave 1, strand C"
+
+# Wave 2. Start values.
+[metrics.snapshot_write]
+description = "Time machine snapshot of a working copy with 100 changed files (release, median of 9)"
+unit = "ms"
+max = 200
+pending = "wave 2, strand A"
+
+[metrics.conflict_forecast]
+description = "In-memory merge forecast of a branch with 1000 changed files against its upstream (release, median of 9)"
+unit = "ms"
+max = 500
+pending = "wave 2, strand D"
+
+# Wave 3. Start values.
+[metrics.rebase_100]
+description = "Rebase of 100 commits without conflicts, including the backup ref (release, median of 5)"
+unit = "ms"
+max = 2000
+pending = "wave 3, strand A"
+
+[metrics.large_diff_frame]
+description = "p95 frame time while scrolling the diff of a 10 MB file"
+unit = "ms"
+max = 20
+pending = "wave 3, strand G"

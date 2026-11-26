@@ -1,0 +1,12 @@
+# Secret scan configuration. Extends the gitleaks default rules.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake values that tests plant to prove they never reach a file, log or AI request"
+# They all start with GT-CANARY- (RequestTailor's RT-CANARY- values are accepted too, for
+# fixtures that come over from tailor-kit).
+regexes = [
+  '''GT-CANARY-[A-Za-z0-9_-]+''',
+  '''RT-CANARY-[A-Za-z0-9_-]+''',
+]

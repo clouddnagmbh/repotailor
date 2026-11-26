@@ -1,0 +1,120 @@
+# SPDX-License-Identifier: Apache-2.0
+# GitTailor ships for macOS and Windows only. Every commit runs the license, header, DCO,
+# secret-scan and performance gates; the Rust and desktop jobs (macOS, Windows) join with the
+# first crate (wave 0, strand G2).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Gates without a native build run on Linux as a check machine (never an artifact).
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: License headers
+        run: node scripts/check-license-headers.mjs
+
+  licenses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny@0.22.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: npm license check
+        run: npm run check:licenses
+      - name: Tests for the gate scripts
+        run: npm run test:scripts
+      - name: Canaries (GPL dependencies must be rejected)
+        run: ci/canary/run.sh
+
+  dco:
+    name: dco sign-off
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Every commit is signed off
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            spec="$PR_BASE..$PR_HEAD"
+          elif [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$'; then
+            spec="$BEFORE..$GITHUB_SHA"
+          else
+            spec="$GITHUB_SHA"
+          fi
+          node scripts/check-dco.mjs "$spec"
+
+  secrets:
+    name: secret scan
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks (pinned, checksum verified)
+        run: |
+          f="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSLO "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$f"
+          echo "${GITLEAKS_SHA256}  $f" | sha256sum -c -
+          tar -xzf "$f" gitleaks
+      - name: Scan full history
+        run: ./gitleaks git --no-banner --redact --config .gitleaks.toml .
+
+  # Budgets (perf/budgets.toml). Until the strands that build the measurements land, every
+  # budget is `pending`; the measuring jobs on macOS and Windows join with them.
+  perf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Budgets hold, nothing unmeasured except pending
+        run: node scripts/check-perf-budgets.mjs --require-all
+
+  # Single required status for branch protection.
+  ci-ok:
+    if: always()
+    needs: [lint, licenses, dco, secrets, perf]
+    runs-on: ubuntu-latest
+    steps:
+      - name: All jobs green
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for r in $RESULTS; do [ "$r" = "success" ] || exit 1; done

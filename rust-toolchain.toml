@@ -1,0 +1,6 @@
+# Pinned on purpose: toolchain upgrades are a deliberate commit, not a CI surprise.
+# Same channel as RequestTailor and tailor-kit, so the shared crates build with one toolchain.
+[toolchain]
+channel = "1.96.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

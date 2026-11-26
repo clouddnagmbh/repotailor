@@ -1,0 +1,113 @@
+# CLAUDE.md
+
+GitTailor ist ein eigenständiger Git-Client für macOS und Windows mit Rust-Kern, Tauri 2 und Svelte 5, dazu CLI (`gittailor`) und MCP-Server auf demselben Kern. Dieses Repo ist der **öffentliche Kern unter Apache 2.0**. Es baut allein die vollständige Free-Edition. Gemeinsamer Code mit RequestTailor lebt im Repo `tailor-kit` (Submodul `kit/`).
+
+Konzept und Implementierungsanleitung liegen nur lokal in `docs/KONZEPT.md` und `docs/IMPLEMENTIERUNG.md` (per `.gitignore` ausgeschlossen, weil Preise und Pro-Pläne darin stehen; Ziel ist `gittailor-pro`). Öffentlich sind die Gate-Dokumente in `docs/wellen/`.
+
+## Lizenzgrenze (nicht verhandelbar)
+
+- Alles hier ist Apache 2.0 und kennt **keine Bezahlfunktion**: keine Lizenzprüfung, keine Platzhalter für Pro-Features, kein Login-Dialog. Pro-Code entsteht nur im privaten Repo `gittailor-pro`.
+- Der Kern kennt höchstens die Schnittstelle „Feature freigeschaltet: ja/nein“, die ohne Pro-Modul immer die Free-Antwort gibt (ab Welle 5).
+- Code fließt nur von privat nach öffentlich, nie per Copy-and-paste zurück. Was einmal öffentlich ist, bleibt es.
+- Keine Abhängigkeit mit GPL, AGPL, LGPL, SSPL oder anderer Copyleft-Lizenz. `cargo-deny` und der npm-Lizenzcheck erzwingen das; die Allowlist steht einmal in `deny.toml` und gilt für Rust und npm. Eine Lizenz dort aufzunehmen ist eine bewusste Entscheidung mit Begründung im Commit. npm-Ausnahmen in `scripts/npm-license-exceptions.json` (derzeit `lightningcss`, MPL-2.0, Build-Werkzeug von Vite 8, aus RequestTailor übernommen). Neue Ausnahmen entscheidet der Projektverantwortliche, kein Agent. Die fünf MPL-2.0-Crates von Tauri 2 (in RequestTailor am 21.11.2026 freigegeben) kommen mit dem ersten Tauri-Commit in `deny.toml`, mit Verweis auf diese Freigabe.
+- Name und Logo „GitTailor“ stehen nicht unter Apache. „Git“ ist eine Marke der Software Freedom Conservancy; die Prüfung des Namens ist vor Welle 4 abgeschlossen.
+- Jede neue Quelldatei beginnt mit dem Lizenzkopf:
+  ```
+  // SPDX-License-Identifier: Apache-2.0
+  // Copyright 2026 The GitTailor Authors
+  ```
+  Aus RequestTailor übernommene Dateien (Vorlagen) behalten ihre Zeile „The RequestTailor Authors“; wer sie wesentlich ändert, ergänzt die GitTailor-Zeile darunter.
+- Commits tragen ein DCO-Sign-off (`git commit -s`), die CI prüft das. Details: `CONTRIBUTING.md`; Markenregeln: `TRADEMARKS.md`.
+
+## Arbeitsregeln
+
+1. **Schnittstellen zuerst.** Jede Welle beginnt mit einem Schnittstellen-Commit (Typen, Traits, Dateistrukturen). Erst danach wird parallel gearbeitet.
+2. **Stränge sind unabhängig.** Ein Strang ist ein eigener Branch oder Worktree. Stränge einer Welle fassen keine gemeinsamen Dateien an, außer den Schnittstellen aus Regel 1.
+3. **Tests vor Code.** Zuerst die Abnahmetests aus dem Gate (`docs/wellen/welle-N.md`), dann die Umsetzung. Die Tests entscheiden, nicht der Eindruck.
+4. **Gate heißt vorführen.** Fertig ist eine Welle, wenn die CI grün ist und die Abnahme einmal von Hand vorgeführt wurde.
+5. **Nichts mitnehmen.** Was das Gate nicht fordert, wandert in eine spätere Welle oder ein Issue.
+6. **Lizenzgrenze beachten.** Siehe oben.
+
+Am Ende jedes Auftrags melden: welche Abnahmepunkte grün sind, welche offen, und was bewusst ausgelassen wurde.
+
+## Produktprinzipien
+
+Sie entscheiden jede Feature-Frage.
+
+1. **Das Repository ist die Wahrheit.** GitTailor hält keinen eigenen Zustand, den `git` nicht lesen kann. Eigene Daten liegen in `refs/gittailor/…` oder `.git/gittailor/`, nie in einer Datenbank neben dem Repo. `git status` auf der Kommandozeile stimmt immer mit der App überein.
+2. **Kein Account, nie.** Free baut keine Verbindung zu CloudDNA-Servern auf, nur zum Git-Host und zum KI-Anbieter des Nutzers.
+3. **Nichts geht verloren.** Jede Aktion, die Refs oder Arbeitsdateien ändert, hat einen Plan, einen Sicherungspunkt und ein Undo. Eine Aktion ohne Undo wird nicht ausgeliefert.
+4. **Secrets bleiben lokal.** Schlüsselbund, nie Dateien, nie Protokolle. KI-Aufrufe sind maskiert und zeigen vorab, was gesendet wird.
+5. **Performance ist ein Feature mit Budget.** Budgets sind Release-Gates.
+6. **Parität über App, CLI und MCP.** Alle drei nutzen `gt-app`.
+7. **Der Kern bleibt schlank.** Sprach- und Domänenwissen (auch SAP) kommt als Plugin.
+8. **Fairness-Garantie.** Was einmal kostenlos ist, wandert nie hinter eine Bezahlschranke.
+
+## Performance-Budgets
+
+Die Schwellwerte stehen allein in `perf/budgets.toml`, Definitionen in `perf/README.md` (gleiche Messweise wie RequestTailor). `pending = "<Welle, Strang>"` nennt den Strang, der die Messung baut; er entfernt `pending` im selben Commit. `cold_start` und `idle_memory` sind Release-Gates (`gate = "release"`): die CI misst und berichtet, vor jedem Release gilt `node scripts/check-perf-budgets.mjs --require-all --release` auf ruhiger Maschine. Gemessen wird auf macOS und Windows, der schlechtere Wert zählt.
+
+## Technische Leitplanken
+
+| Bereich | Regel |
+| --- | --- |
+| Plattformen | Nur macOS und Windows als Artefakte. Linux höchstens als CI-Maschine für Prüfungen ohne Desktop-Build, nie als Artefakt. Kein wasm32, kein iOS. |
+| Git-Engine | gitoxide über `tk-git`. Kein libgit2 (GPL), kein Pflicht-`git`. Echtes `git` nur in Tests als Vergleich. |
+| Geteilter Code | Lebt in `tailor-kit`. Dieses Repo ändert `kit/` nie direkt: Änderung im Kit, Tag, Submodul-Zeiger anheben. |
+| Backend | Zwei Umsetzungen der `Backend`-Schnittstelle: Tauri (echt) und Mock. Kein Web-Backend, kein Webclient als Produkt (entschieden 25.11.2026). |
+| Vertrag | Rust-Typen in `gt-app` und TypeScript in `apps/ui` laufen nie auseinander; ein Vertragstest erzeugt und prüft `contract.generated.ts`. |
+| Umschreiben | Jede umschreibende Aktion legt vorher einen Backup-Ref unter `refs/gittailor/backup/…` an. Force-Push nur als `--force-with-lease`. Geschützte Branches (`main`, `release/*`) sind standardmäßig gesperrt. |
+| Namensraum | GitTailor schreibt `refs/gittailor/…` und `.git/gittailor/`, liest `refs/requesttailor/…` mit. |
+| Datenschutz | Keine Telemetrie. Kein Netzverkehr außer Git-Host und KI-Anbieter des Nutzers; die Kanarien-Prüfung beweist das. |
+| Plugins | Ausschließlich WASM (ab Welle 3, `tk-plugin-host`). |
+
+## Struktur
+
+Stand Welle 0 (Gerüst). Was noch nicht existiert, ist mit der Welle markiert, die es bringt.
+
+```
+kit/                  Submodul tailor-kit (Welle 0, Strang K4)
+crates/gt-app         Befehlsschicht: Repo-Set, Profile, Operations-Protokoll, Vertragstypen (Welle 0, G2)
+crates/gt-cli         CLI `gittailor`, MCP-Server (Welle 4)
+apps/ui               Oberfläche: Shell, Zustand, Backend-Schnittstelle, Mock (Welle 0, G2)
+apps/desktop          Tauri-2-Hülle, Crate `gt-desktop` (Welle 0, G2)
+apps/dev              Browser-Harness mit Mock-Backend, Playwright, nie ausgeliefert (Welle 0, G2)
+plugins/              WASM-Plugins: Struktur-Diff, SAP (Welle 3)
+scripts/              Prüfskripte ohne Abhängigkeiten (Lizenzen, Köpfe, DCO, Performance)
+perf/budgets.toml     Performance-Budgets, einzige Quelle für die Schwellwerte
+ci/canary             absichtlich verbotene Abhängigkeiten; die Lizenz-Gates müssen sie ablehnen
+website/              statische Website mit Benchmark-Seite (Welle 4)
+brand/                Logo (nicht Apache)
+docs/wellen/          je Welle ein Gate-Dokument mit Abnahmetests
+```
+
+## Kern-Schnittstellen
+
+Werden mit dem Schnittstellen-Commit jeder Welle hier eingetragen. Änderungen daran sind Schnittstellen-Änderungen (Arbeitsregel 1).
+
+## Befehle
+
+Toolchain ist in `rust-toolchain.toml` gepinnt (gleicher Kanal wie RequestTailor und tailor-kit); Upgrades sind ein eigener Commit.
+
+```sh
+cargo build --workspace --all-targets --locked
+cargo test --workspace --locked
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo deny --all-features check
+npm ci --ignore-scripts && npm run check:licenses && npm run test:scripts
+node scripts/check-license-headers.mjs
+node scripts/check-dco.mjs origin/main..HEAD
+node scripts/check-perf-budgets.mjs --require-all
+gitleaks git --no-banner --redact --config .gitleaks.toml .
+ci/canary/run.sh
+```
+
+CI (`.github/workflows/ci.yml`) führt genau diese Befehle aus. Der Job `ci-ok` ist der einzige Pflicht-Status für Branch-Schutz. Warnungen sind in der CI Fehler (`RUSTFLAGS=-D warnings`).
+
+## Konventionen
+
+- Code, Kommentare, Commit-Messages und öffentliche Doku auf Englisch (das Repo wird öffentlich); diese Datei und `docs/wellen/` sind auf Deutsch.
+- `unsafe` ist workspace-weit verboten (`deny`); eine Ausnahme braucht `#[allow(unsafe_code)]` mit Begründung direkt daneben.
+- Neue Crates erben `version`, `edition`, `license` und `[lints]` aus dem Workspace.
+- Crate-Präfix `gt-`, Kit-Crates `tk-`. Die Namen sind bis zur Markenprüfung vorläufig (Welle 4).

@@ -1,0 +1,73 @@
+# Welle 0 – Fundament
+
+**Ziel:** `tailor-kit` existiert, RequestTailor läuft darauf, GitTailor startet und zeigt ein Repository an.
+
+Dieses Dokument entsteht vor dem Code (Arbeitsregel 3). Jeder Abnahmepunkt nennt den Test oder die Vorführung, die ihn entscheidet. Status: ☐ offen · ◐ teilweise · ☑ grün.
+
+## Stränge
+
+| Strang | Repo | Inhalt | Abhängig von |
+| --- | --- | --- | --- |
+| K1 Git-Nähte | requesttailor | `tk-git-types`, `tk-git` mit N1, N2, N3, N7, N8 | Sperre in RequestTailor |
+| K2 Dienste | requesttailor | `tk-net`, `tk-secrets`, `tk-scan`, `tk-ai`, `tk-review` mit N4, N5 | Sperre in RequestTailor |
+| K3 UI-Pakete | requesttailor | `packages/{ui,shell,git-ui,ai-ui}` mit N6, N9, Mock-Git als Test-Backend | Sperre in RequestTailor |
+| K4 Umzug | tailor-kit | Repo mit Historie (`git filter-repo`), eigene CI, Tag `v0.1.0`, RequestTailor bindet ein | K1 bis K3 |
+| G1 Gerüst | gittailor | Workspace, `CLAUDE.md`, Lizenzdateien, CI für macOS und Windows, Lizenz-Gates, Budget-Harness, Marke | – |
+| G2 Hülle | gittailor | `gt-app` (Repo-Set, `Backend`-Typen, Vertragstest), `gt-desktop` (`builder()`, Befehle), `apps/ui` (Shell, Zustand, Mock), `apps/dev` (Playwright) | G1; Anschluss an den echten Kern nach K4 |
+
+K1 bis K3 laufen parallel, K4 danach. G1 läuft sofort; G2 beginnt gegen das Mock-Backend.
+
+## Entscheidungen vor K1
+
+| Punkt | Stand |
+| --- | --- |
+| Zeitfenster der Sperre in RequestTailor (`crates/rt-git`, `crates/rt-app/src/{git,ai,review}`, `apps/ui/src/{git,review,ui,shell}`) | offen; nicht über die Weihnachtspause (bis 7.1.) |
+| `requesttailor-pro/modules/git-pro` (Signierer, Submodule, LFS, Worktrees, weitere Hosts, Rebase-, Staging- und Merge-UI; proprietär) | offen: nach Apache umlizenzieren und ins Kit verschieben, oder in GitTailor neu bauen |
+| Staging und Signieren in RequestTailor Free | Vorschlag: mit Welle 0 freigeben |
+| Lizenzkopf | Arbeitsstand: neue Dateien „The GitTailor Authors“, übernommene behalten ihre Zeile |
+| Einbindung des Kits | Arbeitsstand: Submodul `kit/` auf Tag |
+
+## Abnahme
+
+### RequestTailor (K1 bis K4)
+
+| Nr. | Abnahmepunkt | Entschieden durch | Status |
+| --- | --- | --- | --- |
+| R1 | CI grün auf demselben Stand wie vor der Herauslösung | `ci-ok` in RequestTailor | ☐ |
+| R2 | Vertragstest unverändert | `crates/rt-app/tests/contract.rs`, `contract.generated.ts` ohne Diff | ☐ |
+| R3 | Budgets unverändert gehalten | `node scripts/check-perf-budgets.mjs --require-all` in RequestTailor | ☐ |
+| R4 | Kein geändertes Verhalten | bestehende Playwright- und Rust-Tests ohne Anpassung der Erwartungen | ☐ |
+| R5 | RequestTailor bindet `tailor-kit` als Submodul `kit/` auf `v0.1.0` ein | `git submodule status`, CI grün | ☐ |
+
+### tailor-kit (K4)
+
+| Nr. | Abnahmepunkt | Entschieden durch | Status |
+| --- | --- | --- | --- |
+| T1 | Baut und testet allein (macOS, Windows, Linux als Prüfmaschine, wasm32 für KI-Schicht und UI-Pakete) | CI des Kits | ☐ |
+| T2 | Kein Wort „Collection“ außerhalb von Herkunftskommentaren | Prüfskript `scripts/check-domain-words.mjs` im Kit | ☐ |
+| T3 | Historie und DCO-Zeilen der verschobenen Dateien erhalten | `git log --follow` auf drei Stichproben, `check-dco.mjs` | ☐ |
+| T4 | Lizenz-, Kopf-, DCO-Prüfung und Kanarien grün | CI des Kits | ☐ |
+
+### GitTailor (G1, G2)
+
+| Nr. | Abnahmepunkt | Entschieden durch | Status |
+| --- | --- | --- | --- |
+| G-1 | Repo mit `CLAUDE.md`, `LICENSE`, `NOTICE`, `TRADEMARKS.md`, `CONTRIBUTING.md`, `brand/` | Sichtprüfung | ◐ (Logo fehlt) |
+| G-2 | Lizenz-Gates beißen: `cargo-deny` und npm-Check lehnen GPL ab | `ci/canary/run.sh` | ☑ lokal |
+| G-3 | Jede Quelldatei trägt den SPDX-Kopf | `node scripts/check-license-headers.mjs` | ☑ lokal |
+| G-4 | Jeder Commit hat ein DCO-Sign-off | `node scripts/check-dco.mjs` | ☑ lokal |
+| G-5 | Budget-Harness: alle Budgets aus Abschnitt 7 der Anleitung stehen in `perf/budgets.toml`, die Prüfung bricht bei Überschreitung | `npm run test:scripts` (`check-perf-budgets.test.mjs`) | ☑ lokal |
+| G-6 | Secret-Scan über die ganze Historie | `gitleaks git --config .gitleaks.toml .` | ☑ lokal |
+| G-7 | CI läuft auf macOS und Windows, `ci-ok` als einziger Pflicht-Status | `.github/workflows/ci.yml` auf GitHub | ☐ (kein Remote) |
+| G-8 | `gt-app`: Repo-Set (öffnen, merken, Reihenfolge), `Backend`-Typen, Vertragstest Rust ↔ TypeScript | `cargo test -p gt-app`, Vertragstest | ☐ |
+| G-9 | `gt-desktop`: `builder()` registriert jeden Befehl dreifach (Handler, Rechte, `links`-Export für `gittailor-pro`); Test prüft die Vollständigkeit | `cargo test -p gt-desktop` | ☐ |
+| G-10 | Oberfläche gegen das Mock-Backend: Repo öffnen, Graph, Änderungen, Dateibaum, Blame (lesend) | Playwright in `apps/dev` | ☐ |
+| G-11 | Mit echtem Kern (nach K4): GitTailor öffnet auf macOS und Windows ein vorhandenes Repository und zeigt Graph, Änderungen, Dateibaum und Blame | Vorführung auf beiden Systemen, Playwright gegen die Tauri-Hülle | ☐ |
+| G-12 | `cold_start` unter 500 ms und `idle_memory` unter 150 MB gemessen und gehalten | `node scripts/perf/run.mjs`, `check-perf-budgets.mjs --require-all --release` | ☐ |
+| G-13 | Kein Netzverkehr zu CloudDNA | Test: Start mit leerem Profil, Netz-Mitschnitt; Prüfskript sucht `clouddna` in Bundle und Binärdatei | ☐ |
+
+## Vorführung
+
+1. RequestTailor: CI-Lauf nach dem Einbinden des Kits zeigen, Vertragstest ohne Diff.
+2. `tailor-kit`: CI-Lauf allein, `grep -ri collection` ohne Treffer außer Herkunftskommentaren.
+3. GitTailor auf macOS und Windows: App starten, dieses Repository öffnen, Graph scrollen, eine geänderte Datei im Diff, Dateibaum, Blame einer Datei. Budget-Bericht zeigen.
