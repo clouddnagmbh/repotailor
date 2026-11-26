@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The GitTailor Authors
+
+// The mock backend: everything in memory, same rules as the Rust side (crates/gt-app/src/repos.rs;
+// mock.test.ts repeats its cases). Used by apps/dev, Playwright and the unit tests; never shipped.
+
+import { BackendError, type Backend, type RepositoryTabsApi } from "./backend";
+import type { RepoSet, RepoTab } from "./types";
+
+/** Working trees the mock knows, by path. A path inside one opens it (like `find_worktree`). */
+export const MOCK_REPOSITORIES: readonly RepoTab[] = [
+  { id: "/Users/dev/src/gittailor", name: "gittailor", location: "~/src/gittailor", linked: false },
+  { id: "/Users/dev/src/requesttailor", name: "requesttailor", location: "~/src/requesttailor", linked: false },
+  { id: "/Users/dev/src/requesttailor-review", name: "requesttailor-review", location: "~/src/requesttailor-review", linked: true },
+];
+
+export interface MockOptions {
+  /** Tabs open at start. */
+  initial?: RepoSet;
+  /** Answers of the folder picker, in order; `null` is a cancelled picker. Default: the
+   *  repositories of `MOCK_REPOSITORIES` that are not open, one per call. */
+  picks?: (string | null)[];
+}
+
+function clone(set: RepoSet): RepoSet {
+  return { tabs: set.tabs.map((t) => ({ ...t })), active: set.active };
+}
+
+export class MockTabs implements RepositoryTabsApi {
+  #set: RepoSet;
+  #picks: (string | null)[] | undefined;
+
+  constructor(options: MockOptions = {}) {
+    this.#set = clone(options.initial ?? { tabs: [], active: null });
+    this.#picks = options.picks ? [...options.picks] : undefined;
+  }
+
+  #index(id: string): number {
+    const i = this.#set.tabs.findIndex((t) => t.id === id);
+    if (i < 0) throw new BackendError("not-found", `repository tab ${id}`);
+    return i;
+  }
+
+  async list(): Promise<RepoSet> {
+    return clone(this.#set);
+  }
+
+  async pick(): Promise<RepoSet> {
+    const next = this.#picks
+      ? this.#picks.shift()
+      : MOCK_REPOSITORIES.find((r) => !this.#set.tabs.some((t) => t.id === r.id))?.id;
+    if (next === null || next === undefined) return clone(this.#set);
+    return this.open(next);
+  }
+
+  async open(path: string): Promise<RepoSet> {
+    const tab = MOCK_REPOSITORIES.find((r) => path === r.id || path.startsWith(`${r.id}/`));
+    if (!tab) throw new BackendError("not-found", `${path} is not inside a Git working tree`);
+    const existing = this.#set.tabs.findIndex((t) => t.id === tab.id);
+    if (existing >= 0) this.#set.tabs[existing] = { ...tab };
+    else this.#set.tabs.push({ ...tab });
+    this.#set.active = tab.id;
+    return clone(this.#set);
+  }
+
+  async activate(id: string): Promise<RepoSet> {
+    this.#index(id);
+    this.#set.active = id;
+    return clone(this.#set);
+  }
+
+  async close(id: string): Promise<RepoSet> {
+    const i = this.#index(id);
+    this.#set.tabs.splice(i, 1);
+    if (this.#set.active === id) {
+      this.#set.active = (this.#set.tabs[i] ?? this.#set.tabs[i - 1])?.id ?? null;
+    }
+    return clone(this.#set);
+  }
+
+  async reorder(id: string, to: number): Promise<RepoSet> {
+    const from = this.#index(id);
+    const [tab] = this.#set.tabs.splice(from, 1);
+    this.#set.tabs.splice(Math.min(Math.max(to, 0), this.#set.tabs.length), 0, tab!);
+    return clone(this.#set);
+  }
+}
+
+export class MockBackend implements Backend {
+  readonly kind = "mock" as const;
+  readonly tabs: MockTabs;
+
+  constructor(options: MockOptions = {}) {
+    this.tabs = new MockTabs(options);
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@gittailor/dev",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Development harness: the UI in the browser on the mock backend, for Playwright and fast UI work. Never shipped.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5180 --strictPort",
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@gittailor/ui": "0.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@types/node": "^24.19.2",
+    "svelte-check": "^4.7.8",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8"
+  }
+}

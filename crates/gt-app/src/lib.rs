@@ -7,6 +7,8 @@
 
 pub mod error;
 pub mod repos;
+pub mod worktree;
 
 pub use error::AppError;
 pub use repos::{RepoSet, RepoTab};
+pub use worktree::find_worktree;

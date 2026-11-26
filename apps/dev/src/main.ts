@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The GitTailor Authors
+
+// The UI on the mock backend. URL parameters set up a scenario for Playwright:
+//   ?open=<n>         the first n mock repositories are open at start (the last one active)
+//   ?picks=<a>,<b>    answers of the folder picker in order; "-" is a cancelled picker
+
+import { startApp } from "@gittailor/ui";
+import { MOCK_REPOSITORIES, MockBackend, type MockOptions } from "@gittailor/ui/mock";
+
+const params = new URLSearchParams(location.search);
+const options: MockOptions = {};
+const open = Number(params.get("open") ?? 0);
+if (open > 0) {
+  const tabs = MOCK_REPOSITORIES.slice(0, open).map((t) => ({ ...t }));
+  options.initial = { tabs, active: tabs.at(-1)?.id ?? null };
+}
+const picks = params.get("picks");
+if (picks !== null) options.picks = picks.split(",").map((p) => (p === "-" ? null : p));
+
+startApp(document.getElementById("app")!, new MockBackend(options));
