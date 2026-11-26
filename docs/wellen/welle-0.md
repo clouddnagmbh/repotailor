@@ -15,7 +15,7 @@ Dieses Dokument entsteht vor dem Code (Arbeitsregel 3). Jeder Abnahmepunkt nennt
 | G1 Gerüst | gittailor | Workspace, `CLAUDE.md`, Lizenzdateien, CI für macOS und Windows, Lizenz-Gates, Budget-Harness, Marke | – |
 | G2 Hülle | gittailor | `gt-app` (Repo-Set, `Backend`-Typen, Vertragstest), `gt-desktop` (`builder()`, Befehle), `apps/ui` (Shell, Zustand, Mock), `apps/dev` (Playwright) | G1; Anschluss an den echten Kern nach K4 |
 
-K1 bis K3 laufen parallel, K4 danach. Stand 26.11.: N7 (Fehler), N8 (Namensraum) und N1 (Datei-Merger) sind in RequestTailor `main` gemergt, noch nicht gepusht. G1 läuft sofort; G2 beginnt gegen das Mock-Backend.
+K1 bis K3 laufen parallel, K4 danach. Stand 26.11.: N7 (Fehler), N8 (Namensraum) und N1 (Datei-Merger) sind in RequestTailor `main` gemergt und gepusht; N2 (Commit-Prüfer) ist gemergt, noch nicht gepusht. G1 läuft sofort; G2 beginnt gegen das Mock-Backend.
 
 **Herauslösen ohne Sperre.** Da RequestTailor weiterläuft, wird jede Naht (N1 bis N9) ein eigener kleiner Merge in RequestTailor: Trait oder Typ einführen, Aufrufer umstellen, CI grün, sofort nach `main`. Die neuen Crates entstehen dort unter ihren endgültigen Namen (`crates/tk-*`), zuerst als dünne Hüllen, die Code aus `rt-git`/`rt-app` Stück für Stück aufnehmen. Laufende Stränge in RequestTailor rebasen auf jeden dieser Merges; Konflikte bleiben klein, weil jeder nur eine Naht anfasst. K4 (Umzug mit `git filter-repo`, Submodul einbinden) geschieht in einer kurzen, angekündigten Sitzung, wenn alle Nähte in `main` sind, und ist der einzige Moment, in dem RequestTailor-Stränge kurz warten.
 
