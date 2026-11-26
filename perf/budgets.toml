@@ -15,14 +15,12 @@ description = "Desktop app cold start until the first interactive frame (median 
 unit = "ms"
 max = 500
 gate = "release"
-pending = "wave 0, strand G2"
 
 [metrics.idle_memory]
 description = "Memory of the desktop app and its webview processes, idle, one repository open"
 unit = "MB"
 max = 150
 gate = "release"
-pending = "wave 0, strand G2"
 
 # Taken over from RequestTailor (wave 15); the measurement moves with tk-git (wave 0, strand K4).
 [metrics.git_status_large]

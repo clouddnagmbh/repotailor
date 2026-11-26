@@ -40,7 +40,36 @@ jobs:
       # --no-fail-fast: one broken test binary must not hide the failures of the others.
       - run: cargo test --workspace --locked --no-fail-fast
 
-  # The UI type check includes the contract (contract.generated.ts against types.ts).
+  # The desktop app as it ships (release, frontend embedded), without installer bundles.
+  desktop:
+    name: desktop (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macos, os: macos-latest }
+          - { name: windows, os: windows-latest }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install pinned toolchain (rust-toolchain.toml)
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # Without --ignore-scripts: the Tauri CLI fetches its platform binary on install.
+      - run: npm ci
+      - name: Type check and unit tests (TauriBackend, triple registration)
+        run: npm run check -w apps/desktop && npm test -w apps/desktop
+      - name: Build the app
+        run: npm run build -w apps/desktop
+      - name: No vendor hosts in the Free build (product principle 2)
+        run: node scripts/check-no-vendor-hosts.mjs
+
+  # The UI: type check (including the Rust contract), unit tests, and Playwright on the mock
+  # backend in the installed Chrome.
   frontend:
     runs-on: macos-latest
     steps:
@@ -50,8 +79,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
-      - name: Type check (with the Rust contract)
-        run: npm run check -w apps/ui
+      - name: Type check (with the Rust contract) and unit tests
+        run: npm run check -w apps/ui && npm test -w apps/ui
+      - name: Dev harness type check
+        run: npm run check -w apps/dev
+      - name: Playwright on the mock backend
+        run: npm run e2e -w apps/dev
 
   # fmt and clippy run on macOS: the workspace will hold the desktop app, which does not build
   # on a Linux runner without WebKitGTK, and Linux is no target.
@@ -137,22 +170,44 @@ jobs:
       - name: Scan full history
         run: ./gitleaks git --no-banner --redact --config .gitleaks.toml .
 
-  # Budgets (perf/budgets.toml). Until the strands that build the measurements land, every
-  # budget is `pending`; the measuring jobs on macOS and Windows join with them.
+  # Budgets (perf/budgets.toml, method in perf/README.md). Each OS measures the desktop app as
+  # it ships (release build). cold_start and idle_memory are release gates: CI reports them and
+  # fails only on the other budgets (and on a missing measurement that is not pending).
   perf:
-    runs-on: ubuntu-latest
+    name: perf (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: macos, os: macos-latest }
+          - { name: windows, os: windows-latest }
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+      - name: Install pinned toolchain (rust-toolchain.toml)
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      - name: Budgets hold, nothing unmeasured except pending
+          cache: npm
+      - run: npm ci
+      - name: Release build
+        run: npm run build -w apps/desktop
+      - name: Measure
+        run: node scripts/perf/run.mjs
+      - name: Budgets
         run: node scripts/check-perf-budgets.mjs --require-all
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-${{ matrix.name }}
+          path: perf/*.json
 
   # Single required status for branch protection.
   ci-ok:
     if: always()
-    needs: [native, frontend, lint, licenses, dco, secrets, perf]
+    needs: [native, desktop, frontend, lint, licenses, dco, secrets, perf]
     runs-on: ubuntu-latest
     steps:
       - name: All jobs green

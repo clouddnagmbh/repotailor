@@ -32,6 +32,31 @@ allow = [
 confidence-threshold = 0.93
 unused-allowed-license = "allow"
 
+# Tauri 2 (desktop shell): approved for RequestTailor by the project owner on 2026-11-21 and taken
+# over for GitTailor on 2026-11-26. MPL-2.0 is file-level copyleft; these crates are used
+# unmodified and the obligation does not extend to our code.
+# Build-time only (tauri-codegen / tauri-build, via dom_query):
+[[licenses.exceptions]]
+crate = "cssparser"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+crate = "cssparser-macros"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+crate = "selectors"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+crate = "dtoa-short"
+allow = ["MPL-2.0"]
+
+# Shipped in the desktop binary (tauri -> dirs -> dirs-sys), unmodified; source is on crates.io.
+[[licenses.exceptions]]
+crate = "option-ext"
+allow = ["MPL-2.0"]
+
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"

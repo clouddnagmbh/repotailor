@@ -91,7 +91,12 @@ Werden mit dem Schnittstellen-Commit jeder Welle hier eingetragen. Änderungen d
 - `gt_app::RepoSet` / `RepoTab`: die offenen Tabs in Reihenfolge und der aktive (`active` ist `None` genau dann, wenn keine Tabs offen sind). `open` fügt hinzu oder aktiviert ein schon offenes Repository (kein zweiter Tab, id = kanonischer Pfad des Arbeitsbaums), `activate`, `close` (aktiver Tab → rechter, sonst linker Nachbar), `reorder`. `load`/`save` auf einer JSON-Datei im Konfigurationsordner der App (`version` 1; fehlend = leer; beschädigt oder neuere Version = Fehler, nie überschrieben; Schreiben atomar). Das Finden des Arbeitsbaums zu einem Ordner ist Sache von `tk-git`.
 - `gt_app::AppError`: `{ kind: "not-found" | "invalid" | "io", message }`. Git-Fehler kommen als `GitError` aus `tk-git-types` (Naht N7) nach K4 dazu.
 - Vertrag: `crates/gt-app/tests/contract.rs` schreibt echte serde-Werte nach `apps/ui/src/commands/contract.generated.ts`, annotiert mit den Typen aus `types.ts`; `npm run check -w apps/ui` scheitert bei Abweichung. Neu erzeugen: `GT_UPDATE_CONTRACT=1 cargo test -p gt-app --test contract`.
-- `apps/ui/src/commands/backend.ts`: `Backend` mit `tabs: RepositoryTabsApi` (`list`, `open(path)`, `activate`, `close`, `reorder`; jede Antwort ist das ganze `RepoSet`). Git-, Review- und KI-Teil kommen mit K4 aus `tailor-kit` (Schnittstelle `GitHost` aus `packages/git-ui`, Naht N6).
+- `gt_app::find_worktree(path, home)`: der Arbeitsbaum zu einem Ordner (nächster Vorfahr mit `.git`; eine `.git`-Datei heißt `linked`), als `RepoTab`. Übergang bis `tk-git` (gitoxide-Discovery).
+- `apps/ui/src/commands/backend.ts`: `Backend` mit `tabs: RepositoryTabsApi` (`list`, `pick` (Ordnerwahl der Hülle, Abbruch = unverändert), `open(path)`, `activate`, `close`, `reorder`; jede Antwort ist das ganze `RepoSet`), `BackendError` (`kind` des `AppError` oder `shell`). Zwei Umsetzungen: `TauriBackend` (`apps/desktop/src/backend.ts`) und `MockBackend` (`apps/ui/src/commands/mock.ts`, gleiche Regeln wie `RepoSet`, `mock.test.ts` wiederholt die Rust-Fälle).
+- `apps/ui`: `startApp(target, backend)`; `AppState` übernimmt nach jeder Aktion die ganze Antwort des Backends. Hülle `shell/{AppShell,RepoTabs,Sidebar,StatusBar}.svelte`; Kürzel ⌘/Strg+O, ⌘/Strg+1…9, Strg+Tab. `styles/tokens.css` ist ein Übergang bis `packages/ui` aus dem Kit.
+- `gt-desktop` (`apps/desktop/src-tauri`): `builder()` ist die ganze App ohne `run` (für `gittailor-pro`: `.plugin`, `.manage`). Befehle `tabs_{list,pick,open,activate,close,reorder}`, jeder dreifach registriert (`build.rs`, `generate_handler!`, `capabilities/default.json`) und in `COMMANDS` von `src/backend.ts`; `backend.test.ts` prüft, dass alle vier gleich sind. `build.rs` exportiert Befehle und Capabilities als `DEP_GT_DESKTOP_*` (`links = "gt-desktop"`). Tabs in `<app_config_dir>/repositories.json` (`$GT_CONFIG_DIR` für Tests und Messungen); jede Änderung wird erst geschrieben, dann geantwortet; eine beschädigte Datei wird nie überschrieben. Ordnerwahl auf der Rust-Seite, die Capability erlaubt keine Plugin-APIs.
+- Messmodus (`gt_desktop::perf`): `GT_PERF_DIR` bekommt `marks.log`, `GT_PERF_T0` ist der Startzeitpunkt des Messskripts; die Marke `first-frame` schreibt `tabs_list`, das die Oberfläche im ersten Task nach dem ersten Frame aufruft (`afterFirstFrame` in `apps/ui/src/index.ts`). `scripts/perf/{run,desktop,memory}.mjs` (Vorlage aus RequestTailor) starten den Release-Build zehnmal mit einem offenen Repository (dieses Repo) und schreiben `perf/results.json`.
+- `apps/dev`: die Oberfläche im Browser auf dem Mock (`npm run dev -w apps/dev`, Port 5180; `?open=<n>`, `?picks=<pfad>,-`), Playwright in `apps/dev/e2e/` mit installiertem Chrome. Wird nie ausgeliefert. Git-, Review- und KI-Teil kommen mit K4 aus `tailor-kit` (Schnittstelle `GitHost` aus `packages/git-ui`, Naht N6).
 
 ## Befehle
 
@@ -104,11 +109,17 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo deny --all-features check
 npm ci --ignore-scripts && npm run check:licenses && npm run test:scripts
-npm run check -w apps/ui                             # TypeScript inkl. Vertrag
+npm run check -w apps/ui && npm test -w apps/ui     # TypeScript inkl. Vertrag, Unit-Tests
+npm run check -w apps/dev && npm run e2e -w apps/dev # Playwright auf dem Mock (installiertes Chrome)
+npm run check -w apps/desktop && npm test -w apps/desktop
+npm run dev -w apps/desktop                          # Desktop-App lokal (Tauri, Port 1430)
+npm run build -w apps/desktop                        # Release-Build ohne Bundle
 GT_UPDATE_CONTRACT=1 cargo test -p gt-app --test contract   # Vertrag neu erzeugen
 node scripts/check-license-headers.mjs
+node scripts/check-no-vendor-hosts.mjs              # keine CloudDNA-Hosts in Binärdatei und Bundle (nach dem Release-Build)
 node scripts/check-dco.mjs origin/main..HEAD
 node scripts/check-perf-budgets.mjs --require-all
+node scripts/perf/run.mjs --check                   # misst cold_start und idle_memory (Release-Build vorher bauen)
 gitleaks git --no-banner --redact --config .gitleaks.toml .
 ci/canary/run.sh
 ```

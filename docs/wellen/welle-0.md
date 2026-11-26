@@ -64,11 +64,11 @@ K1 bis K3 laufen parallel, K4 danach. G1 läuft sofort; G2 beginnt gegen das Moc
 | G-6 | Secret-Scan über die ganze Historie | `gitleaks git --config .gitleaks.toml .` | ☑ lokal |
 | G-7 | CI läuft auf macOS und Windows, `ci-ok` als einziger Pflicht-Status | `.github/workflows/ci.yml` auf GitHub | ◐ (geschrieben, kein Remote) |
 | G-8 | `gt-app`: Repo-Set (öffnen, merken, Reihenfolge), `Backend`-Typen, Vertragstest Rust ↔ TypeScript | `cargo test -p gt-app`, Vertragstest | ◐ (Repo-Set und Vertrag; Anschluss an `tk-git` nach K4) |
-| G-9 | `gt-desktop`: `builder()` registriert jeden Befehl dreifach (Handler, Rechte, `links`-Export für `gittailor-pro`); Test prüft die Vollständigkeit | `cargo test -p gt-desktop` | ☐ |
-| G-10 | Oberfläche gegen das Mock-Backend: Repo öffnen, Graph, Änderungen, Dateibaum, Blame (lesend) | Playwright in `apps/dev` | ☐ |
+| G-9 | `gt-desktop`: `builder()` registriert jeden Befehl dreifach (Handler, Rechte, `links`-Export für `gittailor-pro`); Test prüft die Vollständigkeit | `npm test -w apps/desktop` (`backend.test.ts`: Capability, `build.rs`, `generate_handler!` und `COMMANDS` gleich; Gegenprobe mit fehlendem Befehl schlägt an), `cargo test -p gt-desktop` | ☑ lokal |
+| G-10 | Oberfläche gegen das Mock-Backend: Repo öffnen, Graph, Änderungen, Dateibaum, Blame (lesend) | Playwright in `apps/dev` | ◐ (Repo-Tabs öffnen, wechseln, schließen, umsortieren, Fehler; Graph, Änderungen, Dateibaum, Blame kommen mit `packages/git-ui` aus K3) |
 | G-11 | Mit echtem Kern (nach K4): GitTailor öffnet auf macOS und Windows ein vorhandenes Repository und zeigt Graph, Änderungen, Dateibaum und Blame | Vorführung auf beiden Systemen, Playwright gegen die Tauri-Hülle | ☐ |
-| G-12 | `cold_start` unter 500 ms und `idle_memory` unter 150 MB gemessen und gehalten | `node scripts/perf/run.mjs`, `check-perf-budgets.mjs --require-all --release` | ☐ |
-| G-13 | Kein Netzverkehr zu CloudDNA | Test: Start mit leerem Profil, Netz-Mitschnitt; Prüfskript sucht `clouddna` in Bundle und Binärdatei | ☐ |
+| G-12 | `cold_start` unter 500 ms und `idle_memory` unter 150 MB gemessen und gehalten | `node scripts/perf/run.mjs`, `check-perf-budgets.mjs --require-all --release` | ◐ (Messung steht. 26.11. auf belasteter Maschine, Load 50: `idle_memory` 77,7 MB ☑, `cold_start` 709 ms, auf ruhiger Maschine zu wiederholen) |
+| G-13 | Kein Netzverkehr zu CloudDNA | Test: Start mit leerem Profil, Netz-Mitschnitt; Prüfskript sucht `clouddna` in Bundle und Binärdatei | ◐ (`scripts/check-no-vendor-hosts.mjs` in der CI ☑; Netz-Mitschnitt folgt mit dem ersten Netzcode, K4) |
 
 ## Vorführung
 

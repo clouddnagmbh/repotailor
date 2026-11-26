@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The GitTailor Authors
+
+//! The GitTailor desktop app: a Tauri 2 shell over `gt-app`.
+//!
+//! [`builder`] is the whole app without `run`, so a distribution (gittailor-pro) can build its
+//! own binary from it: it adds its Tauri plugins with `.plugin(…)` and its state with
+//! `.manage(…)`, and reads the command list and capabilities from `DEP_GT_DESKTOP_*`.
+
+pub mod perf;
+pub mod tabs;
+
+use std::path::PathBuf;
+
+use gt_app::{AppError, RepoSet};
+use tauri::{Manager as _, State};
+use tauri_plugin_dialog::DialogExt as _;
+
+use crate::tabs::Tabs;
+
+/// The config folder: `$GT_CONFIG_DIR` (tests, measurements), else the app's own.
+fn config_dir(app: &tauri::App) -> PathBuf {
+    std::env::var_os("GT_CONFIG_DIR")
+        .map(PathBuf::from)
+        .or_else(|| app.path().app_config_dir().ok())
+        .unwrap_or_else(|| PathBuf::from("."))
+}
+
+pub fn builder() -> tauri::Builder<tauri::Wry> {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .setup(|app| {
+            let home = app.path().home_dir().ok();
+            let (tabs, error) = Tabs::load(&config_dir(app), home);
+            if let Some(e) = error {
+                eprintln!("GitTailor: {e}");
+            }
+            app.manage(tabs);
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            tabs_list,
+            tabs_pick,
+            tabs_open,
+            tabs_activate,
+            tabs_close,
+            tabs_reorder,
+        ])
+}
+
+/// The UI asks for the tabs in the first task after its first animation frame
+/// (`afterFirstFrame` in apps/ui): the shell is painted and accepts input. That is `cold_start`.
+#[tauri::command]
+fn tabs_list(tabs: State<'_, Tabs>) -> RepoSet {
+    perf::mark_once("first-frame");
+    tabs.list()
+}
+
+/// The folder picker runs here, not in the webview (the capability allows no dialog API).
+#[tauri::command]
+async fn tabs_pick(app: tauri::AppHandle, tabs: State<'_, Tabs>) -> Result<RepoSet, AppError> {
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("Open repository")
+        .blocking_pick_folder();
+    let Some(path) = picked.and_then(|p| p.into_path().ok()) else {
+        return Ok(tabs.list());
+    };
+    tabs.open(&path)
+}
+
+#[tauri::command]
+fn tabs_open(path: PathBuf, tabs: State<'_, Tabs>) -> Result<RepoSet, AppError> {
+    tabs.open(&path)
+}
+
+#[tauri::command]
+fn tabs_activate(id: String, tabs: State<'_, Tabs>) -> Result<RepoSet, AppError> {
+    tabs.activate(&id)
+}
+
+#[tauri::command]
+fn tabs_close(id: String, tabs: State<'_, Tabs>) -> Result<RepoSet, AppError> {
+    tabs.close(&id)
+}
+
+#[tauri::command]
+fn tabs_reorder(id: String, to: usize, tabs: State<'_, Tabs>) -> Result<RepoSet, AppError> {
+    tabs.reorder(&id, to)
+}

@@ -15,10 +15,26 @@ export { BackendError } from "./commands/backend";
 export type { AppError, RepoSet, RepoTab } from "./commands/types";
 export { AppState } from "./state/app.svelte";
 
-/** Mounts the app into `target` on `backend` and loads the stored tabs. */
+/** Resolves in the first task after the next animation frame: the shell is painted and its main
+ *  thread accepts input. Deliberately no timeout: a hidden window renders no frames, so the
+ *  measurement never mistakes a timer for a frame. Without `requestAnimationFrame` (unit tests)
+ *  it resolves after a task. */
+export function afterFirstFrame(): Promise<void> {
+  return new Promise((resolve) => {
+    const raf = globalThis.requestAnimationFrame;
+    if (typeof raf !== "function") {
+      setTimeout(resolve, 0);
+      return;
+    }
+    raf(() => setTimeout(resolve, 0));
+  });
+}
+
+/** Mounts the app into `target` on `backend` and loads the stored tabs after the first frame
+ *  (the desktop app marks `cold_start` at that call, scripts/perf/desktop.mjs). */
 export function startApp(target: HTMLElement, backend: Backend): AppState {
   const app = new AppState(backend);
   mount(AppShell, { target, props: { app } });
-  void app.init();
+  void afterFirstFrame().then(() => app.init());
   return app;
 }

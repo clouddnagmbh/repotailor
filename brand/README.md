@@ -6,6 +6,9 @@ The GitTailor logo follows the Tailor family style ("yellow button", like Reques
 with the monogram "Gt". The artwork is not in this folder yet; it arrives with wave 0,
 strand G1 (brand), once it is final.
 
+Until then the desktop icons (`apps/desktop/src-tauri/icons/`) are a **placeholder** (a yellow
+disc with "Gt"), only so that the app builds. They are not the brand and get replaced.
+
 Planned files, same set as RequestTailor:
 
 - `gittailor.svg`: the logo.
