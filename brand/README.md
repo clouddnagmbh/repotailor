@@ -3,17 +3,19 @@
 **Not licensed under Apache 2.0.** See [TRADEMARKS.md](../TRADEMARKS.md).
 
 The GitTailor logo follows the Tailor family style ("yellow button", like RequestTailor),
-with the monogram "Gt". The artwork is not in this folder yet; it arrives with wave 0,
-strand G1 (brand), once it is final.
+with a "G" monogram.
 
-Until then the desktop icons (`apps/desktop/src-tauri/icons/`) are a **placeholder** (a yellow
-disc with "Gt"), only so that the app builds. They are not the brand and get replaced.
+| File | Use |
+| --- | --- |
+| `gittailor-logo.svg` | The logo (with the stitched ring). |
+| `gittailor-icon-klein.svg` | Simplified variant for 48 px and below, headers and favicons. |
+| `gittailor-{16,32,48,64,128,256,512,1024}.png` | Raster versions. |
+| `gittailor.icns` | macOS app icon. |
+| `gittailor.ico` | Windows app icon (16 to 256 px). |
 
-Planned files, same set as RequestTailor:
-
-- `gittailor.svg`: the logo.
-- `gittailor-small.svg`: simplified variant for 48 px and below, headers and favicons.
-- `gittailor-{16,32,48,128,512}.png`: raster versions.
+Copies in the app: `apps/desktop/src-tauri/icons/` (`32x32.png` ← 32, `128x128.png` ← 128,
+`128x128@2x.png` ← 256, `icon.png` ← 512, `icon.icns`, `icon.ico`). The website (wave 4) takes
+its favicon and header logo from here as well.
 
 The files are given artwork: do not redraw, recolour or modify them.
 
