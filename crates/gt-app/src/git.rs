@@ -12,6 +12,7 @@
 use std::path::Path;
 
 use tk_git::{Options, Product, Profile, Repo};
+pub use tk_git_types as types;
 use tk_git_types::RefNamespace;
 
 use crate::AppError;

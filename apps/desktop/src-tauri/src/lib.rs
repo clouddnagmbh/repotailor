@@ -7,6 +7,7 @@
 //! own binary from it: it adds its Tauri plugins with `.plugin(…)` and its state with
 //! `.manage(…)`, and reads the command list and capabilities from `DEP_GT_DESKTOP_*`.
 
+pub mod git;
 pub mod perf;
 pub mod tabs;
 
@@ -45,6 +46,27 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             tabs_activate,
             tabs_close,
             tabs_reorder,
+            git::git_status,
+            git::git_diff,
+            git::git_log,
+            git::git_branches,
+            git::git_rev_parse,
+            git::git_show,
+            git::git_file_log,
+            git::git_graph,
+            git::git_refs,
+            git::git_changes,
+            git::git_file_diff,
+            git::git_remotes,
+            git::git_stashes,
+            git::git_last_action,
+            git::git_working_copy,
+            git::git_file_tree,
+            git::git_blob,
+            git::git_blame,
+            git::git_search_history,
+            git::git_reflog,
+            git::git_commit_info,
         ])
 }
 

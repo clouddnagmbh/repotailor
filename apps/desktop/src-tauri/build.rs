@@ -14,6 +14,28 @@ const COMMANDS: &[&str] = &[
     "tabs_activate",
     "tabs_close",
     "tabs_reorder",
+    // Wave 0, gate point G-11: the read operations of the Git core, on the active tab.
+    "git_status",
+    "git_diff",
+    "git_log",
+    "git_branches",
+    "git_rev_parse",
+    "git_show",
+    "git_file_log",
+    "git_graph",
+    "git_refs",
+    "git_changes",
+    "git_file_diff",
+    "git_remotes",
+    "git_stashes",
+    "git_last_action",
+    "git_working_copy",
+    "git_file_tree",
+    "git_blob",
+    "git_blame",
+    "git_search_history",
+    "git_reflog",
+    "git_commit_info",
 ];
 
 fn main() {
