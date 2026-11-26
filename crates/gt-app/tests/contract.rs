@@ -54,6 +54,9 @@ fn fixtures() -> Vec<(&'static str, &'static str, Value)> {
                 AppError::Io {
                     message: "permission denied".into(),
                 },
+                AppError::from(tk_git_types::GitError::failed("not a commit: nope")),
+                AppError::from(tk_git_types::GitError::Auth("github.com".into())),
+                AppError::from(tk_git_types::GitError::Unsupported("ssh remotes".into())),
             ])
             .unwrap(),
         ),

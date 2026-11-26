@@ -49,5 +49,17 @@ export const appErrors: AppError[] = [
   {
     "kind": "io",
     "message": "permission denied"
+  },
+  {
+    "kind": "git",
+    "message": "not a commit: nope"
+  },
+  {
+    "kind": "git-auth",
+    "message": "github.com"
+  },
+  {
+    "kind": "unsupported",
+    "message": "ssh remotes"
   }
 ];

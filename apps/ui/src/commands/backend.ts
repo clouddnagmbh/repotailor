@@ -32,6 +32,8 @@ export interface Backend extends GitHostBackend {
   readonly tabs: RepositoryTabsApi;
 }
 
+const APP_ERROR_KINDS: readonly AppError["kind"][] = ["not-found", "invalid", "io", "git", "git-auth", "unsupported"];
+
 /** A rejected backend call: the command layer's error, or `shell` for anything else (a Tauri
  *  error string, a broken invocation). */
 export class BackendError extends Error {
@@ -48,8 +50,8 @@ export class BackendError extends Error {
     if (e instanceof BackendError) return e;
     if (typeof e === "object" && e !== null && "kind" in e && "message" in e) {
       const { kind, message } = e as { kind: unknown; message: unknown };
-      if ((kind === "not-found" || kind === "invalid" || kind === "io") && typeof message === "string") {
-        return new BackendError(kind, message);
+      if (typeof message === "string" && typeof kind === "string" && APP_ERROR_KINDS.includes(kind as AppError["kind"])) {
+        return new BackendError(kind as AppError["kind"], message);
       }
     }
     return new BackendError("shell", e instanceof Error ? e.message : String(e));
