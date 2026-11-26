@@ -2,7 +2,7 @@
 resolver = "3"
 members = ["crates/*", "apps/desktop/src-tauri"]
 # CI canaries are standalone workspaces that must never join the real build.
-exclude = ["ci"]
+exclude = ["ci", "kit"]
 
 [workspace.package]
 version = "0.1.0"
