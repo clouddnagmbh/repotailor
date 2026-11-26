@@ -51,7 +51,8 @@ pub fn open(path: &Path) -> Result<Repo, AppError> {
 /// The read operations behind the Git views, one per command of the desktop app. Each opens the
 /// repository whose working tree contains `worktree` and answers with the kit's wire types
 /// (`tk_git_types`, serialized as the kit's TypeScript types expect). Paths are
-/// repository-relative with a leading `/`.
+/// repository-relative with a leading `/`, except those of `status` and `diff` (the older
+/// API: relative to the repository root, no leading `/`).
 pub mod read {
     use std::path::Path;
 
