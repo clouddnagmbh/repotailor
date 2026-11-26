@@ -8,12 +8,15 @@ import { mount } from "svelte";
 import type { Backend } from "./commands/backend";
 import AppShell from "./shell/AppShell.svelte";
 import { AppState } from "./state/app.svelte";
-import "./styles/tokens.css";
+import "@tailor-kit/ui/styles/tokens.css";
+import "@tailor-kit/ui/styles/base.css";
+import "./styles/app.css";
 
 export type { Backend, RepositoryTabsApi } from "./commands/backend";
 export { BackendError } from "./commands/backend";
 export type { AppError, RepoSet, RepoTab } from "./commands/types";
 export { AppState } from "./state/app.svelte";
+export { createGitHost, GT_BRAND } from "./state/git-host";
 
 /** Resolves in the first task after the next animation frame: the shell is painted and its main
  *  thread accepts input. Deliberately no timeout: a hidden window renders no frames, so the

@@ -1,13 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Copyright 2026 The GitTailor Authors -->
 <script lang="ts">
+  import GitPanel from "@tailor-kit/git-ui/GitPanel.svelte";
+
   import type { RepoTab } from "../commands/types";
+  import type { AppState } from "../state/app.svelte";
 
-  let { tab }: { tab: RepoTab } = $props();
-
-  // The sections of the sidebar (concept, "UX und Design"). Their content comes from the Git
-  // core of tailor-kit (strand K4) and wave 1, strand C.
-  const SECTIONS = ["Branches", "Remotes", "Tags", "Stashes", "Worktrees", "Submodules", "Pull requests"];
+  let { app, tab }: { app: AppState; tab: RepoTab } = $props();
 </script>
 
 <nav class="sidebar" aria-label="Repository">
@@ -15,39 +14,29 @@
     <strong>{tab.name}</strong>
     <span class="location">{tab.location}</span>
   </header>
-  {#each SECTIONS as section (section)}
-    <section>
-      <h2>{section}</h2>
-    </section>
-  {/each}
+  <!-- A clone made in the panel opens like any folder; `key` re-reads the panel per repository. -->
+  {#key tab.id}
+    <GitPanel onopen={(info) => app.open(info.location)} />
+  {/key}
 </nav>
 
 <style>
   .sidebar {
-    background: var(--gt-bg-subtle);
-    border-right: 1px solid var(--gt-border);
+    background: var(--rt-bg-panel);
+    border-right: 1px solid var(--rt-border);
     overflow-y: auto;
-    padding: var(--gt-space-2) 0;
+    padding: var(--rt-space-4) 0;
   }
   header {
     display: flex;
     flex-direction: column;
-    padding: 0 var(--gt-space-3) var(--gt-space-2);
+    padding: 0 var(--rt-space-5) var(--rt-space-4);
   }
   .location {
-    color: var(--gt-text-muted);
-    font-size: var(--gt-size-small);
+    color: var(--rt-fg-muted);
+    font-size: var(--rt-text-small);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  h2 {
-    margin: 0;
-    padding: var(--gt-space-1) var(--gt-space-3);
-    font-size: var(--gt-size-small);
-    font-weight: 600;
-    color: var(--gt-text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
 </style>

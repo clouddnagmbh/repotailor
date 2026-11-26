@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 
 import { BackendError } from "./backend";
-import { MOCK_REPOSITORIES, MockTabs } from "./mock";
+import { MOCK_REPOSITORIES, MockBackend, MockTabs } from "./mock";
 import type { RepoSet } from "./types";
 
 const [A, B, C] = MOCK_REPOSITORIES.map((r) => r.id) as [string, string, string];
@@ -90,5 +90,20 @@ describe("BackendError.from", () => {
     expect(BackendError.from({ kind: "io", message: "denied" })).toMatchObject({ kind: "io", message: "denied" });
     expect(BackendError.from("command tabs_x not found")).toMatchObject({ kind: "shell" });
     expect(BackendError.from({ kind: "weird", message: "x" })).toMatchObject({ kind: "shell" });
+  });
+});
+
+describe("MockBackend Git part", () => {
+  it("serves the kit's demo repository in the showcase scenario", async () => {
+    const backend = new MockBackend();
+    expect(backend.kind).toBe("mock");
+    const status = await backend.git.status();
+    expect(status.files.map((f) => f.path).sort()).toEqual(["README.md", "docs/blocked.txt", "src/new.txt"]);
+    expect((await backend.git.log(50)).map((c) => c.summary)).toContain("Initial commit");
+    expect((await backend.git.blame("HEAD", "/src/app.txt")).lines).toBeGreaterThan(0);
+  });
+
+  it("takes another scenario", async () => {
+    expect((await new MockBackend({ scenario: "clean" }).git.status()).files).toEqual([]);
   });
 });

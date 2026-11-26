@@ -5,8 +5,18 @@
 // goes through the backend and takes its whole answer; the UI never edits the set itself, so it
 // cannot drift from what the core stored.
 
+import type { GitDialog } from "@tailor-kit/git-ui";
+
 import { BackendError, type Backend } from "../commands/backend";
 import type { RepoSet, RepoTab } from "../commands/types";
+
+/** A dialog the Git views asked for; `resolve` answers their `showDialog` call. */
+export interface OpenDialog {
+  dialog: GitDialog;
+  /** Counts dialogs, a key for the dialog host. */
+  seq: number;
+  resolve: (result: unknown) => void;
+}
 
 export class AppState {
   set = $state<RepoSet>({ tabs: [], active: null });
@@ -14,6 +24,11 @@ export class AppState {
   ready = $state(false);
   /** Message of the last failed action, cleared by the next successful one. */
   error = $state<string | null>(null);
+  /** Counts reloads of what Git changed underneath; the Git views read again when it grows. */
+  reloadCount = $state(0);
+  /** The dialog the Git views have open, if any. */
+  dialog = $state<OpenDialog | null>(null);
+  #seq = 0;
   readonly activeTab: RepoTab | null = $derived(this.set.tabs.find((t) => t.id === this.set.active) ?? null);
 
   constructor(readonly backend: Backend) {}
@@ -28,6 +43,26 @@ export class AppState {
   activate = (id: string) => this.#run(() => this.backend.tabs.activate(id));
   close = (id: string) => this.#run(() => this.backend.tabs.close(id));
   reorder = (id: string, to: number) => this.#run(() => this.backend.tabs.reorder(id, to));
+
+  /** The views changed the repository (checkout, pull, resolve): everything that cached reads again. */
+  reload = async (): Promise<void> => {
+    this.reloadCount++;
+  };
+
+  /** Shows a dialog of the Git views; resolves with what it passes to `closeDialog` (`undefined`
+   *  when closed otherwise). A second dialog replaces the first, which resolves `undefined`. */
+  showDialog(dialog: GitDialog): Promise<unknown> {
+    this.dialog?.resolve(undefined);
+    return new Promise((resolve) => {
+      this.dialog = { dialog, seq: ++this.#seq, resolve };
+    });
+  }
+
+  closeDialog(result?: unknown): void {
+    const open = this.dialog;
+    this.dialog = null;
+    open?.resolve(result);
+  }
 
   /** Activates the tab `offset` places away from the active one, wrapping around. */
   cycle = (offset: number) => {

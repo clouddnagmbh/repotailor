@@ -23,18 +23,18 @@
   .status {
     display: flex;
     justify-content: space-between;
-    gap: var(--gt-space-3);
-    padding: 2px var(--gt-space-3);
-    border-top: 1px solid var(--gt-border);
-    background: var(--gt-bg-subtle);
-    color: var(--gt-text-muted);
-    font-size: var(--gt-size-small);
+    gap: var(--rt-space-5);
+    padding: 2px var(--rt-space-5);
+    border-top: 1px solid var(--rt-border);
+    background: var(--rt-bg-panel);
+    color: var(--rt-fg-muted);
+    font-size: var(--rt-text-small);
     min-height: 22px;
   }
   .error {
-    color: var(--gt-danger);
+    color: var(--rt-danger);
   }
   .kind {
-    font-family: var(--gt-font-mono);
+    font-family: var(--rt-font-mono);
   }
 </style>

@@ -41,6 +41,22 @@ describe("TauriBackend", () => {
   });
 });
 
+describe("TauriBackend Git part (until G-11)", () => {
+  const backend = new TauriBackend(async () => ({ tabs: [], active: null }));
+
+  it("rejects every Git call with a clear shell error, never with data", async () => {
+    await expect(backend.git.status()).rejects.toMatchObject({ name: "BackendError", kind: "shell", message: expect.stringContaining("G-11") });
+    await expect(backend.repositories.summary("/x")).rejects.toMatchObject({ kind: "shell" });
+    await expect(backend.review.list()).rejects.toMatchObject({ kind: "shell" });
+  });
+
+  it("offers no optional method and is not a thenable", () => {
+    expect(backend.git.pickRepository).toBeUndefined();
+    expect(backend.repositories.openPath).toBeUndefined();
+    expect((backend.git as unknown as { then?: unknown }).then).toBeUndefined();
+  });
+});
+
 describe("every command is registered three times, and nothing else is allowed", () => {
   it("capability, build.rs and generate_handler! list exactly COMMANDS", () => {
     const capability = JSON.parse(read("../src-tauri/capabilities/default.json")) as { permissions: string[] };
