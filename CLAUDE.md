@@ -85,6 +85,13 @@ docs/wellen/          je Welle ein Gate-Dokument mit Abnahmetests
 
 Werden mit dem Schnittstellen-Commit jeder Welle hier eingetragen. Änderungen daran sind Schnittstellen-Änderungen (Arbeitsregel 1).
 
+### Hülle (Welle 0, Strang G2)
+
+- `gt_app::RepoSet` / `RepoTab`: die offenen Tabs in Reihenfolge und der aktive (`active` ist `None` genau dann, wenn keine Tabs offen sind). `open` fügt hinzu oder aktiviert ein schon offenes Repository (kein zweiter Tab, id = kanonischer Pfad des Arbeitsbaums), `activate`, `close` (aktiver Tab → rechter, sonst linker Nachbar), `reorder`. `load`/`save` auf einer JSON-Datei im Konfigurationsordner der App (`version` 1; fehlend = leer; beschädigt oder neuere Version = Fehler, nie überschrieben; Schreiben atomar). Das Finden des Arbeitsbaums zu einem Ordner ist Sache von `tk-git`.
+- `gt_app::AppError`: `{ kind: "not-found" | "invalid" | "io", message }`. Git-Fehler kommen als `GitError` aus `tk-git-types` (Naht N7) nach K4 dazu.
+- Vertrag: `crates/gt-app/tests/contract.rs` schreibt echte serde-Werte nach `apps/ui/src/commands/contract.generated.ts`, annotiert mit den Typen aus `types.ts`; `npm run check -w apps/ui` scheitert bei Abweichung. Neu erzeugen: `GT_UPDATE_CONTRACT=1 cargo test -p gt-app --test contract`.
+- `apps/ui/src/commands/backend.ts`: `Backend` mit `tabs: RepositoryTabsApi` (`list`, `open(path)`, `activate`, `close`, `reorder`; jede Antwort ist das ganze `RepoSet`). Git-, Review- und KI-Teil kommen mit K4 aus `tailor-kit` (Schnittstelle `GitHost` aus `packages/git-ui`, Naht N6).
+
 ## Befehle
 
 Toolchain ist in `rust-toolchain.toml` gepinnt (gleicher Kanal wie RequestTailor und tailor-kit); Upgrades sind ein eigener Commit.
@@ -96,6 +103,8 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo deny --all-features check
 npm ci --ignore-scripts && npm run check:licenses && npm run test:scripts
+npm run check -w apps/ui                             # TypeScript inkl. Vertrag
+GT_UPDATE_CONTRACT=1 cargo test -p gt-app --test contract   # Vertrag neu erzeugen
 node scripts/check-license-headers.mjs
 node scripts/check-dco.mjs origin/main..HEAD
 node scripts/check-perf-budgets.mjs --require-all

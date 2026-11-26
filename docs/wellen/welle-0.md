@@ -58,8 +58,8 @@ K1 bis K3 laufen parallel, K4 danach. G1 läuft sofort; G2 beginnt gegen das Moc
 | G-4 | Jeder Commit hat ein DCO-Sign-off | `node scripts/check-dco.mjs` | ☑ lokal |
 | G-5 | Budget-Harness: alle Budgets aus Abschnitt 7 der Anleitung stehen in `perf/budgets.toml`, die Prüfung bricht bei Überschreitung | `npm run test:scripts` (`check-perf-budgets.test.mjs`) | ☑ lokal |
 | G-6 | Secret-Scan über die ganze Historie | `gitleaks git --config .gitleaks.toml .` | ☑ lokal |
-| G-7 | CI läuft auf macOS und Windows, `ci-ok` als einziger Pflicht-Status | `.github/workflows/ci.yml` auf GitHub | ☐ (kein Remote) |
-| G-8 | `gt-app`: Repo-Set (öffnen, merken, Reihenfolge), `Backend`-Typen, Vertragstest Rust ↔ TypeScript | `cargo test -p gt-app`, Vertragstest | ☐ |
+| G-7 | CI läuft auf macOS und Windows, `ci-ok` als einziger Pflicht-Status | `.github/workflows/ci.yml` auf GitHub | ◐ (geschrieben, kein Remote) |
+| G-8 | `gt-app`: Repo-Set (öffnen, merken, Reihenfolge), `Backend`-Typen, Vertragstest Rust ↔ TypeScript | `cargo test -p gt-app`, Vertragstest | ◐ (Repo-Set und Vertrag; Anschluss an `tk-git` nach K4) |
 | G-9 | `gt-desktop`: `builder()` registriert jeden Befehl dreifach (Handler, Rechte, `links`-Export für `gittailor-pro`); Test prüft die Vollständigkeit | `cargo test -p gt-desktop` | ☐ |
 | G-10 | Oberfläche gegen das Mock-Backend: Repo öffnen, Graph, Änderungen, Dateibaum, Blame (lesend) | Playwright in `apps/dev` | ☐ |
 | G-11 | Mit echtem Kern (nach K4): GitTailor öffnet auf macOS und Windows ein vorhandenes Repository und zeigt Graph, Änderungen, Dateibaum und Blame | Vorführung auf beiden Systemen, Playwright gegen die Tauri-Hülle | ☐ |
