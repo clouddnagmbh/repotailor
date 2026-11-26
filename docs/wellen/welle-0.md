@@ -15,7 +15,7 @@ Dieses Dokument entsteht vor dem Code (Arbeitsregel 3). Jeder Abnahmepunkt nennt
 | G1 Gerüst | gittailor | Workspace, `CLAUDE.md`, Lizenzdateien, CI für macOS und Windows, Lizenz-Gates, Budget-Harness, Marke | – |
 | G2 Hülle | gittailor | `gt-app` (Repo-Set, `Backend`-Typen, Vertragstest), `gt-desktop` (`builder()`, Befehle), `apps/ui` (Shell, Zustand, Mock), `apps/dev` (Playwright) | G1; Anschluss an den echten Kern nach K4 |
 
-K1 bis K3 laufen parallel, K4 danach. Stand 26.11.: K1 und K2 sind in RequestTailor `main` gemergt: N1 bis N3, N7, N8 (Git) sowie `tk-net` (N4), `tk-secrets`, `tk-scan`, `tk-review` und `tk-ai` (N5). K3 ist gemergt: `packages/{ui,shell,git-ui,ai-ui}` mit N6 und N9. Offen vor K4: `rt-git` wird `tk-git` (die Git-Vertragstypen ziehen aus `rt-app` nach `tk-git-types`), das Wort „Collection“ verlässt die Kit-Pfade (T2, `scripts/check-domain-words.mjs`), Mock-Git als Test-Backend nach `@tailor-kit/git-ui`. Bis einschließlich N6 gepusht (`b329efc`); `git-ui` und `ai-ui` sind lokal. G1 läuft sofort; G2 beginnt gegen das Mock-Backend.
+K1 bis K3 laufen parallel, K4 danach. Stand 27.11.: K1 bis K3 sind in RequestTailor `main` gemergt (N1 bis N9, `tk-git` mit dünner RequestTailor-Seite `rt-git`, `tk-net`, `tk-secrets`, `tk-scan`, `tk-review`, `tk-ai`, `packages/{ui,shell,git-ui,ai-ui}`, Mock-Git, Domänenwort-Prüfung). K4: `tailor-kit` ist öffentlich (https://github.com/clouddnagmbh/tailor-kit), mit Historie per `git filter-repo` (jede Kit-Datei samt früheren Namen), eigener CI und Tag `v0.1.0` (`357ce23`). RequestTailor bindet das Kit auf Branch `k4/kit-submodule` als `kit/` ein (lokal geprüft, noch nicht gepusht); GitTailor bindet es auf `v0.1.0` ein. G1 läuft sofort; G2 beginnt gegen das Mock-Backend.
 
 **Herauslösen ohne Sperre.** Da RequestTailor weiterläuft, wird jede Naht (N1 bis N9) ein eigener kleiner Merge in RequestTailor: Trait oder Typ einführen, Aufrufer umstellen, CI grün, sofort nach `main`. Die neuen Crates entstehen dort unter ihren endgültigen Namen (`crates/tk-*`), zuerst als dünne Hüllen, die Code aus `rt-git`/`rt-app` Stück für Stück aufnehmen. Laufende Stränge in RequestTailor rebasen auf jeden dieser Merges; Konflikte bleiben klein, weil jeder nur eine Naht anfasst. K4 (Umzug mit `git filter-repo`, Submodul einbinden) geschieht in einer kurzen, angekündigten Sitzung, wenn alle Nähte in `main` sind, und ist der einzige Moment, in dem RequestTailor-Stränge kurz warten.
 
@@ -47,10 +47,10 @@ K1 bis K3 laufen parallel, K4 danach. Stand 26.11.: K1 und K2 sind in RequestTai
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| T1 | Baut und testet allein (macOS, Windows, Linux als Prüfmaschine, wasm32 für KI-Schicht und UI-Pakete) | CI des Kits | ☐ |
-| T2 | Kein Wort „Collection“ außerhalb von Herkunftskommentaren | Prüfskript `scripts/check-domain-words.mjs` im Kit | ☐ |
-| T3 | Historie und DCO-Zeilen der verschobenen Dateien erhalten | `git log --follow` auf drei Stichproben, `check-dco.mjs` | ☐ |
-| T4 | Lizenz-, Kopf-, DCO-Prüfung und Kanarien grün | CI des Kits | ☐ |
+| T1 | Baut und testet allein (macOS, Windows, Linux als Prüfmaschine, wasm32 für KI-Schicht und UI-Pakete) | CI des Kits | ☑ (Lauf 45911090765 auf `357ce23`: Linux, macOS, Windows, wasm32, Frontend grün; lokal 27 Suites, 190 Tests) |
+| T2 | Kein Wort „Collection“ außerhalb von Herkunftskommentaren | Prüfskript `scripts/check-domain-words.mjs` im Kit | ☑ (CI-Schritt im Kit, ohne Ausnahme) |
+| T3 | Historie und DCO-Zeilen der verschobenen Dateien erhalten | `git log --follow` auf drei Stichproben, `check-dco.mjs` | ☑ (`GraphView.svelte` 12, `tk-git/src/merge.rs` 9, `tk-ai/src/providers/mod.rs` 2 Commits wie in RequestTailor; 125 Commits signiert) |
+| T4 | Lizenz-, Kopf-, DCO-Prüfung und Kanarien grün | CI des Kits | ☑ (Jobs `licenses`, `lint`, `dco sign-off`, `secret scan`; `ci-ok` ist Pflicht-Status auf `main`) |
 
 ### GitTailor (G1, G2)
 
