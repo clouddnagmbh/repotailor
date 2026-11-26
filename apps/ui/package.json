@@ -19,6 +19,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@tailor-kit/git-ui": "0.0.0",
+    "@tailor-kit/shell": "0.0.0",
+    "@tailor-kit/ui": "0.0.0",
     "svelte": "^5.59.1"
   },
   "devDependencies": {
