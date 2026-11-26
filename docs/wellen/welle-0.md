@@ -17,13 +17,17 @@ Dieses Dokument entsteht vor dem Code (Arbeitsregel 3). Jeder Abnahmepunkt nennt
 
 K1 bis K3 laufen parallel, K4 danach. G1 läuft sofort; G2 beginnt gegen das Mock-Backend.
 
+**Herauslösen ohne Sperre.** Da RequestTailor weiterläuft, wird jede Naht (N1 bis N9) ein eigener kleiner Merge in RequestTailor: Trait oder Typ einführen, Aufrufer umstellen, CI grün, sofort nach `main`. Die neuen Crates entstehen dort unter ihren endgültigen Namen (`crates/tk-*`), zuerst als dünne Hüllen, die Code aus `rt-git`/`rt-app` Stück für Stück aufnehmen. Laufende Stränge in RequestTailor rebasen auf jeden dieser Merges; Konflikte bleiben klein, weil jeder nur eine Naht anfasst. K4 (Umzug mit `git filter-repo`, Submodul einbinden) geschieht in einer kurzen, angekündigten Sitzung, wenn alle Nähte in `main` sind, und ist der einzige Moment, in dem RequestTailor-Stränge kurz warten.
+
 ## Entscheidungen vor K1
 
 | Punkt | Stand |
 | --- | --- |
-| Zeitfenster der Sperre in RequestTailor (`crates/rt-git`, `crates/rt-app/src/{git,ai,review}`, `apps/ui/src/{git,review,ui,shell}`) | offen; nicht über die Weihnachtspause (bis 7.1.) |
-| `requesttailor-pro/modules/git-pro` (Signierer, Submodule, LFS, Worktrees, weitere Hosts, Rebase-, Staging- und Merge-UI; proprietär) | offen: nach Apache umlizenzieren und ins Kit verschieben, oder in GitTailor neu bauen |
-| Staging und Signieren in RequestTailor Free | Vorschlag: mit Welle 0 freigeben |
+| Sperre in RequestTailor | **Keine Sperre** (entschieden 26.11.2026): RequestTailor wird parallel weiterentwickelt. Jede Naht ist ein kleiner, eigener Merge nach `main` (siehe unten); K4 ist ein kurzer Umstieg, keine Phase. |
+| `requesttailor-pro/modules/git-pro` | **Neu bauen** (entschieden 26.11.2026): bleibt proprietär in RequestTailor Pro und wird nicht gelesen, nicht kopiert, nicht umlizenziert. GitTailor baut Signierer, Submodule, LFS, Worktrees, weitere Hosts und die Oberflächen für Rebase, Staging und Merge selbst. |
+| Ort der neu gebauten Funktionen | Arbeitsstand: im Repo `gittailor` (`gt-*`, `apps/ui`), nicht im Kit, damit RequestTailor Free nicht nebenbei bekommt, was RequestTailor Pro verkauft. Wandert erst nach ausdrücklicher Entscheidung ins Kit. |
+| Staging und Signieren in RequestTailor Free | Bleibt wie heute (Folge der Entscheidung zu `git-pro`). |
+| Tauri-2-Lizenzausnahmen (fünf MPL-2.0-Crates) | **Übernommen** (entschieden 26.11.2026), wie in RequestTailor am 21.11.2026 freigegeben. |
 | Lizenzkopf | Arbeitsstand: neue Dateien „The GitTailor Authors“, übernommene behalten ihre Zeile |
 | Einbindung des Kits | Arbeitsstand: Submodul `kit/` auf Tag |
 
