@@ -117,12 +117,12 @@ Branch `wave2/interfaces`. Inhalt (Einzelheiten in `CLAUDE.md`, Abschnitt „Sic
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| D-1 | Die Prognose nennt dieselben Konfliktdateien wie `git merge-tree --write-tree --name-only` (Inhalt, Umbenennung, Löschen gegen Ändern, Binärdatei, beidseitig neu) | `cargo test -p gt-app --test radar` (Vergleich mit echtem `git`, ab Git 2.38) | ☐ |
-| D-2 | Ziele: Upstream, Standard-Branch, offene PRs mit lokalem Kopf; ohne Upstream oder Standard-Branch fehlt das Ziel, kein Fehler; die Prognose baut keine Netzverbindung auf | `cargo test -p gt-app --test radar`, Kanarien-Prüfung | ☐ |
-| D-3 | `.git` und Arbeitsbaum sind nach einer Prognose byte-gleich | `cargo test -p gt-app --test radar` | ☐ |
-| D-4 | Hintergrund: neu nach Änderung von `HEAD`, Ziel-Refs oder Arbeitskopie (entprellt), ruht während einer Aktion (`Activity`), hält die Oberfläche nie an; `uncommitted` nennt lokale Änderungen an Dateien, die die andere Seite ändert | `cargo test -p gt-app --test radar` | ☐ |
-| D-5 | Hinweis im Panel („2 Dateien kollidieren mit main“), Liste der Dateien, Sprung in den Probelauf des Merge | Playwright `radar.spec.ts` auf dem Mock | ☐ |
-| D-6 | Budget `conflict_forecast` (Branch mit 1 000 geänderten Dateien) unter 500 ms, `pending` entfernt | `node scripts/perf/run.mjs --only forecast`, `check-perf-budgets.mjs --require-all` | ☐ |
+| D-1 | Die Prognose nennt dieselben Konfliktdateien wie `git merge-tree --write-tree --name-only` (Inhalt, Umbenennung, Löschen gegen Ändern, Binärdatei, beidseitig neu) | `cargo test -p gt-app --test radar` (Vergleich mit echtem `git`, ab Git 2.38) | ☑ |
+| D-2 | Ziele: Upstream, Standard-Branch, offene PRs mit lokalem Kopf; ohne Upstream oder Standard-Branch fehlt das Ziel, kein Fehler; die Prognose baut keine Netzverbindung auf | `cargo test -p gt-app --test radar`, Kanarien-Prüfung | ☑ |
+| D-3 | `.git` und Arbeitsbaum sind nach einer Prognose byte-gleich | `cargo test -p gt-app --test radar` | ☑ |
+| D-4 | Hintergrund: neu nach Änderung von `HEAD`, Ziel-Refs oder Arbeitskopie (entprellt), ruht während einer Aktion (`Activity`), hält die Oberfläche nie an; `uncommitted` nennt lokale Änderungen an Dateien, die die andere Seite ändert | `cargo test -p gt-app --test radar` | ☑ |
+| D-5 | Hinweis im Panel („2 Dateien kollidieren mit main“), Liste der Dateien, Sprung in den Probelauf des Merge | Playwright `radar.spec.ts` auf dem Mock | ☑ |
+| D-6 | Budget `conflict_forecast` (Branch mit 1 000 geänderten Dateien) unter 500 ms, `pending` entfernt | `node scripts/perf/run.mjs --only forecast`, `check-perf-budgets.mjs --require-all` | ☑ |
 
 ### Strang E – Wechsel ohne Stash
 

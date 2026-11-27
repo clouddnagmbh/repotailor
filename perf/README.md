@@ -83,3 +83,14 @@ so the worse platform decides.
 `repo_switch` is the sum of both medians. The IPC hop between the webview and the core is not in
 it; the shell asks for the lists of one switch in parallel, so the sum of the reads is an upper
 bound on the native part.
+
+## Conflict radar (`conflict_forecast`)
+
+`node scripts/perf/run.mjs --only forecast` (`scripts/perf/forecast.mjs`) makes a repository with
+`git fast-import`: 5000 files of 12 lines; the branch `feature` changes files 0–999, its upstream
+`origin/feature` changes files 900–1899 (of the 100 files both change, 50 change the same line).
+The release example `crates/gt-app/examples/perf_forecast.rs` times the radar's shipped path
+`gt_app::radar::compute` (open the repository, read the working copy and the targets, merge each
+target in memory: the upstream and the default branch `origin/main`), median of 9 warm runs after
+one cold run. It fails unless the upstream's forecast names exactly 50 conflicted and 100 changed
+files. First measurement (macOS, loaded machine, 27.11.2026): 134 ms.
