@@ -137,7 +137,10 @@ pub async fn tm_file_diff(
 /// Called once from `builder()`'s setup: hands the process-wide operation log to the services
 /// that record operations and starts the snapshot timer (off while measuring budgets).
 pub fn setup<R: Runtime>(app: &AppHandle<R>) {
-    crate::rescue::set_operation_log(Box::new(timemachine::operation_log()));
+    // One log for the whole process: every service that records operations writes into it.
+    let log = timemachine::operation_log();
+    crate::rescue::set_operation_log(Box::new(log.clone()));
+    gt_app::parking::set_operation_log(Some(log));
     if std::env::var_os("GT_PERF_DIR").is_some() {
         return;
     }

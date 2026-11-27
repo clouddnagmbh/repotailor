@@ -165,6 +165,7 @@ use std::sync::{Arc, OnceLock};
 use tk_git::Repo;
 use tk_git::state::{CaptureOptions, RecordEntry, RefState, RefValue, StateTarget, WorkingState};
 pub use tk_git::state::StateChange;
+use tk_git_types::actions::GitRefMove;
 use tk_git_types::graph::{GitGraphQuery, GitRef, GitRefKind};
 
 use crate::oplog::{
@@ -313,14 +314,65 @@ pub(crate) struct Record {
     pub skipped: Vec<String>,
     /// Paths that differed from `HEAD` (snapshots only).
     pub changed: Vec<String>,
+    /// The parked changes of this working tree (`refs/gittailor/parked/<worktree>/…`, strand
+    /// E) by full ref name; `None`: the record has no `parked` entry (left as they are).
+    pub parked: Option<BTreeMap<String, String>>,
 }
 
 const SKIPPED_FILE: &str = "skipped";
+const PARKED_FILE: &str = "parked";
+
+/// The parked changes of the working tree of `repo` (`refs/gittailor/parked/<worktree>/…`):
+/// they are GitTailor's own refs, which the kit's `RefState` leaves out, so records keep them
+/// next to it.
+pub(crate) fn parked_refs(repo: &Repo) -> Result<BTreeMap<String, String>, AppError> {
+    let seg = segment(repo);
+    Ok(repo
+        .own_refs(&format!("parked/{seg}/"))?
+        .into_iter()
+        .collect())
+}
+
+fn parked_text(parked: &BTreeMap<String, String>) -> String {
+    parked.iter().map(|(n, id)| format!("{id} {n}\n")).collect()
+}
+
+fn parse_parked(text: &str) -> BTreeMap<String, String> {
+    text.lines()
+        .filter_map(|l| l.split_once(' '))
+        .map(|(id, n)| (n.to_owned(), id.to_owned()))
+        .collect()
+}
+
+/// Ref moves from `from` to `to` (both by full name).
+pub(crate) fn parked_moves(
+    from: &BTreeMap<String, String>,
+    to: &BTreeMap<String, String>,
+) -> Vec<GitRefMove> {
+    let names: BTreeSet<&String> = from.keys().chain(to.keys()).collect();
+    names
+        .into_iter()
+        .filter(|n| from.get(*n) != to.get(*n))
+        .map(|n| GitRefMove {
+            name: n.clone(),
+            before: from.get(n).cloned(),
+            after: to.get(n).cloned(),
+        })
+        .collect()
+}
 
 /// The tree entries of a captured state: `files/`, `index/`, `conflicts/`, `merge/`, `refs`,
-/// `skipped`.
-pub(crate) fn state_entries(state: &WorkingState, refs: &RefState) -> Vec<RecordEntry> {
+/// `parked`, `skipped`.
+pub(crate) fn state_entries(
+    state: &WorkingState,
+    refs: &RefState,
+    parked: &BTreeMap<String, String>,
+) -> Vec<RecordEntry> {
     let mut out = vec![
+        RecordEntry::Blob {
+            name: PARKED_FILE.into(),
+            bytes: parked_text(parked).into_bytes(),
+        },
         RecordEntry::Tree {
             name: "files".into(),
             id: state.files.clone(),
@@ -401,6 +453,9 @@ pub(crate) fn read_record(repo: &Repo, name: &str) -> Result<Record, AppError> {
         refs,
         skipped,
         changed,
+        parked: repo
+            .record_blob(&commit, PARKED_FILE)?
+            .map(|b| parse_parked(&String::from_utf8_lossy(&b))),
         commit,
     })
 }
@@ -436,13 +491,16 @@ pub fn write_snapshot(
         max_file_bytes: Some(settings.max_file_bytes),
     })?;
     let refs = repo.ref_state()?;
-    build_snapshot(repo, &state, &refs, reason, operation, now)
+    let parked = parked_refs(repo)?;
+    build_snapshot(repo, &state, &refs, &parked, reason, operation, now)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn build_snapshot(
     repo: &Repo,
     state: &WorkingState,
     refs: &RefState,
+    parked: &BTreeMap<String, String>,
     reason: SnapshotReason,
     operation: Option<&str>,
     now: i64,
@@ -477,14 +535,21 @@ fn build_snapshot(
             skipped: state.skipped.clone(),
             operation: operation.map(str::to_owned),
         };
-        let mut entries = state_entries(state, refs);
+        let mut entries = state_entries(state, refs, parked);
         entries.push(RecordEntry::Blob {
             name: SNAPSHOT_FILE.into(),
             bytes: serde_json::to_vec_pretty(&snap)
                 .map_err(|e| AppError::invalid(format!("cannot write a snapshot: {e}")))?,
         });
         let tree = repo.write_record_tree(&entries)?;
-        let parents: Vec<String> = state.head.iter().cloned().collect();
+        // `HEAD`, then the parked changes: a snapshot keeps them reachable, so dropping them
+        // (strand E) and `git gc` cannot lose what a restore brings back.
+        let mut parents: Vec<String> = state.head.iter().cloned().collect();
+        for id in parked.values() {
+            if !parents.contains(id) {
+                parents.push(id.clone());
+            }
+        }
         let message = format!("snapshot {} ({})", snap.id, reason_word(reason));
         let commit = repo.write_record_commit(&tree, &parents, &message)?;
         match repo.set_own_ref(&reference, Some(&commit), None) {
@@ -550,6 +615,7 @@ pub fn timer_snapshot(worktree: &Path, now: i64) -> Result<Option<Snapshot>, App
         max_file_bytes: Some(settings.max_file_bytes),
     })?;
     let refs = repo.ref_state()?;
+    let parked = parked_refs(&repo)?;
     if let Some(l) = &latest {
         let r = read_record(&repo, &l.commit)?;
         if r.files == state.files
@@ -557,37 +623,70 @@ pub fn timer_snapshot(worktree: &Path, now: i64) -> Result<Option<Snapshot>, App
             && r.conflicts == state.conflicts
             && r.merge == state.merge
             && r.refs == refs
+            && r.parked.as_ref() == Some(&parked)
         {
             return Ok(None);
         }
     }
-    build_snapshot(&repo, &state, &refs, SnapshotReason::Timer, None, now).map(Some)
+    build_snapshot(&repo, &state, &refs, &parked, SnapshotReason::Timer, None, now).map(Some)
 }
 
 /// Whether the repository differs from the record `name` now (reads only).
 pub(crate) fn differs_from(repo: &Repo, name: &str) -> Result<bool, AppError> {
     let record = read_record(repo, name)?;
     let p = repo.state_preview(&target_of(&record, &[]))?;
-    Ok(!(p.refs.is_empty() && p.head.is_none() && p.files.is_empty() && !p.index && !p.merge))
+    let parked_moved = record
+        .parked
+        .as_ref()
+        .is_some_and(|want| parked_refs(repo).is_ok_and(|now| &now != want));
+    Ok(!(p.refs.is_empty()
+        && p.head.is_none()
+        && p.files.is_empty()
+        && !p.index
+        && !p.merge
+        && !parked_moved))
 }
 
 /// Sets refs, `HEAD`, index, conflict stages, merge files and working files to the record
 /// `target` (a snapshot ref or a log commit id), expecting the repository to be as the record
 /// `expected` says (normally the snapshot the running operation's `begin` just took). Refuses
 /// and changes nothing when a ref moved or a file to change was edited since. Has no
-/// `begin`/`finish` of its own: call it inside an operation.
+/// `begin`/`finish` of its own: call it inside an operation. The parked changes of this
+/// working tree (strand E) are set too, after the rest, each with its expected value; their
+/// moves are part of `StateChange::refs`.
 pub fn restore_state(worktree: &Path, target: &str, expected: &str) -> Result<StateChange, AppError> {
     let repo = crate::git::open(worktree)?;
     let t = read_record(&repo, target)?;
     let e = read_record(&repo, expected)?;
+    let now_parked = parked_refs(&repo)?;
+    let parked = match (&t.parked, &e.parked) {
+        (Some(want), Some(was)) => {
+            if &now_parked != was {
+                return Err(AppError::invalid(
+                    "parked changes were changed since; nothing was restored",
+                ));
+            }
+            parked_moves(&now_parked, want)
+        }
+        (Some(want), None) => parked_moves(&now_parked, want),
+        (None, _) => Vec::new(),
+    };
     crash_point("restore:before");
-    let change = repo.set_state(
+    let mut change = repo.set_state(
         &target_of(&t, &e.skipped),
         &tk_git::state::StateExpected {
             refs: Some(e.refs.clone()),
             files: e.files.clone(),
         },
     )?;
+    for m in parked {
+        if m.after.as_deref().is_some_and(|id| !repo.has_object(id)) {
+            change.missing.push(m.name.clone());
+            continue;
+        }
+        repo.set_own_ref(&m.name, m.after.as_deref(), m.before.as_deref())?;
+        change.refs.push(m);
+    }
     crash_point("restore:after");
     Ok(change)
 }
@@ -822,7 +921,10 @@ impl TimeMachineService for GitTimeMachine {
         let settings = load_settings(worktree)?;
         let large = large_files(&repo, settings.max_file_bytes)?;
         let target = target_of(&record, &large);
-        let change = repo.state_preview(&target)?;
+        let mut change = repo.state_preview(&target)?;
+        if let Some(want) = &record.parked {
+            change.refs.extend(parked_moves(&parked_refs(&repo)?, want));
+        }
         let mut warnings = Vec::new();
         for m in &change.missing {
             warnings.push(format!("{m} no longer exists and is left as it is."));

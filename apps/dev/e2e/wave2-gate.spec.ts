@@ -9,6 +9,4 @@
 import { test } from "@playwright/test";
 
 test.describe("wave 2 gate", () => {
-  test.skip("A-7 time machine settings: interval, retention, size limit, on/off", async () => {});
-  test.skip("A-8 timeline with slider: preview of a point, restore, hint after a crash", async () => {});
 });

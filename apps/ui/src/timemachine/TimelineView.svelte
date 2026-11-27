@@ -12,7 +12,7 @@
   import { BackendError } from "../commands/backend";
   import type { DryRun, RestorePoint, TimelineEntry } from "../commands/types";
   import { entryDetail, entryKey, entryTitle, pointOf, shortRef, when } from "./model";
-  import { boundDeps, checkRecovery, recoveryState, resolveRecovery } from "./state.svelte";
+  import { boundDeps, recoveryOf, resolveRecovery } from "./state.svelte";
 
   let { repository }: { ctx?: unknown; repository?: string; props?: Record<string, unknown>; close?: () => void } =
     $props();
@@ -37,6 +37,7 @@
   const current = $derived(entries.find((e) => entryKey(e) === selected) ?? null);
   const index = $derived(current ? ordered.indexOf(current) : ordered.length - 1);
   const point = $derived<RestorePoint | null>(current ? pointOf(current, before) : null);
+  const recovery = $derived(repository ? recoveryOf(repository) : null);
 
   async function load(): Promise<void> {
     try {
@@ -61,7 +62,6 @@
   $effect(() => {
     void deps.app.reloadCount;
     void load();
-    if (repository) void checkRecovery(repository);
   });
 
   $effect(() => {
@@ -151,11 +151,11 @@
     <Button size="sm" icon="history" disabled={busy} onclick={snapshotNow}>Take a snapshot</Button>
   </header>
 
-  {#if recoveryState.recovery}
+  {#if recovery}
     <div data-testid="recovery">
-      <Banner tone="warning" title="An operation was interrupted">
-        "{recoveryState.recovery.summary}" did not finish.
-        {recoveryState.recovery.changed ? "The repository is between the state before and after it." : "Nothing had changed yet."}
+      <Banner tone="warn" title="An operation was interrupted">
+        "{recovery.summary}" did not finish.
+        {recovery.changed ? "The repository is between the state before and after it." : "Nothing had changed yet."}
         <div class="row">
           <Button size="sm" variant="primary" disabled={busy} onclick={() => answer("back")}>Go back to before</Button>
           <Button size="sm" disabled={busy} onclick={() => answer("keep")}>Keep as it is</Button>

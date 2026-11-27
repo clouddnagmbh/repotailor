@@ -18,14 +18,6 @@ macro_rules! gate {
 }
 
 gate! {
-    a1_every_operation_is_one_commit_on_the_oplog: "A", "oplog chain, operation.json, refs as git for-each-ref";
-    a2_snapshot_keeps_every_changed_and_untracked_file_byte_for_byte: "A", "files/, index/, skipped, no snapshot without change";
-    a3_snapshot_changes_nothing_but_refs_gittailor: "A", ".git/index, working files, git status unchanged";
-    a4_restore_any_point_gives_that_state: "A", "refs, HEAD, index, files equal the point; restore is undoable";
-    a5_a_killed_process_leaves_a_recoverable_state: "A", "crash points and SIGKILL during a large switch; recovery back/keep; git fsck clean";
-    a6_retention_removes_old_points_and_keeps_the_rest_restorable: "A", "keep_days, git gc --prune=now, every kept point restorable";
-    a7_settings_live_in_git_gittailor_config: "A", "git config -f .git/gittailor/config; off stops the timer only";
-    a9_linked_worktrees_have_their_own_snapshots: "A", "main and wt-<name> never mix";
 }
 
 // ---- W2-3 (strand B): GitTailor's own data ---------------------------------------------------

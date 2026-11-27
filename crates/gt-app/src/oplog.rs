@@ -312,15 +312,19 @@ impl GitOperationLog {
             max_file_bytes: Some(settings.max_file_bytes),
         })?;
         let refs = repo.ref_state()?;
+        let parked = crate::timemachine::parked_refs(&repo)?;
         let before = match &pending.snapshot {
             Some(r) => Some(crate::timemachine::read_record(&repo, r)?),
             None => None,
         };
         let (moves, files) = match &before {
-            Some(b) => (
-                ref_moves(&b.refs, &refs),
-                changed_files(&repo, b, &state)?,
-            ),
+            Some(b) => {
+                let mut moves = ref_moves(&b.refs, &refs);
+                if let Some(was) = &b.parked {
+                    moves.extend(crate::timemachine::parked_moves(was, &parked));
+                }
+                (moves, changed_files(&repo, b, &state)?)
+            }
             None => (Vec::new(), state.changed.clone()),
         };
         let mut op = Operation {
@@ -341,7 +345,7 @@ impl GitOperationLog {
         };
         let json = serde_json::to_vec_pretty(&op)
             .map_err(|e| AppError::invalid(format!("cannot write the operation: {e}")))?;
-        let mut entries = crate::timemachine::state_entries(&state, &refs);
+        let mut entries = crate::timemachine::state_entries(&state, &refs, &parked);
         entries.push(tk_git::state::RecordEntry::Blob {
             name: OPERATION_FILE.into(),
             bytes: json,

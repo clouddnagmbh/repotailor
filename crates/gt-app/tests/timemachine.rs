@@ -561,3 +561,71 @@ fn recovery_after_an_interrupted_operation() {
     assert!(ops.iter().any(|o| o.interrupted && o.summary.starts_with("interrupted:")));
     fsck_clean(dir);
 }
+
+/// What `git` shows of the parked changes (strand E's own refs).
+fn parked(dir: &Path) -> String {
+    git(
+        dir,
+        &["for-each-ref", "--format=%(objectname) %(refname)", "refs/gittailor/parked/"],
+    )
+}
+
+#[test]
+fn a4_restore_brings_parked_changes_back_and_snapshots_keep_them_reachable() {
+    let f = fixture();
+    let dir = &f.dir;
+    let (_log, tm) = machine();
+    // Parked changes as strand E writes them: a commit under refs/gittailor/parked/<worktree>/.
+    write(dir, "a.txt", "parked work\n");
+    git(dir, &["add", "a.txt"]);
+    let tree = git(dir, &["write-tree"]);
+    git(dir, &["reset", "-q"]);
+    write(dir, "a.txt", "a\n");
+    let parked_commit = git(dir, &["commit-tree", tree.trim(), "-p", "HEAD", "-m", "parked"]);
+    git(
+        dir,
+        &["update-ref", "refs/gittailor/parked/main/feature", parked_commit.trim()],
+    );
+    let with = parked(dir);
+    let s0 = tm.snapshot(dir).unwrap();
+
+    // Dropped and collected: only the snapshot still holds the commit.
+    git(dir, &["update-ref", "-d", "refs/gittailor/parked/main/feature"]);
+    git(dir, &["reflog", "expire", "--expire=now", "--all"]);
+    git(dir, &["gc", "-q", "--prune=now"]);
+    assert_eq!(parked(dir), "");
+    tick(1);
+
+    let point = RestorePoint::Snapshot { id: s0.id.clone() };
+    let plan = tm.restore_plan(dir, &point).unwrap();
+    assert!(
+        plan.refs
+            .iter()
+            .any(|m| m.name == "refs/gittailor/parked/main/feature" && m.before.is_none()),
+        "{:?}",
+        plan.refs
+    );
+    let result = tm.restore(dir, &point).unwrap();
+    assert_eq!(parked(dir), with, "the parked changes are back");
+    assert!(
+        result
+            .operation
+            .refs
+            .iter()
+            .any(|m| m.name == "refs/gittailor/parked/main/feature"),
+        "the restore names the parked ref it moved"
+    );
+    fsck_clean(dir);
+
+    // Taking the restore back removes them again.
+    tick(1);
+    tm.restore(
+        dir,
+        &RestorePoint::Operation {
+            id: result.operation.id.clone(),
+            before: true,
+        },
+    )
+    .unwrap();
+    assert_eq!(parked(dir), "");
+}
