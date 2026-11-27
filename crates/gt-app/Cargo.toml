@@ -12,6 +12,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 # The Git core of the Tailor Kit (submodule `kit/`, its own Cargo workspace): gitoxide, no libgit2.
+gt-hosts = { path = "../gt-hosts" }
 tk-git = { path = "../../kit/crates/tk-git" }
 tk-git-types = { path = "../../kit/crates/tk-git-types" }
 # Wave 2, strand E: parked changes are Git objects and refs (same gitoxide, same features as tk-git;

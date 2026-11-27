@@ -1,0 +1,25 @@
+[package]
+name = "gt-hosts"
+description = "GitTailor Git hosts: pull-request providers for Bitbucket (Cloud, Data Center), Azure DevOps (Services, Server) and Gitea/Forgejo"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Deliberately no dependency on `gt-app`: `gt-app` picks the providers from here.
+[dependencies]
+tk-review = { path = "../../kit/crates/tk-review" }
+tk-net = { path = "../../kit/crates/tk-net" }
+tk-secrets = { path = "../../kit/crates/tk-secrets" }
+bytes = "1"
+base64 = "0.22"
+serde_json = "1"
+url = "2"
+web-time = "1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt", "net", "time", "macros", "io-util", "sync"] }
+
+[lints]
+workspace = true
