@@ -1,0 +1,40 @@
+{
+  "provider": {
+    "provider": "anthropic",
+    "model": "claude-sonnet-5-5",
+    "base_url": null,
+    "key": "sk-ant-api03-recorded-key-0123456789"
+  },
+  "setup": {
+    "commits": [
+      {
+        "message": "Initial commit",
+        "files": {
+          "a.txt": "alpha\n",
+          "b.txt": "beta\n"
+        }
+      }
+    ],
+    "work": {
+      "a.txt": "alpha two\n",
+      "b.txt": "beta-changed\n"
+    }
+  },
+  "task": {
+    "task": "commit-message",
+    "paths": [
+      "/a.txt"
+    ]
+  },
+  "expect": {
+    "text": "Update a.txt\n\nThe first line changes from alpha to alpha two.",
+    "commit_message": {
+      "subject": "Update a.txt",
+      "body": "The first line changes from alpha to alpha two."
+    }
+  },
+  "absent": [
+    "beta-changed"
+  ],
+  "store": {}
+}

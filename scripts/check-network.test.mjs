@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { hostOf, isLoopback, parseLsof, parseNetTcp, remoteHost, violations } from "./check-network.mjs";
+import { aiSettingsFile, startAiStub, hostOf, isLoopback, parseLsof, parseNetTcp, remoteHost, violations } from "./check-network.mjs";
 
 const LSOF = ["p100", "cgt-desktop", "f10", "PTCP", "n127.0.0.1:50000->127.0.0.1:1430", "f11", "PTCP", "n*:8080",
   "p200", "ccom.apple.WebKit.Networking", "f5", "PTCP", "n192.168.1.5:50001->140.82.121.4:443 (ESTABLISHED)",
@@ -54,4 +54,20 @@ test("parseNetTcp keeps connections with a peer and names the process", () => {
   assert.equal(c.length, 2);
   assert.deepEqual(violations(c).map((v) => [v.command, v.remote]), [["msedgewebview2.exe", "1.2.3.4:443"]]);
   assert.deepEqual(parseNetTcp(""), []);
+});
+
+test("the AI scenario: settings with one loopback profile, a stub that answers and counts", async () => {
+  const stub = await startAiStub();
+  try {
+    assert.ok(isLoopback(new URL(stub.url).hostname));
+    const settings = JSON.parse(aiSettingsFile(stub.url));
+    assert.equal(settings.profiles[0].provider, "openai-compatible");
+    assert.equal(settings.profiles[0].base_url, stub.url);
+    assert.equal(settings.preview, "on-request");
+    const res = await fetch(`${stub.url}/chat/completions`, { method: "POST", body: "{}" });
+    assert.equal((await res.json()).choices[0].message.role, "assistant");
+    assert.deepEqual(stub.requests, ["/v1/chat/completions"]);
+  } finally {
+    await stub.close();
+  }
 });

@@ -310,7 +310,7 @@ impl DryRunService for GitDryRun<'_> {
             OperationStart {
                 action: ACCEPT_ACTION.into(),
                 summary: format!("Dry run accepted: {}", kept.outcome.summary),
-                source: OperationSource::App,
+                source: OperationSource::current(),
                 undoes: None,
             },
         )?;

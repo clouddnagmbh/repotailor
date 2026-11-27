@@ -19,15 +19,26 @@
 //! - Where GitTailor's result differs from `git`'s, [`ParsedCommand::exact`] is `false` and
 //!   [`ParsedCommand::difference`] says how.
 
+mod back;
+mod ctx;
+mod forms;
+mod run;
+pub mod shell;
+
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 use tk_git_types::actions::{GitAction, GitPlan};
 
 use crate::AppError;
-use crate::dryrun::DryRun;
+use crate::dryrun::{DryRun, DryRunService};
 use crate::oplog::OperationResult;
+use crate::sync::Writer;
 use crate::workspace::CloneRequest;
+
+pub use back::{annotate, command_for};
+pub use forms::{Opt, Val, options};
+pub use run::{ACTION_UNTRACK, needs_dry_run, plan_dry, rewrites};
 
 /// The longest text the parser accepts (bytes).
 pub const MAX_INPUT: usize = 8 * 1024;
@@ -114,8 +125,11 @@ pub enum CommandStep {
     Action { action: GitAction },
     /// `git add <paths>` (repository-relative, leading `/`).
     Stage { paths: Vec<String> },
-    /// `git restore --staged <paths>`, `git reset <paths>`, `git rm --cached <paths>`.
+    /// `git restore --staged <paths>`, `git reset <paths>`: the index entries back to the last
+    /// commit.
     Unstage { paths: Vec<String> },
+    /// `git rm --cached <paths>`: out of the index, the files stay (they become untracked).
+    Untrack { paths: Vec<String> },
     /// `git clone`: the clone dialog, filled in.
     Clone { request: CloneRequest },
     /// A reading command.
@@ -181,42 +195,93 @@ pub trait GitCommandService: Send + Sync {
     fn run(&self, worktree: &Path, step: &CommandStep) -> Result<OperationResult, AppError>;
 }
 
-/// Strand A's service (interface stub).
+/// Splits and translates `text` (never runs anything); `worktree` resolves names, the
+/// current branch, aliases and changed files when given.
+pub fn parse(worktree: Option<&Path>, text: &str) -> Result<CommandParse, AppError> {
+    if text.len() > MAX_INPUT {
+        return Err(AppError::invalid(format!(
+            "The text is too long ({} bytes; at most {MAX_INPUT}).",
+            text.len()
+        )));
+    }
+    let ctx = ctx::Ctx::new(worktree);
+    let commands = shell::split(text)
+        .into_iter()
+        .map(|s| forms::command(s.words, s.problem, &ctx))
+        .collect();
+    Ok(CommandParse {
+        input: text.to_owned(),
+        commands,
+    })
+}
+
+/// What `step` would do: the kit's plan (with `command`), for rewriting steps the dry run
+/// (`dry`, when the shell has one), nothing for views and index steps.
+pub fn plan(
+    writer: &Writer<'_>,
+    dry: Option<&dyn DryRunService>,
+    worktree: &Path,
+    step: &CommandStep,
+) -> Result<CommandPlan, AppError> {
+    run::plan(writer, dry, worktree, step)
+}
+
+/// Runs a `write` step as one operation.
+pub fn run(
+    writer: &Writer<'_>,
+    worktree: &Path,
+    step: &CommandStep,
+) -> Result<OperationResult, AppError> {
+    run::run(writer, worktree, step)
+}
+
+/// [`GitCommandService`] on a shell's [`Writer`] and dry runs (the app builds one per command).
+pub struct GitCommandsOn<'a> {
+    pub writer: &'a Writer<'a>,
+    pub dry: Option<&'a dyn DryRunService>,
+}
+
+impl GitCommandsOn<'_> {
+    pub fn parse(&self, worktree: Option<&Path>, text: &str) -> Result<CommandParse, AppError> {
+        parse(worktree, text)
+    }
+    pub fn plan(&self, worktree: &Path, step: &CommandStep) -> Result<CommandPlan, AppError> {
+        plan(self.writer, self.dry, worktree, step)
+    }
+    pub fn run(&self, worktree: &Path, step: &CommandStep) -> Result<OperationResult, AppError> {
+        run(self.writer, worktree, step)
+    }
+}
+
+/// The service without a shell's profiles, signing and credentials (no network login, no dry
+/// runs): the Git configuration's identity commits. The app uses [`GitCommandsOn`].
 #[derive(Debug, Clone, Copy, Default)]
 pub struct GitCommands;
 
-fn coming() -> AppError {
-    AppError::coming(4, "A", "Pasting a Git command")
+fn plain<T>(f: impl FnOnce(&Writer<'_>) -> T) -> T {
+    let writer = Writer {
+        profiles: None,
+        committed: None,
+        signer: None,
+        credentials: &tk_git::NoCredentials,
+        identity: None,
+        unsaved: false,
+    };
+    f(&writer)
 }
 
 impl GitCommandService for GitCommands {
     fn parse(&self, worktree: Option<&Path>, text: &str) -> Result<CommandParse, AppError> {
-        let _ = (worktree, text);
-        Err(coming())
+        parse(worktree, text)
     }
 
     fn plan(&self, worktree: &Path, step: &CommandStep) -> Result<CommandPlan, AppError> {
-        let _ = (worktree, step);
-        Err(coming())
+        plain(|w| plan(w, None, worktree, step))
     }
 
     fn run(&self, worktree: &Path, step: &CommandStep) -> Result<OperationResult, AppError> {
-        let _ = (worktree, step);
-        Err(coming())
+        plain(|w| run(w, worktree, step))
     }
-}
-
-/// The Git command line(s) that do what `action` does ("every action shows its command").
-/// Body: none, until strand A lands.
-pub fn command_for(action: &GitAction) -> Vec<String> {
-    let _ = action;
-    Vec::new()
-}
-
-/// Seam in `crate::sync::Writer::plan`: sets `GitPlan.command` (kit `w4/interfaces`) from
-/// [`command_for`]. Body: nothing, until strand A lands.
-pub fn annotate(action: &GitAction, plan: &mut GitPlan) {
-    let _ = (action, plan);
 }
 
 #[cfg(test)]

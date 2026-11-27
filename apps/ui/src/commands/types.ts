@@ -771,6 +771,7 @@ export type CommandStep =
   | { step: "action"; action: GitAction }
   | { step: "stage"; paths: string[] }
   | { step: "unstage"; paths: string[] }
+  | { step: "untrack"; paths: string[] }
   | { step: "clone"; request: CloneRequest }
   | { step: "view"; view: CommandView };
 

@@ -441,13 +441,27 @@ fn will_sign(worktree: &Path) -> bool {
             .is_some_and(|p| p(worktree))
 }
 
-type Probe = Arc<dyn Fn(&Path) -> bool + Send + Sync>;
+/// Answers whether a commit in a working tree will be signed (see [`set_signing_probe`]).
+pub type Probe = Arc<dyn Fn(&Path) -> bool + Send + Sync>;
 static PROBE: Mutex<Option<Probe>> = Mutex::new(None);
 
 /// The shell tells whether the profile of `worktree` signs every commit (the profile store is
 /// the shell's; the rule `commits.signed` would otherwise only see `commit.gpgsign`).
 pub fn set_signing_probe(probe: Option<Probe>) {
     *PROBE.lock().unwrap_or_else(|e| e.into_inner()) = probe;
+}
+
+/// The probe the shells install: a commit is signed when the resolved profile of the working
+/// tree signs every commit.
+pub fn profile_probe(profiles: Arc<dyn crate::profiles::ProfileLookup>) -> Probe {
+    Arc::new(move |worktree| {
+        profiles
+            .resolve(worktree)
+            .ok()
+            .and_then(|r| r.profile)
+            .and_then(|p| p.signing)
+            .is_some_and(|s| s.sign_commits)
+    })
 }
 
 /// Every violation the action would cause (all levels).

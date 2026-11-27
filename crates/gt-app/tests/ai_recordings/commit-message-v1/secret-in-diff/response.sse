@@ -1,0 +1,6 @@
+data: {"choices":[{"index":0,"delta":{"content":"Export a token for the deploy script"},"finish_reason":null}]}
+
+data: {"choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":380,"completion_tokens":41}}
+
+data: [DONE]
+

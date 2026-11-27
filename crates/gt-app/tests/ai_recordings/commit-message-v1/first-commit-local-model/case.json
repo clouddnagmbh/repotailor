@@ -1,0 +1,26 @@
+{
+  "provider": {
+    "provider": "openai-compatible",
+    "model": "llama3.1",
+    "base_url": "http://localhost:11434/v1",
+    "key": null
+  },
+  "setup": {
+    "commits": [],
+    "work": {
+      "main.py": "print(\"hello\")\n"
+    }
+  },
+  "task": {
+    "task": "commit-message"
+  },
+  "expect": {
+    "text": "Add hello world script",
+    "commit_message": {
+      "subject": "Add hello world script",
+      "body": null
+    }
+  },
+  "absent": [],
+  "store": {}
+}

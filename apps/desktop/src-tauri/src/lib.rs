@@ -71,6 +71,8 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             }
             let profiles = std::sync::Arc::new(profiles);
             ssh::use_profiles(profiles.clone());
+            // Team rule `commits.signed`: does the profile of a working tree sign?
+            gt_app::team::set_signing_probe(Some(gt_app::team::profile_probe(profiles.clone())));
             app.manage(profiles);
             app.manage(repos::Workspace::new(config_dir(app)));
             repos::start_background_fetch(app.handle().clone());

@@ -176,9 +176,13 @@ export class MockBackend implements Backend {
   readonly hooks = new MockHooks();
   readonly plugins: MockPlugins;
   readonly hosts: MockHosts;
-  readonly gitCommand = new MockGitCommand();
+  readonly gitCommand = new MockGitCommand(
+    () => this.git,
+    () => this.undo,
+    () => this.dryRun,
+  );
   readonly maintenance = new MockMaintenance(() => this.git);
-  readonly practice = new MockPractice();
+  readonly practice: MockPractice;
   readonly team = new MockTeam();
   readonly ai = new MockAi();
 
@@ -191,6 +195,7 @@ export class MockBackend implements Backend {
     this.git = withMockStaging(git.git);
     this.undo = new MockUndo(git.git);
     this.rebase = new MockRebase(git.git);
+    this.practice = new MockPractice(git.git, this.tabs);
     this.repositories = git.repositories;
     this.review = git.review;
     this.hosts = new MockHosts(git.review);

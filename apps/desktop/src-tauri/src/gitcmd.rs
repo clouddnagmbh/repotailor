@@ -1,36 +1,56 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The GitTailor Authors
 
-//! Wave 4, strand A: paste a Git command (`gt_app::gitcmd::GitCommandService`).
-//! Interface stubs: every command answers `unsupported` ("wave 4, strand A") from `gt-app` until
-//! the strand fills the bodies; names, argument names and types stay.
+//! Wave 4, strand A: paste a Git command (`gt_app::gitcmd`), acting on the active tab. Parsing
+//! and planning read only (a rewriting step is planned as a dry run kept for the preview);
+//! `gitcmd_run` runs the step through the app's `Writer` (profile, identity, signing,
+//! credentials) as one operation, holding the activity guard.
 
 use gt_app::AppError;
 use gt_app::git::types::actions::GitAction;
-use gt_app::gitcmd::{CommandParse, CommandPlan, CommandStep, GitCommandService as _, GitCommands};
+use gt_app::gitcmd::{self, CommandParse, CommandPlan, CommandStep};
 use gt_app::oplog::OperationResult;
-use tauri::State;
+use tauri::{AppHandle, Runtime, State};
 
+use crate::sync::write;
 use crate::tabs::Tabs;
 
 /// Parsing works without a tab too (relative paths and revisions then stay unresolved).
 #[tauri::command]
-pub fn gitcmd_parse(text: String, tabs: State<'_, Tabs>) -> Result<CommandParse, AppError> {
+pub async fn gitcmd_parse(text: String, tabs: State<'_, Tabs>) -> Result<CommandParse, AppError> {
     let path = tabs.active_path().ok();
-    GitCommands.parse(path.as_deref(), &text)
+    tauri::async_runtime::spawn_blocking(move || gitcmd::parse(path.as_deref(), &text))
+        .await
+        .map_err(|e| AppError::Git {
+            message: format!("Git failed: {e}"),
+        })?
 }
 
 #[tauri::command]
-pub fn gitcmd_plan(step: CommandStep, tabs: State<'_, Tabs>) -> Result<CommandPlan, AppError> {
-    GitCommands.plan(&tabs.active_path()?, &step)
+pub async fn gitcmd_plan<R: Runtime>(
+    step: CommandStep,
+    tabs: State<'_, Tabs>,
+    app: AppHandle<R>,
+) -> Result<CommandPlan, AppError> {
+    if gitcmd::needs_dry_run(&step) {
+        return crate::dryrun::with_service(&tabs, &app, false, move |s, p| {
+            gitcmd::plan_dry(s, p, &step)
+        })
+        .await;
+    }
+    write(&tabs, &app, move |w, p| gitcmd::plan(w, None, p, &step)).await
 }
 
 #[tauri::command]
-pub fn gitcmd_run(step: CommandStep, tabs: State<'_, Tabs>) -> Result<OperationResult, AppError> {
-    GitCommands.run(&tabs.active_path()?, &step)
+pub async fn gitcmd_run<R: Runtime>(
+    step: CommandStep,
+    tabs: State<'_, Tabs>,
+    app: AppHandle<R>,
+) -> Result<OperationResult, AppError> {
+    write(&tabs, &app, move |w, p| gitcmd::run(w, p, &step)).await
 }
 
 #[tauri::command]
 pub fn gitcmd_command_for(action: GitAction) -> Vec<String> {
-    gt_app::gitcmd::command_for(&action)
+    gitcmd::command_for(&action)
 }

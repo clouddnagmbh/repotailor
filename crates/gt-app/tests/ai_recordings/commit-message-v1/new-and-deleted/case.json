@@ -1,0 +1,36 @@
+{
+  "provider": {
+    "provider": "anthropic",
+    "model": "claude-sonnet-5-5",
+    "base_url": null,
+    "key": "sk-ant-api03-recorded-key-0123456789"
+  },
+  "setup": {
+    "commits": [
+      {
+        "message": "Initial commit",
+        "files": {
+          "src/old.rs": "pub fn old() -> u32 {\n    1\n}\n",
+          "src/lib.rs": "mod old;\n"
+        }
+      }
+    ],
+    "work": {
+      "src/old.rs": null,
+      "src/new.rs": "pub fn new() -> u32 {\n    2\n}\n",
+      "src/lib.rs": "mod new;\n"
+    }
+  },
+  "task": {
+    "task": "commit-message"
+  },
+  "expect": {
+    "text": "refactor: replace the old module with new",
+    "commit_message": {
+      "subject": "refactor: replace the old module with new",
+      "body": null
+    }
+  },
+  "absent": [],
+  "store": {}
+}

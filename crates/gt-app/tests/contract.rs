@@ -1077,6 +1077,7 @@ fn wave4_fixtures() -> Vec<(&'static str, &'static str, Value)> {
                 { "step": "action", "action": { "action": "merge", "from": "feature" } },
                 { "step": "stage", "paths": ["/src/lib.rs"] },
                 { "step": "unstage", "paths": ["/src/lib.rs"] },
+                { "step": "untrack", "paths": ["/build"] },
                 { "step": "clone", "request": { "url": "https://github.com/acme/app.git" } },
                 { "step": "view", "view": { "view": "graph", "rev": "main" } },
                 { "step": "view", "view": { "view": "changes" } },

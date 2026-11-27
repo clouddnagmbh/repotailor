@@ -23,6 +23,7 @@
 //                     operation of GitTailor), so the last operation is stale (strand B)
 //   ?hooks=demo|hang  hook runs: two finished ones, or a pre-commit that runs until it is stopped (strand F)
 //   ?recovery=1       the last run did not finish an operation (the time machine's question, strand A)
+//   ?ai=configured|off  a provider is set up (its first-use preview still to confirm), or set up but off for this repository (wave 4, strand E)
 //   ?rewritten=1      feature/login was pushed and then rewritten here: a normal push is refused (wave 3, strand B)
 
 import { startApp } from "@gittailor/ui";
@@ -65,6 +66,8 @@ if (params.get("template") === "1") {
 }
 if (params.get("recovery") === "1") backend.timeMachine.seedRecovery();
 if (params.get("rewritten") === "1") backend.lease.seedRewritten();
+const ai = params.get("ai");
+if (ai === "configured" || ai === "off") backend.ai.seed(ai);
 const hooks = params.get("hooks");
 if (hooks === "demo" || hooks === "hang") backend.hooks.seed(hooks);
 if (params.get("submodules") === "1") {

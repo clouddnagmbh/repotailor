@@ -1,0 +1,42 @@
+{
+  "id": "first-commit",
+  "title": "Your first commit",
+  "summary": "Save a change in the history and send it to the remote.",
+  "level": "beginner",
+  "minutes": 5,
+  "setup": [
+    { "do": "commit", "branch": "main", "message": "Start the practice project",
+      "files": { "README.md": "# Practice project\n\nA small project to practice Git on.\n" } },
+    { "do": "publish", "branch": "main" },
+    { "do": "write", "path": "shopping-list.txt", "content": "milk\neggs\nbread\n" }
+  ],
+  "tasks": [
+    {
+      "id": "stage",
+      "title": "Add the new file to your next commit",
+      "instructions": "There is a new file called `shopping-list.txt`. Git does not save it until you tell it to. Choose the file and add it to the next commit. This step is called staging.",
+      "hint": "In the Changes view, select `shopping-list.txt` and stage it. If you use the commit form without staging, you can skip to the next task.",
+      "command": ["git add shopping-list.txt"],
+      "check": { "kind": "tracked", "path": "shopping-list.txt" }
+    },
+    {
+      "id": "commit",
+      "title": "Save your first commit",
+      "instructions": "A commit is a saved step in the history of your project. Write a short message that says what you changed, for example `Add a shopping list`, and commit.",
+      "hint": "Type the message in the commit form and press Commit.",
+      "command": ["git commit -m \"Add a shopping list\""],
+      "check": { "kind": "in_branch", "branch": "main", "path": "shopping-list.txt" }
+    },
+    {
+      "id": "push",
+      "title": "Send your commit to the remote",
+      "instructions": "Your commit exists only on this computer. The remote called `origin` is the shared copy. Push `main` to it. Here the remote is a folder next to the practice repository, so nothing leaves your computer.",
+      "hint": "Use the Push button in the status bar or the repository menu.",
+      "command": ["git push"],
+      "check": { "kind": "all", "checks": [
+        { "kind": "in_branch", "branch": "main", "path": "shopping-list.txt" },
+        { "kind": "published", "branch": "main" }
+      ] }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "branch-and-merge",
+  "title": "Branch and merge",
+  "summary": "Work on the side in a branch, then bring the work back into main.",
+  "level": "beginner",
+  "minutes": 8,
+  "setup": [
+    { "do": "commit", "branch": "main", "message": "Start the practice project",
+      "files": { "README.md": "# Practice project\n\nA small project to practice Git on.\n" } },
+    { "do": "commit", "branch": "main", "message": "Add a greeting",
+      "files": { "hello.txt": "Hello\n" } },
+    { "do": "publish", "branch": "main" }
+  ],
+  "tasks": [
+    {
+      "id": "create",
+      "title": "Create a branch called greeting",
+      "instructions": "A branch is a separate line of work. Changes you make on it do not touch `main` until you decide to merge them. Create a new branch called `greeting` and switch to it.",
+      "hint": "Open the branch menu and choose to create a branch. Name it `greeting` and keep the option to switch to it.",
+      "command": ["git switch -c greeting"],
+      "check": { "kind": "branch_exists", "name": "greeting" }
+    },
+    {
+      "id": "commit",
+      "title": "Make a commit on the branch",
+      "instructions": "Open `hello.txt`, change it (for example to `Hello, world`), and commit the change on the `greeting` branch.",
+      "hint": "Edit the file in your editor, then commit it in the Changes view.",
+      "command": ["git add hello.txt", "git commit -m \"Say hello to the world\""],
+      "check": { "kind": "ahead_of_start", "branch": "greeting", "base": "main" }
+    },
+    {
+      "id": "merge",
+      "title": "Merge the branch into main",
+      "instructions": "Switch back to `main`, then merge `greeting` into it. Now `main` has your change too.",
+      "hint": "Switch to `main` first. Then use the merge action on the `greeting` branch.",
+      "command": ["git switch main", "git merge greeting"],
+      "check": { "kind": "merged", "branch": "greeting", "into": "main" }
+    },
+    {
+      "id": "delete",
+      "title": "Delete the branch you no longer need",
+      "instructions": "The work lives in `main` now, so the `greeting` branch has done its job. Delete it. The commits stay; only the name goes away.",
+      "hint": "Open the branch menu on `greeting` and choose Delete.",
+      "command": ["git branch -d greeting"],
+      "check": { "kind": "all", "checks": [
+        { "kind": "branch_missing", "name": "greeting" },
+        { "kind": "ahead_of_start", "branch": "main", "base": "main" }
+      ] }
+    }
+  ]
+}

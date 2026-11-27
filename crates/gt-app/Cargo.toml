@@ -44,6 +44,9 @@ regex = "1"
 
 [dev-dependencies]
 tempfile = "3"
+# Wave 4, strand E: the recorded-answer transport of the AI tests (both already in the tree).
+bytes = "1"
+futures-core = "0.3"
 
 [lints]
 workspace = true

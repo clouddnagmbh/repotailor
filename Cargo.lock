@@ -3211,6 +3211,8 @@ name = "gt-app"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
+ "bytes",
+ "futures-core",
  "gix",
  "gt-hosts",
  "gt-plugin-sdk",
@@ -3238,9 +3240,12 @@ name = "gt-cli"
 version = "0.1.0"
 dependencies = [
  "gt-app",
+ "gt-sign",
  "lexopt",
  "serde",
  "serde_json",
+ "tempfile",
+ "tk-scan",
 ]
 
 [[package]]

@@ -1,0 +1,32 @@
+{
+  "provider": {
+    "provider": "openai-compatible",
+    "model": "llama3.1",
+    "base_url": "http://localhost:11434/v1",
+    "key": null
+  },
+  "setup": {
+    "commits": [
+      {
+        "message": "Initial commit",
+        "files": {
+          "calc.py": "def add(a, b):\n    return a + b\n"
+        }
+      }
+    ],
+    "work": {
+      "calc.py": "def add(a, b):\n    return a + b + 0\n"
+    }
+  },
+  "task": {
+    "task": "explain",
+    "target": {
+      "what": "working-copy"
+    }
+  },
+  "expect": {
+    "text": "The working copy adds `+ 0` to the result of `add`, which changes nothing."
+  },
+  "absent": [],
+  "store": {}
+}

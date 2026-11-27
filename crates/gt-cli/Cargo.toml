@@ -14,10 +14,18 @@ path = "src/main.rs"
 [dependencies]
 # The command layer the app uses too (product principle 6): no logic of its own here.
 gt-app = { path = "../gt-app" }
+# Signing of the commits the CLI writes, as the app signs them (same signer, same keys).
+gt-sign = { path = "../gt-sign" }
 # Small, no dependencies (as `rt` in RequestTailor): keeps the start lean; clap is not needed.
 lexopt = "0.3"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+# `raw_value`: `--json` keeps the field order of the serde types (byte-equal with the app).
+serde_json = { version = "1", features = ["raw_value"] }
+# The text scanner of the kit, for masking the MCP output (no network, no new licence).
+tk-scan = { path = "../../kit/crates/tk-scan" }
+
+[dev-dependencies]
+tempfile = "3"
 
 [lints]
 workspace = true

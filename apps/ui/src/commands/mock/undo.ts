@@ -117,8 +117,17 @@ export class MockUndo implements UndoApi {
     return op;
   }
 
+  /** One look at a time: two overlapping looks would both see the same change. */
+  #looking: Promise<void> = Promise.resolve();
+
   /** Whatever changed since the mock last looked becomes one operation. */
-  async #observe(): Promise<void> {
+  #observe(): Promise<void> {
+    const look = this.#looking.then(() => this.#look());
+    this.#looking = look.catch(() => undefined);
+    return look;
+  }
+
+  async #look(): Promise<void> {
     const now = this.#capture();
     const nowText = text(now);
     if (this.#seen === null) {
