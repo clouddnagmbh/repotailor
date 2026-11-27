@@ -436,10 +436,12 @@ impl Drop for ActivityGuard {
 /// Fetches the open repositories now and then so that "behind" stays current.
 ///
 /// Undo class: a fetch writes only remote-tracking refs (`refs/remotes/<remote>/…`), never a local
-/// branch, the index or a working file, and loses nothing a later fetch cannot bring back; the
-/// kit plans it as not undoable and writes no journal entry (`GitPlan.undoable = false`), the
-/// same as `git fetch`. It is no command of its own (nothing to list in `WRITE_COMMANDS`): it
-/// runs inside the app, only for the repositories that are open, only against their remote.
+/// branch, the index or a working file, and loses nothing a later fetch cannot bring back. A
+/// fetch the user starts is undoable since wave 2 (the `Writer` opens the repository with
+/// `Repo::with_push_undo`: journal entry, tracking refs set back); this background fetch opens
+/// it without that, so the kit writes no journal entry and no operation is logged, the same as
+/// `git fetch`. It is no command of its own (nothing to list in `WRITE_COMMANDS`): it runs inside
+/// the app, only for the repositories that are open, only against their remote.
 pub struct BackgroundFetch {
     activity: std::sync::Arc<Activity>,
     last: Mutex<HashMap<String, Instant>>,
