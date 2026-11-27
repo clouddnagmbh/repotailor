@@ -19,6 +19,7 @@
 //   ?parked=1         changes are parked on two branches, one of them deleted (strand E)
 //   ?outside=1        `window.gtCommitOutside()` commits as `git` on the command line would (no
 //                     operation of GitTailor), so the last operation is stale (strand B)
+//   ?recovery=1       the last run did not finish an operation (the time machine's question, strand A)
 
 import { startApp } from "@gittailor/ui";
 import { MOCK_GIT_CONFIG, MOCK_REMOTE_HOST, MOCK_REPOSITORIES, MockBackend, type MockOptions } from "@gittailor/ui/mock";
@@ -54,6 +55,7 @@ if (params.get("readme") === "multi") {
 if (params.get("template") === "1") {
   MOCK_GIT_CONFIG.set("gittailor.commit.templatetext", "Subject in a few words\n\n# Why is this change needed?\nWhy:\n");
 }
+if (params.get("recovery") === "1") backend.timeMachine.seedRecovery();
 if (params.get("parked") === "1") {
   const parked = (branch: string, files: string[], time: number) => ({
     branch,

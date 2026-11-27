@@ -17,5 +17,6 @@ export function timeMachineApi(call: Call): TimeMachineApi {
     setSettings: (settings) => call("tm_set_settings", { settings }),
     recovery: () => call("tm_recovery"),
     resolveRecovery: (choice) => call("tm_resolve_recovery", { choice }),
+    fileDiff: (point, path) => call("tm_file_diff", { point, path }),
   };
 }

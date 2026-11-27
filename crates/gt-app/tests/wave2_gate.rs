@@ -2,31 +2,10 @@
 // Copyright 2026 The GitTailor Authors
 
 //! Acceptance tests of wave 2 that live in `gt-app` (docs/wellen/welle-2.md), written before the
-//! code (work rule 3). Each is ignored and named after its gate point; the strand that builds the
-//! feature moves the body into the test binary the gate document names (`timemachine`, `crash`,
-//! `undo_all`, `dryrun`, `radar`, `parking`, `rescue`) and deletes the line here in the same
-//! commit. The kit's points (B-2 and the kit parts of A, C, D) are tested in the kit.
-
-macro_rules! gate {
-    ($($name:ident: $strand:literal, $what:literal;)*) => {$(
-        #[test]
-        #[ignore = concat!("wave 2, strand ", $strand)]
-        fn $name() {
-            todo!($what);
-        }
-    )*};
-}
-
-gate! {
-    a1_every_operation_is_one_commit_on_the_oplog: "A", "oplog chain, operation.json, refs as git for-each-ref";
-    a2_snapshot_keeps_every_changed_and_untracked_file_byte_for_byte: "A", "files/, index/, skipped, no snapshot without change";
-    a3_snapshot_changes_nothing_but_refs_gittailor: "A", ".git/index, working files, git status unchanged";
-    a4_restore_any_point_gives_that_state: "A", "refs, HEAD, index, files equal the point; restore is undoable";
-    a5_a_killed_process_leaves_a_recoverable_state: "A", "crash points and SIGKILL during a large switch; recovery back/keep; git fsck clean";
-    a6_retention_removes_old_points_and_keeps_the_rest_restorable: "A", "keep_days, git gc --prune=now, every kept point restorable";
-    a7_settings_live_in_git_gittailor_config: "A", "git config -f .git/gittailor/config; off stops the timer only";
-    a9_linked_worktrees_have_their_own_snapshots: "A", "main and wt-<name> never mix";
-}
+//! code (work rule 3). The strands moved each gate point into the test binary the gate document
+//! names (`timemachine`, `crash`, `undo_all`, `dryrun`, `radar`, `parking`, `rescue`); what is
+//! left here are the points of the whole wave. The kit's points (B-2 and the kit parts of A, C,
+//! D) are tested in the kit.
 
 // ---- W2-3 (strand B): GitTailor's own data ---------------------------------------------------
 

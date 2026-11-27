@@ -62,7 +62,6 @@ max = 150
 description = "Time machine snapshot of a working copy with 100 changed files (release, median of 9)"
 unit = "ms"
 max = 200
-pending = "wave 2, strand A"
 
 [metrics.conflict_forecast]
 description = "In-memory merge forecast of a branch with 1000 changed files against its upstream (release, median of 9)"

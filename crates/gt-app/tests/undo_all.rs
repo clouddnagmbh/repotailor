@@ -4,8 +4,9 @@
 //! Wave 2, strand B, gate points B-1, B-3, B-4 and B-5 (docs/wellen/welle-2.md): every write
 //! is one operation in the operation log, its undo is the identity of undo invariant 2 (real
 //! `git` is the witness), a stale undo is refused without any change, and the undo of an undo is
-//! the redo. The log is `MemoryLog` (tests/undo_support) until strand A's log is the one
-//! installed in the app; the undo engine only speaks the `OperationLog` trait.
+//! the redo. The log is strand A's `GitOperationLog`, the one the app installs
+//! (`GT_UNDO_LOG=memory`: the fake `MemoryLog` of tests/undo_support); the undo engine only
+//! speaks the `OperationLog` trait.
 
 mod undo_support;
 
@@ -153,8 +154,9 @@ fn property(name: &str, tags: &[&str], setup: fn(&mut Rng) -> Option<Setup>) {
                     );
                     // The redo of a parked switch's undo goes through the snapshot (parking takes
                     // its own refs back, the kit's journal has no steps for it): strand A's
-                    // restore, not part of this fake log.
-                    if i.is_multiple_of(4) && !op.action.ends_with("-parked") {
+                    // restore, which the fake log cannot do.
+                    let fake = std::env::var("GT_UNDO_LOG").as_deref() == Ok("memory");
+                    if i.is_multiple_of(4) && !(fake && op.action.ends_with("-parked")) {
                         let redo = undo::state(&work)
                             .unwrap()
                             .redo

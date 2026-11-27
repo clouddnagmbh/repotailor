@@ -94,3 +94,13 @@ The release example `crates/gt-app/examples/perf_forecast.rs` times the radar's 
 target in memory: the upstream and the default branch `origin/main`), median of 9 warm runs after
 one cold run. It fails unless the upstream's forecast names exactly 50 conflicted and 100 changed
 files. First measurement (macOS, loaded machine, 27.11.2026): 134 ms.
+
+## Time machine (`snapshot_write`)
+
+`node scripts/perf/run.mjs --only snapshot` builds a fixture with the Git command line (2 000
+tracked files; 90 of them changed, 10 new) and runs the release example
+`crates/gt-app/examples/perf_snapshot.rs`: one warm-up, then 9 snapshots through
+`GitTimeMachine::snapshot` (open the repository, capture working files, index, refs and parked
+changes, write the record and its ref), the median counts. Before every run the 100 files get
+new contents, so each snapshot writes 100 new blobs; the example fails if a snapshot keeps
+another number of files. First measurement (macOS, loaded machine, 27.11.2026): 40 ms.

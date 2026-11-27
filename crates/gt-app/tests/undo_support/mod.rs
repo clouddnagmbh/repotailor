@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The GitTailor Authors
 
-//! Shared by the undo tests of wave 2 (strand B): `MemoryLog`, a stand-in for strand A's
-//! operation log (`OperationLog`) that keeps the operations in memory but takes a real snapshot
-//! ref before each one; a seeded generator of repositories (built with `git fast-import`, one
+//! Shared by the undo tests of wave 2 (strand B): the operation log they run on (`log()`:
+//! strand A's `GitOperationLog`, or with `GT_UNDO_LOG=memory` `MemoryLog`, a stand-in that
+//! keeps the operations in memory but takes a real snapshot ref before each one); a seeded generator of repositories (built with `git fast-import`, one
 //! process per history); and the witness of undo invariant 2, read with real `git` only (the
 //! comparison tool of the tests, never needed by the app).
 
@@ -376,12 +376,83 @@ impl OperationLog for MemoryLog {
     }
 }
 
-/// The log of this test process, installed once (the app installs strand A's).
-pub fn log() -> Arc<MemoryLog> {
-    static LOG: OnceLock<Arc<MemoryLog>> = OnceLock::new();
+/// The log the undo tests run on: strand A's `GitOperationLog`, the one the app installs (the
+/// default), or with `GT_UNDO_LOG=memory` the fake above (the undo engine without the log).
+pub enum TestLog {
+    Real(gt_app::oplog::GitOperationLog),
+    Memory(MemoryLog),
+}
+
+impl TestLog {
+    fn inner(&self) -> &dyn OperationLog {
+        match self {
+            TestLog::Real(l) => l,
+            TestLog::Memory(l) => l,
+        }
+    }
+
+    /// Every operation of `worktree`, oldest first.
+    pub fn all(&self, worktree: &Path) -> Vec<Operation> {
+        match self {
+            TestLog::Memory(l) => l.all(worktree),
+            TestLog::Real(l) => {
+                let mut ops = l.list(worktree, None, u32::MAX).unwrap();
+                ops.reverse();
+                ops
+            }
+        }
+    }
+
+    pub fn count(&self, worktree: &Path) -> usize {
+        self.all(worktree).len()
+    }
+}
+
+impl OperationLog for TestLog {
+    fn begin(&self, worktree: &Path, start: OperationStart) -> Result<PendingOperation, AppError> {
+        self.inner().begin(worktree, start)
+    }
+    fn step(
+        &self,
+        pending: &mut PendingOperation,
+        undo: Option<&GitUndoEntry>,
+    ) -> Result<(), AppError> {
+        self.inner().step(pending, undo)
+    }
+    fn finish(&self, pending: PendingOperation, summary: &str) -> Result<Operation, AppError> {
+        self.inner().finish(pending, summary)
+    }
+    fn list(
+        &self,
+        worktree: &Path,
+        before: Option<&str>,
+        limit: u32,
+    ) -> Result<Vec<Operation>, AppError> {
+        self.inner().list(worktree, before, limit)
+    }
+    fn get(&self, worktree: &Path, id: &str) -> Result<Option<Operation>, AppError> {
+        self.inner().get(worktree, id)
+    }
+    fn recovery(&self, worktree: &Path) -> Result<Option<Recovery>, AppError> {
+        self.inner().recovery(worktree)
+    }
+    fn resolve_recovery(
+        &self,
+        worktree: &Path,
+        choice: RecoveryChoice,
+    ) -> Result<Option<OperationResult>, AppError> {
+        self.inner().resolve_recovery(worktree, choice)
+    }
+}
+
+/// The log of this test process, installed once in every slot, as the app does with strand A's.
+pub fn log() -> Arc<TestLog> {
+    static LOG: OnceLock<Arc<TestLog>> = OnceLock::new();
     LOG.get_or_init(|| {
-        let log = Arc::new(MemoryLog::default());
-        // The one log of the process, in both slots (the app does the same with strand A's).
+        let log = Arc::new(match std::env::var("GT_UNDO_LOG").as_deref() {
+            Ok("memory") => TestLog::Memory(MemoryLog::default()),
+            _ => TestLog::Real(gt_app::oplog::GitOperationLog::default()),
+        });
         gt_app::undo::install_operation_log(log.clone());
         gt_app::parking::set_operation_log(Some(log.clone()));
         log

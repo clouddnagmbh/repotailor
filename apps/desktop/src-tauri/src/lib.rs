@@ -165,6 +165,7 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             timemachine::tm_set_settings,
             timemachine::tm_recovery,
             timemachine::tm_resolve_recovery,
+            timemachine::tm_file_diff,
             undo::undo_state,
             undo::undo_undo,
             undo::undo_redo,
