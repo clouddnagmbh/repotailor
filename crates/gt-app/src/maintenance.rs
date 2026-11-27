@@ -19,6 +19,7 @@ use serde::{Deserialize, Serialize};
 use crate::AppError;
 use crate::dryrun::DryRun;
 use crate::oplog::OperationResult;
+use crate::sync::Writer;
 
 /// The operation-log tag of a cleanup.
 pub const ACTION_CLEANUP: &str = "cleanup-branches";
@@ -212,33 +213,111 @@ pub trait MaintenanceService: Send + Sync {
     ) -> Result<OperationResult, AppError>;
 }
 
-/// Strand B's service (interface stub).
+mod branches;
+mod cleanup;
+mod health;
+mod large;
+
+pub use health::Limits as HealthLimits;
+
+fn gx(e: impl std::fmt::Display) -> AppError {
+    AppError::Git {
+        message: format!("Git failed: {e}"),
+    }
+}
+
+/// The report of the branches at time `now` (Unix seconds); [`MaintenanceService::branches`]
+/// with a clock, for tests.
+pub fn branches_at(
+    worktree: &Path,
+    stale_days: Option<u32>,
+    now: i64,
+) -> Result<BranchReport, AppError> {
+    branches::report(worktree, stale_days, now)
+}
+
+/// [`MaintenanceService::health`] with other limits (tests).
+pub fn health_with(worktree: &Path, limits: &HealthLimits) -> Result<HealthReport, AppError> {
+    health::report(worktree, limits, &health::real_hooks_problem)
+}
+
+/// [`health_with`] on another machine: `hooks_problem` says which hooks cannot run there
+/// (tests).
+pub fn health_on(
+    worktree: &Path,
+    limits: &HealthLimits,
+    hooks_problem: &dyn Fn(&Path) -> Option<String>,
+) -> Result<HealthReport, AppError> {
+    health::report(worktree, limits, hooks_problem)
+}
+
+/// Strand B's service on the kit, the operation log and a [`Writer`] (profile, hooks and team
+/// rules apply to the deletions as to every other write).
+pub struct GitMaintenance<'a, 'w> {
+    pub writer: &'a Writer<'w>,
+}
+
+impl GitMaintenance<'_, '_> {
+    // Not `MaintenanceService`: the writer is not `Sync`. The methods are the same.
+
+    pub fn branches(
+        &self,
+        worktree: &Path,
+        stale_days: Option<u32>,
+    ) -> Result<BranchReport, AppError> {
+        branches_at(worktree, stale_days, crate::timemachine::unix_now())
+    }
+
+    pub fn large_files(
+        &self,
+        worktree: &Path,
+        query: &LargeFileQuery,
+    ) -> Result<LargeFiles, AppError> {
+        large::find(worktree, query)
+    }
+
+    pub fn health(&self, worktree: &Path) -> Result<HealthReport, AppError> {
+        health_with(worktree, &HealthLimits::default())
+    }
+
+    pub fn cleanup_plan(
+        &self,
+        worktree: &Path,
+        request: &CleanupRequest,
+    ) -> Result<DryRun, AppError> {
+        cleanup::plan(worktree, request)
+    }
+
+    pub fn cleanup(
+        &self,
+        worktree: &Path,
+        request: &CleanupRequest,
+    ) -> Result<OperationResult, AppError> {
+        cleanup::run(self.writer, worktree, request)
+    }
+}
+
+/// The service without a shell around it (the CLI, tests): no profile, no signing and no
+/// credentials, which deleting local branches does not need. The app uses [`GitMaintenance`]
+/// with its writer.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Maintenance;
 
-fn coming() -> AppError {
-    AppError::coming(4, "B", "Repository maintenance")
-}
-
 impl MaintenanceService for Maintenance {
     fn branches(&self, worktree: &Path, stale_days: Option<u32>) -> Result<BranchReport, AppError> {
-        let _ = (worktree, stale_days);
-        Err(coming())
+        branches_at(worktree, stale_days, crate::timemachine::unix_now())
     }
 
     fn large_files(&self, worktree: &Path, query: &LargeFileQuery) -> Result<LargeFiles, AppError> {
-        let _ = (worktree, query);
-        Err(coming())
+        large::find(worktree, query)
     }
 
     fn health(&self, worktree: &Path) -> Result<HealthReport, AppError> {
-        let _ = worktree;
-        Err(coming())
+        health_with(worktree, &HealthLimits::default())
     }
 
     fn cleanup_plan(&self, worktree: &Path, request: &CleanupRequest) -> Result<DryRun, AppError> {
-        let _ = (worktree, request);
-        Err(coming())
+        cleanup::plan(worktree, request)
     }
 
     fn cleanup(
@@ -246,8 +325,15 @@ impl MaintenanceService for Maintenance {
         worktree: &Path,
         request: &CleanupRequest,
     ) -> Result<OperationResult, AppError> {
-        let _ = (worktree, request);
-        Err(coming())
+        let writer = Writer {
+            profiles: None,
+            committed: None,
+            signer: None,
+            credentials: &tk_git::NoCredentials,
+            identity: None,
+            unsaved: false,
+        };
+        cleanup::run(&writer, worktree, request)
     }
 }
 
