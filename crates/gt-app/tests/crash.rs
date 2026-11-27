@@ -229,12 +229,21 @@ fn a5_a_hard_kill_during_a_switch_over_5000_files_is_recoverable() {
                     "round {round}: it finished"
                 );
             }
-            None => {
+            None if seen(&f.dir) == before => {
                 // Killed before the write-ahead record: nothing changed.
+            }
+            None => {
+                // Killed after the operation was finished and logged, before the process exited.
                 assert_eq!(
-                    seen(&f.dir),
-                    before,
-                    "round {round}: killed before it began"
+                    read(&f.dir, "only-big.txt"),
+                    "big\n",
+                    "round {round}: killed after it finished"
+                );
+                let ops = log.list(&f.dir, None, 1).unwrap();
+                assert!(
+                    ops.first()
+                        .is_some_and(|o| o.action == "switch" && !o.interrupted),
+                    "round {round}: a changed repository without a recovery is a finished switch"
                 );
             }
         }
