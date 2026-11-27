@@ -234,7 +234,7 @@ MCP-Werkzeuge (alle lesend): `repo_status`, `log`, `show_commit`, `diff`, `blame
 | W4-5 | **Netz:** außer zum Git-Host und zum eingerichteten KI-Anbieter keine Verbindung, auch nicht beim ersten Start, im Übungsgelände und aus CLI und MCP | `node scripts/check-network.mjs` (leeres Profil, `--with-repo`, `--with-ai`) auf dem Release-Build, `ci/canary/run.sh` | ◐ (leeres Profil, `--with-repo`, `--with-ai`, Kanarien grün, CLI und MCP ohne Netz bewiesen; nur mit `--allow-unpainted` (Bildschirm gesperrt), Windows offen, siehe „Vorführungen von Hand“) |
 | W4-6 | **Budgets:** alle Metriken aus `perf/budgets.toml` gemessen und gehalten auf macOS und Windows, ohne `pending`, Release-Gates auf ruhiger Maschine; auf der Website sichtbar (H-6) | `node scripts/check-perf-budgets.mjs --require-all --release` je Plattform | ☐ (nicht hier: ruhige Maschine, beide Plattformen; `pending` und H fehlen) |
 | W4-7 | **Gate vorgeführt** auf frischem macOS und frischem Windows (neuer Benutzer oder VM, kein `git`, keine Entwicklerwerkzeuge): Download von der Website, Installation (DMG bzw. Installer; zusätzlich `brew` und `winget`), Start ohne Warnung von Gatekeeper (macOS) bzw. mit signiertem Herausgeber (Windows), Repository über HTTPS klonen, Datei ändern, erster Commit, ⌘/Strg+Z, `gittailor status` im Terminal; während des ganzen Laufs der Netz-Mitschnitt aus W4-5 | Vorführung von Hand | ☐ (Vorführung von Hand) |
-| W4-8 | Umsteiger-Checkliste bleibt vollständig grün; `scripts/check-all.sh` grün | Durchsicht, lokales Gate | ☐ |
+| W4-8 | Umsteiger-Checkliste bleibt vollständig grün; `scripts/check-all.sh` grün | Durchsicht, lokales Gate | ◐ (`scripts/check-all.sh` grün auf macOS inkl. Playwright, Checkliste ergänzt; Strang H fehlt noch, Windows-Prüfungen von Hand) |
 
 ## Neue Crates in Welle 4 (W4-4)
 
@@ -298,13 +298,15 @@ Stand 27.11.2026 auf `wave4/close` (auf `wave4/follow-ups`).
 - **W4-4 ☑** (Crates und Läufe: Abschnitt oben).
 - **W4-5 ◐.** Release-Build von `main` (2b8b013 mit „opening a repository no longer loops between SSH and profiles“; der erste Build davor stürzte beim Öffnen eines Repositorys ab, seine Läufe zählen nicht): `check-network.mjs` mit leerem Profil bestanden (0 Verbindungen mit Gegenstelle); `--with-repo` (https-Remote github.com) bestanden, die eine Verbindung ging an github.com:443 (der Hintergrund-Fetch); `--with-repo … --with-ai` (Anbieter-Stub auf Loopback) bestanden: der Anbieter bekam 1 Anfrage, sonst nichts. Alle drei wegen gesperrten Bildschirms nur mit `--allow-unpainted` (die Oberfläche zeichnete nicht; geprüft sind die gestarteten Prozesse, der Aufruf kam trotzdem an). `ci/canary/run.sh` bestanden. CLI und MCP: `gittailor status|log|branches|timeline|radar|rules show|maintenance health|explain-command` und `gittailor mcp` (`initialize`, `tools/list`, `tools/call repo_status|log`) laufen unter `sandbox-exec (deny network*)` (die Sperre ist mit `curl` gegen einen lokalen Server als wirksam geprüft) mit Exit 0 und Antwort; `gt-cli` hat keine eigene Netzabhängigkeit (nur `run` und `ai` sind als `network` markiert, getestet in `cli.rs`). Offen: dieselben Läufe ohne `--allow-unpainted` (Bildschirm entsperrt) und auf Windows.
 - **W4-6 und W4-7 ☐:** Handschritte, siehe unten. Strang H (`website/`, `launch/`, `packaging/`, Release-Skripte außer `config.mjs`) ist in diesem Stand nicht enthalten; seine Punkte H-1 bis H-9 bleiben offen.
-- **W4-8:** Umsteiger-Checkliste um die Zeilen von Welle 4 ergänzt (`docs/UMSTEIGER-CHECKLISTE.md`); `scripts/check-all.sh` siehe unten.
+- **W4-8 ◐.** Umsteiger-Checkliste um die Zeilen von Welle 4 ergänzt (`docs/UMSTEIGER-CHECKLISTE.md`); `scripts/check-all.sh` (vollständig, mit Playwright) grün, Exit 0, auf `wave4/close` über `main` 2b8b013. Ein früherer Lauf scheiterte einmal an `wave2_gate` (`w2_3_own_data_stays_under_refs_gittailor_and_git_gittailor`: `git fsck` meldete einen dangling commit); allein dreimal und im nächsten Gesamtlauf grün, also ein seltener Zeitfehler, nicht Welle 4 (offen als Befund unten).
 
 ## Befunde
 
 - Keine Abweichung des Undo in den `Log`-Befehlen: `UNDO_NOT_EXACT` in `wave4_gate.rs` ist leer.
 - `git push` auf `main` ist als eingefügte Form nicht rückgängig zu machen (Entscheidung vom 27.11.2026: Push-Undo auf `main`/`master`/`release/*` nur mit `gittailor.undoProtectedPush`). Der Test läuft die Form deshalb auf `feature`; die Ablehnung auf `main` prüft `undo_sync`.
 - Leere `.git`-Prüfung der Pläne: `maintenance_cleanup_plan`, `gitcmd_plan` (auch als Probelauf) und das Lesen der Team-Regeln ändern kein Byte.
+
+- Selten: `wave2_gate::w2_3_…` meldete einmal `git fsck: dangling commit` (nicht reproduzierbar, 3 von 3 und der Gesamtlauf danach grün); wer ihn wieder sieht, sucht den Schnappschuss-Commit, den ein abgebrochener `timer_snapshot` hinterlässt.
 
 ## Vorführungen von Hand
 
