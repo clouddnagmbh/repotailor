@@ -146,7 +146,7 @@ export class MockBackend implements Backend {
   readonly workspace: MockWorkspace;
   readonly timeMachine = new MockTimeMachine();
   readonly undo = new MockUndo();
-  readonly dryRun = new MockDryRun();
+  readonly dryRun = new MockDryRun(() => this.git);
   readonly radar = new MockRadar();
   readonly parking = new MockParking();
   readonly secrets = new MockSecrets();
