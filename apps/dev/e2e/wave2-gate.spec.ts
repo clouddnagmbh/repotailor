@@ -14,5 +14,4 @@ test.describe("wave 2 gate", () => {
   test.skip("B-6 ⌘/Ctrl+Z undoes, ⇧⌘Z/Ctrl+Shift+Z redoes, not inside text fields; the Undo hint; a stale reason", async () => {});
   test.skip("C-5 try first: dry run with result graph and diff, accept and discard", async () => {});
   test.skip("D-5 radar hint in the panel, file list, jump to the merge dry run", async () => {});
-  test.skip("E-5 parked changes listed, brought back, dropped", async () => {});
 });

@@ -3198,6 +3198,7 @@ dependencies = [
 name = "gt-app"
 version = "0.1.0"
 dependencies = [
+ "gix",
  "serde",
  "serde_json",
  "tempfile",

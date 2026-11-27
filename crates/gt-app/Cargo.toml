@@ -14,6 +14,9 @@ thiserror = "2"
 # The Git core of the Tailor Kit (submodule `kit/`, its own Cargo workspace): gitoxide, no libgit2.
 tk-git = { path = "../../kit/crates/tk-git" }
 tk-git-types = { path = "../../kit/crates/tk-git-types" }
+# Wave 2, strand E: parked changes are Git objects and refs (same gitoxide, same features as tk-git;
+# nothing new in the tree). To be replaced by the kit's state API (`w2/state`) when it is tagged.
+gix = { version = "0.90", default-features = false, features = ["sha1", "index", "revision", "merge"] }
 # Wave 1, strand F: the secret scan before every commit (seam N2), secrets in the keychain,
 # pull requests over the kit's transport (a small runtime for the provider's futures).
 tk-net = { path = "../../kit/crates/tk-net" }

@@ -16,6 +16,7 @@
 //   ?incoming=conflict  a local commit and a commit on origin change the same line of README.md
 //   ?secrets=1|published  a secret in unpublished commits (the rescue wizard) or in published ones (refused)
 //   ?review=github    origin's host is a GitHub the review part knows (pull requests)
+//   ?parked=1         changes are parked on two branches, one of them deleted (strand E)
 
 import { startApp } from "@gittailor/ui";
 import { MOCK_GIT_CONFIG, MOCK_REMOTE_HOST, MOCK_REPOSITORIES, MockBackend, type MockOptions } from "@gittailor/ui/mock";
@@ -50,6 +51,23 @@ if (params.get("readme") === "multi") {
 }
 if (params.get("template") === "1") {
   MOCK_GIT_CONFIG.set("gittailor.commit.templatetext", "Subject in a few words\n\n# Why is this change needed?\nWhy:\n");
+}
+if (params.get("parked") === "1") {
+  const parked = (branch: string, files: string[], time: number) => ({
+    branch,
+    worktree: "main",
+    reference: `refs/gittailor/parked/main/${branch.replaceAll("/", "%2F")}`,
+    commit: "c0ffee".repeat(6) + "c0ff",
+    base: "bad0ff".repeat(6) + "bad0",
+    time,
+    files,
+    orphaned: false,
+  });
+  backend.parking.seed([
+    parked("feature/login", ["/src/login.ts", "/src/session.ts"], 1_790_000_000),
+    parked("old-experiment", ["/notes.md"], 1_780_000_000),
+  ]);
+  backend.parking.branchesExist(["main", "feature/login"]);
 }
 async function prepare(): Promise<void> {
   const secrets = params.get("secrets");
