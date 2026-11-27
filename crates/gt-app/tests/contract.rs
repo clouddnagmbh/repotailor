@@ -16,20 +16,31 @@
 //! really writes them.
 
 use gt_app::dryrun::DryRun;
+use gt_app::flow::{FlowConfig, FlowRequest};
 use gt_app::git::types::actions::{GitRemote, GitStash, GitUndoEntry};
 use gt_app::git::types::files::{GitBlob, GitTreeEntry, GitWorkingCopy};
 use gt_app::git::types::graph::{GitChangedFile, GitGraphPage, GitGraphQuery, GitRef};
 use gt_app::git::types::history::{GitBlame, GitHistoryPage, GitHistoryQuery, GitReflogEntry};
 use gt_app::git::types::plumbing::GitCommitDetails;
 use gt_app::git::types::{GitBranch, GitCommit, GitDiff, GitFileCommit, GitStatus};
+use gt_app::hooks::{ExternalTool, HookEnvironment, HookInfo, HookOutput, HookRun, OpenTarget};
+use gt_app::hosts::{DetectedHost, HostConfig};
+use gt_app::lease::{ForcePushPlan, ForcePushRequest, ProtectedBranches};
+use gt_app::lfs::{LfsProgress, LfsStatus};
 use gt_app::oplog::{Operation, OperationResult, Recovery, RecoveryChoice};
 use gt_app::parking::{ParkedChanges, ParkingSettings, SwitchOutcome};
+use gt_app::plugins::{DifferChoice, PluginInfo, StructureDiff, StructureDiffRequest};
 use gt_app::profiles::{Profile, ProfileList, ResolvedProfile};
 use gt_app::radar::ConflictRadar;
+use gt_app::rebase::{RebaseOutcome, RebaseProgress, RebaseRequest, RebaseTodo};
 use gt_app::rescue::{OutgoingScan, RescueRequest};
 use gt_app::signing::{AllowedSigner, GpgKey, SigningCapabilities};
 use gt_app::ssh::{
     HostKeyDecision, HostKeyPrompt, KnownHost, SshAgentStatus, SshKey, SshKeyRequest,
+};
+use gt_app::stacks::{StackList, StackPullRequest};
+use gt_app::submodules::{
+    SparseCheckout, SubmoduleAdd, SubmoduleInfo, SubmoduleUpdate, WorktreeAdd,
 };
 use gt_app::timemachine::{
     RestorePoint, Snapshot, TimeMachineSettings, TimelinePage, TimelineQuery,
@@ -91,6 +102,7 @@ fn fixtures() -> Vec<(&'static str, &'static str, Value)> {
     all.extend(git_fixtures());
     all.extend(wave1_fixtures());
     all.extend(wave2_fixtures());
+    all.extend(wave3_fixtures());
     all
 }
 
@@ -687,6 +699,308 @@ fn git_fixtures() -> Vec<(&'static str, &'static str, Value)> {
                 "id": "1700000060-1", "action": "merge", "summary": "Merged feature into main", "time": 1_700_000_060,
                 "refs": [{ "name": "refs/heads/main", "before": OID_B, "after": OID_C }],
                 "backups": ["refs/gittailor/backup/1700000060/main"]
+            })),
+        ),
+    ]
+}
+
+/// Wave 3 (interface commit): rebase, force push with lease, stacks and git-flow, submodules,
+/// LFS, hooks and tools, plugins and structure diff, more hosts.
+fn wave3_fixtures() -> Vec<(&'static str, &'static str, Value)> {
+    let op = json!({
+        "id": "1700001000-1", "action": "rebase", "summary": "Rebased feature onto main",
+        "time": 1_700_001_000, "source": "app", "worktree": "main",
+        "refs": [{ "name": "refs/heads/feature", "before": OID_A, "after": OID_C }],
+        "snapshot": "refs/gittailor/snapshots/main/1700000999-1",
+        "undoable": true, "interrupted": false
+    });
+    let result = json!({ "message": "Rebased feature onto main", "operation": op, "reload": true });
+    let progress = json!({
+        "branch": "feature", "onto": OID_B, "orig_head": OID_A,
+        "done": [{ "kind": "pick", "commit": OID_A }],
+        "todo": [{ "kind": "squash", "commit": OID_C, "message": "Parser, squashed" }],
+        "stopped_at": OID_C, "stop": "conflict", "conflicts": ["/src/parse.rs"],
+        "message": "Parser, squashed"
+    });
+    let pr = json!({ "number": 7, "url": "https://github.com/acme/app/pull/7", "state": "open", "base": "feature/api" });
+    let submodule = json!({
+        "name": "kit", "path": "/kit", "url": "https://github.com/acme/kit.git", "branch": "main",
+        "recorded": OID_A, "checked_out": OID_B, "state": "other-commit",
+        "nested": [{ "name": "vendor", "path": "/vendor", "url": "../vendor.git", "state": "uninitialized" }]
+    });
+    let node = json!({
+        "change": "changed", "label": "dependencies.serde", "address": "/dependencies/serde",
+        "old": { "start": 12, "end": 12 }, "new": { "start": 12, "end": 12 },
+        "before": "\"1.0.200\"", "after": "\"1.0.210\""
+    });
+    let choice = json!({ "plugin": "structure", "differ": "json", "title": "JSON structure" });
+    let host = json!({ "host": "git.example.com:3000", "kind": "gitea", "api": "https://git.example.com:3000/api/v1" });
+    vec![
+        (
+            "rebaseRequest",
+            "RebaseRequest",
+            via::<RebaseRequest>(json!({
+                "branch": "feature", "onto": "main", "upstream": OID_B,
+                "steps": [
+                    { "kind": "pick", "commit": OID_A },
+                    { "kind": "reword", "commit": OID_B, "message": "Better name" },
+                    { "kind": "fixup", "commit": OID_C },
+                    { "kind": "drop", "commit": OID_A }
+                ],
+                "autosquash": true, "allow_published": true
+            })),
+        ),
+        (
+            "rebaseRequestPlain",
+            "RebaseRequest",
+            via::<RebaseRequest>(json!({ "onto": "origin/main" })),
+        ),
+        (
+            "rebaseTodo",
+            "RebaseTodo",
+            via::<RebaseTodo>(json!({
+                "branch": "feature", "onto": OID_B, "base": OID_C,
+                "items": [
+                    { "step": { "kind": "pick", "commit": OID_A }, "subject": "Add parser",
+                      "author": "Ada", "time": 1_700_000_010, "published": true },
+                    { "step": { "kind": "fixup", "commit": OID_C }, "subject": "fixup! Add parser",
+                      "author": "Ada", "time": 1_700_000_020, "fixup_of": OID_A, "published": false }
+                ],
+                "protected": "main is protected; its published commits are not rewritten."
+            })),
+        ),
+        (
+            "rebaseProgress",
+            "RebaseProgress",
+            via::<RebaseProgress>(progress.clone()),
+        ),
+        (
+            "rebaseOutcome",
+            "RebaseOutcome",
+            via::<RebaseOutcome>(json!({ "result": result.clone(), "stopped": progress })),
+        ),
+        (
+            "protectedBranches",
+            "ProtectedBranches",
+            serde_json::to_value(gt_app::lease::ProtectedBranches::default_set()).unwrap(),
+        ),
+        (
+            "protectedBranchesOwn",
+            "ProtectedBranches",
+            via::<ProtectedBranches>(json!({ "patterns": ["prod-*"], "source": "repository" })),
+        ),
+        (
+            "forcePushRequest",
+            "ForcePushRequest",
+            via::<ForcePushRequest>(json!({ "branch": "feature", "expect": OID_A })),
+        ),
+        (
+            "forcePushPlan",
+            "ForcePushPlan",
+            via::<ForcePushPlan>(json!({
+                "branch": "feature", "remote": "origin", "remote_ref": "refs/heads/feature",
+                "expect": OID_A, "local": OID_C,
+                "overwritten": [commit(OID_A, "Add parser", 1_700_000_010)], "integrated": true,
+                "plan": {
+                    "action": { "action": "push" },
+                    "steps": ["Replaces feature on origin (expected at 1111111)."],
+                    "refs": [{ "name": "refs/remotes/origin/feature", "before": OID_A, "after": OID_C }],
+                    "network": true, "backup": true, "undoable": true, "destructive": true
+                }
+            })),
+        ),
+        (
+            "stackList",
+            "StackList",
+            via::<StackList>(json!({
+                "stacks": [{
+                    "trunk": "main",
+                    "branches": [
+                        { "name": "feature/api", "base": OID_A, "tip": OID_B, "commits": 2,
+                          "needs_restack": false, "published": true, "behind_remote": 0, "pull_request": pr.clone() },
+                        { "name": "feature/ui", "parent": "feature/api", "base": OID_A, "tip": OID_C, "commits": 1,
+                          "needs_restack": true, "published": false, "behind_remote": 0 }
+                    ]
+                }],
+                "problems": ["feature/old: its parent feature/gone no longer exists."]
+            })),
+        ),
+        (
+            "stackPullRequests",
+            "StackPullRequest[]",
+            via::<Vec<StackPullRequest>>(json!([pr])),
+        ),
+        (
+            "flowConfig",
+            "FlowConfig",
+            serde_json::to_value(FlowConfig::default()).unwrap(),
+        ),
+        (
+            "flowRequest",
+            "FlowRequest",
+            via::<FlowRequest>(
+                json!({ "kind": "release", "name": "1.2.0", "message": "Release 1.2.0" }),
+            ),
+        ),
+        (
+            "submodules",
+            "SubmoduleInfo[]",
+            via::<Vec<SubmoduleInfo>>(json!([submodule])),
+        ),
+        (
+            "submoduleUpdate",
+            "SubmoduleUpdate",
+            via::<SubmoduleUpdate>(json!({ "paths": ["/kit"], "init": true, "recursive": true })),
+        ),
+        (
+            "submoduleAdd",
+            "SubmoduleAdd",
+            via::<SubmoduleAdd>(
+                json!({ "url": "git@github.com:acme/kit.git", "path": "/kit", "branch": "main" }),
+            ),
+        ),
+        (
+            "sparseCheckout",
+            "SparseCheckout",
+            via::<SparseCheckout>(
+                json!({ "enabled": true, "cone": true, "patterns": ["apps/ui", "crates"] }),
+            ),
+        ),
+        (
+            "worktreeAdd",
+            "WorktreeAdd",
+            via::<WorktreeAdd>(
+                json!({ "path": "/work/app-review", "branch": "main", "new_branch": "review" }),
+            ),
+        ),
+        (
+            "lfsStatus",
+            "LfsStatus",
+            via::<LfsStatus>(json!({
+                "enabled": true, "patterns": ["*.psd", "assets/**"],
+                "files": [{ "path": "/assets/logo.psd",
+                            "pointer": { "oid": "4d7a214614ab2935c943f9e0ff69d22eadbb8f32b1258daaa5e2ca24d17e2393", "size": 12_345 },
+                            "downloaded": true, "checked_out": false }],
+                "endpoint": "https://github.com/acme/app.git/info/lfs"
+            })),
+        ),
+        (
+            "lfsProgress",
+            "LfsProgress",
+            via::<LfsProgress>(json!({
+                "direction": "download", "files_done": 1, "files": 3, "bytes_done": 1024,
+                "bytes": 4096, "current": "/assets/logo.psd"
+            })),
+        ),
+        (
+            "hookEnvironment",
+            "HookEnvironment",
+            via::<HookEnvironment>(json!({
+                "hooks_path": "C:\\work\\app\\.husky", "shell": "C:\\Program Files\\Git\\bin\\sh.exe"
+            })),
+        ),
+        (
+            "hookEnvironmentNoShell",
+            "HookEnvironment",
+            via::<HookEnvironment>(json!({
+                "hooks_path": "C:\\work\\app\\.git\\hooks",
+                "problem": "pre-commit and pre-push need sh from Git for Windows, which is not installed."
+            })),
+        ),
+        (
+            "hooks",
+            "HookInfo[]",
+            via::<Vec<HookInfo>>(
+                json!([{ "name": "pre-commit", "path": "/work/app/.git/hooks/pre-commit", "runnable": true }]),
+            ),
+        ),
+        (
+            "hookRuns",
+            "HookRun[]",
+            via::<Vec<HookRun>>(json!([
+                { "id": "r1", "name": "commit-msg", "started": 1_700_000_000_000_i64, "duration_ms": 120,
+                  "exit_code": 1, "output": "subject too long\n", "action": "commit", "cancelled": false },
+                { "id": "r2", "name": "pre-push", "started": 1_700_000_100_000_i64, "duration_ms": 30_000,
+                  "output": "running tests…\n", "action": "push", "cancelled": true }
+            ])),
+        ),
+        (
+            "hookOutput",
+            "HookOutput",
+            via::<HookOutput>(json!({ "run": "r1", "line": "subject too long", "stderr": true })),
+        ),
+        (
+            "externalTools",
+            "ExternalTool[]",
+            via::<Vec<ExternalTool>>(json!([
+                { "kind": "diff", "name": "ksdiff", "command": "ksdiff \"$LOCAL\" \"$REMOTE\"", "configured": true },
+                { "kind": "merge", "name": "vscode", "command": "code --wait --merge \"$REMOTE\" \"$LOCAL\" \"$BASE\" \"$MERGED\"", "configured": false }
+            ])),
+        ),
+        (
+            "openTarget",
+            "OpenTarget",
+            via::<OpenTarget>(json!("folder")),
+        ),
+        (
+            "plugins",
+            "PluginInfo[]",
+            via::<Vec<PluginInfo>>(json!([
+                { "id": "structure", "name": "Structure diff", "version": "1.0.0", "api": 1,
+                  "description": "JSON, YAML, XML, CSV, TOML and code as structure.", "license": "Apache-2.0",
+                  "enabled": true, "bundled": true,
+                  "contributes": { "differ": [{ "id": "json", "title": "JSON structure", "patterns": ["*.json"] }] } },
+                { "id": "lockfile", "name": "Lockfile merge", "version": "1.0.0", "api": 1,
+                  "description": "Merges lockfiles entry by entry.", "license": "Apache-2.0",
+                  "enabled": false, "bundled": true,
+                  "contributes": { "merger": [{ "id": "npm", "title": "package-lock.json", "patterns": ["**/package-lock.json"] }] },
+                  "problem": "Needs plugin API 2; this GitTailor has 1." }
+            ])),
+        ),
+        (
+            "differChoices",
+            "DifferChoice[]",
+            via::<Vec<DifferChoice>>(json!([choice.clone()])),
+        ),
+        (
+            "structureDiffRequest",
+            "StructureDiffRequest",
+            via::<StructureDiffRequest>(
+                json!({ "from": "HEAD", "path": "/package.json", "differ": choice }),
+            ),
+        ),
+        (
+            "structureDiff",
+            "StructureDiff",
+            via::<StructureDiff>(json!({
+                "path": "/package.json", "plugin": "structure", "differ": "json",
+                "nodes": [
+                    { "change": "changed", "label": "dependencies", "address": "/dependencies", "children": [node] },
+                    { "change": "reformatted", "label": "scripts", "address": "/scripts" },
+                    { "change": "moved", "label": "name", "address": "/name",
+                      "old": { "start": 2, "end": 2 }, "new": { "start": 5, "end": 5 } }
+                ]
+            })),
+        ),
+        (
+            "structureDiffFallback",
+            "StructureDiff",
+            via::<StructureDiff>(json!({
+                "path": "/big.json", "plugin": "structure", "differ": "json", "nodes": [],
+                "fallback": "The structure plugin ran out of time; showing lines."
+            })),
+        ),
+        (
+            "hostConfigs",
+            "HostConfig[]",
+            via::<Vec<HostConfig>>(json!([host])),
+        ),
+        (
+            "detectedHost",
+            "DetectedHost",
+            via::<DetectedHost>(json!({
+                "kind": "azure", "host": "dev.azure.com", "api": "https://dev.azure.com/acme",
+                "project": "acme/app/app", "has_token": false
             })),
         ),
     ]

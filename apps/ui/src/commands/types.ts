@@ -385,3 +385,365 @@ export interface RescueRequest {
   findings: CommitFinding[];
   replacement: string;
 }
+
+// ---- Wave 3 (interface commit): the professional scope. Rust: crates/gt-app/src/{rebase,lease,
+// stacks,flow,submodules,lfs,hooks,plugins,hosts}.rs.
+
+// Strand A: rebase.
+
+export type RebaseStepKind = "pick" | "reword" | "edit" | "squash" | "fixup" | "drop";
+
+export interface RebaseStep {
+  kind: RebaseStepKind;
+  commit: string;
+  /** reword, squash: the new message. */
+  message?: string;
+}
+
+/** `git rebase [-i] [--autosquash] [--onto <onto>] <upstream> <branch>`. */
+export interface RebaseRequest {
+  /** Absent: the current branch. */
+  branch?: string;
+  onto: string;
+  /** Absent: the merge base of branch and onto. */
+  upstream?: string;
+  /** Absent or empty: pick every commit. */
+  steps?: RebaseStep[];
+  autosquash?: boolean;
+  /** The user confirmed replacing commits that are on a remote. */
+  allow_published?: boolean;
+}
+
+export interface RebaseTodoItem {
+  step: RebaseStep;
+  subject: string;
+  author: string;
+  time: number;
+  /** The commit a `fixup!`/`squash!`/`amend!` commit folds into. */
+  fixup_of?: string;
+  published: boolean;
+}
+
+export interface RebaseTodo {
+  branch: string;
+  onto: string;
+  base: string;
+  /** Oldest first. */
+  items: RebaseTodoItem[];
+  /** Why the branch cannot be rewritten. */
+  protected?: string;
+}
+
+export type RebaseStop = "conflict" | "edit" | "message" | "other";
+
+/** A rebase in progress (`.git/rebase-merge/`, also one `git rebase` started). */
+export interface RebaseProgress {
+  branch?: string;
+  onto: string;
+  orig_head: string;
+  done: RebaseStep[];
+  todo: RebaseStep[];
+  stopped_at?: string;
+  stop: RebaseStop;
+  conflicts?: string[];
+  message?: string;
+}
+
+export interface RebaseOutcome {
+  result: OperationResult;
+  stopped?: RebaseProgress;
+}
+
+// Strand B: force push with lease, protected branches.
+
+export interface ProtectedBranches {
+  /** `*` matches any characters but `/`. */
+  patterns: string[];
+  source: "default" | "repository";
+}
+
+export interface ForcePushRequest {
+  /** Absent: the current branch. */
+  branch?: string;
+  /** The remote tip the user saw in the plan. */
+  expect: string;
+}
+
+export interface ForcePushPlan {
+  branch: string;
+  remote: string;
+  remote_ref: string;
+  /** The lease: send it back as `ForcePushRequest.expect`. */
+  expect: string;
+  local: string;
+  /** Commits the push takes away on the remote (the backup ref keeps them). */
+  overwritten: GitCommit[];
+  /** `--force-if-includes`: the remote tip was integrated locally. */
+  integrated: boolean;
+  plan: GitPlan;
+}
+
+// Strand C: stacked branches and git-flow.
+
+export interface StackPullRequest {
+  number: number;
+  url: string;
+  state: string;
+  base: string;
+}
+
+export interface StackBranch {
+  name: string;
+  /** Absent: the bottom of the stack sits on the trunk. */
+  parent?: string;
+  base: string;
+  tip: string;
+  commits: number;
+  needs_restack: boolean;
+  published: boolean;
+  behind_remote: number;
+  pull_request?: StackPullRequest;
+}
+
+export interface Stack {
+  trunk: string;
+  /** Bottom first. */
+  branches: StackBranch[];
+}
+
+export interface StackList {
+  stacks: Stack[];
+  problems?: string[];
+}
+
+export type FlowKind = "feature" | "release" | "hotfix";
+
+/** The keys of git-flow AVH in `.git/config`. */
+export interface FlowConfig {
+  initialized: boolean;
+  master: string;
+  develop: string;
+  feature: string;
+  release: string;
+  hotfix: string;
+  version_tag: string;
+}
+
+export interface FlowRequest {
+  kind: FlowKind;
+  /** Without the prefix. */
+  name: string;
+  message?: string;
+}
+
+// Strand D: submodules, sparse checkout, worktrees.
+
+export type SubmoduleState = "uninitialized" | "current" | "other-commit" | "modified" | "conflict";
+
+export interface SubmoduleInfo {
+  name: string;
+  path: string;
+  url: string;
+  branch?: string;
+  /** The commit the parent records. */
+  recorded?: string;
+  checked_out?: string;
+  state: SubmoduleState;
+  nested?: SubmoduleInfo[];
+}
+
+export interface SubmoduleUpdate {
+  /** Absent or empty: all. */
+  paths?: string[];
+  init?: boolean;
+  recursive?: boolean;
+}
+
+export interface SubmoduleAdd {
+  url: string;
+  path: string;
+  branch?: string;
+}
+
+export interface SparseCheckout {
+  enabled: boolean;
+  cone: boolean;
+  /** Cone: folders, as `git sparse-checkout list`. */
+  patterns: string[];
+}
+
+export interface WorktreeAdd {
+  /** Absolute folder of the new worktree. */
+  path: string;
+  branch: string;
+  new_branch?: string;
+}
+
+// Strand E: LFS.
+
+export interface LfsPointer {
+  oid: string;
+  size: number;
+}
+
+export interface LfsFile {
+  path: string;
+  pointer: LfsPointer;
+  downloaded: boolean;
+  checked_out: boolean;
+}
+
+export interface LfsStatus {
+  enabled: boolean;
+  patterns: string[];
+  files: LfsFile[];
+  endpoint?: string;
+}
+
+export interface LfsProgress {
+  direction: "download" | "upload";
+  files_done: number;
+  files: number;
+  bytes_done: number;
+  bytes: number;
+  current?: string;
+}
+
+// Strand F: hooks and external tools.
+
+export type HookName =
+  | "pre-commit"
+  | "prepare-commit-msg"
+  | "commit-msg"
+  | "post-commit"
+  | "pre-merge-commit"
+  | "post-merge"
+  | "post-checkout"
+  | "pre-push"
+  | "pre-rebase"
+  | "post-rewrite";
+
+export interface HookEnvironment {
+  hooks_path: string;
+  /** The `sh` that runs hook scripts (Windows). */
+  shell?: string;
+  problem?: string;
+}
+
+export interface HookInfo {
+  name: HookName;
+  path: string;
+  runnable: boolean;
+}
+
+export interface HookRun {
+  id: string;
+  name: HookName;
+  started: number;
+  duration_ms: number;
+  exit_code?: number;
+  output: string;
+  action: string;
+  cancelled: boolean;
+}
+
+/** One line of the Tauri event `hooks://output`. */
+export interface HookOutput {
+  run: string;
+  line: string;
+  stderr: boolean;
+}
+
+export interface ExternalTool {
+  kind: "diff" | "merge";
+  name: string;
+  command: string;
+  configured: boolean;
+}
+
+export type OpenTarget = "terminal" | "folder" | "editor";
+
+// Strand G: plugins and structure diff.
+
+export interface PluginContribution {
+  id: string;
+  title: string;
+  patterns: string[];
+}
+
+export interface PluginContributions {
+  differ?: PluginContribution[];
+  merger?: PluginContribution[];
+}
+
+export interface PluginInfo {
+  id: string;
+  name: string;
+  version: string;
+  api: number;
+  description: string;
+  license: string;
+  enabled: boolean;
+  bundled: boolean;
+  contributes: PluginContributions;
+  problem?: string;
+}
+
+export interface DifferChoice {
+  plugin: string;
+  differ: string;
+  title: string;
+}
+
+export interface StructureDiffRequest {
+  /** Absent: the working file. */
+  from?: string;
+  to?: string;
+  path: string;
+  differ?: DifferChoice;
+}
+
+export type StructureChange = "unchanged" | "added" | "removed" | "changed" | "moved" | "reformatted";
+
+export interface LineRange {
+  start: number;
+  end: number;
+}
+
+export interface StructureNode {
+  change: StructureChange;
+  label: string;
+  address: string;
+  old?: LineRange;
+  new?: LineRange;
+  before?: string;
+  after?: string;
+  children?: StructureNode[];
+}
+
+export interface StructureDiff {
+  path: string;
+  plugin: string;
+  differ: string;
+  nodes: StructureNode[];
+  /** Why the line diff is shown instead. */
+  fallback?: string;
+}
+
+// Strand H: more hosts.
+
+export type HostKind = "github" | "gitlab" | "bitbucket" | "azure" | "gitea";
+
+export interface HostConfig {
+  host: string;
+  kind: HostKind;
+  api: string;
+}
+
+export interface DetectedHost {
+  kind: HostKind;
+  host: string;
+  api: string;
+  project: string;
+  has_token: boolean;
+}

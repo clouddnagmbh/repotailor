@@ -26,6 +26,7 @@
 //! (`Repo::record`), and the kit's undo is journaled itself (`Repo::undo_recorded`), so every
 //! undo can be undone (the redo).
 
+use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -363,17 +364,35 @@ impl Writer<'_> {
                 "Set your name and email first: no profile applies here and the Git configuration has none.",
             ));
         }
-        // Wave 2, strand F: no secret leaves with a push, however the push is asked for.
-        if matches!(action, GitAction::Push | GitAction::Publish { .. }) {
-            crate::rescue::check_push(&repo, worktree, action)?;
-        }
+        let action = &*self.before_kit(&repo, worktree, action)?;
         let done = repo.apply(action, &self.options()).map_err(plain)?;
+        crate::hooks::after_action(worktree, action, &done);
         if matches!(action, GitAction::Commit { .. } | GitAction::Amend { .. })
             && let Some(f) = self.committed
         {
             f(worktree);
         }
         Ok(done)
+    }
+
+    /// The seams before every kit step (waves 2 and 3): no secret leaves with a push, however it
+    /// is asked for (`rescue::check_push`, strand F of wave 2); a push uploads its LFS objects
+    /// first (`lfs::before_push`, wave 3 E); then the hooks `git` runs before the action
+    /// (`hooks::before_action`, wave 3 F), which may hand back the action to run instead.
+    fn before_kit<'x>(
+        &self,
+        repo: &Repo,
+        worktree: &Path,
+        action: &'x GitAction,
+    ) -> Result<Cow<'x, GitAction>> {
+        if matches!(action, GitAction::Push | GitAction::Publish { .. }) {
+            crate::rescue::check_push(repo, worktree, action)?;
+            crate::lfs::before_push(worktree, action)?;
+        }
+        Ok(match crate::hooks::before_action(worktree, action)? {
+            Some(other) => Cow::Owned(other),
+            None => Cow::Borrowed(action),
+        })
     }
 
     /// `GitApi.undo` of the journal entry `id` (the command `git_undo`), as an operation: the
@@ -496,16 +515,22 @@ impl Writer<'_> {
             }
             _ => GitAction::Push,
         };
-        // Wave 2, strand F: no secret leaves with the push.
-        crate::rescue::check_push(&repo, worktree, &action)?;
+        // Waves 2 and 3: secret scan, LFS upload, hooks (`Writer::before_kit`).
+        let action = self.before_kit(&repo, worktree, &action)?.into_owned();
         self.logged(worktree, &action, || {
-            repo.apply(&action, &self.options()).map_err(plain)
+            let done = repo.apply(&action, &self.options()).map_err(plain)?;
+            crate::hooks::after_action(worktree, &action, &done);
+            Ok(done)
         })
     }
 
     /// `GitApi.pull`: the action `pull` (fetch, then fast-forward or a merge commit; conflicts
     /// stop the merge for the conflict views).
     pub fn pull(&self, worktree: &Path) -> Result<GitPullResult> {
+        // Wave 3, strand A: `pull.rebase` / `branch.<name>.rebase` pull with a rebase.
+        if crate::rebase::pull_mode(worktree)? == crate::rebase::PullMode::Rebase {
+            return crate::rebase::pull(self, worktree);
+        }
         let r = self.apply(worktree, &GitAction::Pull)?;
         Ok(r.outcome.unwrap_or(GitPullResult::UpToDate))
     }
@@ -671,7 +696,7 @@ pub fn review_repo(worktree: &Path) -> Result<Option<ReviewRepo>> {
     Ok(remotes
         .iter()
         .find(|r| r.name == "origin")
-        .and_then(|r| tk_review::detect(&r.url, &[])))
+        .and_then(|r| crate::hosts::detect(&r.url)))
 }
 
 pub fn has_token(store: &dyn SecretStore, host: &str) -> Result<bool> {
@@ -727,8 +752,8 @@ pub fn create_pull_request(
             tk_net::transport::native::NativeTransport::new().map_err(|e| AppError::Git {
                 message: format!("the Git host could not be reached: {e}"),
             })?;
-        let provider =
-            tk_review::provider::<_, ()>(&transport, repo, &token, crate::git::PRODUCT.name);
+        // Wave 3, strand H: the hosts of `gt-hosts` next to the kit's.
+        let provider = crate::hosts::provider(&transport, repo, &token);
         provider
             .create(pull)
             .await

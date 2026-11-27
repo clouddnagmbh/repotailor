@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import type { GitAction } from "@tailor-kit/git-ui";
 import { describe, expect, it } from "vitest";
 
-import { COMMANDS, GIT_COMMANDS, READ_ONLY, TauriBackend, WAVE1_COMMANDS, WAVE2_COMMANDS, type Command } from "./backend";
+import { COMMANDS, GIT_COMMANDS, READ_ONLY, TauriBackend, WAVE1_COMMANDS, WAVE2_COMMANDS, WAVE3_COMMANDS, type Command } from "./backend";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -375,6 +375,147 @@ describe("wave 2 interface (strands A to F)", () => {
   });
 });
 
+describe("wave 3 interface (strands A to H)", () => {
+  it("calls each command with the argument names of the Rust handlers", async () => {
+    const calls: [Command, Record<string, unknown> | undefined][] = [];
+    const backend = new TauriBackend(async (cmd, args) => {
+      calls.push([cmd, args]);
+      return null;
+    });
+    await backend.rebase.todo({"onto": "main"});
+    await backend.rebase.preview({"onto": "main"});
+    await backend.rebase.progress();
+    await backend.rebase.start({"onto": "main"});
+    await backend.rebase.continue("Fix parser");
+    await backend.rebase.skip();
+    await backend.rebase.abort();
+    await backend.rebase.pull();
+    await backend.lease.protected();
+    await backend.lease.setProtected({"patterns": ["main"], "source": "repository"});
+    await backend.lease.plan({"expect": "0000000000000000000000000000000000000000"});
+    await backend.lease.push({"expect": "0000000000000000000000000000000000000000"});
+    await backend.stacks.list();
+    await backend.stacks.track("feature/ui", "feature/api");
+    await backend.stacks.untrack("feature/ui");
+    await backend.stacks.create("feature/ui", "feature/api");
+    await backend.stacks.restackPlan("feature/api");
+    await backend.stacks.restack("feature/api");
+    await backend.stacks.push("feature/ui");
+    await backend.stacks.pullRequests("feature/ui");
+    await backend.stacks.flowConfig();
+    await backend.stacks.flowInit({"initialized": true, "master": "main", "develop": "develop", "feature": "feature/", "release": "release/", "hotfix": "hotfix/", "version_tag": "v"});
+    await backend.stacks.flowStart({"kind": "feature", "name": "login"});
+    await backend.stacks.flowFinish({"kind": "feature", "name": "login"});
+    await backend.submodules.list();
+    await backend.submodules.update({"init": true, "recursive": true});
+    await backend.submodules.add({"url": "https://example.org/kit.git", "path": "/kit"});
+    await backend.submodules.remove("/kit");
+    await backend.submodules.sparse();
+    await backend.submodules.setSparse({"enabled": true, "cone": true, "patterns": ["apps/ui"]});
+    await backend.submodules.addWorktree({"path": "/tmp/wt", "branch": "main", "new_branch": "review"});
+    await backend.submodules.removeWorktree("review", false);
+    await backend.lfs.status();
+    await backend.lfs.pull(["/video.mov"]);
+    await backend.lfs.track("*.psd");
+    await backend.lfs.untrack("*.psd");
+    await backend.lfs.progress();
+    await backend.hooks.environment();
+    await backend.hooks.list();
+    await backend.hooks.runs();
+    await backend.hooks.cancel("r1");
+    await backend.hooks.skipNext(true);
+    await backend.hooks.tools();
+    await backend.hooks.diff("/a", "HEAD~1", "ksdiff");
+    await backend.hooks.merge("/a", "opendiff");
+    await backend.hooks.open("terminal", "/src");
+    await backend.plugins.list();
+    await backend.plugins.setEnabled("structure", false);
+    await backend.plugins.install("/tmp/p.wasm");
+    await backend.plugins.remove("extra");
+    await backend.plugins.differs("/package.json");
+    await backend.plugins.diff({"path": "/package.json"});
+    await backend.hosts.list();
+    await backend.hosts.save({"host": "git.example.com", "kind": "gitea", "api": "https://git.example.com/api/v1"});
+    await backend.hosts.remove("git.example.com");
+    await backend.hosts.detect();
+    expect(calls).toEqual([
+      ["rebase_todo", { request: {"onto": "main"} }],
+      ["rebase_preview", { request: {"onto": "main"} }],
+      ["rebase_progress", undefined],
+      ["rebase_start", { request: {"onto": "main"} }],
+      ["rebase_continue", { message: "Fix parser" }],
+      ["rebase_skip", undefined],
+      ["rebase_abort", undefined],
+      ["rebase_pull", undefined],
+      ["lease_protected", undefined],
+      ["lease_set_protected", { branches: {"patterns": ["main"], "source": "repository"} }],
+      ["lease_plan", { request: {"expect": "0000000000000000000000000000000000000000"} }],
+      ["lease_push", { request: {"expect": "0000000000000000000000000000000000000000"} }],
+      ["stacks_list", undefined],
+      ["stacks_track", { branch: "feature/ui", parent: "feature/api" }],
+      ["stacks_untrack", { branch: "feature/ui" }],
+      ["stacks_create", { name: "feature/ui", parent: "feature/api" }],
+      ["stacks_restack_plan", { from: "feature/api" }],
+      ["stacks_restack", { from: "feature/api" }],
+      ["stacks_push", { branch: "feature/ui" }],
+      ["stacks_pull_requests", { branch: "feature/ui" }],
+      ["flow_config", undefined],
+      ["flow_init", { config: {"initialized": true, "master": "main", "develop": "develop", "feature": "feature/", "release": "release/", "hotfix": "hotfix/", "version_tag": "v"} }],
+      ["flow_start", { request: {"kind": "feature", "name": "login"} }],
+      ["flow_finish", { request: {"kind": "feature", "name": "login"} }],
+      ["submodules_list", undefined],
+      ["submodules_update", { update: {"init": true, "recursive": true} }],
+      ["submodules_add", { add: {"url": "https://example.org/kit.git", "path": "/kit"} }],
+      ["submodules_remove", { path: "/kit" }],
+      ["sparse_get", undefined],
+      ["sparse_set", { sparse: {"enabled": true, "cone": true, "patterns": ["apps/ui"]} }],
+      ["worktrees_add", { add: {"path": "/tmp/wt", "branch": "main", "new_branch": "review"} }],
+      ["worktrees_remove", { name: "review", force: false }],
+      ["lfs_status", undefined],
+      ["lfs_pull", { paths: ["/video.mov"] }],
+      ["lfs_track", { pattern: "*.psd" }],
+      ["lfs_untrack", { pattern: "*.psd" }],
+      ["lfs_progress", undefined],
+      ["hooks_environment", undefined],
+      ["hooks_list", undefined],
+      ["hooks_runs", undefined],
+      ["hooks_cancel", { run: "r1" }],
+      ["hooks_skip_next", { skip: true }],
+      ["tools_list", undefined],
+      ["tools_diff", { path: "/a", from: "HEAD~1", tool: "ksdiff" }],
+      ["tools_merge", { path: "/a", tool: "opendiff" }],
+      ["tools_open", { target: "terminal", path: "/src" }],
+      ["plugins_list", undefined],
+      ["plugins_set_enabled", { id: "structure", enabled: false }],
+      ["plugins_install", { path: "/tmp/p.wasm" }],
+      ["plugins_remove", { id: "extra" }],
+      ["structure_differs", { path: "/package.json" }],
+      ["structure_diff", { request: {"path": "/package.json"} }],
+      ["hosts_list", undefined],
+      ["hosts_save", { host: {"host": "git.example.com", "kind": "gitea", "api": "https://git.example.com/api/v1"} }],
+      ["hosts_remove", { host: "git.example.com" }],
+      ["hosts_detect", undefined],
+    ]);
+    expect(new Set(calls.map(([c]) => c))).toEqual(new Set(WAVE3_COMMANDS));
+  });
+
+  it("optional arguments travel as null, never missing", async () => {
+    const calls: [Command, Record<string, unknown> | undefined][] = [];
+    const backend = new TauriBackend(async (cmd, args) => {
+      calls.push([cmd, args]);
+      return null;
+    });
+    await backend.rebase.continue();
+    await backend.hooks.diff("/a");
+    await backend.plugins.install();
+    expect(calls).toEqual([
+      ["rebase_continue", { message: null }],
+      ["tools_diff", { path: "/a", from: null, tool: null }],
+      ["plugins_install", { path: null }],
+    ]);
+  });
+});
+
 describe("undo contract (product principle 3)", () => {
   it("every command is read-only or has an undo class in gt_app::undo::WRITE_COMMANDS, never both", () => {
     const table = read("../../../crates/gt-app/src/undo.rs");
@@ -386,5 +527,6 @@ describe("undo contract (product principle 3)", () => {
     expect(new Set(classes.values())).toEqual(new Set(["Journal", "Inverse", "Trash", "Remote", "Log", "Own"]));
     expect(WAVE1_COMMANDS.length).toBeGreaterThan(0);
     expect(WAVE2_COMMANDS.length).toBeGreaterThan(0);
+    expect(WAVE3_COMMANDS.length).toBeGreaterThan(0);
   });
 });

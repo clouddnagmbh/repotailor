@@ -9,15 +9,23 @@
 
 pub mod dryrun;
 pub mod git;
+pub mod hooks;
+pub mod hosts;
+pub mod lease;
+pub mod lfs;
 pub mod parking;
 pub mod perf;
+pub mod plugins;
 pub mod profiles;
 pub mod radar;
+pub mod rebase;
 pub mod repos;
 pub mod rescue;
 pub mod signing;
 pub mod ssh;
+pub mod stacks;
 pub mod staging;
+pub mod submodules;
 pub mod sync;
 pub mod tabs;
 pub mod timemachine;
@@ -64,6 +72,9 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             // Wave 2: the snapshot timer (strand A) and the background radar (strand D).
             timemachine::setup(app.handle());
             radar::setup(app.handle());
+            // Wave 3: hook output events (strand F) and the merger plugins (strand G).
+            hooks::setup(app.handle());
+            plugins::setup(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -185,6 +196,62 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             rescue::secrets_scan_history,
             rescue::secrets_rescue_plan,
             rescue::secrets_rescue,
+            rebase::rebase_todo,
+            rebase::rebase_preview,
+            rebase::rebase_progress,
+            rebase::rebase_start,
+            rebase::rebase_continue,
+            rebase::rebase_skip,
+            rebase::rebase_abort,
+            rebase::rebase_pull,
+            lease::lease_protected,
+            lease::lease_set_protected,
+            lease::lease_plan,
+            lease::lease_push,
+            stacks::stacks_list,
+            stacks::stacks_track,
+            stacks::stacks_untrack,
+            stacks::stacks_create,
+            stacks::stacks_restack_plan,
+            stacks::stacks_restack,
+            stacks::stacks_push,
+            stacks::stacks_pull_requests,
+            stacks::flow_config,
+            stacks::flow_init,
+            stacks::flow_start,
+            stacks::flow_finish,
+            submodules::submodules_list,
+            submodules::submodules_update,
+            submodules::submodules_add,
+            submodules::submodules_remove,
+            submodules::sparse_get,
+            submodules::sparse_set,
+            submodules::worktrees_add,
+            submodules::worktrees_remove,
+            lfs::lfs_status,
+            lfs::lfs_pull,
+            lfs::lfs_track,
+            lfs::lfs_untrack,
+            lfs::lfs_progress,
+            hooks::hooks_environment,
+            hooks::hooks_list,
+            hooks::hooks_runs,
+            hooks::hooks_cancel,
+            hooks::hooks_skip_next,
+            hooks::tools_list,
+            hooks::tools_diff,
+            hooks::tools_merge,
+            hooks::tools_open,
+            plugins::plugins_list,
+            plugins::plugins_set_enabled,
+            plugins::plugins_install,
+            plugins::plugins_remove,
+            plugins::structure_differs,
+            plugins::structure_diff,
+            hosts::hosts_list,
+            hosts::hosts_save,
+            hosts::hosts_remove,
+            hosts::hosts_detect,
         ])
 }
 
