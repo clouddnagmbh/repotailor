@@ -9,6 +9,8 @@ Each line names where the feature lives and what decides it: a gate point of an 
 it names (☑ all of them green, ◐ some, ☐ none), as of 27.11.2026; it is updated with them. W3-3
 is green when every line is ☑ and the gate demo W3-9 has shown the wave 3 lines by hand.
 
+Status 27.11.2026 (quer gegen die Gate-Dokumente geprüft, keine falsche Verweisung gefunden): every wave 3 line is ☑ or waits only for a hand demo (A-9, B-6, C-6, F-4…F-6, G-4, H-4, listed under "Vorführungen von Hand" in `welle-3.md`). Lines that point to wave 1 and 2 points marked ☐ there (profiles, GitHub/GitLab pull requests, undo, dry run, parking) stay ☐ here until those gate documents are brought up to date; W3-3 is therefore ◐.
+
 | Area | Feature | Where | Decided by | Status |
 | --- | --- | --- | --- | --- |
 | **Repositories** | Several repositories in tabs, reorder, keyboard switch (⌘/Ctrl+1…9, Ctrl+Tab) | wave 0 | G-10, `tabs.spec.ts` | ◐ |
