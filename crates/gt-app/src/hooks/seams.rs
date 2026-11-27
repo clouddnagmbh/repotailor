@@ -121,16 +121,27 @@ fn commit_env(ctx: &Ctx) -> Vec<(String, String)> {
 
 /// `prepare-commit-msg` and `commit-msg` around `message`, which `git` keeps in `file` of the
 /// git dir meanwhile. Returns the message afterwards (the hooks may have rewritten it).
+/// Where the message lives while the hooks run and how `git` names its source.
+struct Msg<'a> {
+    file: &'a str,
+    source: &'a [&'a str],
+    /// `git commit` ends the file with a newline, `git merge -m` does not.
+    newline: bool,
+}
+
 fn message_hooks(
     ctx: &Ctx,
     tag: &str,
-    file: &str,
     message: &str,
-    source: &[&str],
+    msg: &Msg<'_>,
     skip: bool,
     env: &[(String, String)],
-    newline: bool,
 ) -> Result<String, AppError> {
+    let Msg {
+        file,
+        source,
+        newline,
+    } = *msg;
     let run_commit_msg = !skip && ctx.exists(HookName::CommitMsg);
     if !ctx.exists(HookName::PrepareCommitMsg) && !run_commit_msg {
         return Ok(message.to_owned());
@@ -213,12 +224,14 @@ pub fn before_action(worktree: &Path, action: &GitAction) -> Result<Option<GitAc
             let new = message_hooks(
                 &ctx,
                 &tag,
-                "COMMIT_EDITMSG",
                 message,
-                &["message"],
+                &Msg {
+                    file: "COMMIT_EDITMSG",
+                    source: &["message"],
+                    newline: true,
+                },
                 skip,
                 &env,
-                true,
             )?;
             Ok((new != *message).then(|| GitAction::Commit {
                 message: new,
@@ -242,12 +255,14 @@ pub fn before_action(worktree: &Path, action: &GitAction) -> Result<Option<GitAc
             let new = message_hooks(
                 &ctx,
                 &tag,
-                "COMMIT_EDITMSG",
                 &current,
-                source,
+                &Msg {
+                    file: "COMMIT_EDITMSG",
+                    source,
+                    newline: true,
+                },
                 skip,
                 &env,
-                true,
             )?;
             Ok((new != current).then(|| GitAction::Amend {
                 message: Some(new),
@@ -286,12 +301,14 @@ pub fn before_action(worktree: &Path, action: &GitAction) -> Result<Option<GitAc
             message_hooks(
                 &ctx,
                 &tag,
-                "MERGE_MSG",
                 &message,
-                &["merge"],
+                &Msg {
+                    file: "MERGE_MSG",
+                    source: &["merge"],
+                    newline: false,
+                },
                 skip,
                 &env,
-                false,
             )?;
             let _ = std::fs::remove_file(ctx.git_dir.join("MERGE_MSG"));
             Ok(None)
