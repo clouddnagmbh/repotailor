@@ -1,0 +1,18 @@
+{
+  "id": "chatcmpl-rec",
+  "object": "chat.completion",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "The working copy adds `+ 0` to the result of `add`, which changes nothing."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 380,
+    "completion_tokens": 41
+  }
+}

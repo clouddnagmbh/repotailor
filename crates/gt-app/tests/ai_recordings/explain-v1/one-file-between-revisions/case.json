@@ -1,0 +1,45 @@
+{
+  "provider": {
+    "provider": "anthropic",
+    "model": "claude-sonnet-5-5",
+    "base_url": null,
+    "key": "sk-ant-api03-recorded-key-0123456789"
+  },
+  "setup": {
+    "commits": [
+      {
+        "message": "Initial commit",
+        "files": {
+          "calc.py": "def add(a, b):\n    return a + b\n"
+        }
+      },
+      {
+        "message": "Handle None in add\n\nAn empty input used to crash the caller.",
+        "files": {
+          "calc.py": "def add(a, b):\n    if a is None or b is None:\n        return 0\n    return a + b\n"
+        }
+      },
+      {
+        "message": "Add subtract",
+        "files": {
+          "calc.py": "def add(a, b):\n    if a is None or b is None:\n        return 0\n    return a + b\n\n\ndef sub(a, b):\n    return a - b\n",
+          "notes.txt": "todo\n"
+        }
+      }
+    ]
+  },
+  "task": {
+    "task": "explain",
+    "target": {
+      "what": "diff",
+      "from": "HEAD~2",
+      "to": "HEAD",
+      "path": "/calc.py"
+    }
+  },
+  "expect": {
+    "text": "Between the two revisions `calc.py` gains a `None` check in `add` and a new `sub` function."
+  },
+  "absent": [],
+  "store": {}
+}

@@ -18,13 +18,23 @@
 //! - Off per device and repository (`[ai] off = true` in `.git/gittailor/config`,
 //!   [`DEVICE_OFF_KEY`]) and by the team file (`crate::team::ai_allowed`).
 
-use std::path::Path;
+use std::collections::HashSet;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
 
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use tk_ai::{AiContextSource, AiError, AiMessage, AiPreviewMode, AiRequest, AiRole, ContextBlock};
 /// The kit's AI types this module's API uses (the desktop shell and the CLI take them from here).
 pub use tk_ai::{AiEvent, AiPreview, AiProviderKind, AiSettings, AiUsage};
+use tk_net::transport::Transport;
+use tk_net::transport::native::NativeTransport;
+use tk_secrets::{SecretSlot, SecretStore};
 
 use crate::AppError;
+
+mod context;
+mod settings;
 
 /// `<config>/ai.json`.
 pub const SETTINGS_FILE: &str = "ai.json";
@@ -152,67 +162,414 @@ pub trait AiService: Send + Sync {
     fn cancel(&self, id: &str) -> Result<(), AppError>;
 }
 
-/// Strand E's service (interface stub).
-#[derive(Debug, Clone, Copy, Default)]
-pub struct Ai;
+// ---- the prompts -------------------------------------------------------------------------------
 
-fn coming() -> AppError {
-    AppError::coming(4, "E", "AI")
+/// The prompt files, embedded (`crates/gt-app/prompts/<id>.md`).
+pub const SOURCES: tk_ai::prompts::Sources = &[
+    (
+        PROMPT_COMMIT_MESSAGE,
+        include_str!("../prompts/commit-message.md"),
+    ),
+    (PROMPT_EXPLAIN, include_str!("../prompts/explain.md")),
+];
+
+/// The prompt `id` of this build.
+pub fn prompt(id: &str) -> Option<tk_ai::prompts::Prompt> {
+    tk_ai::prompts::get(SOURCES, id)
 }
 
-impl AiService for Ai {
-    fn settings(&self) -> Result<Option<AiSettings>, AppError> {
-        Err(coming())
+/// SHA-256 of a prompt file (hex): what the recordings of its version pin.
+pub fn prompt_checksum(id: &str) -> Option<String> {
+    let (_, text) = SOURCES.iter().find(|(i, _)| *i == id)?;
+    Some(hex(&Sha256::digest(text.as_bytes())))
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn id_of(task: &AiTask) -> &'static str {
+    match task {
+        AiTask::CommitMessage { .. } => PROMPT_COMMIT_MESSAGE,
+        AiTask::Explain { .. } => PROMPT_EXPLAIN,
+    }
+}
+
+fn purpose(task: &AiTask) -> &'static str {
+    match task {
+        AiTask::CommitMessage { .. } => "Suggest a commit message",
+        AiTask::Explain { .. } => "Explain changes",
+    }
+}
+
+fn max_tokens(task: &AiTask) -> u32 {
+    match task {
+        AiTask::CommitMessage { .. } => 2048,
+        AiTask::Explain { .. } => 4096,
+    }
+}
+
+// ---- answers -----------------------------------------------------------------------------------
+
+/// Splits a model's answer into subject and body: code fences and quotes around the message are
+/// dropped, the subject is the first line, the body the rest without leading blank lines.
+pub fn split_message(text: &str) -> CommitMessageSuggestion {
+    let mut t = text.trim();
+    if let Some(rest) = t.strip_prefix("```") {
+        let rest = rest.split_once('\n').map_or("", |(_, r)| r);
+        t = rest.trim_end().strip_suffix("```").unwrap_or(rest).trim();
+    }
+    let t = t.trim();
+    let (first, rest) = t.split_once('\n').unwrap_or((t, ""));
+    let unquote = |s: &str| {
+        let s = s.trim();
+        for q in ['"', '\'', '`'] {
+            if s.len() > 1 && s.starts_with(q) && s.ends_with(q) {
+                return s[1..s.len() - 1].trim().to_owned();
+            }
+        }
+        s.to_owned()
+    };
+    let body = rest.trim();
+    CommitMessageSuggestion {
+        subject: unquote(first),
+        body: (!body.is_empty()).then(|| body.to_owned()),
+    }
+}
+
+fn app_error(e: AiError) -> AppError {
+    match e {
+        AiError::NotConfigured => {
+            AppError::invalid("AI is not set up. Choose a provider under Settings, AI.")
+        }
+        AiError::NoKey => {
+            AppError::invalid("There is no API key for this profile. Add it under Settings, AI.")
+        }
+        AiError::Transport(m) => AppError::Io { message: m },
+        AiError::Provider(m) => AppError::invalid(format!("The provider refused: {m}")),
+        AiError::Answer(m) => AppError::invalid(format!("The answer could not be used: {m}")),
+        AiError::Unsupported(m) => AppError::unsupported(m),
+        AiError::Cancelled => AppError::invalid("cancelled"),
+        AiError::OptedOut => AppError::invalid("AI is turned off for this repository."),
+    }
+}
+
+fn secret_error(e: tk_secrets::SecretError) -> AppError {
+    AppError::Io {
+        message: e.to_string(),
+    }
+}
+
+/// The host of a remote URL without user, port and path (`https://u@h:8443/x`, `u@h:path`).
+fn host_of(url: &str) -> Option<String> {
+    let u = url.trim();
+    let rest = match u.split_once("://") {
+        Some((_, r)) => r,
+        None if u.contains('@') || u.contains(':') => u,
+        None => return None,
+    };
+    let rest = rest.rsplit_once('@').map_or(rest, |(_, h)| h);
+    let end = rest.find(['/', ':']).unwrap_or(rest.len());
+    let host = &rest[..end];
+    (!host.is_empty()).then(|| host.to_owned())
+}
+
+// ---- the service -------------------------------------------------------------------------------
+
+/// Strand E's service: settings in `<config>/ai.json`, keys in the secret store, calls through
+/// `T` (the native transport in the app; recorded answers in the tests).
+pub struct Ai<T = NativeTransport> {
+    config_dir: PathBuf,
+    store: Arc<dyn SecretStore + Send + Sync>,
+    transport: T,
+    calls: tk_ai::Calls,
+    /// Digests of the calls whose preview was shown, for the settings that ask for one each time.
+    shown: Mutex<HashSet<String>>,
+}
+
+impl Ai<NativeTransport> {
+    /// The service of the app: calls go out over the native transport.
+    pub fn native(
+        config_dir: &Path,
+        store: Arc<dyn SecretStore + Send + Sync>,
+    ) -> Result<Self, AppError> {
+        let transport = NativeTransport::new().map_err(|e| AppError::Io {
+            message: format!("the network layer could not start: {e}"),
+        })?;
+        Ok(Self::new(config_dir, store, transport))
+    }
+}
+
+/// The service of the app: calls go out over the native transport.
+pub type NativeAi = Ai<NativeTransport>;
+
+/// What a prepared task is: the settings it ran under and the call.
+struct Ready {
+    settings: tk_ai::AiSettings,
+    prepared: tk_ai::Prepared,
+    /// Context the model sees about the task, for tests and the preview.
+    prompt: tk_ai::prompts::Prompt,
+}
+
+/// What the task hands the kit (`AiContextSource`): the masked context and every secret in scope.
+struct Source {
+    allowed: bool,
+    blocks: Vec<ContextBlock>,
+    secrets: Vec<String>,
+}
+
+impl AiContextSource for Source {
+    type Scope = AiTask;
+
+    fn allowed(&self) -> bool {
+        self.allowed
     }
 
-    fn set_settings(&self, settings: Option<&AiSettings>) -> Result<(), AppError> {
-        let _ = settings;
-        Err(coming())
+    fn context(&self, _scope: &AiTask) -> Result<Vec<ContextBlock>, AiError> {
+        Ok(self.blocks.clone())
+    }
+
+    fn secrets(&self) -> Vec<String> {
+        self.secrets.clone()
+    }
+}
+
+impl<T: Transport> Ai<T> {
+    pub fn new(config_dir: &Path, store: Arc<dyn SecretStore + Send + Sync>, transport: T) -> Self {
+        Self {
+            config_dir: config_dir.to_path_buf(),
+            store,
+            transport,
+            calls: tk_ai::Calls::default(),
+            shown: Mutex::new(HashSet::new()),
+        }
+    }
+
+    fn settings_path(&self) -> PathBuf {
+        self.config_dir.join(SETTINGS_FILE)
+    }
+
+    fn get(&self, slot: &SecretSlot) -> Result<Option<String>, AppError> {
+        Ok(self
+            .store
+            .get(slot)
+            .map_err(secret_error)?
+            .map(|k| k.trim().to_owned())
+            .filter(|k| !k.is_empty()))
+    }
+
+    /// The key of a profile: its own, else the one of its provider.
+    fn key_for(&self, profile: &tk_ai::AiProfile) -> Result<Option<String>, AppError> {
+        if let Some(k) = self.get(&tk_ai::profile_key_slot(SECRET_SPACE, &profile.id))? {
+            return Ok(Some(k));
+        }
+        self.get(&tk_ai::key_slot(SECRET_SPACE, profile.config.provider))
+    }
+
+    /// Every secret value in scope: all AI keys, and the HTTPS credentials and review tokens of
+    /// the hosts of the repository's remotes.
+    fn stored_secrets(
+        &self,
+        worktree: &Path,
+        settings: &tk_ai::AiSettings,
+    ) -> Result<Vec<String>, AppError> {
+        let mut slots: Vec<SecretSlot> = ALL_PROVIDERS
+            .iter()
+            .map(|p| tk_ai::key_slot(SECRET_SPACE, *p))
+            .collect();
+        slots.extend(
+            settings
+                .profiles
+                .iter()
+                .map(|p| tk_ai::profile_key_slot(SECRET_SPACE, &p.id)),
+        );
+        for r in crate::git::read::remotes(worktree)? {
+            for url in std::iter::once(&r.url).chain(r.push_url.iter()) {
+                let Some(host) = host_of(url) else { continue };
+                slots.push(crate::sync::credential_slot(&host, "password"));
+                slots.push(crate::sync::credential_slot(&host, "username"));
+                slots.push(tk_review::token_slot(&host));
+            }
+        }
+        let mut out = Vec::new();
+        for slot in slots {
+            if let Some(v) = self.get(&slot)? {
+                out.push(v);
+            }
+        }
+        Ok(out)
+    }
+
+    fn policy_of(&self, worktree: &Path) -> Result<AiPolicy, AppError> {
+        Ok(AiPolicy {
+            file_off: !crate::team::ai_allowed(worktree),
+            device_off: settings::device_off(worktree)?,
+        })
+    }
+
+    /// Settings, policy, context and call of `task`; nothing is masked or sent yet.
+    fn prepare(&self, worktree: &Path, id: &str, task: &AiTask) -> Result<Ready, AppError> {
+        let policy = self.policy_of(worktree)?;
+        if policy.file_off || policy.device_off {
+            return Err(app_error(AiError::OptedOut));
+        }
+        let settings = settings::load(&self.settings_path())?
+            .ok_or_else(|| app_error(AiError::NotConfigured))?;
+        let prompt = prompt(id_of(task))
+            .ok_or_else(|| AppError::invalid(format!("the prompt {} is missing", id_of(task))))?;
+        let built = context::build(worktree, task)?;
+        let mut secrets = self.stored_secrets(worktree, &settings)?;
+        secrets.extend(built.secrets);
+        secrets.sort();
+        secrets.dedup();
+        let source = Source {
+            allowed: true,
+            blocks: built.blocks,
+            secrets,
+        };
+        let system = tk_ai::prompts::render(SOURCES, prompt.id, &[("what", &built.what)]);
+        let request = AiRequest {
+            id: id.to_owned(),
+            purpose: purpose(task).to_owned(),
+            profile: Some(tk_ai::ROLE_FAST.to_owned()),
+            system,
+            messages: vec![AiMessage::text(
+                AiRole::User,
+                match task {
+                    AiTask::CommitMessage { .. } => "Write the commit message.",
+                    AiTask::Explain { .. } => "Explain these changes.",
+                },
+            )],
+            scope: task.clone(),
+            tools: Vec::new(),
+            json: None,
+            max_tokens: Some(max_tokens(task)),
+        };
+        let prepared =
+            tk_ai::prepare_request(&source, Some(&settings), &request).map_err(app_error)?;
+        Ok(Ready {
+            settings,
+            prepared,
+            prompt,
+        })
+    }
+
+    fn preview_of(ready: &Ready) -> Result<AiPreview, AppError> {
+        tk_ai::preview(
+            &ready.settings,
+            &ready.prepared.profile,
+            ready.prepared.call.clone(),
+            &ready.prepared.secrets,
+        )
+        .map_err(app_error)
+    }
+
+    fn digest(preview: &AiPreview) -> String {
+        let json = serde_json::to_string(&preview.call).unwrap_or_default();
+        hex(&Sha256::digest(json.as_bytes()))
+    }
+
+    fn shown(&self) -> std::sync::MutexGuard<'_, HashSet<String>> {
+        self.shown.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
+
+/// Every provider the kit knows (their keys are secrets in scope whether set up or not).
+const ALL_PROVIDERS: &[AiProviderKind] = &[
+    AiProviderKind::Anthropic,
+    AiProviderKind::OpenaiCompatible,
+    AiProviderKind::Openai,
+    AiProviderKind::AzureOpenai,
+    AiProviderKind::Gemini,
+    AiProviderKind::Mistral,
+    AiProviderKind::Bedrock,
+];
+
+impl<T: Transport + Send + Sync> AiService for Ai<T> {
+    fn settings(&self) -> Result<Option<AiSettings>, AppError> {
+        settings::load(&self.settings_path())
+    }
+
+    fn set_settings(&self, new: Option<&AiSettings>) -> Result<(), AppError> {
+        // Reading first: a damaged file stops the save before anything is written.
+        let old = settings::load(&self.settings_path())?;
+        let Some(new) = new else {
+            return settings::save(&self.settings_path(), None);
+        };
+        new.validate().map_err(app_error)?;
+        let mut next = new.clone();
+        next.carry_previewed(old.as_ref());
+        settings::save(&self.settings_path(), Some(&next))
     }
 
     fn has_key(&self, provider: AiProviderKind) -> Result<bool, AppError> {
-        let _ = provider;
-        Err(coming())
+        Ok(self
+            .get(&tk_ai::key_slot(SECRET_SPACE, provider))?
+            .is_some())
     }
 
     fn delete_key(&self, provider: AiProviderKind) -> Result<(), AppError> {
-        let _ = provider;
-        Err(coming())
+        self.store
+            .delete(&tk_ai::key_slot(SECRET_SPACE, provider))
+            .map_err(secret_error)
     }
 
     fn has_profile_key(&self, profile: &str) -> Result<bool, AppError> {
-        let _ = profile;
-        Err(coming())
+        Ok(self
+            .get(&tk_ai::profile_key_slot(SECRET_SPACE, profile))?
+            .is_some())
     }
 
     fn set_profile_key(&self, profile: &str, key: &str) -> Result<(), AppError> {
-        let _ = (profile, key);
-        Err(coming())
+        let ok_id = !profile.is_empty()
+            && profile.len() <= 32
+            && profile
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
+        if !ok_id {
+            return Err(AppError::invalid(
+                "a profile id is 1 to 32 characters of a-z, 0-9 and -",
+            ));
+        }
+        let key = key.trim();
+        if key.is_empty() {
+            return Err(AppError::invalid("the key is empty"));
+        }
+        self.store
+            .set(&tk_ai::profile_key_slot(SECRET_SPACE, profile), key)
+            .map_err(secret_error)
     }
 
     fn delete_profile_key(&self, profile: &str) -> Result<(), AppError> {
-        let _ = profile;
-        Err(coming())
+        self.store
+            .delete(&tk_ai::profile_key_slot(SECRET_SPACE, profile))
+            .map_err(secret_error)
     }
 
     fn policy(&self, worktree: &Path) -> Result<AiPolicy, AppError> {
-        let _ = worktree;
-        Err(coming())
+        self.policy_of(worktree)
     }
 
     fn set_device_opt_out(&self, worktree: &Path, off: bool) -> Result<(), AppError> {
-        let _ = (worktree, off);
-        Err(coming())
+        settings::set_device_off(worktree, off)
     }
 
     fn preview(&self, worktree: &Path, task: &AiTask) -> Result<AiPreview, AppError> {
-        let _ = (worktree, task);
-        Err(coming())
+        let ready = self.prepare(worktree, "", task)?;
+        let preview = Self::preview_of(&ready)?;
+        self.shown().insert(Self::digest(&preview));
+        Ok(preview)
     }
 
     fn confirm_preview(&self, profile: &str) -> Result<(), AppError> {
-        let _ = profile;
-        Err(coming())
+        let path = self.settings_path();
+        let mut settings =
+            settings::load(&path)?.ok_or_else(|| app_error(AiError::NotConfigured))?;
+        if !settings.profiles.iter().any(|p| p.id == profile) {
+            return Err(AppError::not_found(format!("no AI profile {profile}")));
+        }
+        settings.confirm(profile);
+        settings::save(&path, Some(&settings))
     }
 
     fn run(
@@ -222,25 +579,148 @@ impl AiService for Ai {
         task: &AiTask,
         on: &dyn Fn(&AiEvent),
     ) -> Result<AiTaskResult, AppError> {
-        let _ = (worktree, id, task, on);
-        Err(coming())
+        if id.trim().is_empty() {
+            return Err(AppError::invalid("a call needs an id"));
+        }
+        let ready = self.prepare(worktree, id, task)?;
+        let shown = Self::preview_of(&ready)?;
+        // Nothing leaves before the user saw exactly this call, as often as the settings ask.
+        if ready.settings.must_preview(&ready.prepared.profile.id) {
+            let seen = ready.settings.preview == AiPreviewMode::Always
+                && self.shown().remove(&Self::digest(&shown));
+            if !seen {
+                return Err(AppError::invalid(
+                    "Show what will be sent and confirm it before the call.",
+                ));
+            }
+        }
+        let profile = ready.prepared.profile.clone();
+        let key = self.key_for(&profile)?;
+        if profile.config.provider.needs_key() && key.is_none() {
+            return Err(app_error(AiError::NoKey));
+        }
+        let secrets = ready.prepared.secrets.clone();
+        let (cancel, _guard) = self.calls.start(id);
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()?;
+        let reply = runtime.block_on(tk_ai::execute(
+            &self.transport,
+            &profile,
+            key,
+            false,
+            shown.call,
+            &secrets,
+            &cancel,
+            &|delta| on(&AiEvent::Delta { delta }),
+        ));
+        let mask = |s: String| tk_ai::redact(&s, &secrets);
+        let reply = match reply {
+            Ok(r) if r.stop == tk_ai::AiStop::Refusal => {
+                Err(AiError::Provider("the model declined to answer".into()))
+            }
+            Ok(r) if r.text.trim().is_empty() => {
+                Err(AiError::Answer("the answer was empty".into()))
+            }
+            other => other,
+        };
+        match reply {
+            Ok(reply) => {
+                on(&AiEvent::Done {
+                    reply: reply.clone(),
+                });
+                let (text, commit_message) = match task {
+                    AiTask::CommitMessage { .. } => {
+                        let m = split_message(&reply.text);
+                        let text = match &m.body {
+                            Some(b) => format!("{}\n\n{b}", m.subject),
+                            None => m.subject.clone(),
+                        };
+                        (text, Some(m))
+                    }
+                    AiTask::Explain { .. } => (reply.text.trim().to_owned(), None),
+                };
+                Ok(AiTaskResult {
+                    prompt: PromptRef {
+                        id: ready.prompt.id.to_owned(),
+                        version: ready.prompt.version,
+                    },
+                    text,
+                    commit_message,
+                    usage: reply.usage,
+                })
+            }
+            Err(error) => {
+                on(&AiEvent::Error {
+                    error: error.clone(),
+                });
+                let e = app_error(error);
+                Err(match e {
+                    AppError::Io { message } => AppError::Io {
+                        message: mask(message),
+                    },
+                    AppError::Invalid { message } => AppError::Invalid {
+                        message: mask(message),
+                    },
+                    other => other,
+                })
+            }
+        }
     }
 
     fn cancel(&self, id: &str) -> Result<(), AppError> {
-        let _ = id;
-        Err(coming())
+        self.calls.cancel(id);
+        Ok(())
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
     #[test]
     fn keys_live_in_the_products_keychain_scope() {
-        let slot = tk_ai::key_slot(super::SECRET_SPACE, tk_ai::AiProviderKind::Anthropic);
+        let slot = tk_ai::key_slot(SECRET_SPACE, tk_ai::AiProviderKind::Anthropic);
         assert_eq!(
             (slot.space.as_str(), slot.group.as_str(), slot.name.as_str()),
             ("gittailor/ai", "keys", "anthropic")
         );
-        assert_eq!(super::PROMPTS, &["commit-message", "explain"]);
+        assert_eq!(PROMPTS, &["commit-message", "explain"]);
+    }
+
+    #[test]
+    fn every_prompt_file_is_well_formed() {
+        for id in PROMPTS {
+            let p = prompt(id).unwrap_or_else(|| panic!("{id} does not parse"));
+            assert_eq!(p.id, *id);
+            assert!(p.version >= 1);
+            assert_eq!(p.profile, "fast");
+        }
+    }
+
+    #[test]
+    fn answers_split_into_subject_and_body() {
+        let m = split_message("```\n\"Fix the parser\"\n\nIt dropped the last token.\n```\n");
+        assert_eq!(m.subject, "Fix the parser");
+        assert_eq!(m.body.as_deref(), Some("It dropped the last token."));
+        let m = split_message("Add tests");
+        assert_eq!((m.subject.as_str(), m.body), ("Add tests", None));
+    }
+
+    #[test]
+    fn hosts_of_remote_urls() {
+        assert_eq!(
+            host_of("https://u:p@github.com:443/a/b.git").as_deref(),
+            Some("github.com")
+        );
+        assert_eq!(
+            host_of("git@gitlab.com:a/b.git").as_deref(),
+            Some("gitlab.com")
+        );
+        assert_eq!(
+            host_of("ssh://git@host.example:2222/x").as_deref(),
+            Some("host.example")
+        );
+        assert_eq!(host_of("/srv/repo.git"), None);
     }
 }

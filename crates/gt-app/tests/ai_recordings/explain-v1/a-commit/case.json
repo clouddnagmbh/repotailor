@@ -1,0 +1,36 @@
+{
+  "provider": {
+    "provider": "anthropic",
+    "model": "claude-sonnet-5-5",
+    "base_url": null,
+    "key": "sk-ant-api03-recorded-key-0123456789"
+  },
+  "setup": {
+    "commits": [
+      {
+        "message": "Initial commit",
+        "files": {
+          "calc.py": "def add(a, b):\n    return a + b\n"
+        }
+      },
+      {
+        "message": "Handle None in add\n\nAn empty input used to crash the caller.",
+        "files": {
+          "calc.py": "def add(a, b):\n    if a is None or b is None:\n        return 0\n    return a + b\n"
+        }
+      }
+    ]
+  },
+  "task": {
+    "task": "explain",
+    "target": {
+      "what": "commit",
+      "rev": "HEAD"
+    }
+  },
+  "expect": {
+    "text": "The commit makes `add` return 0 when either argument is `None`.\n\n- **calc.py**: `add` checks both arguments for `None` first.\n\nLook twice: returning 0 hides a missing value instead of reporting it."
+  },
+  "absent": [],
+  "store": {}
+}

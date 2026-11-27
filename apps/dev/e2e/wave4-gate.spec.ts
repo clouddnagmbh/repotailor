@@ -9,5 +9,4 @@
 import { test } from "@playwright/test";
 
 test.describe("wave 4 gate", () => {
-  test.skip("E-7 suggest a commit message, explain a commit, preview dialog, AI page", async () => {});
 });

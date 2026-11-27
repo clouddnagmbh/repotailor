@@ -19,10 +19,5 @@ macro_rules! gate {
 }
 
 gate! {
-    e1_prompt_text_changes_need_a_new_version: "E", "checksum per version in the recordings";
-    e2_recorded_cases_replay_byte_for_byte: "E", "five cases per prompt version; no unrecorded call";
-    e3_no_secret_leaves_and_first_use_preview_is_required: "E", "planted secrets; tk-scan findings masked";
-    e4_ai_never_changes_the_repository: "E", "message into the form; explanation is text";
-    e5_providers_keys_and_opt_outs: "E", "all kit providers; keychain only; device, repository, .gittailor.yml";
     w4_3_every_log_command_is_one_operation_with_snapshot_and_undo: "W4", "over WRITE_COMMANDS of wave 4, also from the CLI";
 }

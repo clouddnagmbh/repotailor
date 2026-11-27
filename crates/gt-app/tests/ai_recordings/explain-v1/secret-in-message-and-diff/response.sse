@@ -1,0 +1,10 @@
+data: {"choices":[{"index":0,"delta":{"content":"The commit adds an API client that keeps its token in the source.\n"},"finish_reason":null}]}
+
+data: {"choices":[{"index":0,"delta":{"content":"\n"},"finish_reason":null}]}
+
+data: {"choices":[{"index":0,"delta":{"content":"Look twice: a token in the source is a leak."},"finish_reason":null}]}
+
+data: {"choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":{"prompt_tokens":380,"completion_tokens":41}}
+
+data: [DONE]
+

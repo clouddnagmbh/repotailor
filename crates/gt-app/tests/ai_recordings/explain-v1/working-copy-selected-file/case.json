@@ -1,0 +1,44 @@
+{
+  "provider": {
+    "provider": "anthropic",
+    "model": "claude-sonnet-5-5",
+    "base_url": null,
+    "key": "sk-ant-api03-recorded-key-0123456789"
+  },
+  "setup": {
+    "commits": [
+      {
+        "message": "Initial commit",
+        "files": {
+          "calc.py": "def add(a, b):\n    return a + b\n"
+        }
+      },
+      {
+        "message": "Add notes",
+        "files": {
+          "notes.txt": "one\n"
+        }
+      }
+    ],
+    "work": {
+      "calc.py": "def add(a, b):\n    return b + a\n",
+      "notes.txt": "one\ntwo-private-note\n"
+    }
+  },
+  "task": {
+    "task": "explain",
+    "target": {
+      "what": "working-copy",
+      "paths": [
+        "/calc.py"
+      ]
+    }
+  },
+  "expect": {
+    "text": "The working copy swaps the operands of `add`; the result stays the same."
+  },
+  "absent": [
+    "two-private-note"
+  ],
+  "store": {}
+}

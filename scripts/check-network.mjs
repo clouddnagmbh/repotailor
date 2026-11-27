@@ -15,6 +15,12 @@
 //                      unset here (measurement mode switches the background fetch off), so there
 //                      is no first-frame mark: sampling starts at launch and runs `seconds`
 //                      after the fetch's first pass (8 s) too.
+//   --with-ai [URL]    third scenario (E-6): the app reopens a repository (--with-repo, default this
+//                      one) with an AI provider set up on a loopback OpenAI-compatible endpoint, and
+//                      is made to explain HEAD once (GT_AI_CANARY=1, 3 s after the start). Without URL
+//                      the script starts its own stub; with URL (http://127.0.0.1:<port>/v1) that
+//                      endpoint is used and must be loopback. Fails unless the provider got at
+//                      least one request (own stub only) and nothing else is contacted.
 //   --allow-unpainted  carry on when the first frame never comes (screen locked or display off:
 //                      WebKit does not run animation frames then). The webview processes still
 //                      start and the check still samples, but "the UI loaded" is not proven.
@@ -33,6 +39,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { lookup } from "node:dns/promises";
+import { createServer } from "node:http";
 import { isIP } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -165,12 +172,41 @@ function stop(child) {
 }
 
 /** Starts the app, samples for `seconds` after the first frame. → { samples, connections } */
-export async function capture({ binary, repo, seconds = 20, intervalMs = 250, allowUnpainted = false, log = console.log }) {
+/** The `ai.json` of the AI scenario: one openai-compatible profile at `baseUrl`, no preview needed. */
+export function aiSettingsFile(baseUrl) {
+  return JSON.stringify({
+    profiles: [{ id: "canary", label: "Canary", provider: "openai-compatible", model: "canary", base_url: baseUrl }],
+    roles: {},
+    preview: "on-request",
+  });
+}
+
+/** A loopback OpenAI-compatible endpoint that answers every request and counts them. */
+export async function startAiStub() {
+  const requests = [];
+  const server = createServer((req, res) => {
+    req.resume();
+    req.on("end", () => {
+      requests.push(req.url);
+      const body = JSON.stringify({
+        choices: [{ message: { role: "assistant", content: "The first commit adds the README." }, finish_reason: "stop" }],
+        usage: { prompt_tokens: 20, completion_tokens: 8 },
+      });
+      res.writeHead(200, { "content-type": "application/json", "content-length": Buffer.byteLength(body) });
+      res.end(body);
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  return { url: `http://127.0.0.1:${server.address().port}/v1`, requests, close: () => new Promise((r) => server.close(r)) };
+}
+
+export async function capture({ binary, repo, ai = null, seconds = 20, intervalMs = 250, allowUnpainted = false, log = console.log }) {
   if (!existsSync(binary)) throw new Error(`desktop binary not found: ${binary} (build it: npm run build -w apps/desktop)`);
   const sampleOnce = process.platform === "darwin" ? sampleMac : process.platform === "win32" ? (pid) => sampleWindows(pid) : null;
   if (!sampleOnce) throw new Error(`network capture is not implemented for ${process.platform}`);
   const dir = mkdtempSync(join(tmpdir(), "gt-net-"));
   if (repo) writeFileSync(join(dir, "repositories.json"), tabsFile(repo));
+  if (ai) writeFileSync(join(dir, "ai.json"), aiSettingsFile(ai));
   const marksFile = join(dir, "marks.log");
   const before = baseline();
   const child = spawn(binary, [], {
@@ -179,6 +215,7 @@ export async function capture({ binary, repo, seconds = 20, intervalMs = 250, al
       GT_CONFIG_DIR: dir,
       // Measurement mode (first-frame mark) also switches the background fetch off, so only the
       // empty-profile scenario uses it.
+      ...(ai ? { GT_AI_CANARY: "1" } : {}),
       ...(repo ? {} : { GT_PERF_DIR: dir, GT_PERF_T0: String(Date.now()) }),
     },
     stdio: ["ignore", "ignore", "pipe"],
@@ -251,13 +288,18 @@ function parseArgs(argv) {
     seconds: 20,
     repo: null,
     allowUnpainted: false,
+    ai: false,
+    aiUrl: null,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--binary") opts.binary = resolve(argv[++i]);
     else if (a === "--seconds") opts.seconds = Number(argv[++i]);
     else if (a === "--allow-unpainted") opts.allowUnpainted = true;
-    else if (a === "--with-repo") opts.repo = resolve(argv[++i]);
+    else if (a === "--with-ai") {
+      opts.ai = true;
+      if (argv[i + 1] && !argv[i + 1].startsWith("--")) opts.aiUrl = argv[++i];
+    } else if (a === "--with-repo") opts.repo = resolve(argv[++i]);
     else throw new Error(`unknown argument: ${a}`);
   }
   return opts;
@@ -266,6 +308,19 @@ function parseArgs(argv) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   let allowed = new Set();
+  let stub = null;
+  if (opts.ai) {
+    opts.repo ??= ROOT;
+    if (opts.aiUrl) {
+      const host = new URL(opts.aiUrl).hostname.replace(/^\[|\]$/g, "");
+      if (!isLoopback(host)) throw new Error(`--with-ai needs a loopback provider stub, not ${host}`);
+    } else {
+      stub = await startAiStub();
+      opts.aiUrl = stub.url;
+    }
+    opts.aiBase = opts.aiUrl;
+    console.log(`scenario: AI provider stub at ${opts.aiUrl}; the app explains HEAD of ${opts.repo}`);
+  }
   if (opts.repo) {
     const a = await allowedFor(opts.repo);
     allowed = a.ips;
@@ -273,7 +328,7 @@ async function main() {
   } else {
     console.log("scenario: empty profile; no remote endpoint is allowed");
   }
-  const r = await capture(opts);
+  const r = await capture({ ...opts, ai: opts.ai ? opts.aiUrl : null }).finally(() => stub?.close());
   console.log(`${r.samples} samples, up to ${r.maxPids} processes, ${r.connections.length} distinct connections with a peer`);
   for (const c of r.connections) console.log(`  ${c.command || c.pid} (${c.pid}) ${c.proto} ${c.local} -> ${c.remote}`);
   const bad = violations(r.connections, allowed);
@@ -281,6 +336,13 @@ async function main() {
     console.error(`\nFAIL: ${bad.length} connection(s) to a non-loopback remote endpoint:`);
     for (const c of bad) console.error(`  ${c.command || c.pid} (${c.pid}) ${c.proto} ${c.local} -> ${c.remote}`);
     process.exit(1);
+  }
+  if (stub) {
+    if (stub.requests.length === 0) {
+      console.error("\nFAIL: the AI provider stub got no request (the canary call did not reach the chosen provider)");
+      process.exit(1);
+    }
+    console.log(`the chosen provider got ${stub.requests.length} request(s); nothing else was contacted`);
   }
   if (r.unpainted) console.log("note: the UI never painted (see the warning above); the result covers the started processes only");
   console.log("network check passed: no connection beyond loopback" + (opts.repo ? " and the repository's remote hosts" : ""));

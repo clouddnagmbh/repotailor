@@ -1,0 +1,39 @@
+{
+  "provider": {
+    "provider": "anthropic",
+    "model": "claude-sonnet-5-5",
+    "base_url": null,
+    "key": "sk-ant-api03-recorded-key-0123456789"
+  },
+  "setup": {
+    "commits": [
+      {
+        "message": "Initial commit",
+        "files": {
+          "README.md": "# Demo\n"
+        }
+      },
+      {
+        "message": "docs: add usage",
+        "files": {
+          "README.md": "# Demo\n\nUsage: run it.\n"
+        }
+      }
+    ],
+    "work": {
+      "README.md": "# Demo\n\nUsage: run it.\n\nRun `demo --help` for the options.\n"
+    }
+  },
+  "task": {
+    "task": "commit-message"
+  },
+  "expect": {
+    "text": "docs: mention the help option\n\nThe README now points readers to `demo --help` for the options.",
+    "commit_message": {
+      "subject": "docs: mention the help option",
+      "body": "The README now points readers to `demo --help` for the options."
+    }
+  },
+  "absent": [],
+  "store": {}
+}
