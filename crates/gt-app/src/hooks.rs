@@ -17,8 +17,17 @@
 
 use std::path::Path;
 
+mod engine;
+mod seams;
+mod shell;
+mod tools;
+
+pub use engine::{Hooks, set_output_sink};
+pub use seams::{after_action, before_action, post_checkout, post_rewrite, pre_rebase, prepared};
+pub use shell::{ShellSearch, find_shell};
+pub use tools::{Launch, Platform, launch};
+
 use serde::{Deserialize, Serialize};
-use tk_git_types::actions::{GitAction, GitActionResult};
 
 use crate::AppError;
 use crate::oplog::OperationResult;
@@ -199,18 +208,3 @@ pub trait HookService: Send + Sync {
     -> Result<(), AppError>;
 }
 
-/// Seam before every kit step of `crate::sync::Writer`: runs the hooks `git` runs before
-/// `action` (`pre-commit`, `prepare-commit-msg`, `commit-msg`, `pre-merge-commit`, `pre-push`,
-/// `pre-rebase`). `Some`: the action to run instead (a message `commit-msg` changed). A failing
-/// hook is an error and nothing changes. Body: no hooks, until strand F lands.
-pub fn before_action(worktree: &Path, action: &GitAction) -> Result<Option<GitAction>, AppError> {
-    let _ = (worktree, action);
-    Ok(None)
-}
-
-/// Seam after every kit step of `crate::sync::Writer` that went through: the `post-*` hooks
-/// (`post-commit`, `post-merge`, `post-checkout`, `post-rewrite`); their exit codes change
-/// nothing. Body: nothing, until strand F lands.
-pub fn after_action(worktree: &Path, action: &GitAction, done: &GitActionResult) {
-    let _ = (worktree, action, done);
-}
