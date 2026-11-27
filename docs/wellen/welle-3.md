@@ -153,13 +153,13 @@ Regel (Welle 2, Invariante 1, ausdrücklich für Welle 3): was Refs, Index, Arbe
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| G-1 | Kit: `tk-plugin-host` (wasmi, Fuel, Speichergrenze, eine Instanz je Aufruf, Prüfung vor dem Laden, ABI-Namen vom Produkt, Host-Aufrufe über Trait, Rechte, Plugin-Ordner); die Laufzeit-Tests von `rt-plugin` (WAT-Fixtures) laufen dort | `cargo test -p tk-plugin-host` im Kit | ☐ |
-| G-2 | GitTailor-Plugin-API v1 (`crates/gt-plugins/API.md`): Manifest in der Section `gt-plugin`, Beiträge `differ` (Muster, `diff`) und `merger` (Muster, `merge`), in v1 kein Netz, keine Dateien, kein Speicher; Absturz, Zeitüberschreitung oder Fuel-Ende fallen auf Zeilen-Diff bzw. Zeilen-Merge zurück, mit Hinweis | `cargo test -p gt-plugins` | ☐ |
-| G-3 | Merger als `FileMerger` (Naht N1): von einem eingeschalteten Merger beanspruchte Dateien mergen bei Merge, Pull, Cherry-pick, Revert, Rebase, Radar und Probelauf über ihn; alle anderen wie bisher | `cargo test -p gt-app --test plugins` | ☐ |
-| G-4 | Plugin `structure`: JSON, YAML, XML, CSV, TOML als Struktur (Schlüssel und Zeilen hinzugefügt, entfernt, geändert, verschoben), tree-sitter-Diff für die Sprachen der Lizenzliste unten, reine Umformatierung zeigt keine Änderung, verschobener Code wird als verschoben erkannt | `cargo test` in `plugins/structure` (Fixtures) | ☐ |
-| G-5 | Plugin `lockfile`: package-lock.json, yarn.lock, pnpm-lock.yaml, Cargo.lock mergen je Eintrag; Konflikt nur, wo beide Seiten dasselbe Paket verschieden ändern, dann mit Hinweis zum Neuerzeugen (`npm install`, `cargo update -w`); das Ergebnis parst | `cargo test` in `plugins/lockfile` | ☐ |
-| G-6 | Oberfläche: Umschalter „Lines / Structure“ in der Diff-Ansicht, Seite „Plugins“ (Liste, an/aus, `.wasm` installieren, entfernen) | Playwright `structure.spec.ts` auf dem Mock | ☐ |
-| G-7 | Budget `large_diff_frame` (Diff einer 10-MB-Datei, p95 beim Scrollen) höchstens 20 ms, `pending` entfernt | `node scripts/perf/run.mjs --only large-diff`, `check-perf-budgets.mjs --require-all` | ☐ |
+| G-1 | Kit: `tk-plugin-host` (wasmi, Fuel, Speichergrenze, eine Instanz je Aufruf, Prüfung vor dem Laden, ABI-Namen vom Produkt, Host-Aufrufe über Trait, Rechte, Plugin-Ordner); die Laufzeit-Tests von `rt-plugin` (WAT-Fixtures) laufen dort | `cargo test -p tk-plugin-host` im Kit | ☑ |
+| G-2 | GitTailor-Plugin-API v1 (`crates/gt-plugins/API.md`): Manifest in der Section `gt-plugin`, Beiträge `differ` (Muster, `diff`) und `merger` (Muster, `merge`), in v1 kein Netz, keine Dateien, kein Speicher; Absturz, Zeitüberschreitung oder Fuel-Ende fallen auf Zeilen-Diff bzw. Zeilen-Merge zurück, mit Hinweis | `cargo test -p gt-plugins` | ☑ |
+| G-3 | Merger als `FileMerger` (Naht N1): von einem eingeschalteten Merger beanspruchte Dateien mergen bei Merge, Pull, Cherry-pick, Revert, Rebase, Radar und Probelauf über ihn; alle anderen wie bisher | `cargo test -p gt-app --test plugins` | ☑ |
+| G-4 | Plugin `structure`: JSON, YAML, XML, CSV, TOML als Struktur (Schlüssel und Zeilen hinzugefügt, entfernt, geändert, verschoben), tree-sitter-Diff für die Sprachen der Lizenzliste unten, reine Umformatierung zeigt keine Änderung, verschobener Code wird als verschoben erkannt | `cargo test` in `plugins/structure` (Fixtures) | ◐ |
+| G-5 | Plugin `lockfile`: package-lock.json, yarn.lock, pnpm-lock.yaml, Cargo.lock mergen je Eintrag; Konflikt nur, wo beide Seiten dasselbe Paket verschieden ändern, dann mit Hinweis zum Neuerzeugen (`npm install`, `cargo update -w`); das Ergebnis parst | `cargo test` in `plugins/lockfile` | ☑ |
+| G-6 | Oberfläche: Umschalter „Lines / Structure“ in der Diff-Ansicht, Seite „Plugins“ (Liste, an/aus, `.wasm` installieren, entfernen) | Playwright `structure.spec.ts` auf dem Mock | ☑ |
+| G-7 | Budget `large_diff_frame` (Diff einer 10-MB-Datei, p95 beim Scrollen) höchstens 20 ms, `pending` entfernt | `node scripts/perf/run.mjs --only large-diff`, `check-perf-budgets.mjs --require-all` | ☑ |
 
 ### Strang H – Weitere Hosts
 

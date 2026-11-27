@@ -10,6 +10,8 @@
 //   ?summary=<n>:<ahead>:<behind>:<changes>   the tab summary of the n-th mock repository (1-based)
 //   ?fetchIssue=<n>   the last background fetch of the n-th mock repository failed
 //   ?settingsPages=none   the settings view without any page
+//   ?bigdiff=<MB>    README.md as a text file of that size with edits (the 10 MB diff of `large_diff_frame`)
+//   ?plugins=broken  every structure diff falls back to the line diff (a failing plugin)
 //   ?scenario=<name>  the state of the mock repository (`MockGit.scenario`, default `showcase`)
 //   ?identity=1       a name and email for commits are set (as if the Git configuration had them)
 //   ?template=1       `commit.template` names a template (strand F)
@@ -23,6 +25,7 @@
 //   ?recovery=1       the last run did not finish an operation (the time machine's question, strand A)
 
 import { startApp } from "@gittailor/ui";
+import { installBigDiff } from "./bigdiff";
 import { MOCK_GIT_CONFIG, MOCK_REMOTE_HOST, MOCK_REPOSITORIES, MockBackend, type MockOptions } from "@gittailor/ui/mock";
 import { overrideSettingsPages } from "@gittailor/ui/settings";
 
@@ -35,6 +38,7 @@ if (open > 0) {
 }
 const picks = params.get("picks");
 if (picks !== null) options.picks = picks.split(",").map((p) => (p === "-" ? null : p));
+if (params.get("plugins") === "broken") options.plugins = "broken";
 const scenario = params.get("scenario");
 if (scenario) options.scenario = scenario as NonNullable<MockOptions["scenario"]>;
 
@@ -50,6 +54,8 @@ if (issueRepo) options.fetchIssues = [issueRepo.id];
 if (params.get("settingsPages") === "none") overrideSettingsPages([]);
 
 const backend = new MockBackend(options);
+const bigdiff = Number(params.get("bigdiff") ?? 0);
+if (bigdiff > 0) installBigDiff(backend, bigdiff);
 if (params.get("readme") === "multi") {
   backend.git.writeWork("README.md", "# Demo, changed\n\nA small project with a longer description.\nA fourth line.\n(edited here)\n");
 }

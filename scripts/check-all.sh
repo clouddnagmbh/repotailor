@@ -26,6 +26,12 @@ step "cargo fmt"; cargo fmt --all --check
 step "cargo clippy"; cargo clippy --workspace --all-targets --locked -- -D warnings
 step "cargo test"; cargo test --workspace --locked
 step "cargo deny"; cargo deny --all-features check
+# The WASM plugins are workspaces of their own (wave 3, strand G): native tests, licences, and the
+# checked-in plugins/dist/*.wasm must be what the sources build to.
+for p in plugins/structure plugins/lockfile; do
+  step "$p"; (cd "$p" && cargo test --locked && cargo deny --all-features --config ../../deny.toml check)
+done
+step "plugins reproducible"; node scripts/build-plugins.mjs --check
 for w in apps/ui apps/dev apps/desktop; do step "check $w"; npm run check -w "$w"; done
 step "unit apps/ui"; npm test -w apps/ui
 step "unit apps/desktop"; npm test -w apps/desktop

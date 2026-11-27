@@ -40,8 +40,8 @@ is green when every line is ☑ and the gate demo W3-9 has shown the wave 3 line
 | | Secret scan before commit and push | wave 1, F; wave 2, F | F-3 (w1), F-1 (w2) | ◐ |
 | **Diff** | Line diff, word diff, side by side or inline | kit viewers (wave 0) | G-10, `git-views.spec.ts` | ◐ |
 | | Image diff | kit viewers (wave 0) | `ImageDiff`, `git-views.spec.ts` | ◐ |
-| | Large files diff smoothly (10 MB) | wave 3, G | G-7 | ☐ |
-| | Structure diff: JSON, YAML, XML, CSV, TOML; syntax-aware diff for code; ignore formatting; moved code | wave 3, G | G-4, G-6 | ☐ |
+| | Large files diff smoothly (10 MB) | wave 3, G | G-7 | ☑ |
+| | Structure diff: JSON, YAML, XML, CSV, TOML; syntax-aware diff for code; ignore formatting; moved code | wave 3, G | G-4, G-6 | ◐ |
 | | External diff tool (`diff.tool`, Kaleidoscope, Beyond Compare, VS Code, …) | wave 3, F | F-6 | ☑ |
 | **History** | Commit graph for 100 000+ commits | wave 0 | G-10, `git_graph_large` | ◐ |
 | | Search by message, author, path; file history; blame | wave 0 | G-10 | ◐ |
@@ -74,7 +74,7 @@ is green when every line is ☑ and the gate demo W3-9 has shown the wave 3 line
 | **Working with the app** | Command palette, everything by keyboard | wave 0 (kit shell) | G-10 | ◐ |
 | | Light and dark mode | kit styles (wave 0) | G-10 | ◐ |
 | | Open the repository in Terminal, Finder/Explorer or the editor | wave 3, F | F-6 | ☑ |
-| | Plugins (WASM): structure diff and mergers, lockfile conflicts resolved by entry | wave 3, G | G-1 … G-6 | ☐ |
+| | Plugins (WASM): structure diff and mergers, lockfile conflicts resolved by entry | wave 3, G | G-1 … G-6 | ◐ |
 | | No account, no telemetry, private repositories free | waves 0–2 | G-13, W2-5 | ◐ |
 
 ## Later (decided, not part of wave 3)

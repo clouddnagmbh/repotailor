@@ -26,6 +26,11 @@ tk-scan = { path = "../../kit/crates/tk-scan" }
 tk-secrets = { path = "../../kit/crates/tk-secrets" }
 tokio = { version = "1", features = ["rt", "net", "time"] }
 
+# Wave 3, strand G: the WASM plugins (structure diff, lock file mergers).
+gt-plugin-sdk = { path = "../gt-plugin-sdk" }
+gt-plugins = { path = "../gt-plugins" }
+tk-plugin-host = { path = "../../kit/crates/tk-plugin-host" }
+
 [dev-dependencies]
 tempfile = "3"
 

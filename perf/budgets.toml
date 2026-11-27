@@ -79,4 +79,3 @@ pending = "wave 3, strand A"
 description = "p95 frame time while scrolling the diff of a 10 MB file"
 unit = "ms"
 max = 20
-pending = "wave 3, strand G"

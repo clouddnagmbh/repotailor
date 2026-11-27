@@ -1,0 +1,17 @@
+{
+  "id": "structure",
+  "name": "Structure diff",
+  "version": "0.1.0",
+  "api": 1,
+  "description": "Shows JSON, YAML, XML, CSV and TOML files as a tree of changed keys, elements and rows. Reformatting is not a change; moved entries are recognised.",
+  "license": "Apache-2.0",
+  "contributes": {
+    "differ": [
+      {"id": "json", "title": "JSON structure", "patterns": ["*.json"]},
+      {"id": "yaml", "title": "YAML structure", "patterns": ["*.yml", "*.yaml"]},
+      {"id": "xml", "title": "XML structure", "patterns": ["*.xml", "*.csproj", "*.plist"]},
+      {"id": "csv", "title": "CSV rows", "patterns": ["*.csv", "*.tsv"]},
+      {"id": "toml", "title": "TOML structure", "patterns": ["*.toml"]}
+    ]
+  }
+}
