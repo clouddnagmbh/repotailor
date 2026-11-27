@@ -52,6 +52,11 @@ export class MockTabs implements RepositoryTabsApi {
     return i;
   }
 
+  /** The active working tree (for the mock profiles). */
+  get activeId(): string | null {
+    return this.#set.active;
+  }
+
   async list(): Promise<RepoSet> {
     return clone(this.#set);
   }
@@ -105,7 +110,7 @@ export class MockBackend implements Backend {
   readonly repositories: MockRepositories;
   readonly review: ReviewApi;
   readonly ssh = new MockSsh();
-  readonly profiles = new MockProfiles();
+  readonly profiles: MockProfiles;
   readonly signing = new MockSigning();
   readonly workspace: MockWorkspace;
 
@@ -117,5 +122,6 @@ export class MockBackend implements Backend {
     this.repositories = git.repositories;
     this.review = git.review;
     this.workspace = new MockWorkspace(git.git);
+    this.profiles = new MockProfiles({ activeId: () => this.tabs.activeId, git: this.git });
   }
 }

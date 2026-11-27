@@ -71,8 +71,9 @@ export interface ProfilesApi {
   save(profile: Profile): Promise<ProfileList>;
   delete(id: string): Promise<ProfileList>;
   setDefault(id: string | null): Promise<ProfileList>;
-  /** Chooses a profile for the active repository; `null`: back to the rules. */
-  assign(id: string | null): Promise<ResolvedProfile>;
+  /** Chooses a profile for the active repository; `null`: back to the rules. With `once`, only
+   *  for the next commit (kept in memory, nothing is written; the commit ends it). */
+  assign(id: string | null, once?: boolean): Promise<ResolvedProfile>;
   /** The profile that applies to the active repository, and why. */
   resolve(): Promise<ResolvedProfile>;
 }

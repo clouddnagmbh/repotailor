@@ -38,11 +38,16 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let home = app.path().home_dir().ok();
-            let (tabs, error) = Tabs::load(&config_dir(app), home);
+            let (tabs, error) = Tabs::load(&config_dir(app), home.clone());
             if let Some(e) = error {
                 eprintln!("GitTailor: {e}");
             }
             app.manage(tabs);
+            let profiles = gt_app::profiles::Profiles::load(&config_dir(app), home);
+            if let Some(e) = profiles.problem() {
+                eprintln!("GitTailor: {e}");
+            }
+            app.manage(std::sync::Arc::new(profiles));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
