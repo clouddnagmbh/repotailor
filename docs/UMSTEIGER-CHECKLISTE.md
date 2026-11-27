@@ -35,14 +35,14 @@ is green when every line is ☑ and the gate demo W3-9 has shown the wave 3 line
 | | Commit templates, Conventional Commits help, amend | wave 1, F | F-2 | ☑ |
 | | Sign commits with SSH or GPG, show signature state | wave 1, D | D-1 … D-5 | ◐ |
 | | Commit in at most 3 keystrokes from app start | wave 1, F | F-8 | ☑ |
-| | Git hooks run (pre-commit, commit-msg, pre-push, post-*) with visible output | wave 3, F | F-1, F-2, F-4 | ☐ |
-| | Skip hooks once ("--no-verify") | wave 3, F | F-3 | ☐ |
+| | Git hooks run (pre-commit, commit-msg, pre-push, post-*) with visible output | wave 3, F | F-1, F-2, F-4 | ☑ |
+| | Skip hooks once ("--no-verify") | wave 3, F | F-3 | ☑ |
 | | Secret scan before commit and push | wave 1, F; wave 2, F | F-3 (w1), F-1 (w2) | ◐ |
 | **Diff** | Line diff, word diff, side by side or inline | kit viewers (wave 0) | G-10, `git-views.spec.ts` | ◐ |
 | | Image diff | kit viewers (wave 0) | `ImageDiff`, `git-views.spec.ts` | ◐ |
 | | Large files diff smoothly (10 MB) | wave 3, G | G-7 | ☐ |
 | | Structure diff: JSON, YAML, XML, CSV, TOML; syntax-aware diff for code; ignore formatting; moved code | wave 3, G | G-4, G-6 | ☐ |
-| | External diff tool (`diff.tool`, Kaleidoscope, Beyond Compare, VS Code, …) | wave 3, F | F-6 | ☐ |
+| | External diff tool (`diff.tool`, Kaleidoscope, Beyond Compare, VS Code, …) | wave 3, F | F-6 | ☑ |
 | **History** | Commit graph for 100 000+ commits | wave 0 | G-10, `git_graph_large` | ◐ |
 | | Search by message, author, path; file history; blame | wave 0 | G-10 | ◐ |
 | | Reflog | wave 0 | `git_reflog`, G-11 | ◐ |
@@ -54,7 +54,7 @@ is green when every line is ☑ and the gate demo W3-9 has shown the wave 3 line
 | | Git-Flow: init, start and finish feature, release, hotfix | wave 3, C | C-5 | ☐ |
 | | Stacked branches: stack view, restack after a change below, push the stack, PR chain | wave 3, C | C-1 … C-6 | ☐ |
 | **Merge, rebase, rewrite** | Merge with conflict view (3-way, pick a side per file or hunk), abort any time | wave 1, F | F-5 | ☑ |
-| | External merge tool (`merge.tool`) | wave 3, F | F-6 | ☐ |
+| | External merge tool (`merge.tool`) | wave 3, F | F-6 | ☑ |
 | | Cherry-pick, revert, reset (keep or discard changes) | kit actions (wave 1) | kit wizard tests, C-1 (w2) | ◐ |
 | | Interactive rebase: reorder, squash, fixup, reword, edit, drop | wave 3, A | A-2, A-9 | ☐ |
 | | Rebase onto a branch, continue, skip, abort (also of a rebase started on the command line) | wave 3, A | A-4 | ☐ |
@@ -73,7 +73,7 @@ is green when every line is ☑ and the gate demo W3-9 has shown the wave 3 line
 | | Conflicts shown before they happen (against upstream, main, open PRs) | wave 2, D | D-1 … D-6 | ☑ |
 | **Working with the app** | Command palette, everything by keyboard | wave 0 (kit shell) | G-10 | ◐ |
 | | Light and dark mode | kit styles (wave 0) | G-10 | ◐ |
-| | Open the repository in Terminal, Finder/Explorer or the editor | wave 3, F | F-6 | ☐ |
+| | Open the repository in Terminal, Finder/Explorer or the editor | wave 3, F | F-6 | ☑ |
 | | Plugins (WASM): structure diff and mergers, lockfile conflicts resolved by entry | wave 3, G | G-1 … G-6 | ☐ |
 | | No account, no telemetry, private repositories free | waves 0–2 | G-13, W2-5 | ◐ |
 

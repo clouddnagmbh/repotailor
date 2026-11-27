@@ -45,11 +45,6 @@ gate! {
     e4_checkout_commit_and_push_handle_lfs_files: "E", "smudge, clean, upload before push, offline keeps the pointer";
     e5_a_git_lfs_repository_checks_out_byte_for_byte: "E", "fixture made with git lfs; snapshots keep pointers";
     e6_track_and_untrack_equal_git_lfs_track: "E", ".gitattributes; operation with undo";
-    f1_hooks_run_like_git_runs_them: "F", "same hooks, order, arguments, stdin, environment per action";
-    f2_failing_pre_hooks_stop_before_anything_changes: "F", "pre-commit, commit-msg, pre-push, pre-rebase; commit-msg may edit";
-    f3_hooks_path_and_skip_once: "F", "core.hooksPath (relative too); --no-verify set";
-    f5_windows_shell_is_found_or_named: "F", "sh.exe of Git for Windows, then PATH; plain hint otherwise";
-    f6_external_tools_from_git_config: "F", "difftool/mergetool cmd, $LOCAL $REMOTE $BASE $MERGED; merge result is an operation";
     g3_merger_plugins_reach_every_merge: "G", "merge, pull, cherry-pick, revert, rebase, radar, dry run through FileMerger";
     h3_host_list_in_config_hosts_json: "H", "version 1, atomic, damaged or newer never overwritten";
     w3_4_every_log_command_is_one_operation_with_snapshot_and_undo: "W3", "over WRITE_COMMANDS; rewriting ones have a dry run";

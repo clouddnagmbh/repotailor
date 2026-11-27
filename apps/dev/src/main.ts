@@ -19,6 +19,7 @@
 //   ?parked=1         changes are parked on two branches, one of them deleted (strand E)
 //   ?outside=1        `window.gtCommitOutside()` commits as `git` on the command line would (no
 //                     operation of GitTailor), so the last operation is stale (strand B)
+//   ?hooks=demo|hang  hook runs: two finished ones, or a pre-commit that runs until it is stopped (strand F)
 //   ?recovery=1       the last run did not finish an operation (the time machine's question, strand A)
 
 import { startApp } from "@gittailor/ui";
@@ -56,6 +57,8 @@ if (params.get("template") === "1") {
   MOCK_GIT_CONFIG.set("gittailor.commit.templatetext", "Subject in a few words\n\n# Why is this change needed?\nWhy:\n");
 }
 if (params.get("recovery") === "1") backend.timeMachine.seedRecovery();
+const hooks = params.get("hooks");
+if (hooks === "demo" || hooks === "hang") backend.hooks.seed(hooks);
 if (params.get("parked") === "1") {
   const parked = (branch: string, files: string[], time: number) => ({
     branch,

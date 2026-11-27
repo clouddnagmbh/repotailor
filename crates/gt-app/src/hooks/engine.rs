@@ -13,8 +13,8 @@ use std::sync::{Arc, LazyLock, Mutex, RwLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use super::{
-    ExternalTool, HookEnvironment, HookInfo, HookName, HookOutput, HookRun, HookService,
-    KEEP_RUNS, MAX_OUTPUT, OpenTarget, shell, tools,
+    ExternalTool, HookEnvironment, HookInfo, HookName, HookOutput, HookRun, HookService, KEEP_RUNS,
+    MAX_OUTPUT, OpenTarget, shell, tools,
 };
 use crate::AppError;
 use crate::oplog::OperationResult;
@@ -100,7 +100,11 @@ fn git_dirs(worktree: &Path) -> (PathBuf, PathBuf) {
     let git_dir = if dot.is_file() {
         std::fs::read_to_string(&dot)
             .ok()
-            .and_then(|t| t.trim().strip_prefix("gitdir:").map(|p| p.trim().to_owned()))
+            .and_then(|t| {
+                t.trim()
+                    .strip_prefix("gitdir:")
+                    .map(|p| p.trim().to_owned())
+            })
             .map(|p| {
                 let p = PathBuf::from(p);
                 if p.is_absolute() { p } else { worktree.join(p) }
@@ -248,7 +252,13 @@ fn kill_tree(pid: u32) {
         .status();
 }
 
-fn spawn(ctx: &Ctx, spec: &Spec<'_>, path: &Path) -> std::io::Result<std::process::Child> {
+fn spawn(
+    ctx: &Ctx,
+    spec: &Spec<'_>,
+    path: &Path,
+    out: &std::io::PipeWriter,
+) -> std::io::Result<std::process::Child> {
+    // One pipe for both streams: what the hook prints comes in the order it printed it.
     let build = |mut c: Command| {
         c.args(&spec.args)
             .current_dir(&ctx.worktree)
@@ -258,8 +268,8 @@ fn spawn(ctx: &Ctx, spec: &Spec<'_>, path: &Path) -> std::io::Result<std::proces
             } else {
                 Stdio::null()
             })
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped());
+            .stdout(out.try_clone().map_or_else(|_| Stdio::null(), Stdio::from))
+            .stderr(out.try_clone().map_or_else(|_| Stdio::null(), Stdio::from));
         for (k, v) in &spec.env {
             c.env(k, v);
         }
@@ -328,16 +338,11 @@ pub(super) fn run(ctx: &Ctx, spec: &Spec<'_>) -> Result<Option<HookRun>, AppErro
         return Err(AppError::unsupported(problem));
     }
     let path = ctx.hook_path(spec.name);
-    let mut child = spawn(ctx, spec, &path).map_err(|e| {
-        AppError::Io {
-            message: format!("the {} hook could not be started: {e}", spec.name.file()),
-        }
+    let (reader, writer) = std::io::pipe()?;
+    let mut child = spawn(ctx, spec, &path, &writer).map_err(|e| AppError::Io {
+        message: format!("the {} hook could not be started: {e}", spec.name.file()),
     })?;
-    let id = format!(
-        "h{}-{}",
-        now_ms(),
-        COUNTER.fetch_add(1, Ordering::Relaxed)
-    );
+    let id = format!("h{}-{}", now_ms(), COUNTER.fetch_add(1, Ordering::Relaxed));
     let live = Arc::new(Live {
         cancelled: AtomicBool::new(false),
         pid: child.id(),
@@ -367,14 +372,9 @@ pub(super) fn run(ctx: &Ctx, spec: &Spec<'_>) -> Result<Option<HookRun>, AppErro
             let _ = stdin.write_all(&bytes);
         });
     }
+    drop(writer);
     let (tx, rx) = mpsc::channel();
-    if let Some(o) = child.stdout.take() {
-        pump(o, tx.clone(), false);
-    }
-    if let Some(e) = child.stderr.take() {
-        pump(e, tx.clone(), true);
-    }
-    drop(tx);
+    pump(reader, tx, false);
 
     let clock = Instant::now();
     let mut output = String::new();
@@ -554,5 +554,54 @@ impl HookService for Hooks {
         path: Option<&str>,
     ) -> Result<(), AppError> {
         tools::open(worktree, target, path)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[cfg(unix)]
+    fn without_a_shell_on_windows_the_hooks_are_named() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let run = |args: &[&str]| {
+            assert!(
+                Command::new("git")
+                    .args(args)
+                    .current_dir(dir.path())
+                    .status()
+                    .unwrap()
+                    .success()
+            )
+        };
+        run(&["init", "-q"]);
+        let hook = dir.path().join(".git/hooks/pre-commit");
+        std::fs::write(&hook, "#!/bin/sh\n").unwrap();
+        std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let ctx = Ctx::open(dir.path()).unwrap();
+        assert_eq!(ctx.problem(), None);
+        let ctx = ctx.for_windows(None);
+        let hint = ctx.problem().unwrap();
+        assert!(
+            hint.contains("pre-commit") && hint.contains("Git for Windows"),
+            "{hint}"
+        );
+        // A hook that needs the shell stops its action instead of being skipped silently.
+        let spec = Spec {
+            name: HookName::PreCommit,
+            args: vec![],
+            stdin: None,
+            env: vec![],
+            action: "commit",
+        };
+        assert!(run_hook(&ctx, &spec).is_err());
+        let ctx = ctx.for_windows(Some(PathBuf::from("/bin/sh")));
+        assert_eq!(ctx.problem(), None);
+    }
+
+    fn run_hook(ctx: &Ctx, spec: &Spec<'_>) -> Result<Option<HookRun>, AppError> {
+        run(ctx, spec)
     }
 }

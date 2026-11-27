@@ -41,7 +41,7 @@ fn script(path: &Path, body: &str) {
 
 /// A marker script for every hook; `log` is baked in (hooks run without our environment).
 fn markers(dir: &Path, log: &Path) {
-    let body = MARKER.replace("$MARKER_LOG", &format!("'{}'", log.display()));
+    let body = MARKER.replace("$MARKER_LOG", &log.display().to_string());
     for h in HookName::ALL {
         script(&dir.join(h.file()), &body);
     }
@@ -60,7 +60,16 @@ fn pair() -> Pair {
     let f = fixture();
     let base = f.work.parent().unwrap().to_owned();
     let remote_b = base.join("remote-b.git");
-    git(&base, &["clone", "-q", "--bare", f.remote.to_str().unwrap(), "remote-b.git"]);
+    git(
+        &base,
+        &[
+            "clone",
+            "-q",
+            "--bare",
+            f.remote.to_str().unwrap(),
+            "remote-b.git",
+        ],
+    );
     git(&base, &["clone", "-q", remote_b.to_str().unwrap(), "twin"]);
     let twin = base.join("twin");
     git(&twin, &["config", "user.name", "Ada"]);
@@ -101,7 +110,10 @@ impl Pair {
     }
     fn same(&self, what: &str) -> String {
         let (ours, theirs) = self.protocols();
-        assert_eq!(ours, theirs, "{what}: GitTailor (left) and git (right) differ");
+        assert_eq!(
+            ours, theirs,
+            "{what}: GitTailor (left) and git (right) differ"
+        );
         assert!(!ours.is_empty(), "{what}: no hook ran at all");
         ours
     }
@@ -165,13 +177,26 @@ fn f1_commit_and_amend_run_the_hooks_git_runs() {
     // (the twin: the same change, committed by git; the files were staged by `add` above)
     git(&p.twin, &["commit", "-q", "-m", "Add a"]);
     let proto = p.same("commit");
-    for h in ["pre-commit", "prepare-commit-msg", "commit-msg", "post-commit"] {
+    for h in [
+        "pre-commit",
+        "prepare-commit-msg",
+        "commit-msg",
+        "post-commit",
+    ] {
         assert!(proto.contains(&format!("== {h}")), "{h}\n{proto}");
     }
     let order: Vec<&str> = proto.lines().filter(|l| l.starts_with("== ")).collect();
     assert_eq!(
-        order.iter().map(|l| l.split(' ').nth(1).unwrap()).collect::<Vec<_>>(),
-        ["pre-commit", "prepare-commit-msg", "commit-msg", "post-commit"]
+        order
+            .iter()
+            .map(|l| l.split(' ').nth(1).unwrap())
+            .collect::<Vec<_>>(),
+        [
+            "pre-commit",
+            "prepare-commit-msg",
+            "commit-msg",
+            "post-commit"
+        ]
     );
     assert!(proto.contains("== prepare-commit-msg .git/COMMIT_EDITMSG message"));
 
@@ -186,11 +211,27 @@ fn f1_commit_and_amend_run_the_hooks_git_runs() {
         },
     )
     .unwrap();
-    git(&p.twin, &["commit", "-q", "--amend", "-m", "Add a, reworded"]);
+    git(
+        &p.twin,
+        &["commit", "-q", "--amend", "-m", "Add a, reworded"],
+    );
     let proto = p.same("amend");
     assert!(proto.contains("== post-rewrite amend"), "{proto}");
-    let order: Vec<&str> = proto.lines().filter(|l| l.starts_with("== ")).map(|l| l.split(' ').nth(1).unwrap()).collect();
-    assert_eq!(order, ["pre-commit", "prepare-commit-msg", "commit-msg", "post-commit", "post-rewrite"]);
+    let order: Vec<&str> = proto
+        .lines()
+        .filter(|l| l.starts_with("== "))
+        .map(|l| l.split(' ').nth(1).unwrap())
+        .collect();
+    assert_eq!(
+        order,
+        [
+            "pre-commit",
+            "prepare-commit-msg",
+            "commit-msg",
+            "post-commit",
+            "post-rewrite"
+        ]
+    );
 }
 
 #[test]
@@ -210,7 +251,13 @@ fn f1_merge_switch_and_push_run_the_hooks_git_runs() {
 
     // Switch: post-checkout <old> <new> 1.
     p.clear();
-    w.apply(&p.f.work, &GitAction::Switch { target: "side".into() }).unwrap();
+    w.apply(
+        &p.f.work,
+        &GitAction::Switch {
+            target: "side".into(),
+        },
+    )
+    .unwrap();
     git(&p.twin, &["checkout", "-q", "side"]);
     let proto = p.same("switch");
     assert!(proto.contains("== post-checkout S1 S2 1"), "{proto}");
@@ -218,11 +265,32 @@ fn f1_merge_switch_and_push_run_the_hooks_git_runs() {
 
     // Merge with a merge commit: pre-merge-commit, the message hooks on MERGE_MSG, post-merge 0.
     p.clear();
-    w.apply(&p.f.work, &GitAction::Merge { from: "side".into() }).unwrap();
-    git(&p.twin, &["merge", "-q", "side", "-m", "Merge side into main"]);
+    w.apply(
+        &p.f.work,
+        &GitAction::Merge {
+            from: "side".into(),
+        },
+    )
+    .unwrap();
+    git(
+        &p.twin,
+        &["merge", "-q", "side", "-m", "Merge side into main"],
+    );
     let proto = p.same("merge");
-    let order: Vec<&str> = proto.lines().filter(|l| l.starts_with("== ")).map(|l| l.split(' ').nth(1).unwrap()).collect();
-    assert_eq!(order, ["pre-merge-commit", "prepare-commit-msg", "commit-msg", "post-merge"]);
+    let order: Vec<&str> = proto
+        .lines()
+        .filter(|l| l.starts_with("== "))
+        .map(|l| l.split(' ').nth(1).unwrap())
+        .collect();
+    assert_eq!(
+        order,
+        [
+            "pre-merge-commit",
+            "prepare-commit-msg",
+            "commit-msg",
+            "post-merge"
+        ]
+    );
     assert!(proto.contains("== post-merge 0"));
 
     // Push: pre-push <remote> <url> with the ref lines on stdin.
@@ -231,7 +299,10 @@ fn f1_merge_switch_and_push_run_the_hooks_git_runs() {
     git(&p.twin, &["push", "-q"]);
     let proto = p.same("push");
     assert!(proto.contains("== pre-push origin <REMOTE>"), "{proto}");
-    assert!(proto.contains("refs/heads/main S1 refs/heads/main S2"), "{proto}");
+    assert!(
+        proto.contains("refs/heads/main S1 refs/heads/main S2"),
+        "{proto}"
+    );
 }
 
 #[test]
@@ -245,10 +316,20 @@ fn f1_fast_forward_merge_runs_only_post_merge() {
     p.both_git(&["commit", "-q", "-m", "side", "--no-verify"]);
     p.both_git(&["switch", "-q", "main"]);
     p.clear();
-    w.apply(&p.f.work, &GitAction::Merge { from: "side".into() }).unwrap();
+    w.apply(
+        &p.f.work,
+        &GitAction::Merge {
+            from: "side".into(),
+        },
+    )
+    .unwrap();
     git(&p.twin, &["merge", "-q", "side"]);
     let proto = p.same("fast-forward");
-    let order: Vec<&str> = proto.lines().filter(|l| l.starts_with("== ")).map(|l| l.split(' ').nth(1).unwrap()).collect();
+    let order: Vec<&str> = proto
+        .lines()
+        .filter(|l| l.starts_with("== "))
+        .map(|l| l.split(' ').nth(1).unwrap())
+        .collect();
     assert_eq!(order, ["post-merge"]);
 }
 
@@ -274,8 +355,27 @@ fn f1_rebase_hooks_have_git_arguments_and_stdin() {
     hooks::pre_rebase(&p.f.work, "main", None).unwrap();
     hooks::post_checkout(&p.f.work, &old, &onto, true).unwrap();
     hooks::post_rewrite(&p.f.work, "rebase", &[(old, new)]).unwrap();
-    let proto = p.same("rebase");
-    let order: Vec<&str> = proto.lines().filter(|l| l.starts_with("== ")).map(|l| l.split(' ').nth(1).unwrap()).collect();
+    // `git rebase` also runs the commit hooks for each commit it replays; those belong to
+    // the rebase strand's commits, so compare the three hooks around them.
+    let keep = |t: String| {
+        t.split("== ")
+            .filter(|b| {
+                ["pre-rebase", "post-checkout", "post-rewrite"]
+                    .iter()
+                    .any(|h| b.starts_with(h))
+            })
+            .collect::<Vec<_>>()
+            .join("== ")
+    };
+    let (ours, theirs) = p.protocols();
+    assert_eq!(keep(ours), keep(theirs), "rebase");
+    let proto = keep(p.protocols().0);
+    let proto = format!("== {proto}");
+    let order: Vec<&str> = proto
+        .lines()
+        .filter(|l| l.starts_with("== "))
+        .map(|l| l.split(' ').nth(1).unwrap())
+        .collect();
     assert_eq!(order, ["pre-rebase", "post-checkout", "post-rewrite"]);
     assert!(proto.contains("== pre-rebase main"));
     assert!(proto.contains("== post-rewrite rebase"));
@@ -296,10 +396,16 @@ fn f2_failing_pre_hooks_stop_before_anything_changes() {
     let ops = op_count(&f.work);
 
     for name in ["pre-commit", "commit-msg"] {
-        script(&hooks_dir.join(name), "#!/bin/sh\necho \"no way\" >&2\nexit 1\n");
+        script(
+            &hooks_dir.join(name),
+            "#!/bin/sh\necho \"no way\" >&2\nexit 1\n",
+        );
         let e = w.commit(&f.work, "Add a", &["a.txt".into()]).unwrap_err();
         let m = e.to_string();
-        assert!(m.contains(name) && m.contains("no way") && m.contains("Nothing was changed"), "{m}");
+        assert!(
+            m.contains(name) && m.contains("no way") && m.contains("Nothing was changed"),
+            "{m}"
+        );
         assert_eq!(f.head(), head);
         assert_eq!(op_count(&f.work), ops, "{name} left an operation behind");
         assert_eq!(read(&f.work, "a.txt"), "one\n");
@@ -336,10 +442,19 @@ fn f2_commit_msg_may_change_the_message_and_post_hooks_change_nothing() {
     script(&hooks_dir.join("post-checkout"), "#!/bin/sh\nexit 1\n");
     write(&f.work, "a.txt", "one\n");
     w.commit(&f.work, "Add a", &["a.txt".into()]).unwrap();
-    assert_eq!(git(&f.work, &["log", "-1", "--format=%B"]).trim(), "JIRA-1: Add a");
+    assert_eq!(
+        git(&f.work, &["log", "-1", "--format=%B"]).trim(),
+        "JIRA-1: Add a"
+    );
     // The post hooks failed and nothing noticed.
     git(&f.work, &["branch", "other"]);
-    w.apply(&f.work, &GitAction::Switch { target: "other".into() }).unwrap();
+    w.apply(
+        &f.work,
+        &GitAction::Switch {
+            target: "other".into(),
+        },
+    )
+    .unwrap();
     assert_eq!(git(&f.work, &["branch", "--show-current"]), "other");
     // An empty message after the hooks is refused.
     script(&hooks_dir.join("commit-msg"), "#!/bin/sh\n: > \"$1\"\n");
@@ -353,7 +468,10 @@ fn f3_hooks_path_absolute_and_relative_and_skip_once() {
     let f = fixture();
     let w = writer();
     let marks = f.work.parent().unwrap().join("m.log");
-    markers(&f.work.join(".git/hooks"), &f.work.parent().unwrap().join("unused.log"));
+    markers(
+        &f.work.join(".git/hooks"),
+        &f.work.parent().unwrap().join("unused.log"),
+    );
     markers(&f.work.join("my-hooks"), &marks);
     git(&f.work, &["config", "core.hooksPath", "my-hooks"]);
     write(&f.work, "a.txt", "one\n");
@@ -369,10 +487,17 @@ fn f3_hooks_path_absolute_and_relative_and_skip_once() {
     let abs = f.work.parent().unwrap().join("abs-hooks");
     let abs_log = f.work.parent().unwrap().join("abs.log");
     markers(&abs, &abs_log);
-    git(&f.work, &["config", "core.hooksPath", abs.to_str().unwrap()]);
+    git(
+        &f.work,
+        &["config", "core.hooksPath", abs.to_str().unwrap()],
+    );
     write(&f.work, "b.txt", "b\n");
     w.commit(&f.work, "Add b", &["b.txt".into()]).unwrap();
-    assert!(std::fs::read_to_string(&abs_log).unwrap().contains("== commit-msg"));
+    assert!(
+        std::fs::read_to_string(&abs_log)
+            .unwrap()
+            .contains("== commit-msg")
+    );
 
     // Skip once: only the three skippable hooks stay out, once.
     let _ = std::fs::remove_file(&abs_log);
@@ -380,13 +505,23 @@ fn f3_hooks_path_absolute_and_relative_and_skip_once() {
     write(&f.work, "c.txt", "c\n");
     w.commit(&f.work, "Add c", &["c.txt".into()]).unwrap();
     let ran = std::fs::read_to_string(&abs_log).unwrap();
-    assert!(!ran.contains("== pre-commit") && !ran.contains("== commit-msg"), "{ran}");
-    assert!(ran.contains("== prepare-commit-msg") && ran.contains("== post-commit"), "{ran}");
+    assert!(
+        !ran.contains("== pre-commit") && !ran.contains("== commit-msg"),
+        "{ran}"
+    );
+    assert!(
+        ran.contains("== prepare-commit-msg") && ran.contains("== post-commit"),
+        "{ran}"
+    );
     // The next one runs them again.
     let _ = std::fs::remove_file(&abs_log);
     write(&f.work, "d.txt", "d\n");
     w.commit(&f.work, "Add d", &["d.txt".into()]).unwrap();
-    assert!(std::fs::read_to_string(&abs_log).unwrap().contains("== pre-commit"));
+    assert!(
+        std::fs::read_to_string(&abs_log)
+            .unwrap()
+            .contains("== pre-commit")
+    );
     // Cancelling the request.
     assert!(Hooks.skip_next(&f.work, true).unwrap());
     assert!(!Hooks.skip_next(&f.work, false).unwrap());
@@ -403,7 +538,11 @@ fn f4_output_is_live_runs_are_kept_and_a_hanging_hook_can_be_cancelled() {
     let w = writer();
     let lines = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     let sink = lines.clone();
-    hooks::set_output_sink(move |l| sink.lock().unwrap().push((l.run.clone(), l.line.clone(), l.stderr)));
+    hooks::set_output_sink(move |l| {
+        sink.lock()
+            .unwrap()
+            .push((l.run.clone(), l.line.clone(), l.stderr))
+    });
     let hooks_dir = f.work.join(".git/hooks");
     script(
         &hooks_dir.join("pre-commit"),
@@ -422,10 +561,20 @@ fn f4_output_is_live_runs_are_kept_and_a_hanging_hook_can_be_cancelled() {
         .filter(|(r, _, _)| *r == runs[0].id)
         .map(|(_, l, e)| (l.clone(), *e))
         .collect();
-    assert_eq!(got, [("one".into(), false), ("two".into(), true), ("three".into(), false)]);
+    assert_eq!(
+        got,
+        [
+            ("one".into(), false),
+            ("two".into(), false),
+            ("three".into(), false)
+        ]
+    );
 
     // A hook that hangs: cancelled from another thread; the commit stops.
-    script(&hooks_dir.join("pre-commit"), "#!/bin/sh\necho started\nsleep 60\n");
+    script(
+        &hooks_dir.join("pre-commit"),
+        "#!/bin/sh\necho started\nsleep 60\n",
+    );
     write(&f.work, "b.txt", "b\n");
     let work = f.work.clone();
     let canceller = std::thread::spawn(move || {
@@ -457,7 +606,10 @@ fn f5_windows_shell_is_found_or_named() {
     use std::collections::HashSet;
     let machine = |files: &[&str], env: &[(&str, &str)]| {
         let files: HashSet<PathBuf> = files.iter().map(PathBuf::from).collect();
-        let env: Vec<(String, String)> = env.iter().map(|(k, v)| ((*k).into(), (*v).into())).collect();
+        let env: Vec<(String, String)> = env
+            .iter()
+            .map(|(k, v)| ((*k).into(), (*v).into()))
+            .collect();
         move |windows: bool| {
             let files = files.clone();
             let env = env.clone();
@@ -500,6 +652,9 @@ fn hooks_that_are_not_executable_or_missing_do_not_run() {
     write(&f.work, "a.txt", "one\n");
     w.commit(&f.work, "Add a", &["a.txt".into()]).unwrap();
     let list = Hooks.list(&f.work).unwrap();
-    assert!(list.iter().any(|h| h.name == HookName::PreCommit && !h.runnable));
+    assert!(
+        list.iter()
+            .any(|h| h.name == HookName::PreCommit && !h.runnable)
+    );
     let _ = (Command::new("true"), set_default_branch_tracking);
 }

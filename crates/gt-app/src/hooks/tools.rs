@@ -105,7 +105,12 @@ impl Config {
     fn custom(&self, section: &str) -> Vec<(String, String)> {
         let snapshot = self.git.config_snapshot();
         let mut out = Vec::new();
-        for s in snapshot.plumbing().sections_by_name(section).into_iter().flatten() {
+        for s in snapshot
+            .plumbing()
+            .sections_by_name(section)
+            .into_iter()
+            .flatten()
+        {
             let (Some(name), Some(cmd)) = (s.header().subsection_name(), s.value("cmd")) else {
                 continue;
             };
@@ -125,11 +130,13 @@ impl Config {
         if let Some(cmd) = self.value(&format!("{section}.{name}.cmd")) {
             return Some(cmd);
         }
-        KNOWN.iter().find(|k| k.name == name).and_then(|k| match kind {
-            ToolKind::Diff => k.diff,
-            ToolKind::Merge => k.merge,
-        }
-        .map(str::to_owned))
+        KNOWN.iter().find(|k| k.name == name).and_then(|k| {
+            match kind {
+                ToolKind::Diff => k.diff,
+                ToolKind::Merge => k.merge,
+            }
+            .map(str::to_owned)
+        })
     }
 }
 
@@ -185,7 +192,9 @@ fn relative(path: &str) -> Result<&str, AppError> {
         || rel.contains('\\')
         || rel.split('/').any(|c| c == ".." || c.is_empty());
     if bad {
-        return Err(AppError::invalid(format!("{path} is not a path in the repository")));
+        return Err(AppError::invalid(format!(
+            "{path} is not a path in the repository"
+        )));
     }
     Ok(rel)
 }
@@ -259,7 +268,9 @@ fn shell_command(cmd: &str, cwd: &Path, env: &[(&str, &Path)]) -> Result<Command
     for (k, v) in env {
         c.env(k, v);
     }
-    c.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::piped());
+    c.stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped());
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -280,7 +291,7 @@ pub(super) fn diff(
     let root = cfg.repo.workdir().to_owned();
     let rev = cfg.repo.rev_parse(from.unwrap_or("HEAD")).ok();
     let old = match rev {
-        Some(oid) => cfg.repo.file_at(&oid, path)?.unwrap_or_default(),
+        Some(oid) => cfg.repo.file_at(&oid, rel)?.unwrap_or_default(),
         None => Vec::new(),
     };
     let scratch = Scratch::new()?;
@@ -335,14 +346,23 @@ pub(super) fn merge(
     let original = std::fs::read(&merged).ok();
     let scratch = Scratch::new()?;
     let local = scratch.file(rel, "LOCAL", sides.ours.as_deref().unwrap_or("").as_bytes())?;
-    let remote = scratch.file(rel, "REMOTE", sides.theirs.as_deref().unwrap_or("").as_bytes())?;
+    let remote = scratch.file(
+        rel,
+        "REMOTE",
+        sides.theirs.as_deref().unwrap_or("").as_bytes(),
+    )?;
     let base = scratch.file(rel, "BASE", sides.base.as_deref().unwrap_or("").as_bytes())?;
     if original.is_none() {
         // A side deleted the file: the tool gets the other side's content to start from.
         if let Some(parent) = merged.parent() {
             std::fs::create_dir_all(parent)?;
         }
-        let start = sides.ours.as_ref().or(sides.theirs.as_ref()).cloned().unwrap_or_default();
+        let start = sides
+            .ours
+            .as_ref()
+            .or(sides.theirs.as_ref())
+            .cloned()
+            .unwrap_or_default();
         std::fs::write(&merged, start)?;
     }
     let before = std::fs::read(&merged)?;
@@ -385,7 +405,10 @@ pub(super) fn merge(
         }
     };
     if !out.status.success() {
-        let code = out.status.code().map_or("stopped".to_owned(), |c| format!("exit code {c}"));
+        let code = out
+            .status
+            .code()
+            .map_or("stopped".to_owned(), |c| format!("exit code {c}"));
         return Err(failed(&code));
     }
     if !trust && result == before {
@@ -406,9 +429,9 @@ pub(super) fn merge(
         &summary,
         None,
         |rec| {
-            let (_, entry) = cfg
-                .repo
-                .record("merge-tool", &summary, true, |r| r.resolve_text(path, &text))?;
+            let (_, entry) = cfg.repo.record("merge-tool", &summary, true, |r| {
+                r.resolve_text(path, &text)
+            })?;
             rec.step(entry.as_ref())
         },
         |_| summary.clone(),
@@ -465,14 +488,24 @@ pub fn launch(
     let s = |p: &Path| p.to_string_lossy().into_owned();
     let prog = |p: &str, a: Vec<String>| Launch::Program(p.to_owned(), a);
     match (target, platform) {
-        (OpenTarget::Terminal, Platform::Mac) => prog("open", vec!["-a".into(), "Terminal".into(), s(dir)]),
+        (OpenTarget::Terminal, Platform::Mac) => {
+            prog("open", vec!["-a".into(), "Terminal".into(), s(dir)])
+        }
         (OpenTarget::Terminal, Platform::Windows) => prog(
             "cmd",
-            vec!["/C".into(), "start".into(), String::new(), "/D".into(), s(dir), "cmd.exe".into()],
+            vec![
+                "/C".into(),
+                "start".into(),
+                String::new(),
+                "/D".into(),
+                s(dir),
+                "cmd.exe".into(),
+            ],
         ),
-        (OpenTarget::Terminal, Platform::Other) => {
-            prog("x-terminal-emulator", vec![format!("--working-directory={}", s(dir))])
-        }
+        (OpenTarget::Terminal, Platform::Other) => prog(
+            "x-terminal-emulator",
+            vec![format!("--working-directory={}", s(dir))],
+        ),
         (OpenTarget::Folder, Platform::Mac) => match file {
             Some(f) => prog("open", vec!["-R".into(), s(f)]),
             None => prog("open", vec![s(dir)]),
@@ -481,11 +514,14 @@ pub fn launch(
             Some(f) => prog("explorer", vec![format!("/select,{}", s(f))]),
             None => prog("explorer", vec![s(dir)]),
         },
-        (OpenTarget::Folder, Platform::Other) => {
-            prog("xdg-open", vec![s(file.and_then(Path::parent).unwrap_or(dir))])
-        }
+        (OpenTarget::Folder, Platform::Other) => prog(
+            "xdg-open",
+            vec![s(file.and_then(Path::parent).unwrap_or(dir))],
+        ),
         (OpenTarget::Editor, platform) => match (editor, platform) {
-            (Some(e), _) if !e.trim().is_empty() => Launch::Shell(format!("{} \"$GT_FILE\"", e.trim())),
+            (Some(e), _) if !e.trim().is_empty() => {
+                Launch::Shell(format!("{} \"$GT_FILE\"", e.trim()))
+            }
             (_, Platform::Mac) => prog("open", vec!["-t".into(), s(file.unwrap_or(dir))]),
             (_, Platform::Windows) => prog("notepad", vec![s(file.unwrap_or(dir))]),
             (_, Platform::Other) => prog("xdg-open", vec![s(file.unwrap_or(dir))]),
@@ -500,12 +536,20 @@ pub(super) fn open(
 ) -> Result<(), AppError> {
     let cfg = Config::open(worktree)?;
     let root = cfg.repo.workdir().to_owned();
-    let file = path.map(|p| relative(p).map(|r| root.join(r))).transpose()?;
+    let file = path
+        .map(|p| relative(p).map(|r| root.join(r)))
+        .transpose()?;
     let editor = cfg
         .value("core.editor")
         .or_else(|| std::env::var("VISUAL").ok())
         .or_else(|| std::env::var("EDITOR").ok());
-    let how = launch(Platform::current(), target, &root, file.as_deref(), editor.as_deref());
+    let how = launch(
+        Platform::current(),
+        target,
+        &root,
+        file.as_deref(),
+        editor.as_deref(),
+    );
     let mut cmd = match &how {
         Launch::Program(p, a) => {
             let mut c = Command::new(p);
@@ -513,7 +557,11 @@ pub(super) fn open(
             c
         }
         Launch::Shell(line) => {
-            let mut c = shell_command(line, &root, &[("GT_FILE", file.as_deref().unwrap_or(&root))])?;
+            let mut c = shell_command(
+                line,
+                &root,
+                &[("GT_FILE", file.as_deref().unwrap_or(&root))],
+            )?;
             c.stderr(Stdio::null());
             c
         }

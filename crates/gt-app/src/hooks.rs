@@ -207,4 +207,3 @@ pub trait HookService: Send + Sync {
     fn open(&self, worktree: &Path, target: OpenTarget, path: Option<&str>)
     -> Result<(), AppError>;
 }
-

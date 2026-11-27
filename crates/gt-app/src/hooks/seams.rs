@@ -272,7 +272,7 @@ pub fn before_action(worktree: &Path, action: &GitAction) -> Result<Option<GitAc
                 return Ok(None);
             };
             let _ = preview;
-            let env = vec![("GIT_INDEX_FILE".to_owned(), ctx.index_file())];
+            let env = commit_env(&ctx);
             if !skip {
                 gate(&ctx, spec(HookName::PreMergeCommit, &tag, &[], &env))?;
             }
@@ -358,7 +358,9 @@ fn push_info(repo: &Repo, action: &GitAction) -> Option<(String, String, String)
     let tracking = remote_ref
         .strip_prefix("refs/heads/")
         .map(|b| format!("refs/remotes/{remote}/{b}"));
-    let remote_sha = tracking.and_then(|t| sha(&t)).unwrap_or_else(|| ZEROS.into());
+    let remote_sha = tracking
+        .and_then(|t| sha(&t))
+        .unwrap_or_else(|| ZEROS.into());
     if local == remote_sha {
         return None;
     }
@@ -398,7 +400,7 @@ fn after(worktree: &Path, action: &GitAction, done: &GitActionResult) -> Result<
     };
     match action {
         GitAction::Commit { .. } | GitAction::Amend { .. } => {
-            let env = vec![("GIT_INDEX_FILE".to_owned(), ctx.index_file())];
+            let env = commit_env(&ctx);
             quiet(HookName::PostCommit, &[], None, &env);
             if matches!(action, GitAction::Amend { .. })
                 && let Some(pair) = moved_branch(done)
@@ -429,14 +431,16 @@ fn after(worktree: &Path, action: &GitAction, done: &GitActionResult) -> Result<
 
 /// The branch the action moved, as `(old, new)` ids.
 fn moved_branch(done: &GitActionResult) -> Option<(String, String)> {
-    done.undo.as_ref()?.refs.iter().find_map(|m| {
-        match (&m.before, &m.after) {
+    done.undo
+        .as_ref()?
+        .refs
+        .iter()
+        .find_map(|m| match (&m.before, &m.after) {
             (Some(b), Some(a)) if m.name.starts_with("refs/heads/") && a != b => {
                 Some((b.clone(), a.clone()))
             }
             _ => None,
-        }
-    })
+        })
 }
 
 /// `post-checkout <old> <new> <1 for a branch checkout, 0 for files>`; for the other strands
