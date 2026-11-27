@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "active": true,
+    "category": "DeveloperTool",
+    "publisher": "CloudDNA GmbH",
+    "copyright": "Copyright 2026 The GitTailor Authors",
+    "license": "Apache-2.0",
+    "licenseFile": "../../../LICENSE",
+    "shortDescription": "A fast, open Git client in which nothing gets lost.",
+    "macOS": {
+      "hardenedRuntime": true,
+      "minimumSystemVersion": "11.0"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "../../../packaging/windows/hooks.nsh",
+        "displayLanguageSelector": false
+      }
+    }
+  }
+}
