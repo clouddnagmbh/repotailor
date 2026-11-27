@@ -227,6 +227,8 @@ fn gx(e: impl std::fmt::Display) -> AppError {
 /// An open repository and what names its working tree.
 struct Env {
     repo: gix::Repository,
+    /// The kit's repository: own refs and the state API (`tk_git::state`).
+    tk: Repo,
     segment: String,
 }
 
@@ -240,10 +242,10 @@ fn linked_name(workdir: &Path) -> Option<String> {
 
 impl Env {
     fn open(worktree: &Path) -> Result<Self, AppError> {
-        let workdir = crate::git::open(worktree)?.workdir().to_path_buf();
-        let repo = gix::open(&workdir).map_err(gx)?;
-        let segment = worktree_segment(linked_name(&workdir).as_deref());
-        Ok(Self { repo, segment })
+        let tk = crate::git::open(worktree)?;
+        let repo = gix::open(tk.workdir()).map_err(gx)?;
+        let segment = worktree_segment(linked_name(tk.workdir()).as_deref());
+        Ok(Self { repo, tk, segment })
     }
 
     fn gittailor_dir(&self) -> PathBuf {
@@ -354,14 +356,37 @@ impl Env {
         Ok(out)
     }
 
-    /// The index as it is in `tree` (Git's `stash apply --index`); entries carry no stat data, so
-    /// Git checks their files the next time it looks.
+    /// The index as it is in `tree` (Git's `stash apply --index`), through the kit's state API:
+    /// the working files are not touched.
     fn set_index(&self, tree: ObjectId) -> Result<(), AppError> {
-        let mut index = self.repo.index_from_tree(&tree).map_err(gx)?;
-        index.set_path(self.repo.index_path());
-        index
-            .write(gix::index::write::Options::default())
-            .map_err(gx)
+        let now = self
+            .tk
+            .capture_working_state(&tk_git::state::CaptureOptions::default())?;
+        self.tk.set_state(
+            &tk_git::state::StateTarget {
+                refs: None,
+                files: now.files.clone(),
+                index: tree.to_string(),
+                conflicts: None,
+                merge: None,
+                keep: Vec::new(),
+            },
+            &tk_git::state::StateExpected {
+                refs: None,
+                files: now.files,
+            },
+        )?;
+        Ok(())
+    }
+
+    /// Writes a ref of the product's namespace that must not exist yet.
+    fn own_new(&self, name: &str, id: ObjectId) -> Result<(), AppError> {
+        Ok(self.tk.set_own_ref(name, Some(&id.to_string()), None)?)
+    }
+
+    /// Deletes a ref of the product's namespace if it still is `id`.
+    fn own_delete(&self, name: &str, id: ObjectId) -> Result<(), AppError> {
+        Ok(self.tk.set_own_ref(name, None, Some(&id.to_string()))?)
     }
 }
 
@@ -799,7 +824,7 @@ impl<'a> GitParking<'a> {
             })?;
         let commit: ObjectId = top.oid.parse().map_err(gx)?;
         let name = parked_ref(&env.segment, branch);
-        env.set_ref(&name, commit, true)?;
+        env.own_new(&name, commit)?;
         let index_tree = env
             .parents(commit)?
             .get(1)
@@ -854,7 +879,7 @@ impl<'a> GitParking<'a> {
         {
             env.set_index(env.tree_of(*i)?)?;
         }
-        env.delete_ref(&parked.reference, commit)?;
+        env.own_delete(&parked.reference, commit)?;
         write_record(env, &pending.id, record)?;
         Ok(Ok(()))
     }
@@ -907,7 +932,7 @@ impl<'a> GitParking<'a> {
                 .apply_unhooked(worktree, &GitAction::DropStash { index: 0 })?;
             let commit: ObjectId = back.commit.parse().map_err(gx)?;
             if env.ref_id(&back.reference)?.is_none() {
-                env.set_ref(&back.reference, commit, true)?;
+                env.own_new(&back.reference, commit)?;
             }
         }
         for id in ids {
@@ -916,7 +941,7 @@ impl<'a> GitParking<'a> {
         if let Some(parked) = &record.parked {
             let commit: ObjectId = parked.commit.parse().map_err(gx)?;
             if env.ref_id(&parked.reference)? == Some(commit) {
-                env.delete_ref(&parked.reference, commit)?;
+                env.own_delete(&parked.reference, commit)?;
             }
             if let Some(tree) = &record.index_tree {
                 env.set_index(tree.parse().map_err(gx)?)?;
@@ -1082,12 +1107,12 @@ impl ParkingService for GitParking<'_> {
                         )
                     };
                     if env.ref_id(&name)?.is_none() {
-                        env.set_ref(&name, commit, true)?;
+                        env.own_new(&name, commit)?;
                         break;
                     }
                     n += 1;
                 }
-                env.delete_ref(&parked.reference, commit)?;
+                env.own_delete(&parked.reference, commit)?;
                 Ok((
                     (),
                     format!(
