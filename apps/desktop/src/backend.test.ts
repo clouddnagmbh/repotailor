@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { COMMANDS, TauriBackend, type Command } from "./backend";
+import { COMMANDS, GIT_COMMANDS, TauriBackend, type Command } from "./backend";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -30,7 +30,7 @@ describe("TauriBackend", () => {
       ["tabs_close", { id: "/src/app" }],
       ["tabs_reorder", { id: "/src/app", to: 2 }],
     ]);
-    expect(new Set(calls.map(([c]) => c))).toEqual(new Set(COMMANDS));
+    expect(new Set(calls.map(([c]) => c))).toEqual(new Set(COMMANDS.filter((c) => c.startsWith("tabs_"))));
   });
 
   it("turns a rejected command into a BackendError with the command layer's kind", async () => {
@@ -41,13 +41,110 @@ describe("TauriBackend", () => {
   });
 });
 
-describe("TauriBackend Git part (until G-11)", () => {
-  const backend = new TauriBackend(async () => ({ tabs: [], active: null }));
+describe("TauriBackend Git reads (G-11)", () => {
+  it("calls each Git command with the argument names of the Rust handlers and returns the answer", async () => {
+    const calls: [Command, Record<string, unknown> | undefined][] = [];
+    const backend = new TauriBackend(async (cmd, args) => {
+      calls.push([cmd, args]);
+      return { answer: cmd };
+    });
+    const git = backend.git;
+    const query = { skip: 0, limit: 5 };
+    const history = { limit: 5 };
+    await git.status();
+    await git.diff("README.md");
+    await git.log(10);
+    await git.branches();
+    await git.revParse("HEAD");
+    await git.show("HEAD", "/a.txt");
+    await git.fileLog("/a.txt", 5);
+    expect(await git.graph(query)).toEqual({ answer: "git_graph" });
+    await git.refs();
+    await git.changes(null, "HEAD");
+    await git.fileDiff("HEAD~1", null, "/a.txt");
+    await git.remotes();
+    await git.stashes();
+    await git.lastAction();
+    await git.workingCopy();
+    await git.fileTree(null, "/");
+    await git.blob("HEAD", "/a.txt");
+    await git.blame("HEAD", "/a.txt");
+    await git.searchHistory(history);
+    await git.reflog("HEAD", 5);
+    await git.commitInfo("HEAD");
+    expect(calls).toEqual([
+      ["git_status", undefined],
+      ["git_diff", { path: "README.md" }],
+      ["git_log", { limit: 10 }],
+      ["git_branches", undefined],
+      ["git_rev_parse", { rev: "HEAD" }],
+      ["git_show", { rev: "HEAD", path: "/a.txt" }],
+      ["git_file_log", { path: "/a.txt", limit: 5 }],
+      ["git_graph", { query }],
+      ["git_refs", undefined],
+      ["git_changes", { from: null, to: "HEAD" }],
+      ["git_file_diff", { from: "HEAD~1", to: null, path: "/a.txt" }],
+      ["git_remotes", undefined],
+      ["git_stashes", undefined],
+      ["git_last_action", undefined],
+      ["git_working_copy", undefined],
+      ["git_file_tree", { rev: null, dir: "/" }],
+      ["git_blob", { rev: "HEAD", path: "/a.txt" }],
+      ["git_blame", { rev: "HEAD", path: "/a.txt" }],
+      ["git_search_history", { query: history }],
+      ["git_reflog", { name: "HEAD", limit: 5 }],
+      ["git_commit_info", { rev: "HEAD" }],
+    ]);
+    expect(new Set(calls.map(([c]) => c))).toEqual(new Set(GIT_COMMANDS));
+  });
 
-  it("rejects every Git call with a clear shell error, never with data", async () => {
-    await expect(backend.git.status()).rejects.toMatchObject({ name: "BackendError", kind: "shell", message: expect.stringContaining("G-11") });
+  it("turns a Git error of the command layer into a BackendError of its kind", async () => {
+    const backend = new TauriBackend(async () => {
+      throw { kind: "git", message: "not a commit: nope" };
+    });
+    await expect(backend.git.revParse("nope")).rejects.toMatchObject({ name: "BackendError", kind: "git", message: "not a commit: nope" });
+  });
+});
+
+describe("TauriBackend refuses everything that is not a read", () => {
+  const invoked: string[] = [];
+  const backend = new TauriBackend(async (cmd) => {
+    invoked.push(cmd);
+    return null;
+  });
+
+  it("rejects every write with a clear message and never calls the shell", async () => {
+    const writes = [
+      () => backend.git.commit("m", ["a"]),
+      () => backend.git.checkout("main"),
+      () => backend.git.createBranch("x", true),
+      () => backend.git.push(),
+      () => backend.git.pull(),
+      () => backend.git.resolve("a", "ours" as never),
+      () => backend.git.stage(["a"]),
+      () => backend.git.unstage(["a"]),
+      () => backend.git.discardPatch({} as never),
+      () => backend.git.commitStaged({} as never),
+      () => backend.git.apply({} as never),
+      () => backend.git.undo("1"),
+      () => backend.git.init(),
+      () => backend.git.clone("https://example.org/x.git"),
+      () => backend.git.setIdentity({ name: "a", email: "b" }),
+      () => backend.git.setCredentials("h", "u", "p"),
+      () => backend.git.writeTree({} as never),
+      () => backend.git.writeCommit({} as never),
+    ];
+    for (const write of writes) {
+      await expect(write()).rejects.toMatchObject({ name: "BackendError", kind: "shell", message: expect.stringContaining("plan, backup point and undo") });
+    }
+    expect(invoked).toEqual([]);
+  });
+
+  it("rejects what is not connected with a shell error, never with data", async () => {
     await expect(backend.repositories.summary("/x")).rejects.toMatchObject({ kind: "shell" });
     await expect(backend.review.list()).rejects.toMatchObject({ kind: "shell" });
+    await expect(backend.git.treeAt("HEAD")).rejects.toMatchObject({ kind: "shell", message: expect.stringContaining("Not available yet") });
+    expect(invoked).toEqual([]);
   });
 
   it("offers no optional method and is not a thenable", () => {

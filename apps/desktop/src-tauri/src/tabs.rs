@@ -48,6 +48,14 @@ impl Tabs {
         self.lock().clone()
     }
 
+    /// The working tree of the active tab: what every Git command acts on.
+    pub fn active_path(&self) -> Result<PathBuf, AppError> {
+        self.lock()
+            .active_tab()
+            .map(|t| PathBuf::from(&t.id))
+            .ok_or_else(|| AppError::not_found("no repository is open"))
+    }
+
     /// Opens the working tree that contains `path`.
     pub fn open(&self, path: &Path) -> Result<RepoSet, AppError> {
         let tab = find_worktree(path, self.home.as_deref())?;

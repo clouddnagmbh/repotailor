@@ -22,6 +22,7 @@
   "include": [
     "src/**/*.ts",
     "e2e/**/*.ts",
+    "e2e-tauri/**/*.ts",
     "*.config.ts"
   ]
 }

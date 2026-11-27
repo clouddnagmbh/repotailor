@@ -4,7 +4,8 @@
 //! Errors the command layer hands to the UI, the CLI and the MCP server.
 //!
 //! Serialized as `{ "kind": "...", "message": "..." }`. Git errors arrive as `GitError` from
-//! `tk-git-types` (seam N7) and get their own variant once tailor-kit is in (strand K4).
+//! `tk-git-types` (seam N7) and are converted by `From<GitError>`: the kinds `git`, `git-auth`
+//! and `unsupported` are the ones the kit's Git views check for.
 
 use serde::{Deserialize, Serialize};
 
@@ -20,6 +21,15 @@ pub enum AppError {
     /// Reading or writing a file failed.
     #[error("i/o: {message}")]
     Io { message: String },
+    /// A Git operation failed or was refused (`GitError::Failed`, `SecretsFound`, `Host`).
+    #[error("{message}")]
+    Git { message: String },
+    /// A remote asks for credentials; `message` is the host (`GitError::Auth`).
+    #[error("authentication required for {message}")]
+    GitAuth { message: String },
+    /// Something the core does not do (yet) (`GitError::Unsupported`).
+    #[error("{message}")]
+    Unsupported { message: String },
 }
 
 impl AppError {
@@ -32,6 +42,20 @@ impl AppError {
     pub fn invalid(message: impl Into<String>) -> Self {
         Self::Invalid {
             message: message.into(),
+        }
+    }
+}
+
+impl From<tk_git_types::GitError> for AppError {
+    fn from(e: tk_git_types::GitError) -> Self {
+        use tk_git_types::GitError as E;
+        match e {
+            E::Auth(host) => Self::GitAuth { message: host },
+            E::Unsupported(message) => Self::Unsupported { message },
+            E::Io(message) => Self::Io { message },
+            other => Self::Git {
+                message: other.to_string(),
+            },
         }
     }
 }

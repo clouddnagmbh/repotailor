@@ -26,4 +26,9 @@ export interface RepoSet {
 export type AppError =
   | { kind: "not-found"; message: string }
   | { kind: "invalid"; message: string }
-  | { kind: "io"; message: string };
+  | { kind: "io"; message: string }
+  /** A Git operation failed or was refused (`GitError`, seam N7). */
+  | { kind: "git"; message: string }
+  /** A remote needs credentials; `message` is the host. */
+  | { kind: "git-auth"; message: string }
+  | { kind: "unsupported"; message: string };
