@@ -147,6 +147,14 @@ pub trait TimeMachineService: Send + Sync {
         worktree: &Path,
         choice: RecoveryChoice,
     ) -> Result<Option<OperationResult>, AppError>;
+    /// One working file (leading `/`) from now to `point`: the line diff of the restore preview
+    /// (reads only).
+    fn file_diff(
+        &self,
+        worktree: &Path,
+        point: &RestorePoint,
+        path: &str,
+    ) -> Result<tk_git_types::GitDiff, AppError>;
 }
 
 // ---- the time machine (strand A) --------------------------------------------------------------
@@ -907,6 +915,18 @@ impl TimeMachineService for GitTimeMachine {
         choice: RecoveryChoice,
     ) -> Result<Option<OperationResult>, AppError> {
         self.log.resolve_recovery(worktree, choice)
+    }
+
+    fn file_diff(
+        &self,
+        worktree: &Path,
+        point: &RestorePoint,
+        path: &str,
+    ) -> Result<tk_git_types::GitDiff, AppError> {
+        let repo = crate::git::open(worktree)?;
+        let (name, _) = resolve_point(&repo, point)?;
+        let record = read_record(&repo, &name)?;
+        Ok(repo.state_file_diff(&record.files, path)?)
     }
 }
 

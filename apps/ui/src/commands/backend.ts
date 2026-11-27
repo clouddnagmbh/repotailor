@@ -141,6 +141,8 @@ export interface TimeMachineApi {
   /** The operation the last run did not finish, if any. */
   recovery(): Promise<Recovery | null>;
   resolveRecovery(choice: RecoveryChoice): Promise<OperationResult | null>;
+  /** One working file from now to the point (line diff; reads only). */
+  fileDiff(point: RestorePoint, path: string): Promise<GitDiff>;
 }
 
 /** Undo and redo of every operation (wave 2, strand B; Rust: `gt_app::undo::UndoService`). */

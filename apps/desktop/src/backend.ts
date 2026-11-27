@@ -133,6 +133,7 @@ export const WAVE2_COMMANDS = [
   "tm_set_settings",
   "tm_recovery",
   "tm_resolve_recovery",
+  "tm_file_diff",
   // Strand B: undo for everything.
   "undo_state",
   "undo_undo",
@@ -205,6 +206,7 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "tm_restore_plan",
   "tm_settings",
   "tm_recovery",
+  "tm_file_diff",
   "undo_state",
   "dryrun_run",
   "dryrun_file_diff",

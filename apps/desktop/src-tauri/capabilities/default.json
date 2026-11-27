@@ -104,6 +104,7 @@
     "allow-tm-set-settings",
     "allow-tm-recovery",
     "allow-tm-resolve-recovery",
+    "allow-tm-file-diff",
     "allow-undo-state",
     "allow-undo-undo",
     "allow-undo-redo",

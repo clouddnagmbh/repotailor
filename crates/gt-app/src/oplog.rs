@@ -788,6 +788,44 @@ impl GitOperationLog {
     }
 }
 
+/// A shared log is a log (the app hands one `Arc` to every service that records operations).
+impl<T: OperationLog + ?Sized> OperationLog for std::sync::Arc<T> {
+    fn begin(&self, worktree: &Path, start: OperationStart) -> Result<PendingOperation, AppError> {
+        (**self).begin(worktree, start)
+    }
+    fn step(
+        &self,
+        pending: &mut PendingOperation,
+        undo: Option<&GitUndoEntry>,
+    ) -> Result<(), AppError> {
+        (**self).step(pending, undo)
+    }
+    fn finish(&self, pending: PendingOperation, summary: &str) -> Result<Operation, AppError> {
+        (**self).finish(pending, summary)
+    }
+    fn list(
+        &self,
+        worktree: &Path,
+        before: Option<&str>,
+        limit: u32,
+    ) -> Result<Vec<Operation>, AppError> {
+        (**self).list(worktree, before, limit)
+    }
+    fn get(&self, worktree: &Path, id: &str) -> Result<Option<Operation>, AppError> {
+        (**self).get(worktree, id)
+    }
+    fn recovery(&self, worktree: &Path) -> Result<Option<Recovery>, AppError> {
+        (**self).recovery(worktree)
+    }
+    fn resolve_recovery(
+        &self,
+        worktree: &Path,
+        choice: RecoveryChoice,
+    ) -> Result<Option<OperationResult>, AppError> {
+        (**self).resolve_recovery(worktree, choice)
+    }
+}
+
 /// The environment variable of [`crash_point`].
 pub const CRASH_ENV: &str = "GT_CRASH_AT";
 

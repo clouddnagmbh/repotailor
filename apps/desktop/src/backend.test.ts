@@ -321,6 +321,7 @@ describe("wave 2 interface (strands A to F)", () => {
     await backend.timeMachine.setSettings(settings);
     await backend.timeMachine.recovery();
     await backend.timeMachine.resolveRecovery("back");
+    await backend.timeMachine.fileDiff(point, "/a");
     await backend.undo.state();
     await backend.undo.undo("1-1");
     await backend.undo.redo("1-2");
@@ -349,6 +350,7 @@ describe("wave 2 interface (strands A to F)", () => {
       ["tm_set_settings", { settings }],
       ["tm_recovery", undefined],
       ["tm_resolve_recovery", { choice: "back" }],
+      ["tm_file_diff", { point, path: "/a" }],
       ["undo_state", undefined],
       ["undo_undo", { id: "1-1" }],
       ["undo_redo", { id: "1-2" }],

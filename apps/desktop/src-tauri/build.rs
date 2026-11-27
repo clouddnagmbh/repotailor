@@ -116,6 +116,7 @@ const COMMANDS: &[&str] = &[
     "tm_set_settings",
     "tm_recovery",
     "tm_resolve_recovery",
+    "tm_file_diff",
     // Strand B.
     "undo_state",
     "undo_undo",
