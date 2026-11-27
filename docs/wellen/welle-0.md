@@ -37,11 +37,11 @@ K1 bis K3 laufen parallel, K4 danach. Stand 27.11.: K1 bis K3 sind in RequestTai
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| R1 | CI grün auf demselben Stand wie vor der Herauslösung | `ci-ok` in RequestTailor | ☐ |
-| R2 | Vertragstest unverändert | `crates/rt-app/tests/contract.rs`, `contract.generated.ts` ohne Diff | ☐ |
-| R3 | Budgets unverändert gehalten | `node scripts/check-perf-budgets.mjs --require-all` in RequestTailor | ☐ |
-| R4 | Kein geändertes Verhalten | bestehende Playwright- und Rust-Tests ohne Anpassung der Erwartungen | ☐ |
-| R5 | RequestTailor bindet `tailor-kit` als Submodul `kit/` auf `v0.1.0` ein | `git submodule status`, CI grün | ☐ |
+| R1 | CI grün auf demselben Stand wie vor der Herauslösung | `ci-ok` in RequestTailor | ☑ (Lauf 45943653255 auf `26340bb`: alle Jobs grün, `ci-ok`; der erste Lauf nach K4 (`fe6a033`) war rot: Docker-Kontext ohne `kit/`, SDK-Import unter NodeNext, einmal `plugins.e2e.ts`, behoben mit Kit `v0.1.2`) |
+| R2 | Vertragstest unverändert | `crates/rt-app/tests/contract.rs`, `contract.generated.ts` ohne Diff | ☑ (`contract.generated.ts` ohne Diff nach K4) |
+| R3 | Budgets unverändert gehalten | `node scripts/check-perf-budgets.mjs --require-all` in RequestTailor | ☑ (Jobs `perf (linux)`, `perf (macos)`, `perf (windows)` und `perf budgets` grün in Lauf 45943653255) |
+| R4 | Kein geändertes Verhalten | bestehende Playwright- und Rust-Tests ohne Anpassung der Erwartungen | ☑ (K4 ohne angepasste Erwartung; die eine spätere Anpassung `/demo` in `git-files/files.spec.ts` gehört zur gewollten Mock-Korrektur in Kit `v0.1.1`, nicht zur Herauslösung) |
+| R5 | RequestTailor bindet `tailor-kit` als Submodul `kit/` auf `v0.1.0` ein | `git submodule status`, CI grün | ☑ (`kit/` auf `v0.1.0` mit `fe6a033`, heute `v0.1.2`; CI grün) |
 
 ### tailor-kit (K4)
 
@@ -62,7 +62,7 @@ K1 bis K3 laufen parallel, K4 danach. Stand 27.11.: K1 bis K3 sind in RequestTai
 | G-4 | Jeder Commit hat ein DCO-Sign-off | `node scripts/check-dco.mjs` | ☑ lokal |
 | G-5 | Budget-Harness: alle Budgets aus Abschnitt 7 der Anleitung stehen in `perf/budgets.toml`, die Prüfung bricht bei Überschreitung | `npm run test:scripts` (`check-perf-budgets.test.mjs`) | ☑ lokal |
 | G-6 | Secret-Scan über die ganze Historie | `gitleaks git --config .gitleaks.toml .` | ☑ lokal |
-| G-7 | CI läuft auf macOS und Windows, `ci-ok` als einziger Pflicht-Status | `.github/workflows/ci.yml` auf GitHub | ◐ (geschrieben, kein Remote) |
+| G-7 | CI läuft auf macOS und Windows, `ci-ok` als einziger Pflicht-Status | `.github/workflows/ci.yml` auf GitHub | ☑ (entschieden 27.11.: keine gehostete CI; lokales Gate `scripts/check-all.sh`, Workflow auf GitHub abgeschaltet; Remote `clouddnagmbh/gittailor`, privat) |
 | G-8 | `gt-app`: Repo-Set (öffnen, merken, Reihenfolge), `Backend`-Typen, Vertragstest Rust ↔ TypeScript | `cargo test -p gt-app`, Vertragstest | ◐ (Repo-Set und Vertrag; Anschluss an `tk-git` nach K4) |
 | G-9 | `gt-desktop`: `builder()` registriert jeden Befehl dreifach (Handler, Rechte, `links`-Export für `gittailor-pro`); Test prüft die Vollständigkeit | `npm test -w apps/desktop` (`backend.test.ts`: Capability, `build.rs`, `generate_handler!` und `COMMANDS` gleich; Gegenprobe mit fehlendem Befehl schlägt an), `cargo test -p gt-desktop` | ☑ lokal |
 | G-10 | Oberfläche gegen das Mock-Backend: Repo öffnen, Graph, Änderungen, Dateibaum, Blame (lesend) | Playwright in `apps/dev` | ◐ (alle fünf Punkte laufen lokal grün: `apps/dev/e2e/{tabs,git-views}.spec.ts` auf dem Mock-Git des Kits, Szenario `showcase`; Git-Ansichten aus `@tailor-kit/git-ui`, Blame über die Datei-Ansicht. Offen: CI mit dem Submodul `kit/` (Kit-Repo noch nicht veröffentlicht, lokale Probekopie) und die Vorführung von Hand) |

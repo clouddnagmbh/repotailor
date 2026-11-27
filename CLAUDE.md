@@ -152,7 +152,7 @@ gitleaks git --no-banner --redact --config .gitleaks.toml .
 ci/canary/run.sh
 ```
 
-CI (`.github/workflows/ci.yml`) führt genau diese Befehle aus. Der Job `ci-ok` ist der einzige Pflicht-Status für Branch-Schutz. Warnungen sind in der CI Fehler (`RUSTFLAGS=-D warnings`).
+Keine gehostete CI (entschieden 27.11.2026): der Workflow `.github/workflows/ci.yml` bleibt als Beschreibung im Repo, ist auf GitHub abgeschaltet. Das lokale Gate ist `scripts/check-all.sh` (`--fast` ohne Playwright); es führt die Befehle oben der Reihe nach aus, Warnungen sind Fehler (`RUSTFLAGS=-D warnings`). „CI grün“ in Gates und Arbeitsregel 4 heißt: `scripts/check-all.sh` grün auf macOS, die Windows-Prüfungen (`e2e:tauri`, Desktop-Build, Messung) von Hand auf Windows. Remote: `github.com/clouddnagmbh/gittailor` (privat), `gittailor-pro` (privat).
 
 ## Konventionen
 
