@@ -115,9 +115,8 @@ fn a_cli_commit_carries_the_identity_of_the_folder_profile() {
     assert_eq!(w.git(&["log", "-1", "--format=%G?"]).trim(), "N");
 }
 
-#[test]
-fn a_cli_commit_is_signed_when_the_profile_signs_and_git_verifies_it() {
-    let w = World::new();
+/// An SSH key without passphrase in the world's `~/.ssh` and the signing part of a profile.
+fn ssh_signing(w: &World) -> (PathBuf, String) {
     let key = w.home.join(".ssh").join("id_ed25519");
     let keygen = Command::new("ssh-keygen")
         .args(["-q", "-t", "ed25519", "-N", "", "-C", "ada", "-f"])
@@ -136,6 +135,13 @@ fn a_cli_commit_is_signed_when_the_profile_signs_and_git_verifies_it() {
         .unwrap()
         .to_owned();
     let signing = format!(r#","signing":{{"format":"ssh","key":{fp:?},"sign_commits":true}}"#);
+    (key, signing)
+}
+
+#[test]
+fn a_cli_commit_is_signed_when_the_profile_signs_and_git_verifies_it() {
+    let w = World::new();
+    let (key, signing) = ssh_signing(&w);
     w.profiles(&profile_json(&w.folder(), &signing));
 
     let o = w.commit("a.txt", "signed");
@@ -171,4 +177,36 @@ fn a_cli_commit_is_signed_when_the_profile_signs_and_git_verifies_it() {
         "--format=%G?",
     ]);
     assert_eq!(shown.trim(), "G");
+}
+
+/// The rule `commits.signed: block` asks whether the profile of the working tree signs (the
+/// signing probe the CLI installs at start): a signing profile passes, no profile is refused.
+#[test]
+fn commits_signed_block_sees_the_signing_profile() {
+    let w = World::new();
+    std::fs::write(
+        w.repo.join(".gittailor.yml"),
+        "version: 1\ncommits:\n  level: block\n  signed: true\n",
+    )
+    .unwrap();
+    // A profile that does not sign: refused, nothing committed.
+    w.profiles(&profile_json(&w.folder(), ""));
+    let o = w.commit("a.txt", "plain");
+    assert!(!o.status.success(), "{}", text(&o));
+    assert!(text(&o).contains("commits.signed"), "{}", text(&o));
+    assert!(
+        !Command::new("git")
+            .current_dir(&w.repo)
+            .args(["rev-parse", "-q", "--verify", "HEAD"])
+            .output()
+            .unwrap()
+            .status
+            .success()
+    );
+    // A profile that signs: not refused, and signed.
+    let (_key, signing) = ssh_signing(&w);
+    w.profiles(&profile_json(&w.folder(), &signing));
+    let o = w.commit("b.txt", "signed");
+    assert!(o.status.success(), "{}", text(&o));
+    assert!(w.git(&["cat-file", "commit", "HEAD"]).contains("gpgsig"));
 }
