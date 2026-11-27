@@ -928,8 +928,9 @@ pub trait StackPusher {
     ) -> Result<Option<GitUndoEntry>, AppError>;
 }
 
-/// The kit's `Publish` and `ForcePush` (lease against `expect`, `force-if-includes`, backup
-/// ref, undo with lease).
+/// The kit's `Publish` (through `Writer::apply_unhooked`) and strand B's checked force push
+/// (`lease::push_step`: lease against `expect`, `force-if-includes`, backup ref, undo with
+/// lease); both run the seams before a push.
 pub struct LeasePusher<'a, 'w> {
     pub writer: &'a Writer<'w>,
 }
@@ -954,21 +955,13 @@ impl StackPusher for LeasePusher<'_, '_> {
         branch: &str,
         expect: &str,
     ) -> Result<Option<GitUndoEntry>, AppError> {
-        let action = GitAction::ForcePush {
+        // Through strand B's checked step: the secret scan, the LFS upload and `pre-push` run
+        // as before every push (`Writer::before_kit`).
+        let request = crate::lease::ForcePushRequest {
             branch: Some(branch.to_owned()),
             expect: expect.to_owned(),
         };
-        let repo = self.writer.open(worktree)?.with_force_push(true);
-        let plan = repo.plan(&action, false)?;
-        if let Some(b) = plan.blocked {
-            return Err(AppError::Git { message: b.message });
-        }
-        let opts = ActionOptions {
-            unsaved: false,
-            credentials: self.writer.credentials,
-            identity: self.writer.identity.as_ref(),
-        };
-        Ok(repo.apply(&action, &opts)?.undo)
+        Ok(crate::lease::push_step(self.writer, worktree, &request)?.and_then(|done| done.undo))
     }
 }
 
