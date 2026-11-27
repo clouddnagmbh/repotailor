@@ -28,6 +28,11 @@ import { pluginsApi } from "./wave3/plugins";
 import { rebaseApi } from "./wave3/rebase";
 import { stacksApi } from "./wave3/stacks";
 import { submodulesApi } from "./wave3/submodules";
+import { aiApi } from "./wave4/ai";
+import { gitCommandApi } from "./wave4/gitcmd";
+import { maintenanceApi } from "./wave4/maintenance";
+import { practiceApi } from "./wave4/practice";
+import { teamApi } from "./wave4/team";
 
 /** The read operations of the real Git core (`gt_app::git::read`), one command each. They act on
  *  the active tab; wave 0 has no command that writes. */
@@ -237,6 +242,46 @@ export const WAVE3_COMMANDS = [
   "hosts_detect",
 ] as const;
 
+/** Wave 4 (interface commit): the public launch of Free, same rules as `WAVE1_COMMANDS`. */
+export const WAVE4_COMMANDS = [
+  // Strand A: paste a Git command.
+  "gitcmd_parse",
+  "gitcmd_plan",
+  "gitcmd_run",
+  "gitcmd_command_for",
+  // Strand B: repository maintenance.
+  "maintenance_branches",
+  "maintenance_large_files",
+  "maintenance_health",
+  "maintenance_cleanup_plan",
+  "maintenance_cleanup",
+  // Strand C: the practice ground.
+  "practice_lessons",
+  "practice_start",
+  "practice_progress",
+  "practice_reset",
+  "practice_remove",
+  // Strand D: team rules (.gittailor.yml).
+  "team_rules",
+  "team_check_commit",
+  "team_trust_hooks",
+  "team_init",
+  // Strand E: AI basics.
+  "ai_settings",
+  "ai_set_settings",
+  "ai_has_key",
+  "ai_delete_key",
+  "ai_has_profile_key",
+  "ai_set_profile_key",
+  "ai_delete_profile_key",
+  "ai_policy",
+  "ai_set_device_opt_out",
+  "ai_preview",
+  "ai_confirm_preview",
+  "ai_run",
+  "ai_cancel",
+] as const;
+
 export const COMMANDS = [
   "tabs_list",
   "tabs_pick",
@@ -248,6 +293,7 @@ export const COMMANDS = [
   ...WAVE1_COMMANDS,
   ...WAVE2_COMMANDS,
   ...WAVE3_COMMANDS,
+  ...WAVE4_COMMANDS,
 ] as const;
 
 /** The commands that never change anything (undo needs none); every other command is in
@@ -321,6 +367,25 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "structure_diff",
   "hosts_list",
   "hosts_detect",
+  // Wave 4: reads, plans and dry runs; AI calls change nothing (`ai_cancel` only stops a call).
+  "gitcmd_parse",
+  "gitcmd_plan",
+  "gitcmd_command_for",
+  "maintenance_branches",
+  "maintenance_large_files",
+  "maintenance_health",
+  "maintenance_cleanup_plan",
+  "practice_lessons",
+  "practice_progress",
+  "team_rules",
+  "team_check_commit",
+  "ai_settings",
+  "ai_has_key",
+  "ai_has_profile_key",
+  "ai_policy",
+  "ai_preview",
+  "ai_run",
+  "ai_cancel",
 ]);
 
 export type Command = (typeof COMMANDS)[number];
@@ -392,6 +457,11 @@ export class TauriBackend implements Backend {
   readonly hooks: Backend["hooks"];
   readonly plugins: Backend["plugins"];
   readonly hosts: Backend["hosts"];
+  readonly gitCommand: Backend["gitCommand"];
+  readonly maintenance: Backend["maintenance"];
+  readonly practice: Backend["practice"];
+  readonly team: Backend["team"];
+  readonly ai: Backend["ai"];
   readonly git: Backend["git"];
   readonly repositories = refusing<Backend["repositories"]>("repositories", {}, ["openPath"]);
   readonly review: Backend["review"];
@@ -422,6 +492,11 @@ export class TauriBackend implements Backend {
     this.hooks = hooksApi(call);
     this.plugins = pluginsApi(call);
     this.hosts = hostsApi(call);
+    this.gitCommand = gitCommandApi(call);
+    this.maintenance = maintenanceApi(call);
+    this.practice = practiceApi(call);
+    this.team = teamApi(call);
+    this.ai = aiApi(call);
     this.tabs = {
       list: () => call("tabs_list"),
       pick: () => call("tabs_pick"),

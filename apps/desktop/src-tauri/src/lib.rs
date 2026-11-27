@@ -7,15 +7,19 @@
 //! own binary from it: it adds its Tauri plugins with `.plugin(…)` and its state with
 //! `.manage(…)`, and reads the command list and capabilities from `DEP_GT_DESKTOP_*`.
 
+pub mod ai;
 pub mod dryrun;
 pub mod git;
+pub mod gitcmd;
 pub mod hooks;
 pub mod hosts;
 pub mod lease;
 pub mod lfs;
+pub mod maintenance;
 pub mod parking;
 pub mod perf;
 pub mod plugins;
+pub mod practice;
 pub mod profiles;
 pub mod radar;
 pub mod rebase;
@@ -28,6 +32,7 @@ pub mod staging;
 pub mod submodules;
 pub mod sync;
 pub mod tabs;
+pub mod team;
 pub mod timemachine;
 pub mod undo;
 
@@ -79,6 +84,8 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             hosts::setup(&config_dir(app));
             // Wave 3, strand E: LFS transfers use the keychain's HTTPS credentials.
             lfs::setup(app.handle());
+            // Wave 4: the running AI calls (strand E).
+            ai::setup(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -257,6 +264,37 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             hosts::hosts_save,
             hosts::hosts_remove,
             hosts::hosts_detect,
+            gitcmd::gitcmd_parse,
+            gitcmd::gitcmd_plan,
+            gitcmd::gitcmd_run,
+            gitcmd::gitcmd_command_for,
+            maintenance::maintenance_branches,
+            maintenance::maintenance_large_files,
+            maintenance::maintenance_health,
+            maintenance::maintenance_cleanup_plan,
+            maintenance::maintenance_cleanup,
+            practice::practice_lessons,
+            practice::practice_start,
+            practice::practice_progress,
+            practice::practice_reset,
+            practice::practice_remove,
+            team::team_rules,
+            team::team_check_commit,
+            team::team_trust_hooks,
+            team::team_init,
+            ai::ai_settings,
+            ai::ai_set_settings,
+            ai::ai_has_key,
+            ai::ai_delete_key,
+            ai::ai_has_profile_key,
+            ai::ai_set_profile_key,
+            ai::ai_delete_profile_key,
+            ai::ai_policy,
+            ai::ai_set_device_opt_out,
+            ai::ai_preview,
+            ai::ai_confirm_preview,
+            ai::ai_run,
+            ai::ai_cancel,
         ])
 }
 

@@ -15,6 +15,7 @@
 //! a value of that type) and written back with serde, so optional fields appear as the core
 //! really writes them.
 
+use gt_app::ai::{AiPolicy, AiPreview, AiSettings, AiTask, AiTaskEvent, AiTaskResult};
 use gt_app::dryrun::DryRun;
 use gt_app::flow::{FlowConfig, FlowRequest};
 use gt_app::git::types::actions::{GitRemote, GitStash, GitUndoEntry};
@@ -23,13 +24,16 @@ use gt_app::git::types::graph::{GitChangedFile, GitGraphPage, GitGraphQuery, Git
 use gt_app::git::types::history::{GitBlame, GitHistoryPage, GitHistoryQuery, GitReflogEntry};
 use gt_app::git::types::plumbing::GitCommitDetails;
 use gt_app::git::types::{GitBranch, GitCommit, GitDiff, GitFileCommit, GitStatus};
+use gt_app::gitcmd::{CommandParse, CommandPlan, CommandStep};
 use gt_app::hooks::{ExternalTool, HookEnvironment, HookInfo, HookOutput, HookRun, OpenTarget};
 use gt_app::hosts::{DetectedHost, HostConfig};
 use gt_app::lease::{ForcePushPlan, ForcePushRequest, ProtectedBranches};
 use gt_app::lfs::{LfsProgress, LfsStatus};
+use gt_app::maintenance::{BranchReport, CleanupRequest, HealthReport, LargeFileQuery, LargeFiles};
 use gt_app::oplog::{Operation, OperationResult, Recovery, RecoveryChoice};
 use gt_app::parking::{ParkedChanges, ParkingSettings, SwitchOutcome};
 use gt_app::plugins::{DifferChoice, PluginInfo, StructureDiff, StructureDiffRequest};
+use gt_app::practice::{LessonInfo, PracticeSession, PracticeStarted};
 use gt_app::profiles::{Profile, ProfileList, ResolvedProfile};
 use gt_app::radar::ConflictRadar;
 use gt_app::rebase::{RebaseOutcome, RebaseProgress, RebaseRequest, RebaseTodo};
@@ -42,6 +46,7 @@ use gt_app::stacks::{StackList, StackPullRequest};
 use gt_app::submodules::{
     SparseCheckout, SubmoduleAdd, SubmoduleInfo, SubmoduleUpdate, WorktreeAdd,
 };
+use gt_app::team::{RuleViolation, TeamRules, TeamRulesState};
 use gt_app::timemachine::{
     RestorePoint, Snapshot, TimeMachineSettings, TimelinePage, TimelineQuery,
 };
@@ -103,6 +108,7 @@ fn fixtures() -> Vec<(&'static str, &'static str, Value)> {
     all.extend(wave1_fixtures());
     all.extend(wave2_fixtures());
     all.extend(wave3_fixtures());
+    all.extend(wave4_fixtures());
     all
 }
 
@@ -1002,6 +1008,267 @@ fn wave3_fixtures() -> Vec<(&'static str, &'static str, Value)> {
                 "kind": "azure", "host": "dev.azure.com", "api": "https://dev.azure.com/acme",
                 "project": "acme/app/app", "has_token": false
             })),
+        ),
+    ]
+}
+
+/// Wave 4 (interface commit): paste a Git command, repository maintenance, the practice ground,
+/// team rules, the AI basics.
+fn wave4_fixtures() -> Vec<(&'static str, &'static str, Value)> {
+    let op = json!({
+        "id": "1700002000-1", "action": "delete-branch", "summary": "Deleted 2 merged branches",
+        "time": 1_700_002_000, "source": "cli", "worktree": "main",
+        "refs": [{ "name": "refs/heads/old", "before": OID_A, "after": null }],
+        "snapshot": "refs/gittailor/snapshots/main/1700001999-1",
+        "undoable": true, "interrupted": false
+    });
+    let result = json!({ "message": "Deleted 2 merged branches", "operation": op, "reload": true });
+    let session = json!({
+        "lesson": "merge-conflict", "title": "Resolve a merge conflict",
+        "worktree": "/Users/me/Library/Application Support/dev.gittailor.desktop/practice/merge-conflict-1700002000/repository",
+        "started": 1_700_002_000,
+        "tasks": [
+            { "id": "merge", "title": "Merge feature into main", "instructions": "Merge **feature** into **main**.",
+              "hint": "Use the branch menu.", "command": ["git merge feature"], "done": true },
+            { "id": "resolve", "title": "Resolve the conflict", "instructions": "Keep both lines.", "done": false }
+        ],
+        "finished": false
+    });
+    let rules = json!({
+        "version": 1,
+        "protected": { "branches": ["main", "release/*"], "direct_commits": "block" },
+        "commits": {
+            "convention": "conventional", "level": "block", "types": ["feat", "fix"], "scopes": ["ui"],
+            "subject_max": 72, "issue": "[A-Z]+-[0-9]+", "signoff": true, "signed": false
+        },
+        "branches": { "pattern": "(feature|fix)/[a-z0-9-]+", "level": "warn" },
+        "templates": { "commit": ".github/commit_template.txt", "pull_request": ".github/pull_request_template.md" },
+        "hooks": [{ "hook": "pre-commit", "run": ["npm run lint"] }],
+        "ai": { "enabled": false }
+    });
+    vec![
+        (
+            "commandParse",
+            "CommandParse",
+            via::<CommandParse>(json!({
+                "input": "git switch -c feature && git log --oneline | head",
+                "commands": [
+                    {
+                        "argv": ["git", "switch", "-c", "feature"], "kind": "write",
+                        "step": { "step": "action", "action": { "action": "create-branch", "name": "feature", "start": "HEAD", "switch": true } },
+                        "summary": "Creates the branch feature here and switches to it.",
+                        "flags": [{ "flag": "-c", "meaning": "Create the branch first." }],
+                        "exact": true
+                    },
+                    {
+                        "argv": ["git", "log", "--oneline"], "kind": "unsupported",
+                        "summary": "Lists commits, piped into another program.", "exact": false,
+                        "difference": "GitTailor shows the graph instead.",
+                        "reason": "Pipes are not run; run this in a terminal."
+                    },
+                    { "argv": ["npm", "install"], "kind": "not-git", "summary": "Not a Git command.", "exact": false, "reason": "Only git commands are understood." }
+                ]
+            })),
+        ),
+        (
+            "commandSteps",
+            "CommandStep[]",
+            via::<Vec<CommandStep>>(json!([
+                { "step": "action", "action": { "action": "merge", "from": "feature" } },
+                { "step": "stage", "paths": ["/src/lib.rs"] },
+                { "step": "unstage", "paths": ["/src/lib.rs"] },
+                { "step": "clone", "request": { "url": "https://github.com/acme/app.git" } },
+                { "step": "view", "view": { "view": "graph", "rev": "main" } },
+                { "step": "view", "view": { "view": "changes" } },
+                { "step": "view", "view": { "view": "commit", "rev": "HEAD~1" } },
+                { "step": "view", "view": { "view": "diff", "from": "main", "to": "feature", "path": "/README.md" } },
+                { "step": "view", "view": { "view": "blame", "path": "/README.md" } },
+                { "step": "view", "view": { "view": "rebase-editor", "onto": "main" } }
+            ])),
+        ),
+        (
+            "commandPlan",
+            "CommandPlan",
+            via::<CommandPlan>(json!({
+                "plan": {
+                    "action": { "action": "delete-branch", "name": "old", "force": true },
+                    "steps": ["Deletes the branch old."],
+                    "refs": [{ "name": "refs/heads/old", "before": OID_A, "after": "" }],
+                    "network": false, "backup": true, "undoable": true, "destructive": false
+                }
+            })),
+        ),
+        (
+            "branchReport",
+            "BranchReport",
+            via::<BranchReport>(json!({
+                "default_branch": "main",
+                "candidates": [
+                    { "name": "feature/old", "tip": OID_A, "time": 1_690_000_000,
+                      "reasons": [{ "reason": "merged", "into": "main" }, { "reason": "stale", "days": 120 }],
+                      "upstream": "origin/feature/old", "unique_commits": 0 },
+                    { "name": "spike", "tip": OID_B, "time": 1_699_000_000,
+                      "reasons": [{ "reason": "gone", "upstream": "origin/spike" }], "unique_commits": 3 }
+                ],
+                "kept": [
+                    { "name": "main", "why": "current" },
+                    { "name": "release/1.0", "why": "protected" },
+                    { "name": "review", "why": "checked-out" }
+                ]
+            })),
+        ),
+        (
+            "largeFileQuery",
+            "LargeFileQuery",
+            via::<LargeFileQuery>(json!({ "min_bytes": 1_048_576, "limit": 20 })),
+        ),
+        (
+            "largeFiles",
+            "LargeFiles",
+            via::<LargeFiles>(json!({
+                "blobs": [{ "oid": OID_C, "path": "/assets/video.mov", "size": 52_428_800,
+                            "commit": OID_B, "time": 1_695_000_000, "in_head": false, "lfs": false }],
+                "scanned_commits": 1200, "truncated": false
+            })),
+        ),
+        (
+            "healthReport",
+            "HealthReport",
+            via::<HealthReport>(json!({
+                "findings": [
+                    { "id": "operation-in-progress", "severity": "warning", "title": "A merge is half done",
+                      "detail": "Finish or abort it before switching branches.", "fix": { "fix": "finish-operation" } },
+                    { "id": "no-upstream", "severity": "info", "title": "feature is not published",
+                      "detail": "Nobody else can see it yet.", "fix": { "fix": "set-upstream", "branch": "feature" } },
+                    { "id": "loose-objects", "severity": "info", "title": "Many loose objects",
+                      "detail": "Git packs them on its next gc." }
+                ],
+                "objects": { "loose": 8200, "packs": 3, "bytes": 104_857_600 },
+                "own": { "snapshots": 40, "operations": 120, "bytes": 2_097_152 }
+            })),
+        ),
+        (
+            "cleanupRequest",
+            "CleanupRequest",
+            via::<CleanupRequest>(json!({ "branches": ["feature/old", "spike"] })),
+        ),
+        (
+            "cleanupResult",
+            "OperationResult",
+            via::<OperationResult>(result),
+        ),
+        (
+            "lessons",
+            "LessonInfo[]",
+            via::<Vec<LessonInfo>>(json!([
+                { "id": "first-commit", "title": "Your first commit", "summary": "Change a file and commit it.",
+                  "level": "beginner", "minutes": 5, "tasks": 3 },
+                { "id": "interactive-rebase", "title": "Tidy up a branch", "summary": "Squash, reword and drop commits.",
+                  "level": "advanced", "minutes": 10, "tasks": 4 }
+            ])),
+        ),
+        (
+            "practiceSession",
+            "PracticeSession",
+            via::<PracticeSession>(session.clone()),
+        ),
+        (
+            "practiceStarted",
+            "PracticeStarted",
+            via::<PracticeStarted>(json!({
+                "session": session,
+                "tabs": {
+                    "tabs": [{ "id": "/p/merge-conflict-1700002000/repository", "name": "repository",
+                               "location": "~/Library/…/practice/merge-conflict-1700002000/repository", "linked": false }],
+                    "active": "/p/merge-conflict-1700002000/repository"
+                }
+            })),
+        ),
+        ("teamRules", "TeamRules", via::<TeamRules>(rules.clone())),
+        (
+            "teamRulesMinimal",
+            "TeamRules",
+            via::<TeamRules>(json!({ "version": 1 })),
+        ),
+        (
+            "teamRulesState",
+            "TeamRulesState",
+            via::<TeamRulesState>(json!({
+                "found": true, "rules": rules,
+                "problems": [{ "line": 14, "severity": "warning", "message": "unknown key `reviewers`" }],
+                "hooks_hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+                "hooks_trusted": false
+            })),
+        ),
+        (
+            "ruleViolations",
+            "RuleViolation[]",
+            via::<Vec<RuleViolation>>(json!([
+                { "rule": "commits.types", "level": "block", "message": "`feature` is not a commit type of .gittailor.yml (feat, fix)." },
+                { "rule": "protected.direct_commits", "level": "warn", "message": "main is protected by .gittailor.yml." }
+            ])),
+        ),
+        (
+            "aiTasks",
+            "AiTask[]",
+            via::<Vec<AiTask>>(json!([
+                { "task": "commit-message", "paths": ["/src/lib.rs"], "staged": false },
+                { "task": "commit-message", "staged": true },
+                { "task": "explain", "target": { "what": "commit", "rev": "HEAD" } },
+                { "task": "explain", "target": { "what": "diff", "from": "main", "to": "feature", "path": "/src/lib.rs" } },
+                { "task": "explain", "target": { "what": "working-copy" } }
+            ])),
+        ),
+        (
+            "aiPolicy",
+            "AiPolicy",
+            via::<AiPolicy>(json!({ "file_off": true, "device_off": false })),
+        ),
+        (
+            "aiSettings",
+            "AiSettings",
+            via::<AiSettings>(json!({
+                "profiles": [
+                    { "id": "claude", "label": "Claude", "provider": "anthropic", "model": "claude-opus-5-5", "base_url": null },
+                    { "id": "local", "label": "Ollama", "provider": "openai-compatible", "model": "llama3.1", "base_url": "http://localhost:11434/v1" }
+                ],
+                "default_profile": "claude",
+                "roles": { "fast": "local" },
+                "preview": "first-use",
+                "previewed": ["local"]
+            })),
+        ),
+        (
+            "aiPreview",
+            "AiPreview",
+            via::<AiPreview>(json!({
+                "profile": "claude", "provider": "anthropic", "model": "claude-opus-5-5",
+                "endpoint": "https://api.anthropic.com/v1/messages",
+                "call": {
+                    "system": "You write Git commit messages.",
+                    "messages": [{ "role": "user", "content": "diff --git a/src/lib.rs b/src/lib.rs\n+let token = \"***\";" }],
+                    "max_tokens": 1024
+                },
+                "masked": 1, "bytes": 2048, "required": true
+            })),
+        ),
+        (
+            "aiTaskResult",
+            "AiTaskResult",
+            via::<AiTaskResult>(json!({
+                "prompt": { "id": "commit-message", "version": 1 },
+                "text": "Parse the config lazily\n\nThe parser now runs on first use.",
+                "commit_message": { "subject": "Parse the config lazily", "body": "The parser now runs on first use." },
+                "usage": { "input_tokens": 900, "output_tokens": 40 }
+            })),
+        ),
+        (
+            "aiTaskEvents",
+            "AiTaskEvent[]",
+            via::<Vec<AiTaskEvent>>(json!([
+                { "id": "ai-1", "event": { "kind": "delta", "delta": { "kind": "text", "text": "Parse" } } },
+                { "id": "ai-1", "event": { "kind": "error", "error": { "kind": "cancelled" } } }
+            ])),
         ),
     ]
 }

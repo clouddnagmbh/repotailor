@@ -5,17 +5,21 @@
 //! (product principle 6). It owns what is GitTailor's own: the set of open repositories,
 //! profiles (wave 1) and the operation log (wave 2). Git itself lives in `tk-git` (tailor-kit).
 
+pub mod ai;
 pub mod dryrun;
 pub mod error;
 pub mod flow;
 pub mod git;
+pub mod gitcmd;
 pub mod hooks;
 pub mod hosts;
 pub mod lease;
 pub mod lfs;
+pub mod maintenance;
 pub mod oplog;
 pub mod parking;
 pub mod plugins;
+pub mod practice;
 pub mod profiles;
 pub mod radar;
 pub mod rebase;
@@ -27,6 +31,7 @@ pub mod stacks;
 pub mod staging;
 pub mod submodules;
 pub mod sync;
+pub mod team;
 pub mod timemachine;
 pub mod undo;
 pub mod workspace;

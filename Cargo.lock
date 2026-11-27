@@ -3214,6 +3214,7 @@ dependencies = [
  "sha2 0.11.2",
  "tempfile",
  "thiserror 2.0.21",
+ "tk-ai",
  "tk-git",
  "tk-git-types",
  "tk-net",
@@ -3222,6 +3223,16 @@ dependencies = [
  "tk-scan",
  "tk-secrets",
  "tokio",
+]
+
+[[package]]
+name = "gt-cli"
+version = "0.1.0"
+dependencies = [
+ "gt-app",
+ "lexopt",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -4145,6 +4156,12 @@ name = "leb128fmt"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "09edd9e8b54e49e587e4f6295a7d29c3ea94d469cb40ab8ca70b288248a81db2"
+
+[[package]]
+name = "lexopt"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "803ec87c9cfb29b9d2633f20cba1f488db3fd53f2158b1024cbefb47ba05d413"
 
 [[package]]
 name = "libappindicator"
@@ -7443,6 +7460,21 @@ name = "tinyvec"
 version = "1.13.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
+
+[[package]]
+name = "tk-ai"
+version = "0.1.0"
+dependencies = [
+ "bytes",
+ "futures-core",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tk-net",
+ "tk-secrets",
+ "url",
+ "web-time",
+]
 
 [[package]]
 name = "tk-git"

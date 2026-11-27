@@ -207,6 +207,43 @@ const COMMANDS: &[&str] = &[
     "hosts_save",
     "hosts_remove",
     "hosts_detect",
+    // Wave 4 (interface commit): stubs that answer `unsupported` until their strand lands.
+    // Strand A.
+    "gitcmd_parse",
+    "gitcmd_plan",
+    "gitcmd_run",
+    "gitcmd_command_for",
+    // Strand B.
+    "maintenance_branches",
+    "maintenance_large_files",
+    "maintenance_health",
+    "maintenance_cleanup_plan",
+    "maintenance_cleanup",
+    // Strand C.
+    "practice_lessons",
+    "practice_start",
+    "practice_progress",
+    "practice_reset",
+    "practice_remove",
+    // Strand D.
+    "team_rules",
+    "team_check_commit",
+    "team_trust_hooks",
+    "team_init",
+    // Strand E.
+    "ai_settings",
+    "ai_set_settings",
+    "ai_has_key",
+    "ai_delete_key",
+    "ai_has_profile_key",
+    "ai_set_profile_key",
+    "ai_delete_profile_key",
+    "ai_policy",
+    "ai_set_device_opt_out",
+    "ai_preview",
+    "ai_confirm_preview",
+    "ai_run",
+    "ai_cancel",
 ];
 
 fn main() {

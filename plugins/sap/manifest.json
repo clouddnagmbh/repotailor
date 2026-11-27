@@ -1,0 +1,16 @@
+{
+  "id": "sap",
+  "name": "SAP structure diff",
+  "version": "0.1.0",
+  "api": 1,
+  "description": "Shows SAP development files as a tree of changes: CDS models (entities, elements, annotations, associations), UI5 XML views and fragments (controls by id, attributes, bindings), i18n properties (by key) and abapGit objects (object metadata, ABAP source by block). Reformatting is not a change; moved entries are recognised.",
+  "license": "Apache-2.0",
+  "contributes": {
+    "differ": [
+      {"id": "cds", "title": "CDS model", "patterns": ["*.cds"]},
+      {"id": "ui5-view", "title": "UI5 view", "patterns": ["*.view.xml", "*.fragment.xml"]},
+      {"id": "i18n", "title": "i18n texts", "patterns": ["i18n*.properties", "**/i18n/*.properties"]},
+      {"id": "abapgit", "title": "abapGit object", "patterns": ["*.abap", "*.clas.xml", "*.intf.xml", "*.prog.xml", "*.fugr.xml", "*.tabl.xml", "*.dtel.xml", "*.doma.xml", "*.ttyp.xml", "*.msag.xml", "*.ddls.xml", "*.devc.xml", ".abapgit.xml"]}
+    ]
+  }
+}

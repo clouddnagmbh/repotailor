@@ -6,14 +6,25 @@
 // backend (decided 2026-11-25). The Git part is the `GitHostBackend` of `@tailor-kit/git-ui`
 // (seam N6): `git`, `repositories` and `review`. The AI part joins later.
 
+import type { AiSettingsApi } from "@tailor-kit/ai-ui";
 import type { GitHostBackend } from "@tailor-kit/git-ui/api";
 
 import type { GitAction, GitDiff, GitRepoSummary } from "@tailor-kit/git-ui/types";
 
 import type {
+  AiPolicy,
+  AiPreview,
+  AiTask,
+  AiTaskEvent,
+  AiTaskResult,
   AllowedSigner,
   AppError,
+  BranchReport,
+  CleanupRequest,
   CloneRequest,
+  CommandParse,
+  CommandPlan,
+  CommandStep,
   CommitFinding,
   ConflictRadar,
   DetectedHost,
@@ -26,6 +37,7 @@ import type {
   ForcePushPlan,
   ForcePushRequest,
   GpgKey,
+  HealthReport,
   HookEnvironment,
   HookInfo,
   HookOutput,
@@ -34,6 +46,9 @@ import type {
   HostKeyDecision,
   HostKeyPrompt,
   KnownHost,
+  LargeFileQuery,
+  LargeFiles,
+  LessonInfo,
   LfsProgress,
   LfsStatus,
   OpenTarget,
@@ -42,6 +57,8 @@ import type {
   ParkedChanges,
   ParkingSettings,
   PluginInfo,
+  PracticeSession,
+  PracticeStarted,
   Profile,
   ProfileList,
   ProtectedBranches,
@@ -56,6 +73,7 @@ import type {
   RescueRequest,
   ResolvedProfile,
   RestorePoint,
+  RuleViolation,
   SigningCapabilities,
   Snapshot,
   SparseCheckout,
@@ -71,9 +89,11 @@ import type {
   SubmoduleUpdate,
   SwitchOutcome,
   SyncSettings,
-  TimeMachineSettings,
+  TeamRules,
+  TeamRulesState,
   TimelinePage,
   TimelineQuery,
+  TimeMachineSettings,
   UndoState,
   WorktreeAdd,
   WorktreeInfo,
@@ -332,6 +352,64 @@ export interface HostsApi {
   detect(): Promise<DetectedHost | null>;
 }
 
+// ---- Wave 4 (interface commit): the public launch of Free. Every write is one operation
+// (snapshot before it, undo with `UndoApi`).
+
+/** Paste a Git command (wave 4, strand A; Rust: `gt_app::gitcmd::GitCommandService`). Nothing is
+ *  ever run in a shell. */
+export interface GitCommandApi {
+  /** Splits and explains `text`; changes nothing. */
+  parse(text: string): Promise<CommandParse>;
+  /** The plan, or for rewriting steps the dry run. */
+  plan(step: CommandStep): Promise<CommandPlan>;
+  /** Runs a write step as one operation. */
+  run(step: CommandStep): Promise<OperationResult>;
+  /** The Git command line(s) of an action. */
+  commandFor(action: GitAction): Promise<string[]>;
+}
+
+/** Repository maintenance (wave 4, strand B; Rust: `gt_app::maintenance::MaintenanceService`). */
+export interface MaintenanceApi {
+  branches(staleDays?: number): Promise<BranchReport>;
+  largeFiles(query: LargeFileQuery): Promise<LargeFiles>;
+  health(): Promise<HealthReport>;
+  cleanupPlan(request: CleanupRequest): Promise<DryRun>;
+  cleanup(request: CleanupRequest): Promise<OperationResult>;
+}
+
+/** The practice ground (wave 4, strand C; Rust: `gt_app::practice::PracticeService`). */
+export interface PracticeApi {
+  lessons(): Promise<LessonInfo[]>;
+  /** Builds the practice repository and opens it as the active tab. */
+  start(lesson: string): Promise<PracticeStarted>;
+  /** The session of the active tab with every task checked now; null for other repositories. */
+  progress(): Promise<PracticeSession | null>;
+  reset(): Promise<OperationResult>;
+  /** Moves the practice folder of tab `id` to the trash and closes the tab. */
+  remove(id: string): Promise<RepoSet>;
+}
+
+/** Team rules from `.gittailor.yml` (wave 4, strand D; Rust: `gt_app::team::TeamRulesService`). */
+export interface TeamRulesApi {
+  rules(): Promise<TeamRulesState>;
+  checkCommit(message: string, branch?: string): Promise<RuleViolation[]>;
+  trustHooks(hash: string): Promise<TeamRulesState>;
+  /** Creates `.gittailor.yml` (refused when it exists). */
+  init(rules: TeamRules): Promise<OperationResult>;
+}
+
+/** The AI basics (wave 4, strand E; Rust: `gt_app::ai::AiService`). The settings part is what the
+ *  kit's settings dialog calls. Nothing is applied without the user. */
+export interface AiApi extends AiSettingsApi {
+  policy(): Promise<AiPolicy>;
+  /** Exactly what `run` would send, masked; nothing leaves. */
+  preview(task: AiTask): Promise<AiPreview>;
+  confirmPreview(profile: string): Promise<void>;
+  /** Runs `task` under `id`; `onEvent` gets its events (Tauri event `ai://event`). */
+  run(id: string, task: AiTask, onEvent?: (event: AiTaskEvent) => void): Promise<AiTaskResult>;
+  cancel(id: string): Promise<void>;
+}
+
 /** The repository tabs plus what the Git views call (`git`, `repositories`, `review`, `kind`).
  *  The real Git core arrives with the gate point G-11; until then the Tauri backend rejects
  *  every Git call and only the mock answers. */
@@ -357,6 +435,11 @@ export interface Backend extends GitHostBackend {
   readonly hooks: HooksApi;
   readonly plugins: PluginsApi;
   readonly hosts: HostsApi;
+  readonly gitCommand: GitCommandApi;
+  readonly maintenance: MaintenanceApi;
+  readonly practice: PracticeApi;
+  readonly team: TeamRulesApi;
+  readonly ai: AiApi;
 }
 
 const APP_ERROR_KINDS: readonly AppError["kind"][] = ["not-found", "invalid", "io", "git", "git-auth", "unsupported"];

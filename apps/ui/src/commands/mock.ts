@@ -9,13 +9,17 @@ import type { ReviewApi } from "@tailor-kit/git-ui/api";
 import type { GitRepoSummary } from "@tailor-kit/git-ui/types";
 
 import { BackendError, type Backend, type RepositoryTabsApi } from "./backend";
+import { MockAi } from "./mock/ai";
 import { MockDryRun } from "./mock/dryrun";
 import { MockHooks } from "./mock/hooks";
 import { MockHosts } from "./mock/hosts";
+import { MockGitCommand } from "./mock/gitcmd";
 import { MockForcePush } from "./mock/lease";
 import { MockLfs } from "./mock/lfs";
+import { MockMaintenance } from "./mock/maintenance";
 import { MockParking } from "./mock/parking";
 import { MockPlugins } from "./mock/plugins";
+import { MockPractice } from "./mock/practice";
 import { MockProfiles } from "./mock/profiles";
 import { MockRadar } from "./mock/radar";
 import { MockRebase } from "./mock/rebase";
@@ -25,6 +29,7 @@ import { MockSsh } from "./mock/ssh";
 import { MockStacks } from "./mock/stacks";
 import { withMockStaging, type MockGitWithStaging } from "./mock/staging";
 import { MockSubmodules } from "./mock/submodules";
+import { MockTeam } from "./mock/team";
 import { MockTimeMachine } from "./mock/timemachine";
 import { MockUndo } from "./mock/undo";
 import { MockWorkspace } from "./mock/workspace";
@@ -171,6 +176,11 @@ export class MockBackend implements Backend {
   readonly hooks = new MockHooks();
   readonly plugins: MockPlugins;
   readonly hosts: MockHosts;
+  readonly gitCommand = new MockGitCommand();
+  readonly maintenance = new MockMaintenance();
+  readonly practice = new MockPractice();
+  readonly team = new MockTeam();
+  readonly ai = new MockAi();
 
   constructor(options: MockOptions = {}) {
     this.plugins = new MockPlugins(options.plugins === "broken");

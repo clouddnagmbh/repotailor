@@ -5,6 +5,7 @@
 // contract.generated.ts, written from the real Rust serde JSON by the contract test.
 
 import type {
+  GitAction,
   GitBlock,
   GitChangedFile,
   GitCommit,
@@ -16,9 +17,13 @@ import type {
   GitRefMove,
   SecretFinding,
 } from "@tailor-kit/git-ui/types";
+import type { AiEvent, AiPolicy, AiPreview, AiProviderKind, AiSettings, AiUsage } from "@tailor-kit/ai-ui/types";
 
 /** The kit's finding of the secret scanner (`tk_scan::Finding`), re-exported for the contract. */
 export type { SecretFinding };
+/** The kit's AI types (`tk_ai`), re-exported for the contract (wave 4, strand E). `AiPolicy` is
+ *  `gt_app::ai::AiPolicy`, which has the kit's shape. */
+export type { AiEvent, AiPolicy, AiPreview, AiProviderKind, AiSettings, AiUsage };
 
 /** One open repository or worktree (`gt_app::RepoTab`). */
 export interface RepoTab {
@@ -746,4 +751,249 @@ export interface DetectedHost {
   api: string;
   project: string;
   has_token: boolean;
+}
+
+// ---- Wave 4 (interface commit): the public launch of Free. Field names as in Rust.
+
+// Strand A: paste a Git command (`gt_app::gitcmd`).
+
+export type CommandKind = "read" | "write" | "unsupported" | "not-git";
+
+export type CommandView =
+  | { view: "graph"; rev?: string }
+  | { view: "changes" }
+  | { view: "commit"; rev: string }
+  | { view: "diff"; from: string; to?: string; path?: string }
+  | { view: "blame"; path: string; rev?: string }
+  | { view: "rebase-editor"; onto: string };
+
+export type CommandStep =
+  | { step: "action"; action: GitAction }
+  | { step: "stage"; paths: string[] }
+  | { step: "unstage"; paths: string[] }
+  | { step: "clone"; request: CloneRequest }
+  | { step: "view"; view: CommandView };
+
+export interface FlagNote {
+  flag: string;
+  meaning: string;
+}
+
+export interface ParsedCommand {
+  /** The words after shell splitting, starting with `git`. */
+  argv: string[];
+  kind: CommandKind;
+  step?: CommandStep;
+  summary: string;
+  flags?: FlagNote[];
+  /** GitTailor's result equals `git`'s (refs, index, working files). */
+  exact: boolean;
+  difference?: string;
+  /** Why it is not run. */
+  reason?: string;
+}
+
+export interface CommandParse {
+  input: string;
+  commands: ParsedCommand[];
+}
+
+export interface CommandPlan {
+  plan?: GitPlan;
+  dry_run?: DryRun;
+}
+
+// Strand B: repository maintenance (`gt_app::maintenance`).
+
+export type BranchReason =
+  | { reason: "merged"; into: string }
+  | { reason: "gone"; upstream: string }
+  | { reason: "stale"; days: number };
+
+export interface BranchCandidate {
+  name: string;
+  tip: string;
+  time: number;
+  reasons: BranchReason[];
+  upstream?: string;
+  /** Commits on no other branch. */
+  unique_commits: number;
+}
+
+export type KeptReason = "protected" | "current" | "checked-out";
+
+export interface KeptBranch {
+  name: string;
+  why: KeptReason;
+}
+
+export interface BranchReport {
+  default_branch?: string;
+  candidates: BranchCandidate[];
+  kept?: KeptBranch[];
+}
+
+export interface LargeFileQuery {
+  min_bytes?: number;
+  limit?: number;
+}
+
+export interface LargeBlob {
+  oid: string;
+  path: string;
+  size: number;
+  commit: string;
+  time: number;
+  in_head: boolean;
+  lfs: boolean;
+}
+
+export interface LargeFiles {
+  blobs: LargeBlob[];
+  scanned_commits: number;
+  truncated: boolean;
+}
+
+export type HealthSeverity = "info" | "warning" | "problem";
+
+export type HealthFix =
+  | { fix: "prune-snapshots" }
+  | { fix: "download-lfs" }
+  | { fix: "init-submodules" }
+  | { fix: "set-upstream"; branch: string }
+  | { fix: "finish-operation" }
+  | { fix: "switch-branch" };
+
+export interface HealthFinding {
+  id: string;
+  severity: HealthSeverity;
+  title: string;
+  detail: string;
+  fix?: HealthFix;
+}
+
+export interface HealthReport {
+  findings: HealthFinding[];
+  objects: { loose: number; packs: number; bytes: number };
+  own: { snapshots: number; operations: number; bytes: number };
+}
+
+export interface CleanupRequest {
+  branches: string[];
+}
+
+// Strand C: the practice ground (`gt_app::practice`).
+
+export type LessonLevel = "beginner" | "intermediate" | "advanced";
+
+export interface LessonInfo {
+  id: string;
+  title: string;
+  summary: string;
+  level: LessonLevel;
+  minutes: number;
+  tasks: number;
+}
+
+export interface PracticeTask {
+  id: string;
+  title: string;
+  /** Markdown. */
+  instructions: string;
+  hint?: string;
+  /** The Git command line(s) that solve it. */
+  command?: string[];
+  done: boolean;
+}
+
+export interface PracticeSession {
+  lesson: string;
+  title: string;
+  /** A tab id. */
+  worktree: string;
+  started: number;
+  tasks: PracticeTask[];
+  finished: boolean;
+}
+
+export interface PracticeStarted {
+  session: PracticeSession;
+  tabs: RepoSet;
+}
+
+// Strand D: team rules (`gt_app::team`, `.gittailor.yml`).
+
+export type RuleLevel = "off" | "warn" | "block";
+
+export interface TeamRules {
+  version: number;
+  protected: { branches: string[]; direct_commits: RuleLevel };
+  commits: {
+    convention: "none" | "conventional";
+    level: RuleLevel;
+    types?: string[];
+    scopes?: string[];
+    subject_max?: number;
+    issue?: string;
+    signoff: boolean;
+    signed: boolean;
+  };
+  branches: { pattern?: string; level: RuleLevel };
+  templates: { commit?: string; pull_request?: string };
+  hooks?: { hook: string; run: string[] }[];
+  ai: { enabled: boolean };
+}
+
+export interface RuleProblem {
+  line?: number;
+  severity: "warning" | "error";
+  message: string;
+}
+
+export interface TeamRulesState {
+  found: boolean;
+  rules?: TeamRules;
+  problems?: RuleProblem[];
+  hooks_hash?: string;
+  hooks_trusted: boolean;
+}
+
+export interface RuleViolation {
+  /** The rule's key in the file (`commits.types`). */
+  rule: string;
+  level: RuleLevel;
+  message: string;
+}
+
+// Strand E: the AI basics (`gt_app::ai`).
+
+export type ExplainTarget =
+  | { what: "commit"; rev: string }
+  | { what: "diff"; from: string; to?: string; path?: string }
+  | { what: "working-copy"; paths?: string[] };
+
+export type AiTask =
+  | { task: "commit-message"; paths?: string[]; staged: boolean }
+  | { task: "explain"; target: ExplainTarget };
+
+export interface PromptRef {
+  id: string;
+  version: number;
+}
+
+export interface CommitMessageSuggestion {
+  subject: string;
+  body?: string;
+}
+
+export interface AiTaskResult {
+  prompt: PromptRef;
+  text: string;
+  commit_message?: CommitMessageSuggestion;
+  usage?: AiUsage;
+}
+
+export interface AiTaskEvent {
+  id: string;
+  event: AiEvent;
 }

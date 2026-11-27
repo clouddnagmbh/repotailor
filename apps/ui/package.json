@@ -20,6 +20,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@tailor-kit/ai-ui": "0.0.0",
     "@tailor-kit/git-ui": "0.0.0",
     "@tailor-kit/shell": "0.0.0",
     "@tailor-kit/ui": "0.0.0",

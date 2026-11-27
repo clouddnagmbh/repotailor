@@ -6,7 +6,17 @@ import { readFileSync } from "node:fs";
 import type { GitAction } from "@tailor-kit/git-ui";
 import { describe, expect, it } from "vitest";
 
-import { COMMANDS, GIT_COMMANDS, READ_ONLY, TauriBackend, WAVE1_COMMANDS, WAVE2_COMMANDS, WAVE3_COMMANDS, type Command } from "./backend";
+import {
+  COMMANDS,
+  GIT_COMMANDS,
+  READ_ONLY,
+  TauriBackend,
+  WAVE1_COMMANDS,
+  WAVE2_COMMANDS,
+  WAVE3_COMMANDS,
+  WAVE4_COMMANDS,
+  type Command,
+} from "./backend";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -518,6 +528,98 @@ describe("wave 3 interface (strands A to H)", () => {
   });
 });
 
+describe("wave 4 interface (strands A to E)", () => {
+  it("calls each command with the argument names of the Rust handlers", async () => {
+    const calls: [Command, Record<string, unknown> | undefined][] = [];
+    const backend = new TauriBackend(async (cmd, args) => {
+      calls.push([cmd, args]);
+      return null;
+    });
+    const step = { step: "stage" as const, paths: ["/a"] };
+    const rules = { version: 1 } as never;
+    const task = { task: "commit-message" as const, staged: true };
+    await backend.gitCommand.parse("git switch main");
+    await backend.gitCommand.plan(step);
+    await backend.gitCommand.run(step);
+    await backend.gitCommand.commandFor({ action: "push" });
+    await backend.maintenance.branches(30);
+    await backend.maintenance.largeFiles({ min_bytes: 1024 });
+    await backend.maintenance.health();
+    await backend.maintenance.cleanupPlan({ branches: ["old"] });
+    await backend.maintenance.cleanup({ branches: ["old"] });
+    await backend.practice.lessons();
+    await backend.practice.start("first-commit");
+    await backend.practice.progress();
+    await backend.practice.reset();
+    await backend.practice.remove("/p/repository");
+    await backend.team.rules();
+    await backend.team.checkCommit("feat: x", "main");
+    await backend.team.trustHooks("abc");
+    await backend.team.init(rules);
+    await backend.ai.settings();
+    await backend.ai.setSettings(null);
+    await backend.ai.hasKey("anthropic");
+    await backend.ai.deleteKey("anthropic");
+    await backend.ai.hasProfileKey("claude");
+    await backend.ai.setProfileKey("claude", "k");
+    await backend.ai.deleteProfileKey("claude");
+    await backend.ai.policy();
+    await backend.ai.setDeviceOptOut(true);
+    await backend.ai.preview(task);
+    await backend.ai.confirmPreview("claude");
+    await backend.ai.run("ai-1", task);
+    await backend.ai.cancel("ai-1");
+    expect(calls).toEqual([
+      ["gitcmd_parse", { text: "git switch main" }],
+      ["gitcmd_plan", { step }],
+      ["gitcmd_run", { step }],
+      ["gitcmd_command_for", { action: { action: "push" } }],
+      ["maintenance_branches", { staleDays: 30 }],
+      ["maintenance_large_files", { query: { min_bytes: 1024 } }],
+      ["maintenance_health", undefined],
+      ["maintenance_cleanup_plan", { request: { branches: ["old"] } }],
+      ["maintenance_cleanup", { request: { branches: ["old"] } }],
+      ["practice_lessons", undefined],
+      ["practice_start", { lesson: "first-commit" }],
+      ["practice_progress", undefined],
+      ["practice_reset", undefined],
+      ["practice_remove", { id: "/p/repository" }],
+      ["team_rules", undefined],
+      ["team_check_commit", { message: "feat: x", branch: "main" }],
+      ["team_trust_hooks", { hash: "abc" }],
+      ["team_init", { rules }],
+      ["ai_settings", undefined],
+      ["ai_set_settings", { settings: null }],
+      ["ai_has_key", { provider: "anthropic" }],
+      ["ai_delete_key", { provider: "anthropic" }],
+      ["ai_has_profile_key", { profile: "claude" }],
+      ["ai_set_profile_key", { profile: "claude", key: "k" }],
+      ["ai_delete_profile_key", { profile: "claude" }],
+      ["ai_policy", undefined],
+      ["ai_set_device_opt_out", { off: true }],
+      ["ai_preview", { task }],
+      ["ai_confirm_preview", { profile: "claude" }],
+      ["ai_run", { id: "ai-1", task }],
+      ["ai_cancel", { id: "ai-1" }],
+    ]);
+    expect(new Set(calls.map(([c]) => c))).toEqual(new Set(WAVE4_COMMANDS));
+  });
+
+  it("optional arguments travel as null, never missing", async () => {
+    const calls: [Command, Record<string, unknown> | undefined][] = [];
+    const backend = new TauriBackend(async (cmd, args) => {
+      calls.push([cmd, args]);
+      return null;
+    });
+    await backend.maintenance.branches();
+    await backend.team.checkCommit("fix: y");
+    expect(calls).toEqual([
+      ["maintenance_branches", { staleDays: null }],
+      ["team_check_commit", { message: "fix: y", branch: null }],
+    ]);
+  });
+});
+
 describe("undo contract (product principle 3)", () => {
   it("every command is read-only or has an undo class in gt_app::undo::WRITE_COMMANDS, never both", () => {
     const table = read("../../../crates/gt-app/src/undo.rs");
@@ -530,5 +632,6 @@ describe("undo contract (product principle 3)", () => {
     expect(WAVE1_COMMANDS.length).toBeGreaterThan(0);
     expect(WAVE2_COMMANDS.length).toBeGreaterThan(0);
     expect(WAVE3_COMMANDS.length).toBeGreaterThan(0);
+    expect(WAVE4_COMMANDS.length).toBeGreaterThan(0);
   });
 });

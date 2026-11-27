@@ -6,7 +6,7 @@
 // those of the kit (@tailor-kit/git-ui/types): the type check of apps/ui fails if they drift apart.
 
 import type { GitBlame, GitBlob, GitBranch, GitChangedFile, GitCommit, GitCommitDetails, GitDiff, GitFileCommit, GitGraphPage, GitGraphQuery, GitHistoryPage, GitHistoryQuery, GitRef, GitReflogEntry, GitRemote, GitStash, GitStatus, GitTreeEntry, GitUndoEntry, GitWorkingCopy } from "@tailor-kit/git-ui/types";
-import type { AllowedSigner, AppError, CloneRequest, ConflictRadar, DetectedHost, DifferChoice, DryRun, ExternalTool, FetchIssue, FlowConfig, FlowRequest, ForcePushPlan, ForcePushRequest, GpgKey, HookEnvironment, HookInfo, HookOutput, HookRun, HostConfig, HostKeyDecision, HostKeyPrompt, KnownHost, LfsProgress, LfsStatus, OpenTarget, Operation, OperationResult, OutgoingScan, ParkedChanges, ParkingSettings, PluginInfo, Profile, ProfileList, ProtectedBranches, RebaseOutcome, RebaseProgress, RebaseRequest, RebaseTodo, Recovery, RecoveryChoice, RepoSet, RepoTab, RescueRequest, ResolvedProfile, RestorePoint, SigningCapabilities, Snapshot, SparseCheckout, SshAgentStatus, SshKey, SshKeyRequest, StackList, StackPullRequest, StructureDiff, StructureDiffRequest, SubmoduleAdd, SubmoduleInfo, SubmoduleUpdate, SwitchOutcome, SyncSettings, TimeMachineSettings, TimelinePage, TimelineQuery, UndoState, WorktreeAdd, WorktreeInfo } from "./types";
+import type { AiPolicy, AiPreview, AiSettings, AiTask, AiTaskEvent, AiTaskResult, AllowedSigner, AppError, BranchReport, CleanupRequest, CloneRequest, CommandParse, CommandPlan, CommandStep, ConflictRadar, DetectedHost, DifferChoice, DryRun, ExternalTool, FetchIssue, FlowConfig, FlowRequest, ForcePushPlan, ForcePushRequest, GpgKey, HealthReport, HookEnvironment, HookInfo, HookOutput, HookRun, HostConfig, HostKeyDecision, HostKeyPrompt, KnownHost, LargeFileQuery, LargeFiles, LessonInfo, LfsProgress, LfsStatus, OpenTarget, Operation, OperationResult, OutgoingScan, ParkedChanges, ParkingSettings, PluginInfo, PracticeSession, PracticeStarted, Profile, ProfileList, ProtectedBranches, RebaseOutcome, RebaseProgress, RebaseRequest, RebaseTodo, Recovery, RecoveryChoice, RepoSet, RepoTab, RescueRequest, ResolvedProfile, RestorePoint, RuleViolation, SigningCapabilities, Snapshot, SparseCheckout, SshAgentStatus, SshKey, SshKeyRequest, StackList, StackPullRequest, StructureDiff, StructureDiffRequest, SubmoduleAdd, SubmoduleInfo, SubmoduleUpdate, SwitchOutcome, SyncSettings, TeamRules, TeamRulesState, TimeMachineSettings, TimelinePage, TimelineQuery, UndoState, WorktreeAdd, WorktreeInfo } from "./types";
 
 export const repoTab: RepoTab = {
   "id": "/Users/me/src/app",
@@ -1947,3 +1947,638 @@ export const detectedHost: DetectedHost = {
   "kind": "azure",
   "project": "acme/app/app"
 };
+
+export const commandParse: CommandParse = {
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "switch",
+        "-c",
+        "feature"
+      ],
+      "exact": true,
+      "flags": [
+        {
+          "flag": "-c",
+          "meaning": "Create the branch first."
+        }
+      ],
+      "kind": "write",
+      "step": {
+        "action": {
+          "action": "create-branch",
+          "name": "feature",
+          "start": "HEAD",
+          "switch": true
+        },
+        "step": "action"
+      },
+      "summary": "Creates the branch feature here and switches to it."
+    },
+    {
+      "argv": [
+        "git",
+        "log",
+        "--oneline"
+      ],
+      "difference": "GitTailor shows the graph instead.",
+      "exact": false,
+      "kind": "unsupported",
+      "reason": "Pipes are not run; run this in a terminal.",
+      "summary": "Lists commits, piped into another program."
+    },
+    {
+      "argv": [
+        "npm",
+        "install"
+      ],
+      "exact": false,
+      "kind": "not-git",
+      "reason": "Only git commands are understood.",
+      "summary": "Not a Git command."
+    }
+  ],
+  "input": "git switch -c feature && git log --oneline | head"
+};
+
+export const commandSteps: CommandStep[] = [
+  {
+    "action": {
+      "action": "merge",
+      "from": "feature"
+    },
+    "step": "action"
+  },
+  {
+    "paths": [
+      "/src/lib.rs"
+    ],
+    "step": "stage"
+  },
+  {
+    "paths": [
+      "/src/lib.rs"
+    ],
+    "step": "unstage"
+  },
+  {
+    "request": {
+      "url": "https://github.com/acme/app.git"
+    },
+    "step": "clone"
+  },
+  {
+    "step": "view",
+    "view": {
+      "rev": "main",
+      "view": "graph"
+    }
+  },
+  {
+    "step": "view",
+    "view": {
+      "view": "changes"
+    }
+  },
+  {
+    "step": "view",
+    "view": {
+      "rev": "HEAD~1",
+      "view": "commit"
+    }
+  },
+  {
+    "step": "view",
+    "view": {
+      "from": "main",
+      "path": "/README.md",
+      "to": "feature",
+      "view": "diff"
+    }
+  },
+  {
+    "step": "view",
+    "view": {
+      "path": "/README.md",
+      "view": "blame"
+    }
+  },
+  {
+    "step": "view",
+    "view": {
+      "onto": "main",
+      "view": "rebase-editor"
+    }
+  }
+];
+
+export const commandPlan: CommandPlan = {
+  "plan": {
+    "action": {
+      "action": "delete-branch",
+      "force": true,
+      "name": "old"
+    },
+    "backup": true,
+    "destructive": false,
+    "network": false,
+    "refs": [
+      {
+        "after": "",
+        "before": "1111111111111111111111111111111111111111",
+        "name": "refs/heads/old"
+      }
+    ],
+    "steps": [
+      "Deletes the branch old."
+    ],
+    "undoable": true
+  }
+};
+
+export const branchReport: BranchReport = {
+  "candidates": [
+    {
+      "name": "feature/old",
+      "reasons": [
+        {
+          "into": "main",
+          "reason": "merged"
+        },
+        {
+          "days": 120,
+          "reason": "stale"
+        }
+      ],
+      "time": 1690000000,
+      "tip": "1111111111111111111111111111111111111111",
+      "unique_commits": 0,
+      "upstream": "origin/feature/old"
+    },
+    {
+      "name": "spike",
+      "reasons": [
+        {
+          "reason": "gone",
+          "upstream": "origin/spike"
+        }
+      ],
+      "time": 1699000000,
+      "tip": "2222222222222222222222222222222222222222",
+      "unique_commits": 3
+    }
+  ],
+  "default_branch": "main",
+  "kept": [
+    {
+      "name": "main",
+      "why": "current"
+    },
+    {
+      "name": "release/1.0",
+      "why": "protected"
+    },
+    {
+      "name": "review",
+      "why": "checked-out"
+    }
+  ]
+};
+
+export const largeFileQuery: LargeFileQuery = {
+  "limit": 20,
+  "min_bytes": 1048576
+};
+
+export const largeFiles: LargeFiles = {
+  "blobs": [
+    {
+      "commit": "2222222222222222222222222222222222222222",
+      "in_head": false,
+      "lfs": false,
+      "oid": "3333333333333333333333333333333333333333",
+      "path": "/assets/video.mov",
+      "size": 52428800,
+      "time": 1695000000
+    }
+  ],
+  "scanned_commits": 1200,
+  "truncated": false
+};
+
+export const healthReport: HealthReport = {
+  "findings": [
+    {
+      "detail": "Finish or abort it before switching branches.",
+      "fix": {
+        "fix": "finish-operation"
+      },
+      "id": "operation-in-progress",
+      "severity": "warning",
+      "title": "A merge is half done"
+    },
+    {
+      "detail": "Nobody else can see it yet.",
+      "fix": {
+        "branch": "feature",
+        "fix": "set-upstream"
+      },
+      "id": "no-upstream",
+      "severity": "info",
+      "title": "feature is not published"
+    },
+    {
+      "detail": "Git packs them on its next gc.",
+      "id": "loose-objects",
+      "severity": "info",
+      "title": "Many loose objects"
+    }
+  ],
+  "objects": {
+    "bytes": 104857600,
+    "loose": 8200,
+    "packs": 3
+  },
+  "own": {
+    "bytes": 2097152,
+    "operations": 120,
+    "snapshots": 40
+  }
+};
+
+export const cleanupRequest: CleanupRequest = {
+  "branches": [
+    "feature/old",
+    "spike"
+  ]
+};
+
+export const cleanupResult: OperationResult = {
+  "message": "Deleted 2 merged branches",
+  "operation": {
+    "action": "delete-branch",
+    "id": "1700002000-1",
+    "interrupted": false,
+    "refs": [
+      {
+        "after": null,
+        "before": "1111111111111111111111111111111111111111",
+        "name": "refs/heads/old"
+      }
+    ],
+    "snapshot": "refs/gittailor/snapshots/main/1700001999-1",
+    "source": "cli",
+    "summary": "Deleted 2 merged branches",
+    "time": 1700002000,
+    "undoable": true,
+    "worktree": "main"
+  },
+  "reload": true
+};
+
+export const lessons: LessonInfo[] = [
+  {
+    "id": "first-commit",
+    "level": "beginner",
+    "minutes": 5,
+    "summary": "Change a file and commit it.",
+    "tasks": 3,
+    "title": "Your first commit"
+  },
+  {
+    "id": "interactive-rebase",
+    "level": "advanced",
+    "minutes": 10,
+    "summary": "Squash, reword and drop commits.",
+    "tasks": 4,
+    "title": "Tidy up a branch"
+  }
+];
+
+export const practiceSession: PracticeSession = {
+  "finished": false,
+  "lesson": "merge-conflict",
+  "started": 1700002000,
+  "tasks": [
+    {
+      "command": [
+        "git merge feature"
+      ],
+      "done": true,
+      "hint": "Use the branch menu.",
+      "id": "merge",
+      "instructions": "Merge **feature** into **main**.",
+      "title": "Merge feature into main"
+    },
+    {
+      "done": false,
+      "id": "resolve",
+      "instructions": "Keep both lines.",
+      "title": "Resolve the conflict"
+    }
+  ],
+  "title": "Resolve a merge conflict",
+  "worktree": "/Users/me/Library/Application Support/dev.gittailor.desktop/practice/merge-conflict-1700002000/repository"
+};
+
+export const practiceStarted: PracticeStarted = {
+  "session": {
+    "finished": false,
+    "lesson": "merge-conflict",
+    "started": 1700002000,
+    "tasks": [
+      {
+        "command": [
+          "git merge feature"
+        ],
+        "done": true,
+        "hint": "Use the branch menu.",
+        "id": "merge",
+        "instructions": "Merge **feature** into **main**.",
+        "title": "Merge feature into main"
+      },
+      {
+        "done": false,
+        "id": "resolve",
+        "instructions": "Keep both lines.",
+        "title": "Resolve the conflict"
+      }
+    ],
+    "title": "Resolve a merge conflict",
+    "worktree": "/Users/me/Library/Application Support/dev.gittailor.desktop/practice/merge-conflict-1700002000/repository"
+  },
+  "tabs": {
+    "active": "/p/merge-conflict-1700002000/repository",
+    "tabs": [
+      {
+        "id": "/p/merge-conflict-1700002000/repository",
+        "linked": false,
+        "location": "~/Library/…/practice/merge-conflict-1700002000/repository",
+        "name": "repository"
+      }
+    ]
+  }
+};
+
+export const teamRules: TeamRules = {
+  "ai": {
+    "enabled": false
+  },
+  "branches": {
+    "level": "warn",
+    "pattern": "(feature|fix)/[a-z0-9-]+"
+  },
+  "commits": {
+    "convention": "conventional",
+    "issue": "[A-Z]+-[0-9]+",
+    "level": "block",
+    "scopes": [
+      "ui"
+    ],
+    "signed": false,
+    "signoff": true,
+    "subject_max": 72,
+    "types": [
+      "feat",
+      "fix"
+    ]
+  },
+  "hooks": [
+    {
+      "hook": "pre-commit",
+      "run": [
+        "npm run lint"
+      ]
+    }
+  ],
+  "protected": {
+    "branches": [
+      "main",
+      "release/*"
+    ],
+    "direct_commits": "block"
+  },
+  "templates": {
+    "commit": ".github/commit_template.txt",
+    "pull_request": ".github/pull_request_template.md"
+  },
+  "version": 1
+};
+
+export const teamRulesMinimal: TeamRules = {
+  "ai": {
+    "enabled": true
+  },
+  "branches": {
+    "level": "warn"
+  },
+  "commits": {
+    "convention": "none",
+    "level": "warn",
+    "signed": false,
+    "signoff": false
+  },
+  "protected": {
+    "branches": [],
+    "direct_commits": "warn"
+  },
+  "templates": {},
+  "version": 1
+};
+
+export const teamRulesState: TeamRulesState = {
+  "found": true,
+  "hooks_hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+  "hooks_trusted": false,
+  "problems": [
+    {
+      "line": 14,
+      "message": "unknown key `reviewers`",
+      "severity": "warning"
+    }
+  ],
+  "rules": {
+    "ai": {
+      "enabled": false
+    },
+    "branches": {
+      "level": "warn",
+      "pattern": "(feature|fix)/[a-z0-9-]+"
+    },
+    "commits": {
+      "convention": "conventional",
+      "issue": "[A-Z]+-[0-9]+",
+      "level": "block",
+      "scopes": [
+        "ui"
+      ],
+      "signed": false,
+      "signoff": true,
+      "subject_max": 72,
+      "types": [
+        "feat",
+        "fix"
+      ]
+    },
+    "hooks": [
+      {
+        "hook": "pre-commit",
+        "run": [
+          "npm run lint"
+        ]
+      }
+    ],
+    "protected": {
+      "branches": [
+        "main",
+        "release/*"
+      ],
+      "direct_commits": "block"
+    },
+    "templates": {
+      "commit": ".github/commit_template.txt",
+      "pull_request": ".github/pull_request_template.md"
+    },
+    "version": 1
+  }
+};
+
+export const ruleViolations: RuleViolation[] = [
+  {
+    "level": "block",
+    "message": "`feature` is not a commit type of .gittailor.yml (feat, fix).",
+    "rule": "commits.types"
+  },
+  {
+    "level": "warn",
+    "message": "main is protected by .gittailor.yml.",
+    "rule": "protected.direct_commits"
+  }
+];
+
+export const aiTasks: AiTask[] = [
+  {
+    "paths": [
+      "/src/lib.rs"
+    ],
+    "staged": false,
+    "task": "commit-message"
+  },
+  {
+    "staged": true,
+    "task": "commit-message"
+  },
+  {
+    "target": {
+      "rev": "HEAD",
+      "what": "commit"
+    },
+    "task": "explain"
+  },
+  {
+    "target": {
+      "from": "main",
+      "path": "/src/lib.rs",
+      "to": "feature",
+      "what": "diff"
+    },
+    "task": "explain"
+  },
+  {
+    "target": {
+      "what": "working-copy"
+    },
+    "task": "explain"
+  }
+];
+
+export const aiPolicy: AiPolicy = {
+  "device_off": false,
+  "file_off": true
+};
+
+export const aiSettings: AiSettings = {
+  "default_profile": "claude",
+  "preview": "first-use",
+  "previewed": [
+    "local"
+  ],
+  "profiles": [
+    {
+      "base_url": null,
+      "id": "claude",
+      "label": "Claude",
+      "model": "claude-opus-5-5",
+      "provider": "anthropic"
+    },
+    {
+      "base_url": "http://localhost:11434/v1",
+      "id": "local",
+      "label": "Ollama",
+      "model": "llama3.1",
+      "provider": "openai-compatible"
+    }
+  ],
+  "roles": {
+    "fast": "local"
+  }
+};
+
+export const aiPreview: AiPreview = {
+  "bytes": 2048,
+  "call": {
+    "max_tokens": 1024,
+    "messages": [
+      {
+        "content": "diff --git a/src/lib.rs b/src/lib.rs\n+let token = \"***\";",
+        "role": "user"
+      }
+    ],
+    "system": "You write Git commit messages."
+  },
+  "endpoint": "https://api.anthropic.com/v1/messages",
+  "masked": 1,
+  "model": "claude-opus-5-5",
+  "profile": "claude",
+  "provider": "anthropic",
+  "required": true
+};
+
+export const aiTaskResult: AiTaskResult = {
+  "commit_message": {
+    "body": "The parser now runs on first use.",
+    "subject": "Parse the config lazily"
+  },
+  "prompt": {
+    "id": "commit-message",
+    "version": 1
+  },
+  "text": "Parse the config lazily\n\nThe parser now runs on first use.",
+  "usage": {
+    "input_tokens": 900,
+    "output_tokens": 40
+  }
+};
+
+export const aiTaskEvents: AiTaskEvent[] = [
+  {
+    "event": {
+      "delta": {
+        "kind": "text",
+        "text": "Parse"
+      },
+      "kind": "delta"
+    },
+    "id": "ai-1"
+  },
+  {
+    "event": {
+      "error": {
+        "kind": "cancelled"
+      },
+      "kind": "error"
+    },
+    "id": "ai-1"
+  }
+];

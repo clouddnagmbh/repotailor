@@ -11,7 +11,7 @@ Konzept und Implementierungsanleitung liegen nur lokal in `docs/KONZEPT.md` und 
 - Code fließt nur von privat nach öffentlich, nie per Copy-and-paste zurück. Was einmal öffentlich ist, bleibt es.
 - **`requesttailor-pro` ist tabu.** Signierer, Submodule, LFS, Worktrees, weitere Hosts und die Oberflächen für Rebase, Staging und Merge gibt es dort proprietär (`modules/git-pro`); GitTailor baut sie neu (entschieden 26.11.2026). Kein Agent liest diesen Code als Vorlage. Die neu gebauten Funktionen liegen in diesem Repo, nicht in `tailor-kit`, bis der Projektverantwortliche anders entscheidet.
 - Keine Abhängigkeit mit GPL, AGPL, LGPL, SSPL oder anderer Copyleft-Lizenz. `cargo-deny` und der npm-Lizenzcheck erzwingen das; die Allowlist steht einmal in `deny.toml` und gilt für Rust und npm. Eine Lizenz dort aufzunehmen ist eine bewusste Entscheidung mit Begründung im Commit. npm-Ausnahmen in `scripts/npm-license-exceptions.json` (derzeit `lightningcss`, MPL-2.0, Build-Werkzeug von Vite 8, aus RequestTailor übernommen). Neue Ausnahmen entscheidet der Projektverantwortliche, kein Agent. Crate-Ausnahmen in `deny.toml`: die fünf MPL-2.0-Crates von Tauri 2 (in RequestTailor am 21.11.2026 freigegeben, für GitTailor übernommen am 26.11.2026).
-- Name und Logo „GitTailor“ stehen nicht unter Apache. „Git“ ist eine Marke der Software Freedom Conservancy; die Prüfung des Namens ist vor Welle 4 abgeschlossen.
+- Name und Logo „GitTailor“ stehen nicht unter Apache. „Git“ ist eine Marke der Software Freedom Conservancy. Der Name ist entschieden (GitTailor, 27.11.2026); die Richtlinie der SFC zu „Git“ in Produktnamen bleibt als bekanntes Risiko in `docs/wellen/welle-4.md`.
 - Jede neue Quelldatei beginnt mit dem Lizenzkopf:
   ```
   // SPDX-License-Identifier: Apache-2.0
@@ -61,6 +61,8 @@ Die Schwellwerte stehen allein in `perf/budgets.toml`, Definitionen in `perf/REA
 | Namensraum | GitTailor schreibt `refs/gittailor/…` und `.git/gittailor/`, liest `refs/requesttailor/…` mit. |
 | Datenschutz | Keine Telemetrie. Kein Netzverkehr außer Git-Host und KI-Anbieter des Nutzers; die Kanarien-Prüfung beweist das. |
 | Plugins | Ausschließlich WASM (ab Welle 3, `tk-plugin-host`). |
+| Aktualisierung | Keine automatische Aktualisierung, kein Update-Server, keine Versionsabfrage (entschieden 27.11.2026); Updates über Homebrew, winget und den Download der Website. |
+| Auslieferung | Gebaut und signiert lokal (`scripts/release/`): macOS mit „Developer ID Application: CloudDNA GmbH (D8U27Z2A6H)“, notarisiert über das Schlüsselbund-Profil `$GT_NOTARY_PROFILE`; Windows mit `signtool` und `$GT_WINDOWS_CERT_THUMBPRINT`. Keine Geheimnisse in Dateien. |
 
 ## Struktur
 
@@ -69,7 +71,7 @@ Stand Welle 0 (Gerüst). Was noch nicht existiert, ist mit der Welle markiert, d
 ```
 kit/                  Submodul tailor-kit (Welle 0, Strang K4); vorerst lokale Probekopie, `.gitmodules` zeigt schon auf die endgültige URL. npm-Workspaces `kit/packages/*` (`@tailor-kit/{ui,shell,git-ui,ai-ui}`)
 crates/gt-app         Befehlsschicht: Repo-Set, Profile, Operations-Protokoll, Vertragstypen (Welle 0, G2)
-crates/gt-cli         CLI `gittailor`, MCP-Server (Welle 4)
+crates/gt-cli         CLI `gittailor`, MCP-Server lesend, auf `gt-app` (Welle 4, F)
 crates/gt-ssh         SSH-Connector: russh, Agent, known_hosts, Schlüsselbund (Welle 1, A)
 crates/gt-sign        CommitSigner und SignatureVerifier für SSH und GPG (Welle 1, D)
 crates/gt-plugins     Plugin-API v1 von GitTailor auf `tk-plugin-host`, `gt-plugin-sdk` für Plugin-Autoren (Welle 3, G)
@@ -77,11 +79,11 @@ crates/gt-hosts       ReviewProvider für Bitbucket, Azure DevOps, Gitea/Forgejo
 apps/ui               Oberfläche: Shell, Zustand, Backend-Schnittstelle, Mock (Welle 0, G2)
 apps/desktop          Tauri-2-Hülle, Crate `gt-desktop` (Welle 0, G2)
 apps/dev              Browser-Harness mit Mock-Backend, Playwright, nie ausgeliefert (Welle 0, G2)
-plugins/              WASM-Plugins: `structure`, `lockfile` (Welle 3, G), SAP (Welle 4)
-scripts/              Prüfskripte ohne Abhängigkeiten (Lizenzen, Köpfe, DCO, Performance)
+plugins/              WASM-Plugins: `structure`, `lockfile` (Welle 3, G), `sap` (Welle 4, G)
+scripts/              Prüfskripte ohne Abhängigkeiten (Lizenzen, Köpfe, DCO, Performance); `scripts/release/` Auslieferung (Welle 4, H)
 perf/budgets.toml     Performance-Budgets, einzige Quelle für die Schwellwerte
 ci/canary             absichtlich verbotene Abhängigkeiten; die Lizenz-Gates müssen sie ablehnen
-website/              statische Website mit Benchmark-Seite (Welle 4)
+website/              statische Website mit Benchmark-Seite (Welle 4, H); dazu `packaging/` (Homebrew, winget), `launch/`
 brand/                Logo (nicht Apache)
 docs/wellen/          je Welle ein Gate-Dokument mit Abnahmetests
 ```
@@ -185,6 +187,25 @@ Gate, Entscheidungen, Abnahmepunkte und die Dateien je Strang: `docs/wellen/well
 - `gt_app::flow`: `GitFlow { writer }` (`FlowService`). `init` schreibt die Schlüssel von git-flow AVH (auch `bugfix/`, `support/`) in `.git/config` über `Repo::record` (das Kit-Journal hält die Konfiguration fürs Undo), legt `develop` an und wechselt dorthin. `start`/`finish` je eine Operation (`flow-start`, `flow-finish`): Merge `--no-ff` (ff-fähig: Merge-Commit selbst geschrieben und per `Rewrite` gesetzt; sonst Kit-`Merge`, danach `Amend` der Nachricht auf Gits Wortlaut), Release/Hotfix: Merge nach main, annotierter Tag auf dem Merge-Commit, Rückmerge des Tags nach develop (ein Hotfix bei offenem Release dorthin), Branch löschen; nur ein Release gleichzeitig. Konflikt hält an, der Branch bleibt. Nicht gebaut: Fetch/Push-Schalter von AVH, `support`, `bugfix`-Befehle.
 - Tests: `tests/stacks.rs` (C-1…C-4, Vergleich mit echtem `git rebase --onto`, lokales Remote, HTTP-Stub), `tests/flow.rs` (C-5, Vergleich mit der Befehlsfolge in reinem `git`); `apps/dev/e2e/stacks.spec.ts` (C-6 auf dem Mock). UI: `apps/ui/src/stacks/`, Ansicht `stacks/overview`, Aktionen im Panel und im Branch-Menü.
 
+### Öffentlicher Start (Welle 4, Schnittstellen-Commit)
+
+Gate, Entscheidungen, Schema von `.gittailor.yml`, Unterbefehle der CLI, Werkzeuge des MCP-Servers und Abnahmepunkte: `docs/wellen/welle-4.md`. Acht Stränge, jeder fasst nur seine Dateien an (Liste im Gate-Dokument): A Git-Befehl einfügen (`wave4/a-gitcmd`, Kit `w4/plan-command`), B Repo-Pflege (`wave4/b-maintenance`), C Übungsgelände (`wave4/c-practice`), D Team-Regeln (`wave4/d-team`), E KI-Basis (`wave4/e-ai`), F CLI und MCP (`wave4/f-cli`), G SAP-Plugins (`wave4/g-sap`), H Auslieferung (`wave4/h-release`). Kit-Teil: `GitPlan.command` (Kit `w4/interfaces`, Tag `v0.4.0`).
+
+- Entschieden (Projektverantwortlicher, 27.11.2026): Name GitTailor; Signatur macOS mit Developer ID und `notarytool`-Profil, Windows mit `signtool` und Fingerabdruck; **keine automatische Aktualisierung**. Entschieden im Schnittstellen-Commit: alle KI-Anbieter von `tk-ai`, keiner vorgewählt; eingefügte Befehle nie in einer Shell; CLI liest und schreibt (Quelle `cli`, Plan, Bestätigung oder `--yes`), MCP nur lesend; MCP von Hand über stdio, Argumente mit `lexopt`; `.gittailor.yml` ist eine Untergrenze, ihre Hooks laufen erst nach Freigabe; Repo-Pflege nur lokal; Übungs-Repositories unter `<config>/practice/`; ein SAP-Plugin; Auslieferung über GitHub-Releases, eigenen Homebrew-Tap, winget, Website auf GitHub Pages.
+- `gt_app::gitcmd` (A): `CommandKind` (`read`, `write`, `unsupported`, `not-git`), `CommandView`, `CommandStep` (`action`, `stage`, `unstage`, `clone`, `view`), `FlagNote`, `ParsedCommand` (`exact`, `difference`, `reason`), `CommandParse`, `CommandPlan` (Plan oder `DryRun`), Trait `GitCommandService`, `GitCommands` (Rumpf), `SUPPORTED`, `MAX_INPUT`, `command_for(&GitAction)`; Naht `annotate` in `Writer::plan` (füllt `GitPlan.command`, sobald das Kit `v0.4.0` hat).
+- `gt_app::maintenance` (B): `BranchReason` (`merged`, `gone`, `stale`), `BranchCandidate`, `KeptBranch`/`KeptReason`, `BranchReport`, `LargeFileQuery`, `LargeBlob`, `LargeFiles`, `HealthSeverity`, `HealthFix`, `HealthFinding`, `HealthReport` (`ObjectStats`, `OwnStats`), `CleanupRequest`, Trait `MaintenanceService`, `Maintenance` (Rumpf), `HEALTH_CHECKS`, `ACTION_CLEANUP`, Vorgaben 90 Tage, 5 MiB, 50.
+- `gt_app::practice` (C): `LessonLevel`, `LessonInfo`, `PracticeTask`, `PracticeSession`, `PracticeStarted` (Sitzung und `RepoSet`), Trait `PracticeService`, `Practice` (Rumpf), `LESSONS` (sechs), `PRACTICE_DIR`, `REMOTE_DIR`, `WORKTREE_DIR`, `STATE_FILE` (`.git/gittailor/practice.json`), `ACTION_RESET`.
+- `gt_app::team` (D): `TeamRules` (Schema 1: `ProtectedRules`, `CommitRules`/`CommitConvention`, `BranchRules`, `TemplateRules`, `TeamHook`, `AiRules`), `RuleLevel` (`off`, `warn`, `block`), `RuleProblem`, `TeamRulesState` (`hooks_hash`, `hooks_trusted`), `RuleViolation`, Trait `TeamRulesService`, `Team` (Rumpf), `FILE`, `VERSION`, `TRUST_KEY`, `HOOKS`, `ACTION_INIT`. Nähte: `adjust_plan` (in `Writer::plan`), `before_action` (in `Writer::before_kit`, vor den Hooks), `commit_template` (in `sync::config`); für D zum Verdrahten `protected_patterns` (`lease`), `hooks` (`hooks`), `pull_request_template` (`create_pull_request`); für E `ai_allowed`.
+- `gt_app::ai` (E): `AiTask` (`commit-message`, `explain`), `ExplainTarget` (`commit`, `diff`, `working-copy`), `AiPolicy` (Form des Kits), `PromptRef`, `CommitMessageSuggestion`, `AiTaskResult`, `AiTaskEvent` (Tauri-Ereignis `ai://event`), Trait `AiService` (Einstellungsteil = `AiSettingsApi` des Kits), `Ai` (Rumpf), `SETTINGS_FILE` (`<config>/ai.json`), `SECRET_SPACE` (`gittailor/ai`), `DEVICE_OFF_KEY`, `PROMPTS`, `MAX_CONTEXT_BYTES`; reicht `tk_ai::{AiEvent, AiPreview, AiProviderKind, AiSettings, AiUsage}` weiter. `gt-app` hängt von `tk-ai` ab.
+- `gt_app::oplog::set_source` / `OperationSource::current()`: wer die Operationen dieses Prozesses startet (`gittailor` setzt `cli`); `undo::Recording` schreibt es ins Protokoll.
+- `gt-cli` (F): Binary `gittailor` (`run(args, stdout, stderr)`, `parse` mit `lexopt`, `COMMANDS` mit Strang und „schreibt“, `PARITY` Unterbefehl → Tauri-Befehl, Exit-Codes `EXIT_OK`/`EXIT_REFUSED`/`EXIT_USAGE`; Rümpfe antworten `EXIT_USAGE` mit „wave 4, strand X“), `gt_cli::mcp` (`PROTOCOL_VERSIONS`, `TOOLS`, Fehlercodes, `serve` als Rumpf). Test `tests/parity.rs`.
+- Plugin `plugins/sap` (G): Manifest mit den Differn `cds`, `ui5-view`, `i18n`, `abapgit`; der Rumpf antwortet mit `error` (Zeilen-Diff); in `scripts/check-all.sh`, noch nicht in `build-plugins.mjs` und `bundled.rs`.
+- Auslieferung (H): `scripts/release/config.mjs` (Repository, Tap, winget-Id, Domain, Signatur-Identität, Namen der Umgebungsvariablen, Ziele, `artifacts(version)`, `downloadUrl`, `missingEnv`) mit Test; `npm run test:scripts` läuft auch über `scripts/release/*.test.mjs`.
+- Befehle: je Strang `apps/desktop/src-tauri/src/{gitcmd,maintenance,practice,team,ai}.rs` mit `gitcmd_*`, `maintenance_*`, `practice_*`, `team_*`, `ai_*`, dreifach registriert und in `WAVE4_COMMANDS`; Lesen, Pläne, Probeläufe und KI-Aufrufe in `READ_ONLY`, alles andere mit Klasse in `WRITE_COMMANDS` (Tabelle im Gate-Dokument). Die Rümpfe rufen die `gt-app`-Rümpfe. `ai::setup` steht in `builder()`.
+- TypeScript: `Backend` hat zusätzlich `gitCommand: GitCommandApi`, `maintenance: MaintenanceApi`, `practice: PracticeApi`, `team: TeamRulesApi`, `ai: AiApi` (`extends AiSettingsApi` aus `@tailor-kit/ai-ui`); `types.ts` reicht `AiEvent`, `AiPolicy`, `AiPreview`, `AiProviderKind`, `AiSettings`, `AiUsage` aus `@tailor-kit/ai-ui/types` weiter (`apps/ui` hängt jetzt von `@tailor-kit/ai-ui` ab). Mock: `apps/ui/src/commands/mock/{gitcmd,maintenance,practice,team,ai}.ts`. Tauri: `apps/desktop/src/wave4/<strang>.ts`.
+- Oberfläche: `apps/ui/src/extensions/{gitcmd,maintenance,practice,team,ai}.ts` (gesammelt in `wave4Extensions`, Rumpf `null`), Einstellungsseiten `apps/ui/src/settings/{team,ai}.ts` (Rumpf `null`).
+- Abnahme-Gerüste: `crates/gt-app/tests/wave4_gate.rs`, `apps/dev/e2e/wave4-gate.spec.ts` (übersprungen, benannt nach den Punkten).
+
 ## Befehle
 
 Toolchain ist in `rust-toolchain.toml` gepinnt (gleicher Kanal wie RequestTailor und tailor-kit); Upgrades sind ein eigener Commit.
@@ -220,4 +241,4 @@ Keine gehostete CI (entschieden 27.11.2026): der Workflow `.github/workflows/ci.
 - Code, Kommentare, Commit-Messages und öffentliche Doku auf Englisch (das Repo wird öffentlich); diese Datei und `docs/wellen/` sind auf Deutsch.
 - `unsafe` ist workspace-weit verboten (`deny`); eine Ausnahme braucht `#[allow(unsafe_code)]` mit Begründung direkt daneben.
 - Neue Crates erben `version`, `edition`, `license` und `[lints]` aus dem Workspace.
-- Crate-Präfix `gt-`, Kit-Crates `tk-`. Die Namen sind bis zur Markenprüfung vorläufig (Welle 4).
+- Crate-Präfix `gt-`, Kit-Crates `tk-`; endgültig seit der Namensentscheidung (27.11.2026).
