@@ -14,6 +14,7 @@
 //   ?identity=1       a name and email for commits are set (as if the Git configuration had them)
 //   ?template=1       `commit.template` names a template (strand F)
 //   ?incoming=conflict  a local commit and a commit on origin change the same line of README.md
+//   ?secrets=1|published  a secret in unpublished commits (the rescue wizard) or in published ones (refused)
 //   ?review=github    origin's host is a GitHub the review part knows (pull requests)
 
 import { startApp } from "@gittailor/ui";
@@ -51,6 +52,8 @@ if (params.get("template") === "1") {
   MOCK_GIT_CONFIG.set("gittailor.commit.templatetext", "Subject in a few words\n\n# Why is this change needed?\nWhy:\n");
 }
 async function prepare(): Promise<void> {
+  const secrets = params.get("secrets");
+  if (secrets === "1" || secrets === "published") backend.secrets.seed(secrets === "1" ? "outgoing" : "published");
   if (params.get("identity") === "1") await backend.git.setIdentity({ name: "Ada Lovelace", email: "ada@example.org" });
   if (params.get("review") === "github") {
     await backend.review.setHosts([{ host: MOCK_REMOTE_HOST, kind: "github", api: `https://${MOCK_REMOTE_HOST}/api/v3` }]);

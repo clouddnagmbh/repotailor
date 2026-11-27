@@ -296,6 +296,10 @@ impl Writer<'_> {
                 "Set your name and email first: no profile applies here and the Git configuration has none.",
             ));
         }
+        // Wave 2, strand F: no secret leaves with a push, however the push is asked for.
+        if matches!(action, GitAction::Push | GitAction::Publish { .. }) {
+            crate::rescue::check_push(&repo, worktree, action)?;
+        }
         let done = repo.apply(action, &self.options()).map_err(plain)?;
         if matches!(action, GitAction::Commit { .. } | GitAction::Amend { .. })
             && let Some(f) = self.committed
