@@ -206,7 +206,7 @@ Gate, Entscheidungen, Schema von `.gittailor.yml`, Unterbefehle der CLI, Werkzeu
 - Befehle: je Strang `apps/desktop/src-tauri/src/{gitcmd,maintenance,practice,team,ai}.rs` mit `gitcmd_*`, `maintenance_*`, `practice_*`, `team_*`, `ai_*`, dreifach registriert und in `WAVE4_COMMANDS`; Lesen, Pläne, Probeläufe und KI-Aufrufe in `READ_ONLY`, alles andere mit Klasse in `WRITE_COMMANDS` (Tabelle im Gate-Dokument). Die Rümpfe rufen die `gt-app`-Rümpfe. `ai::setup` steht in `builder()`.
 - TypeScript: `Backend` hat zusätzlich `gitCommand: GitCommandApi`, `maintenance: MaintenanceApi`, `practice: PracticeApi`, `team: TeamRulesApi`, `ai: AiApi` (`extends AiSettingsApi` aus `@tailor-kit/ai-ui`); `types.ts` reicht `AiEvent`, `AiPolicy`, `AiPreview`, `AiProviderKind`, `AiSettings`, `AiUsage` aus `@tailor-kit/ai-ui/types` weiter (`apps/ui` hängt jetzt von `@tailor-kit/ai-ui` ab). Mock: `apps/ui/src/commands/mock/{gitcmd,maintenance,practice,team,ai}.ts`. Tauri: `apps/desktop/src/wave4/<strang>.ts`.
 - Oberfläche: `apps/ui/src/extensions/{gitcmd,maintenance,practice,team,ai}.ts` (gesammelt in `wave4Extensions`, Rumpf `null`), Einstellungsseiten `apps/ui/src/settings/{team,ai}.ts` (Rumpf `null`).
-- Abnahme-Gerüste: `crates/gt-app/tests/wave4_gate.rs`, `apps/dev/e2e/wave4-gate.spec.ts` (übersprungen, benannt nach den Punkten).
+- Abnahme-Gerüste: `crates/gt-app/tests/wave4_gate.rs` (W4-3, übersprungen); jeder Strangpunkt steht im Test seines Strangs, das leer gewordene `apps/dev/e2e/wave4-gate.spec.ts` ist entfernt.
 
 ### Git-Befehl einfügen (Welle 4, Strang A, gebaut)
 
