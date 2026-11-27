@@ -109,12 +109,12 @@ Regel (Welle 2, Invariante 1, ausdrücklich für Welle 3): was Refs, Index, Arbe
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| C-1 | Metadaten nach Entscheidung 5, lesbar mit `git config -f .git/gittailor/config --get-regexp '^stack\.'`; Umbenennen und Löschen eines Branches halten sie stimmig (Kinder eines gelöschten hängen am Großelternteil); nichts davon in `.git/config` oder im Netz | `cargo test -p gt-app --test stacks` | ☐ |
-| C-2 | Nachziehen: nach Amend, Commit oder Rebase unten zieht `stacks_restack` jeden Branch darüber nach (`rebase --onto <eltern> <base> <branch>`); Bäume und Nachrichten gleich dem Ergebnis von echtem `git rebase --onto` je Branch; **eine** Operation, Undo stellt alle Branches nach Invariante 2 zurück; Probelauf zeigt alle | `cargo test -p gt-app --test stacks` (Vergleich mit echtem `git`) | ☐ |
-| C-3 | Stapel pushen: Force-with-lease je Branch von unten nach oben; die erste Ablehnung hält an, nichts danach wird gesendet | `cargo test -p gt-app --test stacks` (lokales Remote) | ☐ |
-| C-4 | PR-Kette: fehlende PRs werden mit Ziel = Elternteil angelegt (GitHub gegen lokalen Stub, die Hosts aus H), die Beschreibung nennt die Kette | `cargo test -p gt-app --test stacks` | ☐ |
-| C-5 | Git-Flow: `flow_init` schreibt die Schlüssel von git-flow AVH; `start`/`finish` für feature, release, hotfix ergeben dieselben Refs, Tags und Bäume wie die Befehlsfolge von git-flow AVH mit echtem `git` (`merge --no-ff`, Tag, Branch löschen); je eine Operation mit Undo | `cargo test -p gt-app --test flow` | ☐ |
-| C-6 | Oberfläche: Stapel-Ansicht (unten nach oben, voraus/zurück, „muss nachgezogen werden“, PR-Zustand), Branch auf dem Stapel anlegen, Nachziehen mit Probelauf, Stapel pushen, PR-Kette; Git-Flow im Branch-Menü | Playwright `stacks.spec.ts` auf dem Mock, Vorführung | ☐ |
+| C-1 | Metadaten nach Entscheidung 5, lesbar mit `git config -f .git/gittailor/config --get-regexp '^stack\.'`; Umbenennen und Löschen eines Branches halten sie stimmig (Kinder eines gelöschten hängen am Großelternteil); nichts davon in `.git/config` oder im Netz | `cargo test -p gt-app --test stacks` | ☑ |
+| C-2 | Nachziehen: nach Amend, Commit oder Rebase unten zieht `stacks_restack` jeden Branch darüber nach (`rebase --onto <eltern> <base> <branch>`); Bäume und Nachrichten gleich dem Ergebnis von echtem `git rebase --onto` je Branch; **eine** Operation, Undo stellt alle Branches nach Invariante 2 zurück; Probelauf zeigt alle | `cargo test -p gt-app --test stacks` (Vergleich mit echtem `git`) | ☑ |
+| C-3 | Stapel pushen: Force-with-lease je Branch von unten nach oben; die erste Ablehnung hält an, nichts danach wird gesendet | `cargo test -p gt-app --test stacks` (lokales Remote) | ☑ |
+| C-4 | PR-Kette: fehlende PRs werden mit Ziel = Elternteil angelegt (GitHub gegen lokalen Stub, die Hosts aus H), die Beschreibung nennt die Kette | `cargo test -p gt-app --test stacks` | ☑ |
+| C-5 | Git-Flow: `flow_init` schreibt die Schlüssel von git-flow AVH; `start`/`finish` für feature, release, hotfix ergeben dieselben Refs, Tags und Bäume wie die Befehlsfolge von git-flow AVH mit echtem `git` (`merge --no-ff`, Tag, Branch löschen); je eine Operation mit Undo | `cargo test -p gt-app --test flow` | ☑ |
+| C-6 | Oberfläche: Stapel-Ansicht (unten nach oben, voraus/zurück, „muss nachgezogen werden“, PR-Zustand), Branch auf dem Stapel anlegen, Nachziehen mit Probelauf, Stapel pushen, PR-Kette; Git-Flow im Branch-Menü | Playwright `stacks.spec.ts` auf dem Mock, Vorführung | ◐ (Mock; Vorführung offen) |
 
 ### Strang D – Submodule, Sparse Checkout, Worktrees
 
