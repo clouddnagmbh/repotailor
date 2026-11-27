@@ -10,13 +10,21 @@ import type { GitRepoSummary } from "@tailor-kit/git-ui/types";
 
 import { BackendError, type Backend, type RepositoryTabsApi } from "./backend";
 import { MockDryRun } from "./mock/dryrun";
+import { MockHooks } from "./mock/hooks";
+import { MockHosts } from "./mock/hosts";
+import { MockForcePush } from "./mock/lease";
+import { MockLfs } from "./mock/lfs";
 import { MockParking } from "./mock/parking";
+import { MockPlugins } from "./mock/plugins";
 import { MockProfiles } from "./mock/profiles";
 import { MockRadar } from "./mock/radar";
+import { MockRebase } from "./mock/rebase";
 import { MockSecrets } from "./mock/rescue";
 import { MockSigning } from "./mock/signing";
 import { MockSsh } from "./mock/ssh";
+import { MockStacks } from "./mock/stacks";
 import { withMockStaging, type MockGitWithStaging } from "./mock/staging";
+import { MockSubmodules } from "./mock/submodules";
 import { MockTimeMachine } from "./mock/timemachine";
 import { MockUndo } from "./mock/undo";
 import { MockWorkspace } from "./mock/workspace";
@@ -150,6 +158,14 @@ export class MockBackend implements Backend {
   readonly radar = new MockRadar();
   readonly parking = new MockParking();
   readonly secrets = new MockSecrets();
+  readonly rebase = new MockRebase();
+  readonly lease = new MockForcePush();
+  readonly stacks = new MockStacks();
+  readonly submodules = new MockSubmodules();
+  readonly lfs = new MockLfs();
+  readonly hooks = new MockHooks();
+  readonly plugins = new MockPlugins();
+  readonly hosts = new MockHosts();
 
   constructor(options: MockOptions = {}) {
     this.tabs = new MockTabs(options);

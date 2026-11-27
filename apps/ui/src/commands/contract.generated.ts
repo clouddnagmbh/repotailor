@@ -6,7 +6,7 @@
 // those of the kit (@tailor-kit/git-ui/types): the type check of apps/ui fails if they drift apart.
 
 import type { GitBlame, GitBlob, GitBranch, GitChangedFile, GitCommit, GitCommitDetails, GitDiff, GitFileCommit, GitGraphPage, GitGraphQuery, GitHistoryPage, GitHistoryQuery, GitRef, GitReflogEntry, GitRemote, GitStash, GitStatus, GitTreeEntry, GitUndoEntry, GitWorkingCopy } from "@tailor-kit/git-ui/types";
-import type { AllowedSigner, AppError, CloneRequest, ConflictRadar, DryRun, FetchIssue, GpgKey, HostKeyDecision, HostKeyPrompt, KnownHost, Operation, OperationResult, OutgoingScan, ParkedChanges, ParkingSettings, Profile, ProfileList, Recovery, RecoveryChoice, RepoSet, RepoTab, RescueRequest, ResolvedProfile, RestorePoint, SigningCapabilities, Snapshot, SshAgentStatus, SshKey, SshKeyRequest, SwitchOutcome, SyncSettings, TimeMachineSettings, TimelinePage, TimelineQuery, UndoState, WorktreeInfo } from "./types";
+import type { AllowedSigner, AppError, CloneRequest, ConflictRadar, DetectedHost, DifferChoice, DryRun, ExternalTool, FetchIssue, FlowConfig, FlowRequest, ForcePushPlan, ForcePushRequest, GpgKey, HookEnvironment, HookInfo, HookOutput, HookRun, HostConfig, HostKeyDecision, HostKeyPrompt, KnownHost, LfsProgress, LfsStatus, OpenTarget, Operation, OperationResult, OutgoingScan, ParkedChanges, ParkingSettings, PluginInfo, Profile, ProfileList, ProtectedBranches, RebaseOutcome, RebaseProgress, RebaseRequest, RebaseTodo, Recovery, RecoveryChoice, RepoSet, RepoTab, RescueRequest, ResolvedProfile, RestorePoint, SigningCapabilities, Snapshot, SparseCheckout, SshAgentStatus, SshKey, SshKeyRequest, StackList, StackPullRequest, StructureDiff, StructureDiffRequest, SubmoduleAdd, SubmoduleInfo, SubmoduleUpdate, SwitchOutcome, SyncSettings, TimeMachineSettings, TimelinePage, TimelineQuery, UndoState, WorktreeAdd, WorktreeInfo } from "./types";
 
 export const repoTab: RepoTab = {
   "id": "/Users/me/src/app",
@@ -1412,4 +1412,538 @@ export const rescueRequest: RescueRequest = {
     }
   ],
   "replacement": "REDACTED"
+};
+
+export const rebaseRequest: RebaseRequest = {
+  "allow_published": true,
+  "autosquash": true,
+  "branch": "feature",
+  "onto": "main",
+  "steps": [
+    {
+      "commit": "1111111111111111111111111111111111111111",
+      "kind": "pick"
+    },
+    {
+      "commit": "2222222222222222222222222222222222222222",
+      "kind": "reword",
+      "message": "Better name"
+    },
+    {
+      "commit": "3333333333333333333333333333333333333333",
+      "kind": "fixup"
+    },
+    {
+      "commit": "1111111111111111111111111111111111111111",
+      "kind": "drop"
+    }
+  ],
+  "upstream": "2222222222222222222222222222222222222222"
+};
+
+export const rebaseRequestPlain: RebaseRequest = {
+  "allow_published": false,
+  "autosquash": false,
+  "onto": "origin/main"
+};
+
+export const rebaseTodo: RebaseTodo = {
+  "base": "3333333333333333333333333333333333333333",
+  "branch": "feature",
+  "items": [
+    {
+      "author": "Ada",
+      "published": true,
+      "step": {
+        "commit": "1111111111111111111111111111111111111111",
+        "kind": "pick"
+      },
+      "subject": "Add parser",
+      "time": 1700000010
+    },
+    {
+      "author": "Ada",
+      "fixup_of": "1111111111111111111111111111111111111111",
+      "published": false,
+      "step": {
+        "commit": "3333333333333333333333333333333333333333",
+        "kind": "fixup"
+      },
+      "subject": "fixup! Add parser",
+      "time": 1700000020
+    }
+  ],
+  "onto": "2222222222222222222222222222222222222222",
+  "protected": "main is protected; its published commits are not rewritten."
+};
+
+export const rebaseProgress: RebaseProgress = {
+  "branch": "feature",
+  "conflicts": [
+    "/src/parse.rs"
+  ],
+  "done": [
+    {
+      "commit": "1111111111111111111111111111111111111111",
+      "kind": "pick"
+    }
+  ],
+  "message": "Parser, squashed",
+  "onto": "2222222222222222222222222222222222222222",
+  "orig_head": "1111111111111111111111111111111111111111",
+  "stop": "conflict",
+  "stopped_at": "3333333333333333333333333333333333333333",
+  "todo": [
+    {
+      "commit": "3333333333333333333333333333333333333333",
+      "kind": "squash",
+      "message": "Parser, squashed"
+    }
+  ]
+};
+
+export const rebaseOutcome: RebaseOutcome = {
+  "result": {
+    "message": "Rebased feature onto main",
+    "operation": {
+      "action": "rebase",
+      "id": "1700001000-1",
+      "interrupted": false,
+      "refs": [
+        {
+          "after": "3333333333333333333333333333333333333333",
+          "before": "1111111111111111111111111111111111111111",
+          "name": "refs/heads/feature"
+        }
+      ],
+      "snapshot": "refs/gittailor/snapshots/main/1700000999-1",
+      "source": "app",
+      "summary": "Rebased feature onto main",
+      "time": 1700001000,
+      "undoable": true,
+      "worktree": "main"
+    },
+    "reload": true
+  },
+  "stopped": {
+    "branch": "feature",
+    "conflicts": [
+      "/src/parse.rs"
+    ],
+    "done": [
+      {
+        "commit": "1111111111111111111111111111111111111111",
+        "kind": "pick"
+      }
+    ],
+    "message": "Parser, squashed",
+    "onto": "2222222222222222222222222222222222222222",
+    "orig_head": "1111111111111111111111111111111111111111",
+    "stop": "conflict",
+    "stopped_at": "3333333333333333333333333333333333333333",
+    "todo": [
+      {
+        "commit": "3333333333333333333333333333333333333333",
+        "kind": "squash",
+        "message": "Parser, squashed"
+      }
+    ]
+  }
+};
+
+export const protectedBranches: ProtectedBranches = {
+  "patterns": [
+    "main",
+    "master",
+    "release/*"
+  ],
+  "source": "default"
+};
+
+export const protectedBranchesOwn: ProtectedBranches = {
+  "patterns": [
+    "prod-*"
+  ],
+  "source": "repository"
+};
+
+export const forcePushRequest: ForcePushRequest = {
+  "branch": "feature",
+  "expect": "1111111111111111111111111111111111111111"
+};
+
+export const forcePushPlan: ForcePushPlan = {
+  "branch": "feature",
+  "expect": "1111111111111111111111111111111111111111",
+  "integrated": true,
+  "local": "3333333333333333333333333333333333333333",
+  "overwritten": [
+    {
+      "author": "Ada",
+      "oid": "1111111111111111111111111111111111111111",
+      "summary": "Add parser",
+      "time": 1700000010
+    }
+  ],
+  "plan": {
+    "action": {
+      "action": "push"
+    },
+    "backup": true,
+    "destructive": true,
+    "network": true,
+    "refs": [
+      {
+        "after": "3333333333333333333333333333333333333333",
+        "before": "1111111111111111111111111111111111111111",
+        "name": "refs/remotes/origin/feature"
+      }
+    ],
+    "steps": [
+      "Replaces feature on origin (expected at 1111111)."
+    ],
+    "undoable": true
+  },
+  "remote": "origin",
+  "remote_ref": "refs/heads/feature"
+};
+
+export const stackList: StackList = {
+  "problems": [
+    "feature/old: its parent feature/gone no longer exists."
+  ],
+  "stacks": [
+    {
+      "branches": [
+        {
+          "base": "1111111111111111111111111111111111111111",
+          "behind_remote": 0,
+          "commits": 2,
+          "name": "feature/api",
+          "needs_restack": false,
+          "published": true,
+          "pull_request": {
+            "base": "feature/api",
+            "number": 7,
+            "state": "open",
+            "url": "https://github.com/acme/app/pull/7"
+          },
+          "tip": "2222222222222222222222222222222222222222"
+        },
+        {
+          "base": "1111111111111111111111111111111111111111",
+          "behind_remote": 0,
+          "commits": 1,
+          "name": "feature/ui",
+          "needs_restack": true,
+          "parent": "feature/api",
+          "published": false,
+          "tip": "3333333333333333333333333333333333333333"
+        }
+      ],
+      "trunk": "main"
+    }
+  ]
+};
+
+export const stackPullRequests: StackPullRequest[] = [
+  {
+    "base": "feature/api",
+    "number": 7,
+    "state": "open",
+    "url": "https://github.com/acme/app/pull/7"
+  }
+];
+
+export const flowConfig: FlowConfig = {
+  "develop": "develop",
+  "feature": "feature/",
+  "hotfix": "hotfix/",
+  "initialized": false,
+  "master": "main",
+  "release": "release/",
+  "version_tag": ""
+};
+
+export const flowRequest: FlowRequest = {
+  "kind": "release",
+  "message": "Release 1.2.0",
+  "name": "1.2.0"
+};
+
+export const submodules: SubmoduleInfo[] = [
+  {
+    "branch": "main",
+    "checked_out": "2222222222222222222222222222222222222222",
+    "name": "kit",
+    "nested": [
+      {
+        "name": "vendor",
+        "path": "/vendor",
+        "state": "uninitialized",
+        "url": "../vendor.git"
+      }
+    ],
+    "path": "/kit",
+    "recorded": "1111111111111111111111111111111111111111",
+    "state": "other-commit",
+    "url": "https://github.com/acme/kit.git"
+  }
+];
+
+export const submoduleUpdate: SubmoduleUpdate = {
+  "init": true,
+  "paths": [
+    "/kit"
+  ],
+  "recursive": true
+};
+
+export const submoduleAdd: SubmoduleAdd = {
+  "branch": "main",
+  "path": "/kit",
+  "url": "git@github.com:acme/kit.git"
+};
+
+export const sparseCheckout: SparseCheckout = {
+  "cone": true,
+  "enabled": true,
+  "patterns": [
+    "apps/ui",
+    "crates"
+  ]
+};
+
+export const worktreeAdd: WorktreeAdd = {
+  "branch": "main",
+  "new_branch": "review",
+  "path": "/work/app-review"
+};
+
+export const lfsStatus: LfsStatus = {
+  "enabled": true,
+  "endpoint": "https://github.com/acme/app.git/info/lfs",
+  "files": [
+    {
+      "checked_out": false,
+      "downloaded": true,
+      "path": "/assets/logo.psd",
+      "pointer": {
+        "oid": "4d7a214614ab2935c943f9e0ff69d22eadbb8f32b1258daaa5e2ca24d17e2393",
+        "size": 12345
+      }
+    }
+  ],
+  "patterns": [
+    "*.psd",
+    "assets/**"
+  ]
+};
+
+export const lfsProgress: LfsProgress = {
+  "bytes": 4096,
+  "bytes_done": 1024,
+  "current": "/assets/logo.psd",
+  "direction": "download",
+  "files": 3,
+  "files_done": 1
+};
+
+export const hookEnvironment: HookEnvironment = {
+  "hooks_path": "C:\\work\\app\\.husky",
+  "shell": "C:\\Program Files\\Git\\bin\\sh.exe"
+};
+
+export const hookEnvironmentNoShell: HookEnvironment = {
+  "hooks_path": "C:\\work\\app\\.git\\hooks",
+  "problem": "pre-commit and pre-push need sh from Git for Windows, which is not installed."
+};
+
+export const hooks: HookInfo[] = [
+  {
+    "name": "pre-commit",
+    "path": "/work/app/.git/hooks/pre-commit",
+    "runnable": true
+  }
+];
+
+export const hookRuns: HookRun[] = [
+  {
+    "action": "commit",
+    "cancelled": false,
+    "duration_ms": 120,
+    "exit_code": 1,
+    "id": "r1",
+    "name": "commit-msg",
+    "output": "subject too long\n",
+    "started": 1700000000000
+  },
+  {
+    "action": "push",
+    "cancelled": true,
+    "duration_ms": 30000,
+    "id": "r2",
+    "name": "pre-push",
+    "output": "running tests…\n",
+    "started": 1700000100000
+  }
+];
+
+export const hookOutput: HookOutput = {
+  "line": "subject too long",
+  "run": "r1",
+  "stderr": true
+};
+
+export const externalTools: ExternalTool[] = [
+  {
+    "command": "ksdiff \"$LOCAL\" \"$REMOTE\"",
+    "configured": true,
+    "kind": "diff",
+    "name": "ksdiff"
+  },
+  {
+    "command": "code --wait --merge \"$REMOTE\" \"$LOCAL\" \"$BASE\" \"$MERGED\"",
+    "configured": false,
+    "kind": "merge",
+    "name": "vscode"
+  }
+];
+
+export const openTarget: OpenTarget = "folder";
+
+export const plugins: PluginInfo[] = [
+  {
+    "api": 1,
+    "bundled": true,
+    "contributes": {
+      "differ": [
+        {
+          "id": "json",
+          "patterns": [
+            "*.json"
+          ],
+          "title": "JSON structure"
+        }
+      ]
+    },
+    "description": "JSON, YAML, XML, CSV, TOML and code as structure.",
+    "enabled": true,
+    "id": "structure",
+    "license": "Apache-2.0",
+    "name": "Structure diff",
+    "version": "1.0.0"
+  },
+  {
+    "api": 1,
+    "bundled": true,
+    "contributes": {
+      "merger": [
+        {
+          "id": "npm",
+          "patterns": [
+            "**/package-lock.json"
+          ],
+          "title": "package-lock.json"
+        }
+      ]
+    },
+    "description": "Merges lockfiles entry by entry.",
+    "enabled": false,
+    "id": "lockfile",
+    "license": "Apache-2.0",
+    "name": "Lockfile merge",
+    "problem": "Needs plugin API 2; this GitTailor has 1.",
+    "version": "1.0.0"
+  }
+];
+
+export const differChoices: DifferChoice[] = [
+  {
+    "differ": "json",
+    "plugin": "structure",
+    "title": "JSON structure"
+  }
+];
+
+export const structureDiffRequest: StructureDiffRequest = {
+  "differ": {
+    "differ": "json",
+    "plugin": "structure",
+    "title": "JSON structure"
+  },
+  "from": "HEAD",
+  "path": "/package.json"
+};
+
+export const structureDiff: StructureDiff = {
+  "differ": "json",
+  "nodes": [
+    {
+      "address": "/dependencies",
+      "change": "changed",
+      "children": [
+        {
+          "address": "/dependencies/serde",
+          "after": "\"1.0.210\"",
+          "before": "\"1.0.200\"",
+          "change": "changed",
+          "label": "dependencies.serde",
+          "new": {
+            "end": 12,
+            "start": 12
+          },
+          "old": {
+            "end": 12,
+            "start": 12
+          }
+        }
+      ],
+      "label": "dependencies"
+    },
+    {
+      "address": "/scripts",
+      "change": "reformatted",
+      "label": "scripts"
+    },
+    {
+      "address": "/name",
+      "change": "moved",
+      "label": "name",
+      "new": {
+        "end": 5,
+        "start": 5
+      },
+      "old": {
+        "end": 2,
+        "start": 2
+      }
+    }
+  ],
+  "path": "/package.json",
+  "plugin": "structure"
+};
+
+export const structureDiffFallback: StructureDiff = {
+  "differ": "json",
+  "fallback": "The structure plugin ran out of time; showing lines.",
+  "nodes": [],
+  "path": "/big.json",
+  "plugin": "structure"
+};
+
+export const hostConfigs: HostConfig[] = [
+  {
+    "api": "https://git.example.com:3000/api/v1",
+    "host": "git.example.com:3000",
+    "kind": "gitea"
+  }
+];
+
+export const detectedHost: DetectedHost = {
+  "api": "https://dev.azure.com/acme",
+  "has_token": false,
+  "host": "dev.azure.com",
+  "kind": "azure",
+  "project": "acme/app/app"
 };

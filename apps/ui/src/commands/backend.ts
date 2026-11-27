@@ -16,36 +16,65 @@ import type {
   CloneRequest,
   CommitFinding,
   ConflictRadar,
+  DetectedHost,
+  DifferChoice,
   DryRun,
+  ExternalTool,
   FetchIssue,
+  FlowConfig,
+  FlowRequest,
+  ForcePushPlan,
+  ForcePushRequest,
   GpgKey,
+  HookEnvironment,
+  HookInfo,
+  HookRun,
+  HostConfig,
   HostKeyDecision,
   HostKeyPrompt,
   KnownHost,
+  LfsProgress,
+  LfsStatus,
+  OpenTarget,
   OperationResult,
   OutgoingScan,
   ParkedChanges,
   ParkingSettings,
+  PluginInfo,
   Profile,
   ProfileList,
-  RepoSet,
-  RepoTab,
+  ProtectedBranches,
+  RebaseOutcome,
+  RebaseProgress,
+  RebaseRequest,
+  RebaseTodo,
   Recovery,
   RecoveryChoice,
+  RepoSet,
+  RepoTab,
   RescueRequest,
   ResolvedProfile,
   RestorePoint,
   SigningCapabilities,
   Snapshot,
+  SparseCheckout,
   SshAgentStatus,
   SshKey,
   SshKeyRequest,
+  StackList,
+  StackPullRequest,
+  StructureDiff,
+  StructureDiffRequest,
+  SubmoduleAdd,
+  SubmoduleInfo,
+  SubmoduleUpdate,
   SwitchOutcome,
   SyncSettings,
   TimeMachineSettings,
   TimelinePage,
   TimelineQuery,
   UndoState,
+  WorktreeAdd,
   WorktreeInfo,
 } from "./types";
 
@@ -188,6 +217,114 @@ export interface SecretProtectionApi {
   rescue(request: RescueRequest): Promise<OperationResult>;
 }
 
+// ---- Wave 3 (interface commit). Every write is one operation (snapshot before it, undo with
+// `UndoApi`); the rewriting ones have a dry run (`DryRun`, accepted with `DryRunApi.accept`).
+
+/** Rebase (wave 3, strand A; Rust: `gt_app::rebase::RebaseService`). Acts on the active tab. */
+export interface RebaseApi {
+  /** The editor's starting point. */
+  todo(request: RebaseRequest): Promise<RebaseTodo>;
+  /** The dry run; nothing in `.git` changes. */
+  preview(request: RebaseRequest): Promise<DryRun>;
+  /** The rebase in progress (`.git/rebase-merge/`, also one `git rebase` started), or null. */
+  progress(): Promise<RebaseProgress | null>;
+  start(request: RebaseRequest): Promise<RebaseOutcome>;
+  continue(message?: string): Promise<RebaseOutcome>;
+  skip(): Promise<RebaseOutcome>;
+  abort(): Promise<OperationResult>;
+  /** Fetch, then rebase onto the upstream. */
+  pull(): Promise<RebaseOutcome>;
+}
+
+/** Force push with lease and protected branches (wave 3, strand B; Rust:
+ *  `gt_app::lease::ForcePushService`). There is no force push without a lease. */
+export interface ForcePushApi {
+  protected(): Promise<ProtectedBranches>;
+  setProtected(branches: ProtectedBranches): Promise<ProtectedBranches>;
+  plan(request: ForcePushRequest): Promise<ForcePushPlan>;
+  /** Refused, nothing sent, when the remote moved since `request.expect`. */
+  push(request: ForcePushRequest): Promise<OperationResult>;
+}
+
+/** Stacked branches and git-flow (wave 3, strand C; Rust: `gt_app::stacks::StackService`,
+ *  `gt_app::flow::FlowService`). */
+export interface StacksApi {
+  list(): Promise<StackList>;
+  track(branch: string, parent: string): Promise<StackList>;
+  untrack(branch: string): Promise<StackList>;
+  create(name: string, parent: string): Promise<OperationResult>;
+  /** The dry run of restacking everything above `from` (inclusive). */
+  restackPlan(from: string): Promise<DryRun>;
+  restack(from: string): Promise<OperationResult>;
+  /** Force-with-lease push of the stack, bottom up; stops at the first refusal. */
+  push(branch: string): Promise<OperationResult>;
+  /** Opens the missing pull requests (target: the parent). */
+  pullRequests(branch: string): Promise<StackPullRequest[]>;
+  flowConfig(): Promise<FlowConfig>;
+  flowInit(config: FlowConfig): Promise<OperationResult>;
+  flowStart(request: FlowRequest): Promise<OperationResult>;
+  flowFinish(request: FlowRequest): Promise<OperationResult>;
+}
+
+/** Submodules, sparse checkout and linked worktrees (wave 3, strand D; Rust:
+ *  `gt_app::submodules::SubmoduleService`). A submodule opens as a tab with `tabs.open`. */
+export interface SubmodulesApi {
+  list(): Promise<SubmoduleInfo[]>;
+  update(update: SubmoduleUpdate): Promise<OperationResult>;
+  add(add: SubmoduleAdd): Promise<OperationResult>;
+  remove(path: string): Promise<OperationResult>;
+  sparse(): Promise<SparseCheckout>;
+  setSparse(sparse: SparseCheckout): Promise<OperationResult>;
+  addWorktree(add: WorktreeAdd): Promise<WorktreeInfo>;
+  /** Keeps a snapshot of its changes first. */
+  removeWorktree(name: string, force: boolean): Promise<WorktreeInfo[]>;
+}
+
+/** Git LFS (wave 3, strand E; Rust: `gt_app::lfs::LfsService`). */
+export interface LfsApi {
+  status(): Promise<LfsStatus>;
+  /** Downloads `paths` (empty: all) and writes them into the working tree. */
+  pull(paths: string[]): Promise<OperationResult>;
+  track(pattern: string): Promise<OperationResult>;
+  untrack(pattern: string): Promise<OperationResult>;
+  progress(): Promise<LfsProgress | null>;
+}
+
+/** Hooks and external tools (wave 3, strand F; Rust: `gt_app::hooks::HookService`). Live output
+ *  comes as the Tauri event `hooks://output` (`HookOutput`). */
+export interface HooksApi {
+  environment(): Promise<HookEnvironment>;
+  list(): Promise<HookInfo[]>;
+  runs(): Promise<HookRun[]>;
+  cancel(run: string): Promise<void>;
+  /** The next write skips pre-commit, commit-msg, pre-push (`--no-verify`). */
+  skipNext(skip: boolean): Promise<boolean>;
+  tools(): Promise<ExternalTool[]>;
+  diff(path: string, from?: string, tool?: string): Promise<void>;
+  merge(path: string, tool?: string): Promise<OperationResult>;
+  open(target: OpenTarget, path?: string): Promise<void>;
+}
+
+/** WASM plugins and the structure diff (wave 3, strand G; Rust: `gt_app::plugins::PluginService`). */
+export interface PluginsApi {
+  list(): Promise<PluginInfo[]>;
+  setEnabled(id: string, enabled: boolean): Promise<PluginInfo[]>;
+  /** Absent `path`: the shell's file picker (cancel = unchanged). */
+  install(path?: string): Promise<PluginInfo[]>;
+  remove(id: string): Promise<PluginInfo[]>;
+  differs(path: string): Promise<DifferChoice[]>;
+  diff(request: StructureDiffRequest): Promise<StructureDiff>;
+}
+
+/** More Git hosts (wave 3, strand H; Rust: `gt_app::hosts::HostService`). Tokens stay in the
+ *  keychain (`review.setToken`). */
+export interface HostsApi {
+  list(): Promise<HostConfig[]>;
+  save(host: HostConfig): Promise<HostConfig[]>;
+  remove(host: string): Promise<HostConfig[]>;
+  detect(): Promise<DetectedHost | null>;
+}
+
 /** The repository tabs plus what the Git views call (`git`, `repositories`, `review`, `kind`).
  *  The real Git core arrives with the gate point G-11; until then the Tauri backend rejects
  *  every Git call and only the mock answers. */
@@ -205,6 +342,14 @@ export interface Backend extends GitHostBackend {
   readonly radar: ConflictRadarApi;
   readonly parking: ParkingApi;
   readonly secrets: SecretProtectionApi;
+  readonly rebase: RebaseApi;
+  readonly lease: ForcePushApi;
+  readonly stacks: StacksApi;
+  readonly submodules: SubmodulesApi;
+  readonly lfs: LfsApi;
+  readonly hooks: HooksApi;
+  readonly plugins: PluginsApi;
+  readonly hosts: HostsApi;
 }
 
 const APP_ERROR_KINDS: readonly AppError["kind"][] = ["not-found", "invalid", "io", "git", "git-auth", "unsupported"];

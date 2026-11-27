@@ -20,6 +20,14 @@ import { radarApi } from "./wave2/radar";
 import { secretsApi } from "./wave2/rescue";
 import { timeMachineApi } from "./wave2/timemachine";
 import { undoApi } from "./wave2/undo";
+import { hooksApi } from "./wave3/hooks";
+import { hostsApi } from "./wave3/hosts";
+import { leaseApi } from "./wave3/lease";
+import { lfsApi } from "./wave3/lfs";
+import { pluginsApi } from "./wave3/plugins";
+import { rebaseApi } from "./wave3/rebase";
+import { stacksApi } from "./wave3/stacks";
+import { submodulesApi } from "./wave3/submodules";
 
 /** The read operations of the real Git core (`gt_app::git::read`), one command each. They act on
  *  the active tab; wave 0 has no command that writes. */
@@ -160,6 +168,74 @@ export const WAVE2_COMMANDS = [
   "secrets_rescue",
 ] as const;
 
+/** Wave 3 (interface commit): the professional scope, same rules as `WAVE1_COMMANDS`. */
+export const WAVE3_COMMANDS = [
+  // Strand A: rebase.
+  "rebase_todo",
+  "rebase_preview",
+  "rebase_progress",
+  "rebase_start",
+  "rebase_continue",
+  "rebase_skip",
+  "rebase_abort",
+  "rebase_pull",
+  // Strand B: force push with lease, protected branches.
+  "lease_protected",
+  "lease_set_protected",
+  "lease_plan",
+  "lease_push",
+  // Strand C: stacked branches and git-flow.
+  "stacks_list",
+  "stacks_track",
+  "stacks_untrack",
+  "stacks_create",
+  "stacks_restack_plan",
+  "stacks_restack",
+  "stacks_push",
+  "stacks_pull_requests",
+  "flow_config",
+  "flow_init",
+  "flow_start",
+  "flow_finish",
+  // Strand D: submodules, sparse checkout, worktrees.
+  "submodules_list",
+  "submodules_update",
+  "submodules_add",
+  "submodules_remove",
+  "sparse_get",
+  "sparse_set",
+  "worktrees_add",
+  "worktrees_remove",
+  // Strand E: LFS.
+  "lfs_status",
+  "lfs_pull",
+  "lfs_track",
+  "lfs_untrack",
+  "lfs_progress",
+  // Strand F: hooks and external tools.
+  "hooks_environment",
+  "hooks_list",
+  "hooks_runs",
+  "hooks_cancel",
+  "hooks_skip_next",
+  "tools_list",
+  "tools_diff",
+  "tools_merge",
+  "tools_open",
+  // Strand G: plugins.
+  "plugins_list",
+  "plugins_set_enabled",
+  "plugins_install",
+  "plugins_remove",
+  "structure_differs",
+  "structure_diff",
+  // Strand H: more hosts.
+  "hosts_list",
+  "hosts_save",
+  "hosts_remove",
+  "hosts_detect",
+] as const;
+
 export const COMMANDS = [
   "tabs_list",
   "tabs_pick",
@@ -170,6 +246,7 @@ export const COMMANDS = [
   ...GIT_COMMANDS,
   ...WAVE1_COMMANDS,
   ...WAVE2_COMMANDS,
+  ...WAVE3_COMMANDS,
 ] as const;
 
 /** The commands that never change anything (undo needs none); every other command is in
@@ -218,6 +295,31 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "secrets_scan_outgoing",
   "secrets_scan_history",
   "secrets_rescue_plan",
+  // Wave 3: reads, dry runs and previews; `hooks_cancel` only ends a process.
+  "rebase_todo",
+  "rebase_preview",
+  "rebase_progress",
+  "lease_protected",
+  "lease_plan",
+  "stacks_list",
+  "stacks_restack_plan",
+  "flow_config",
+  "submodules_list",
+  "sparse_get",
+  "lfs_status",
+  "lfs_progress",
+  "hooks_environment",
+  "hooks_list",
+  "hooks_runs",
+  "hooks_cancel",
+  "tools_list",
+  "tools_diff",
+  "tools_open",
+  "plugins_list",
+  "structure_differs",
+  "structure_diff",
+  "hosts_list",
+  "hosts_detect",
 ]);
 
 export type Command = (typeof COMMANDS)[number];
@@ -281,6 +383,14 @@ export class TauriBackend implements Backend {
   readonly radar: Backend["radar"];
   readonly parking: Backend["parking"];
   readonly secrets: Backend["secrets"];
+  readonly rebase: Backend["rebase"];
+  readonly lease: Backend["lease"];
+  readonly stacks: Backend["stacks"];
+  readonly submodules: Backend["submodules"];
+  readonly lfs: Backend["lfs"];
+  readonly hooks: Backend["hooks"];
+  readonly plugins: Backend["plugins"];
+  readonly hosts: Backend["hosts"];
   readonly git: Backend["git"];
   readonly repositories = refusing<Backend["repositories"]>("repositories", {}, ["openPath"]);
   readonly review: Backend["review"];
@@ -303,6 +413,14 @@ export class TauriBackend implements Backend {
     this.radar = radarApi(call);
     this.parking = parkingApi(call);
     this.secrets = secretsApi(call);
+    this.rebase = rebaseApi(call);
+    this.lease = leaseApi(call);
+    this.stacks = stacksApi(call);
+    this.submodules = submodulesApi(call);
+    this.lfs = lfsApi(call);
+    this.hooks = hooksApi(call);
+    this.plugins = pluginsApi(call);
+    this.hosts = hostsApi(call);
     this.tabs = {
       list: () => call("tabs_list"),
       pick: () => call("tabs_pick"),

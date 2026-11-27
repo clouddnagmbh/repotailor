@@ -1039,6 +1039,28 @@ const ELSEWHERE: &[(&str, &str)] = &[
     ("tm_resolve_recovery", "strand A, gate point A-5"),
     ("dryrun_accept", "strand C, gate point C-2"),
     ("secrets_rescue", "strand F, gate point F-2"),
+    // Wave 3 (docs/wellen/welle-3.md): each strand proves one operation with a snapshot in its
+    // own test, and W3-4 (`wave3_gate.rs`) runs over all of them.
+    ("rebase_start", "wave 3, strand A, gate point A-5"),
+    ("rebase_continue", "wave 3, strand A, gate point A-5"),
+    ("rebase_skip", "wave 3, strand A, gate point A-5"),
+    ("rebase_abort", "wave 3, strand A, gate point A-5"),
+    ("rebase_pull", "wave 3, strand A, gate point A-7"),
+    ("lease_push", "wave 3, strand B, gate point B-3"),
+    ("stacks_create", "wave 3, strand C, gate point C-1"),
+    ("stacks_restack", "wave 3, strand C, gate point C-2"),
+    ("stacks_push", "wave 3, strand C, gate point C-3"),
+    ("flow_init", "wave 3, strand C, gate point C-5"),
+    ("flow_start", "wave 3, strand C, gate point C-5"),
+    ("flow_finish", "wave 3, strand C, gate point C-5"),
+    ("submodules_update", "wave 3, strand D, gate point D-2"),
+    ("submodules_add", "wave 3, strand D, gate point D-3"),
+    ("submodules_remove", "wave 3, strand D, gate point D-3"),
+    ("sparse_set", "wave 3, strand D, gate point D-5"),
+    ("lfs_pull", "wave 3, strand E, gate point E-4"),
+    ("lfs_track", "wave 3, strand E, gate point E-6"),
+    ("lfs_untrack", "wave 3, strand E, gate point E-6"),
+    ("tools_merge", "wave 3, strand F, gate point F-6"),
 ];
 
 /// Runs the command `name` once on a fresh repository, as the desktop command does.

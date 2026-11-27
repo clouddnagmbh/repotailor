@@ -128,6 +128,48 @@ pub const WRITE_COMMANDS: &[(&str, Undo)] = &[
     ("parking_set_settings", Undo::Inverse),
     // Strand F: the secret rescue (rewrite with backup refs).
     ("secrets_rescue", Undo::Log),
+    // ---- Wave 3 (interface commit). Every `Log` command is one operation (`record`, snapshot
+    // before it); the rewriting ones have a dry run (`rebase_preview`, `stacks_restack_plan`).
+    // Strand A: rebase.
+    ("rebase_start", Undo::Log),
+    ("rebase_continue", Undo::Log),
+    ("rebase_skip", Undo::Log),
+    ("rebase_abort", Undo::Log),
+    ("rebase_pull", Undo::Log),
+    // Strand B: force push with lease, protected branches.
+    ("lease_set_protected", Undo::Inverse),
+    ("lease_push", Undo::Log),
+    // Strand C: stacked branches and git-flow.
+    ("stacks_track", Undo::Inverse),
+    ("stacks_untrack", Undo::Inverse),
+    ("stacks_create", Undo::Log),
+    ("stacks_restack", Undo::Log),
+    ("stacks_push", Undo::Log),
+    ("stacks_pull_requests", Undo::Remote),
+    ("flow_init", Undo::Log),
+    ("flow_start", Undo::Log),
+    ("flow_finish", Undo::Log),
+    // Strand D: submodules, sparse checkout, worktrees.
+    ("submodules_update", Undo::Log),
+    ("submodules_add", Undo::Log),
+    ("submodules_remove", Undo::Log),
+    ("sparse_set", Undo::Log),
+    ("worktrees_add", Undo::Inverse),
+    ("worktrees_remove", Undo::Trash),
+    // Strand E: LFS.
+    ("lfs_pull", Undo::Log),
+    ("lfs_track", Undo::Log),
+    ("lfs_untrack", Undo::Log),
+    // Strand F: hooks and external tools.
+    ("hooks_skip_next", Undo::Inverse),
+    ("tools_merge", Undo::Log),
+    // Strand G: plugins.
+    ("plugins_set_enabled", Undo::Inverse),
+    ("plugins_install", Undo::Inverse),
+    ("plugins_remove", Undo::Trash),
+    // Strand H: more hosts.
+    ("hosts_save", Undo::Inverse),
+    ("hosts_remove", Undo::Inverse),
 ];
 
 /// What `UndoApi.state` answers for the active repository.

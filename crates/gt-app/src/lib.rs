@@ -7,16 +7,25 @@
 
 pub mod dryrun;
 pub mod error;
+pub mod flow;
 pub mod git;
+pub mod hooks;
+pub mod hosts;
+pub mod lease;
+pub mod lfs;
 pub mod oplog;
 pub mod parking;
+pub mod plugins;
 pub mod profiles;
 pub mod radar;
+pub mod rebase;
 pub mod repos;
 pub mod rescue;
 pub mod signing;
 pub mod ssh;
+pub mod stacks;
 pub mod staging;
+pub mod submodules;
 pub mod sync;
 pub mod timemachine;
 pub mod undo;

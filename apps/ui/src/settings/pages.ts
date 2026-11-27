@@ -2,14 +2,18 @@
 // Copyright 2026 The GitTailor Authors
 
 // The pages of the settings view, one per strand that has settings. Strand C builds the view and
-// the menu entry that show them; strands A, D and E of wave 1 and A and E of wave 2 each own their
-// page file and nothing else here. A page is `null` until its strand lands, and the view hides it.
+// the menu entry that show them; strands A, D and E of wave 1, A and E of wave 2 and B, F, G and H of
+// wave 3 each own their page file and nothing else here. A page is `null` until its strand lands, and the view hides it.
 
 import type { Component } from "svelte";
 
 import type { Backend } from "../commands/backend";
+import { page as hooks } from "./hooks";
+import { page as hosts } from "./hosts";
 import { page as parking } from "./parking";
+import { page as plugins } from "./plugins";
 import { page as profiles } from "./profiles";
+import { page as protectedBranches } from "./protected";
 import { page as signing } from "./signing";
 import { page as ssh } from "./ssh";
 import { page as sync } from "./sync";
@@ -32,5 +36,7 @@ export function overrideSettingsPages(pages: SettingsPage[] | null): void {
 
 export function settingsPages(): SettingsPage[] {
   if (override) return override;
-  return [sync, ssh, signing, profiles, timemachine, parking].filter((p): p is SettingsPage => p !== null);
+  return [sync, ssh, signing, profiles, timemachine, parking, protectedBranches, hooks, plugins, hosts].filter(
+    (p): p is SettingsPage => p !== null,
+  );
 }
