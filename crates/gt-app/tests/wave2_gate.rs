@@ -166,8 +166,14 @@ fn w2_3_own_data_stays_under_refs_gittailor_and_git_gittailor() {
         String::from_utf8_lossy(&fsck.stderr)
     );
     assert!(fsck.status.success(), "git fsck: {said}");
-    for bad in ["error", "missing", "broken", "bad"] {
-        assert!(!said.contains(bad), "git fsck: {said}");
+    // Dangling objects are normal (a hex id may even contain "bad"): look at the words.
+    let problems: String = said
+        .lines()
+        .filter(|l| !l.starts_with("dangling ") && !l.starts_with("notice:"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    for bad in ["error", "missing", "broken", "bad "] {
+        assert!(!problems.contains(bad), "git fsck: {said}");
     }
     // Neither the remote nor a clone of the repository carries any of it.
     assert_eq!(git(&remote, &["for-each-ref", "refs/gittailor/"]), "");
