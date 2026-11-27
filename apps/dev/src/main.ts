@@ -10,6 +10,7 @@
 //   ?summary=<n>:<ahead>:<behind>:<changes>   the tab summary of the n-th mock repository (1-based)
 //   ?fetchIssue=<n>   the last background fetch of the n-th mock repository failed
 //   ?settingsPages=none   the settings view without any page
+//   ?plugins=broken  every structure diff falls back to the line diff (a failing plugin)
 //   ?scenario=<name>  the state of the mock repository (`MockGit.scenario`, default `showcase`)
 //   ?identity=1       a name and email for commits are set (as if the Git configuration had them)
 //   ?template=1       `commit.template` names a template (strand F)
@@ -35,6 +36,7 @@ if (open > 0) {
 }
 const picks = params.get("picks");
 if (picks !== null) options.picks = picks.split(",").map((p) => (p === "-" ? null : p));
+if (params.get("plugins") === "broken") options.plugins = "broken";
 const scenario = params.get("scenario");
 if (scenario) options.scenario = scenario as NonNullable<MockOptions["scenario"]>;
 

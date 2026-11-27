@@ -54,6 +54,8 @@ export interface MockOptions {
   summaries?: Record<string, Partial<Omit<GitRepoSummary, "id">>>;
   /** Tab ids whose last background fetch failed. */
   fetchIssues?: string[];
+  /** `broken`: every structure diff falls back to the line diff, as when a plugin fails. */
+  plugins?: "broken";
 }
 
 function clone(set: RepoSet): RepoSet {
@@ -164,10 +166,11 @@ export class MockBackend implements Backend {
   readonly submodules = new MockSubmodules();
   readonly lfs = new MockLfs();
   readonly hooks = new MockHooks();
-  readonly plugins = new MockPlugins();
+  readonly plugins: MockPlugins;
   readonly hosts: MockHosts;
 
   constructor(options: MockOptions = {}) {
+    this.plugins = new MockPlugins(options.plugins === "broken");
     this.tabs = new MockTabs(options);
     const git = createMockGitBackend();
     git.git.scenario(options.scenario ?? "showcase");

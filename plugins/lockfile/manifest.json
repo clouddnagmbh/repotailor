@@ -1,0 +1,16 @@
+{
+  "id": "lockfile",
+  "name": "Lock file merge",
+  "version": "0.1.0",
+  "api": 1,
+  "description": "Merges package-lock.json, yarn.lock, pnpm-lock.yaml and Cargo.lock entry by entry. A conflict is left only where both sides changed the same package differently; then the lock file should be regenerated.",
+  "license": "Apache-2.0",
+  "contributes": {
+    "merger": [
+      {"id": "npm", "title": "npm lock file", "patterns": ["package-lock.json", "npm-shrinkwrap.json"]},
+      {"id": "yarn", "title": "Yarn lock file", "patterns": ["yarn.lock"]},
+      {"id": "pnpm", "title": "pnpm lock file", "patterns": ["pnpm-lock.yaml"]},
+      {"id": "cargo", "title": "Cargo lock file", "patterns": ["Cargo.lock"]}
+    ]
+  }
+}

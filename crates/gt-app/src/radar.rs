@@ -260,7 +260,8 @@ pub fn compute_for(worktree: &Path, input: &RadarInput) -> Result<ConflictRadar,
     let repo = crate::git::open(worktree)?;
     for t in &input.targets {
         match repo.merge_forecast(ours, &t.commit) {
-            Ok(f) => {
+            Ok(mut f) => {
+                merger_resolves(worktree, &mut f);
                 let uncommitted = f
                     .incoming
                     .iter()
@@ -288,6 +289,56 @@ pub fn compute_for(worktree: &Path, input: &RadarInput) -> Result<ConflictRadar,
         }
     }
     Ok(radar)
+}
+
+/// Files the kit's forecast reports as conflicting that a merger plugin (seam N1, wave 3 strand
+/// G) claims and merges without a conflict: the forecast says what GitTailor's merge does, not
+/// Git's line merge (the kit's forecast does not consult the merger). Anything the plugin cannot
+/// read or decide stays as the kit said.
+fn merger_resolves(worktree: &Path, f: &mut tk_git::MergeForecast) {
+    let Some(merger) = crate::plugins::file_merger() else {
+        return;
+    };
+    for file in f.files.iter_mut().filter(|m| !m.conflicts.is_empty()) {
+        let rel = file.path.trim_start_matches('/').to_owned();
+        if !merger.claims(&rel) {
+            continue;
+        }
+        let side = |rev: &str| -> Option<Option<Vec<u8>>> {
+            match crate::git::read::blob(worktree, Some(rev), &file.path) {
+                Ok(b) => b.text.map(|t| Some(t.into_bytes())),
+                Err(AppError::Git { message }) if message.contains("does not exist at") => {
+                    Some(None)
+                }
+                Err(_) => None,
+            }
+        };
+        let (Some(ours), Some(theirs)) = (side(&f.ours), side(&f.theirs)) else {
+            continue;
+        };
+        let base = match &f.base {
+            Some(b) => match side(b) {
+                Some(base) => base,
+                None => continue,
+            },
+            None => None,
+        };
+        let group = |bytes: Option<Vec<u8>>| {
+            let mut files = tk_git_types::GroupFiles::new();
+            if let Some(bytes) = bytes {
+                files.insert(rel.clone(), bytes);
+            }
+            files
+        };
+        let Some(merged) = merger.merge(&group(base), &group(ours), &group(theirs)) else {
+            continue;
+        };
+        if merged.paths.contains(&rel) && !merged.conflicts.contains_key(&rel) {
+            file.semantic = true;
+            file.clean = file.clean.saturating_add(1);
+            file.conflicts.clear();
+        }
+    }
 }
 
 /// `origin/main` for `refs/remotes/origin/main`, `main` for `refs/heads/main`.
