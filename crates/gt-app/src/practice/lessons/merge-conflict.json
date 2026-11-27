@@ -1,0 +1,129 @@
+{
+  "id": "merge-conflict",
+  "title": "Resolve a merge conflict",
+  "summary": "Two branches change the same line. Decide what the result should be.",
+  "level": "intermediate",
+  "minutes": 10,
+  "setup": [
+    {
+      "do": "commit",
+      "branch": "main",
+      "message": "Start the menu",
+      "files": {
+        "menu.txt": "Menu\n----\nStarter: bread\nMain course: pasta\nDessert: cake\n"
+      }
+    },
+    {
+      "do": "publish",
+      "branch": "main"
+    },
+    {
+      "do": "commit",
+      "branch": "curry-night",
+      "from": "main",
+      "message": "Cook curry for the main course",
+      "files": {
+        "menu.txt": "Menu\n----\nStarter: bread\nMain course: curry\nDessert: cake\n"
+      }
+    },
+    {
+      "do": "commit",
+      "branch": "main",
+      "message": "Cook tomato soup for the main course",
+      "files": {
+        "menu.txt": "Menu\n----\nStarter: bread\nMain course: tomato soup\nDessert: cake\n"
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "merge",
+      "title": "Start the merge",
+      "instructions": "`main` and `curry-night` both changed the main course line. Merge `curry-night` into `main`. Git will stop and tell you about a conflict. That is normal: it asks you to decide.",
+      "hint": "Use the merge action on the `curry-night` branch while `main` is checked out.",
+      "command": [
+        "git merge curry-night"
+      ],
+      "check": {
+        "kind": "any",
+        "checks": [
+          {
+            "kind": "merge_in_progress"
+          },
+          {
+            "kind": "merged",
+            "branch": "curry-night",
+            "into": "main"
+          }
+        ]
+      }
+    },
+    {
+      "id": "resolve",
+      "title": "Resolve the conflict in menu.txt",
+      "instructions": "Open `menu.txt`. Git marked both versions of the line. Decide which dish stays: `Main course: tomato soup` or `Main course: curry` (or keep both lines). Remove the marker lines and mark the file as resolved.",
+      "hint": "Use the conflict view: choose a side or edit the text, then mark the file as resolved.",
+      "command": [
+        "# edit menu.txt and remove the <<<<<<<, ======= and >>>>>>> lines",
+        "git add menu.txt"
+      ],
+      "check": {
+        "kind": "any",
+        "checks": [
+          {
+            "kind": "all",
+            "checks": [
+              {
+                "kind": "merge_in_progress"
+              },
+              {
+                "kind": "conflicts_resolved"
+              }
+            ]
+          },
+          {
+            "kind": "merged",
+            "branch": "curry-night",
+            "into": "main"
+          }
+        ]
+      }
+    },
+    {
+      "id": "finish",
+      "title": "Finish the merge with a commit",
+      "instructions": "A merge that stopped is not finished until you commit it. The suggested message is fine.",
+      "hint": "Commit in the Changes view. The merge message is already filled in.",
+      "command": [
+        "git commit --no-edit"
+      ],
+      "check": {
+        "kind": "merged",
+        "branch": "curry-night",
+        "into": "main"
+      }
+    },
+    {
+      "id": "both",
+      "title": "Check the result",
+      "instructions": "The finished `menu.txt` in `main` still has its main course line and no conflict markers.",
+      "hint": "Look at the file in the file tree, or at the diff of the merge commit.",
+      "command": [
+        "git show HEAD:menu.txt"
+      ],
+      "check": {
+        "kind": "head_file",
+        "path": "menu.txt",
+        "contains": [
+          "Main course:"
+        ],
+        "lacks": [
+          "<<<<<<<",
+          "=======",
+          ">>>>>>>"
+        ]
+      },
+      "after_previous": true
+    }
+  ]
+}

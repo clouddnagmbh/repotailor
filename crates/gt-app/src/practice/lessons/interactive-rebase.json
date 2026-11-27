@@ -1,0 +1,152 @@
+{
+  "id": "interactive-rebase",
+  "title": "Tidy your history with an interactive rebase",
+  "summary": "Combine small fix-up commits and rename a sloppy message before you share your work.",
+  "level": "advanced",
+  "minutes": 10,
+  "setup": [
+    {
+      "do": "commit",
+      "branch": "main",
+      "message": "Start the book",
+      "files": {
+        "book.md": "# My book\n"
+      }
+    },
+    {
+      "do": "publish",
+      "branch": "main"
+    },
+    {
+      "do": "commit",
+      "branch": "main",
+      "message": "wip",
+      "files": {
+        "intro.md": "Welcome to my book.\n"
+      }
+    },
+    {
+      "do": "commit",
+      "branch": "main",
+      "message": "Add chapter one",
+      "files": {
+        "chapter1.md": "Chapter one\nThe begining of the story.\n"
+      }
+    },
+    {
+      "do": "commit",
+      "branch": "main",
+      "message": "Fix typo",
+      "files": {
+        "chapter1.md": "Chapter one\nThe beginning of the story.\n"
+      }
+    },
+    {
+      "do": "commit",
+      "branch": "main",
+      "message": "Add chapter two",
+      "files": {
+        "chapter2.md": "Chapter two\nThe midle of the story.\n"
+      }
+    },
+    {
+      "do": "commit",
+      "branch": "main",
+      "message": "Fixup typo in chapter two",
+      "files": {
+        "chapter2.md": "Chapter two\nThe middle of the story.\n"
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "squash",
+      "title": "Fold the two typo fixes into their commits",
+      "instructions": "You have five commits that nobody else has seen. Two of them only fix typos from the commit before. Start an interactive rebase on `origin/main` and mark both fix commits as `fixup`. Three commits should remain, and the files must not change.",
+      "hint": "Open the rebase editor on `origin/main`. Set the action of `Fix typo` and `Fixup typo in chapter two` to fixup. Each one sits right below the commit it fixes.",
+      "command": [
+        "git rebase -i origin/main",
+        "# change 'pick' to 'fixup' for the two fix commits, save and close"
+      ],
+      "check": {
+        "kind": "all",
+        "checks": [
+          {
+            "kind": "ahead_count",
+            "branch": "main",
+            "of": "origin/main",
+            "count": 3
+          },
+          {
+            "kind": "tree_unchanged",
+            "branch": "main"
+          },
+          {
+            "kind": "ahead_subjects_none_of",
+            "branch": "main",
+            "of": "origin/main",
+            "words": [
+              "typo",
+              "fixup"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "reword",
+      "title": "Give the first commit a real message",
+      "instructions": "The first of your commits is called `wip`, which says nothing. Reword it, for example to `Add an introduction`.",
+      "hint": "In the rebase editor, set the action of `wip` to reword and write the new message. You can do this in the same rebase as the first task.",
+      "command": [
+        "git rebase -i origin/main",
+        "# change 'pick' to 'reword' for the first commit, save, then type the new message"
+      ],
+      "check": {
+        "kind": "all",
+        "checks": [
+          {
+            "kind": "ahead_count",
+            "branch": "main",
+            "of": "origin/main",
+            "count": 3
+          },
+          {
+            "kind": "ahead_subjects_none_of",
+            "branch": "main",
+            "of": "origin/main",
+            "words": [
+              "wip",
+              "typo",
+              "fixup"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "push",
+      "title": "Push the tidy history",
+      "instructions": "Nobody has your commits yet, so a normal push is enough. Send `main` to `origin`.",
+      "hint": "Use the Push button. A plain push is fine here, because the remote has none of these commits.",
+      "command": [
+        "git push"
+      ],
+      "check": {
+        "kind": "all",
+        "checks": [
+          {
+            "kind": "since_start_count",
+            "branch": "main",
+            "remote": "main",
+            "count": 3
+          },
+          {
+            "kind": "published",
+            "branch": "main"
+          }
+        ]
+      }
+    }
+  ]
+}

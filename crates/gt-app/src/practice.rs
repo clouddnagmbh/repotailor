@@ -117,38 +117,213 @@ pub trait PracticeService: Send + Sync {
     fn remove(&self, config_dir: &Path, worktree: &Path) -> Result<(), AppError>;
 }
 
-/// Strand C's service (interface stub).
+/// The ref that keeps the snapshot of the lesson's start (what a reset restores). Own namespace,
+/// so the time machine's clean-up leaves it alone.
+pub const START_REF: &str = "refs/gittailor/practice/start";
+
+mod builder;
+mod check;
+mod lessons;
+mod state;
+
+/// Strand C's service.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Practice;
 
-fn coming() -> AppError {
-    AppError::coming(4, "C", "The practice ground")
+fn now() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or_default()
+}
+
+fn session(
+    worktree: &Path,
+    lesson: &lessons::Lesson,
+    state: &state::State,
+    done: &[bool],
+) -> PracticeSession {
+    let tasks: Vec<PracticeTask> = lesson
+        .tasks
+        .iter()
+        .zip(done)
+        .map(|(t, done)| PracticeTask {
+            id: t.id.clone(),
+            title: t.title.clone(),
+            instructions: t.instructions.clone(),
+            hint: t.hint.clone(),
+            command: t.command.clone(),
+            done: *done,
+        })
+        .collect();
+    PracticeSession {
+        lesson: lesson.id.clone(),
+        title: lesson.title.clone(),
+        worktree: worktree.display().to_string(),
+        started: state.started,
+        finished: tasks.iter().all(|t| t.done),
+        tasks,
+    }
 }
 
 impl PracticeService for Practice {
     fn lessons(&self) -> Result<Vec<LessonInfo>, AppError> {
-        Err(coming())
+        Ok(lessons::all()?
+            .iter()
+            .map(|l| LessonInfo {
+                id: l.id.clone(),
+                title: l.title.clone(),
+                summary: l.summary.clone(),
+                level: l.level,
+                minutes: l.minutes,
+                tasks: l.tasks.len() as u32,
+            })
+            .collect())
     }
 
     fn start(&self, config_dir: &Path, lesson: &str) -> Result<PracticeSession, AppError> {
-        let _ = (config_dir, lesson);
-        Err(coming())
+        let lesson = lessons::get(lesson)?;
+        let started = now();
+        let built = builder::build(config_dir, lesson, started)?;
+        let worktree = built.worktree;
+        let result = (|| {
+            // The snapshot a reset goes back to, under a ref the clean-up does not prune.
+            let repo = crate::git::open(&worktree)?;
+            let snapshot = crate::timemachine::write_snapshot(
+                &repo,
+                &worktree,
+                crate::timemachine::SnapshotReason::Manual,
+                None,
+                started,
+            )?;
+            repo.set_own_ref(START_REF, Some(&snapshot.commit), None)?;
+            let st = state::State {
+                version: STATE_VERSION,
+                lesson: lesson.id.clone(),
+                started,
+                done: Vec::new(),
+                start: built.start,
+            };
+            state::write(&worktree, &st)?;
+            let done = check::done_tasks(&worktree, lesson, &st)?;
+            Ok(session(&worktree, lesson, &st, &done))
+        })();
+        if result.is_err()
+            && let Some(folder) = worktree.parent()
+        {
+            let _ = std::fs::remove_dir_all(folder);
+        }
+        result
     }
 
     fn progress(&self, worktree: &Path) -> Result<Option<PracticeSession>, AppError> {
-        let _ = worktree;
-        Err(coming())
+        let Some(mut st) = state::read(worktree)? else {
+            return Ok(None);
+        };
+        let lesson = lessons::get(&st.lesson)?;
+        let done = check::done_tasks(worktree, lesson, &st)?;
+        // What was seen done stays done (a deleted branch that comes back, a commit that is
+        // undone): remember it in the repository.
+        let seen: Vec<String> = lesson
+            .tasks
+            .iter()
+            .zip(&done)
+            .filter(|(_, d)| **d)
+            .map(|(t, _)| t.id.clone())
+            .collect();
+        if seen != st.done {
+            st.done = seen;
+            state::write(worktree, &st)?;
+        }
+        Ok(Some(session(worktree, lesson, &st, &done)))
     }
 
     fn reset(&self, worktree: &Path) -> Result<OperationResult, AppError> {
-        let _ = worktree;
-        Err(coming())
+        let mut st = state::read(worktree)?
+            .ok_or_else(|| AppError::not_found("this is not a practice repository"))?;
+        let lesson = lessons::get(&st.lesson)?;
+        let log = crate::undo::operation_log()
+            .ok_or_else(|| AppError::invalid("the operation log is not available"))?;
+        let start = crate::oplog::OperationStart {
+            action: ACTION_RESET.into(),
+            summary: format!("Reset the practice lesson \"{}\"", lesson.title),
+            source: crate::oplog::OperationSource::current(),
+            undoes: None,
+        };
+        let result =
+            crate::timemachine::restore_operation(log.as_ref(), worktree, start, START_REF)?;
+        // The practice remote is not part of the snapshot: put its branches back as well.
+        if let Some(dir) = worktree
+            .parent()
+            .map(|p| p.join(REMOTE_DIR))
+            .filter(|p| p.exists())
+        {
+            reset_remote(&dir, &st.start.remote)?;
+        }
+        st.done.clear();
+        state::write(worktree, &st)?;
+        Ok(result)
     }
 
     fn remove(&self, config_dir: &Path, worktree: &Path) -> Result<(), AppError> {
-        let _ = (config_dir, worktree);
-        Err(coming())
+        let root = tk_git::canonical(&config_dir.join(PRACTICE_DIR))
+            .map_err(|_| AppError::not_found("there are no practice repositories"))?;
+        let work = tk_git::canonical(worktree)
+            .map_err(|_| AppError::not_found(format!("{} does not exist", worktree.display())))?;
+        let folder = work
+            .strip_prefix(&root)
+            .ok()
+            .and_then(|rest| rest.components().next())
+            .map(|first| root.join(first))
+            .ok_or_else(|| {
+                AppError::invalid("only repositories made by the practice ground can be removed")
+            })?;
+        let name = folder
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let trash = config_dir.join("trash").join(PRACTICE_DIR);
+        std::fs::create_dir_all(&trash)?;
+        let ms = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis())
+            .unwrap_or_default();
+        std::fs::rename(&folder, trash.join(format!("{name}-{ms}")))?;
+        Ok(())
     }
+}
+
+fn reset_remote(
+    dir: &Path,
+    start: &std::collections::BTreeMap<String, String>,
+) -> Result<(), AppError> {
+    let gx = |e: &dyn std::fmt::Display| AppError::Git {
+        message: e.to_string(),
+    };
+    let remote = gix::open(dir).map_err(|e| gx(&e))?;
+    let mut names = Vec::new();
+    for r in remote
+        .references()
+        .map_err(|e| gx(&e))?
+        .local_branches()
+        .map_err(|e| gx(&e))?
+    {
+        names.push(r.map_err(|e| gx(&e))?.name().as_bstr().to_string());
+    }
+    for name in names {
+        if !start.contains_key(&name) {
+            remote
+                .find_reference(name.as_str())
+                .map_err(|e| gx(&e))?
+                .delete()
+                .map_err(|e| gx(&e))?;
+        }
+    }
+    for (name, id) in start {
+        let id = gix::ObjectId::from_hex(id.as_bytes()).map_err(|e| gx(&e))?;
+        builder::set_ref(&remote, name, id)?;
+    }
+    Ok(())
 }
 
 #[cfg(test)]
