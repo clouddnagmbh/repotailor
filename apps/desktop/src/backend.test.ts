@@ -3,6 +3,7 @@
 
 import { readFileSync } from "node:fs";
 
+import type { GitAction } from "@tailor-kit/git-ui";
 import { describe, expect, it } from "vitest";
 
 import { COMMANDS, GIT_COMMANDS, READ_ONLY, TauriBackend, WAVE1_COMMANDS, type Command } from "./backend";
@@ -133,6 +134,70 @@ describe("TauriBackend staging (wave 1, strand B)", () => {
   });
 });
 
+describe("TauriBackend commit and sync (wave 1, strand F)", () => {
+  it("calls each command with the argument names of the Rust handlers", async () => {
+    const calls: [string, unknown][] = [];
+    const backend = new TauriBackend(async (cmd, args) => {
+      calls.push([cmd, args]);
+      return null;
+    });
+    const { git, review } = backend;
+    const action: GitAction = { action: "commit", message: "m", paths: ["/a"] };
+    await git.plan(action);
+    await git.apply(action);
+    await git.undo("7");
+    await git.commit("m", ["a"]);
+    await git.commitStaged({ message: "m" });
+    await git.checkout("main");
+    await git.createBranch("x", true);
+    await git.push();
+    await git.pull();
+    await git.conflict("a");
+    await git.resolve("a", "ours");
+    await git.resolveText("a", "t");
+    await git.identity();
+    await git.setIdentity({ name: "a", email: "b" });
+    await git.hasCredentials("h");
+    await git.setCredentials("h", "u", "p");
+    await git.deleteCredentials("h");
+    await git.scan(["a"]);
+    await git.config("commit.template");
+    await review.repo();
+    await review.hasToken("github.com");
+    await review.setToken("github.com", "t");
+    await review.deleteToken("github.com");
+    const pull = { title: "t", body: "", head: "x", base: "main", draft: false };
+    await review.create(pull);
+    expect(calls).toEqual([
+      ["git_plan", { action }],
+      ["git_apply", { action }],
+      ["git_undo", { id: "7" }],
+      ["git_commit", { message: "m", paths: ["a"] }],
+      ["git_commit_staged", { commit: { message: "m" } }],
+      ["git_checkout", { branch: "main" }],
+      ["git_create_branch", { name: "x", checkout: true }],
+      ["git_push", undefined],
+      ["git_pull", undefined],
+      ["git_conflict", { path: "a" }],
+      ["git_resolve", { path: "a", resolution: "ours" }],
+      ["git_resolve_text", { path: "a", text: "t" }],
+      ["git_identity", undefined],
+      ["git_set_identity", { identity: { name: "a", email: "b" } }],
+      ["git_has_credentials", { host: "h" }],
+      ["git_set_credentials", { host: "h", username: "u", password: "p" }],
+      ["git_delete_credentials", { host: "h" }],
+      ["git_scan", { paths: ["a"] }],
+      ["git_config", { key: "commit.template" }],
+      ["review_repo", undefined],
+      ["review_has_token", { host: "github.com" }],
+      ["review_set_token", { host: "github.com", token: "t" }],
+      ["review_delete_token", { host: "github.com" }],
+      ["review_create", { pull }],
+    ]);
+    for (const [cmd] of calls) expect(COMMANDS).toContain(cmd);
+  });
+});
+
 describe("TauriBackend refuses everything that is not a read", () => {
   const invoked: string[] = [];
   const backend = new TauriBackend(async (cmd) => {
@@ -142,19 +207,8 @@ describe("TauriBackend refuses everything that is not a read", () => {
 
   it("rejects every write with a clear message and never calls the shell", async () => {
     const writes = [
-      () => backend.git.commit("m", ["a"]),
-      () => backend.git.checkout("main"),
-      () => backend.git.createBranch("x", true),
-      () => backend.git.push(),
-      () => backend.git.pull(),
-      () => backend.git.resolve("a", "ours" as never),
-      () => backend.git.commitStaged({} as never),
-      () => backend.git.apply({} as never),
-      () => backend.git.undo("1"),
       () => backend.git.init(),
       () => backend.git.clone("https://example.org/x.git"),
-      () => backend.git.setIdentity({ name: "a", email: "b" }),
-      () => backend.git.setCredentials("h", "u", "p"),
       () => backend.git.writeTree({} as never),
       () => backend.git.writeCommit({} as never),
     ];

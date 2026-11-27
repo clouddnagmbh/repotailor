@@ -1,0 +1,592 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The GitTailor Authors
+
+//! Commit and sync (wave 1, strand F): every write of the Git views, on the kit's actions.
+//!
+//! What changes refs or working files runs through `GitApi.plan`/`apply` (undo contract of
+//! wave 1): commit, amend, switch, create branch, pull and merge write a backup ref and a journal
+//! entry, and `undo` takes them back. The thin forms of `GitApi` (`commit`, `checkout`,
+//! `createBranch`, `push`, `pull`) are the same actions. Push and publish are undoable too
+//! (`Repo::with_push_undo`, decided 27.11.2026): undo sets the branch on the remote back with a
+//! lease, only while it still points at what was pushed, else it is refused and a revert commit
+//! is the way out. Undoing a push to a protected branch (`main`, `release/*`) is refused unless
+//! the repository allows it (`git config gittailor.undoProtectedPush true`).
+//!
+//! Every commit goes through [`SecretScanner`] (seam N2, `tk-scan`) first. The identity is
+//! `profiles::commit_identity`: the profile's ([`ProfileLookup`], strand E) when one applies,
+//! else the Git configuration's, else the one the user typed into the commit form
+//! (`git-identity.json` in the config folder); with none, a commit is refused, never guessed. Signing comes from a [`SignerSource`]
+//! (strand D). Credentials, review tokens: only the [`SecretStore`] (the OS keychain in the app).
+//! The Git configuration is never written by this module (publish writes the upstream of the
+//! new branch into `.git/config`, as `git push -u` does; its undo takes it back).
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+pub use tk_git::sign::Signing;
+use tk_git::{ActionOptions, CredentialSource, Credentials, Repo};
+use tk_git_types::actions::{GitAction, GitActionResult, GitBlockReason, GitPlan, GitUndoEntry};
+use tk_git_types::index::GitStagedCommit;
+use tk_git_types::{
+    CommitScanner, GitCommit, GitConflict, GitError, GitIdentity, GitPullResult, GitResolution,
+};
+use tk_review::ReviewError;
+pub use tk_review::{NewPullRequest, PullRequest, ReviewRepo};
+pub use tk_scan::Finding;
+pub use tk_secrets::{SecretError, SecretSlot, SecretStore};
+
+use crate::AppError;
+use crate::profiles::{Profile, ProfileLookup, ProfileReason, ResolvedProfile, commit_identity};
+
+type Result<T> = std::result::Result<T, AppError>;
+
+// ---- the secret scan (seam N2) -----------------------------------------------------------
+
+/// A line with this marker is not scanned.
+pub const SCAN_ALLOW: &str = "gittailor-scan:allow";
+/// The line after one with this marker is not scanned.
+pub const SCAN_ALLOW_NEXT_LINE: &str = "gittailor-scan:allow-next-line";
+
+/// The secret finder every GitTailor commit goes through: `tk-scan` with GitTailor's markers.
+pub fn scanner() -> tk_scan::Scanner<'static> {
+    tk_scan::Scanner::new(SCAN_ALLOW, SCAN_ALLOW_NEXT_LINE)
+}
+
+/// The findings in `files` (path, bytes as committed); files the scanner skips (binary, over
+/// 4 MiB) have none. Findings carry no secret (the snippet masks it).
+pub fn findings(files: &[(&str, &[u8])]) -> Vec<tk_scan::Finding> {
+    let texts: Vec<(&str, &str)> = files
+        .iter()
+        .filter_map(|(p, b)| Some((*p, tk_scan::text_of(b)?)))
+        .collect();
+    scanner().scan(&texts)
+}
+
+/// The commit scanner of GitTailor (`CommitScanner`, seam N2): refuses a commit with a credential
+/// in one of its files, naming the place (`path:line kind`), never the secret.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct SecretScanner;
+
+impl CommitScanner for SecretScanner {
+    fn refusal(&self, files: &[(&str, &[u8])]) -> Option<String> {
+        let found = findings(files);
+        (!found.is_empty()).then(|| tk_scan::refusal(&found))
+    }
+}
+
+/// What `GitApi.scan` answers: the findings in the working-tree files `paths` (as `status`
+/// names them, no leading `/`; a leading `/` is accepted).
+pub fn scan(worktree: &Path, paths: &[String]) -> Result<Vec<tk_scan::Finding>> {
+    let root = crate::git::open(worktree)?.workdir().to_path_buf();
+    let mut files = Vec::new();
+    for p in paths {
+        let rel = p.trim_start_matches('/');
+        if rel.split('/').any(|part| part == ".." || part.is_empty()) {
+            return Err(AppError::invalid(format!("invalid path {p}")));
+        }
+        match std::fs::read(root.join(rel)) {
+            Ok(bytes) => files.push((rel.to_owned(), bytes)),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => return Err(e.into()),
+        }
+    }
+    let view: Vec<(&str, &[u8])> = files
+        .iter()
+        .map(|(p, b)| (p.as_str(), b.as_slice()))
+        .collect();
+    Ok(findings(&view))
+}
+
+// ---- what a write needs ----------------------------------------------------------------------
+
+/// Where signing comes from (strand D implements it in `gt-sign`; tests use a fake): the kit's
+/// `Signing` for this working tree and the profile that applies to it.
+pub trait SignerSource: Send + Sync {
+    fn signing(&self, worktree: &Path, profile: Option<&Profile>) -> Result<Signing>;
+}
+
+/// Credentials for HTTPS remotes, kept in the secret store (the OS keychain in the app), one
+/// slot per host and field. Never in a file, never in a log.
+pub struct StoredCredentials<'a> {
+    pub store: &'a dyn SecretStore,
+}
+
+/// [`SecretSlot::space`] of HTTPS credentials.
+pub const CREDENTIAL_SPACE: &str = "gittailor:git-credentials";
+
+pub fn credential_slot(host: &str, field: &str) -> SecretSlot {
+    SecretSlot {
+        space: CREDENTIAL_SPACE.to_owned(),
+        group: host.to_owned(),
+        name: field.to_owned(),
+    }
+}
+
+fn secret_error(e: tk_secrets::SecretError) -> AppError {
+    AppError::Io {
+        message: e.to_string(),
+    }
+}
+
+impl CredentialSource for StoredCredentials<'_> {
+    fn get(&self, host: &str) -> std::result::Result<Option<Credentials>, GitError> {
+        let get = |field| {
+            self.store
+                .get(&credential_slot(host, field))
+                .map_err(|e| GitError::Io(e.to_string()))
+        };
+        match (get("username")?, get("password")?) {
+            (Some(username), Some(password)) if !password.is_empty() => {
+                Ok(Some(Credentials { username, password }))
+            }
+            _ => Ok(None),
+        }
+    }
+}
+
+pub fn has_credentials(store: &dyn SecretStore, host: &str) -> Result<bool> {
+    Ok(StoredCredentials { store }
+        .get(host)
+        .map_err(AppError::from)?
+        .is_some())
+}
+
+pub fn set_credentials(
+    store: &dyn SecretStore,
+    host: &str,
+    username: &str,
+    password: &str,
+) -> Result<()> {
+    store
+        .set(&credential_slot(host, "username"), username)
+        .and_then(|()| store.set(&credential_slot(host, "password"), password))
+        .map_err(secret_error)
+}
+
+pub fn delete_credentials(store: &dyn SecretStore, host: &str) -> Result<()> {
+    store
+        .delete(&credential_slot(host, "username"))
+        .and_then(|()| store.delete(&credential_slot(host, "password")))
+        .map_err(secret_error)
+}
+
+/// The OS keychain, under GitTailor's service name: where the app keeps credentials and tokens.
+pub fn keychain() -> tk_secrets::keychain::KeychainStore {
+    tk_secrets::keychain::KeychainStore::new(crate::git::PRODUCT.name)
+}
+
+/// What every write of this module gets from the shell.
+pub struct Writer<'a> {
+    /// Which profile applies (strand E, `Profiles` in the app); `None`: none, the Git
+    /// configuration decides.
+    pub profiles: Option<&'a dyn ProfileLookup>,
+    /// Called with the working tree after every commit made here (`commit`, `amend`): the app
+    /// passes `Profiles::finish_commit`, which ends a "this once" profile choice.
+    pub committed: Option<&'a (dyn Fn(&Path) + Sync)>,
+    /// How commits are signed (strand D); `None`: unsigned.
+    pub signer: Option<&'a dyn SignerSource>,
+    pub credentials: &'a dyn CredentialSource,
+    /// The identity the user gave the app when neither a profile nor the Git configuration had
+    /// one (`setIdentity`, asked by the commit form). Without any, commits are refused: GitTailor
+    /// never guesses who commits.
+    pub identity: Option<GitIdentity>,
+    /// The app has unsaved edits (GitTailor has none of its own: `false`).
+    pub unsaved: bool,
+}
+
+/// Actions that write a commit (or an annotated tag) and so need an identity.
+fn needs_identity(action: &GitAction) -> bool {
+    matches!(
+        action,
+        GitAction::Commit { .. }
+            | GitAction::Amend { .. }
+            | GitAction::Merge { .. }
+            | GitAction::Pull
+            | GitAction::Revert { .. }
+            | GitAction::CherryPick { .. }
+            | GitAction::Rewrite { .. }
+            | GitAction::Stash { .. }
+            | GitAction::CreateTag { .. }
+    )
+}
+
+impl Writer<'_> {
+    /// The profile that applies to `worktree` and the identity a commit there carries: the
+    /// profile's, else the Git configuration's, else the one the user gave the app, else none.
+    fn who(&self, repo: &Repo, worktree: &Path) -> Result<(Option<Profile>, Option<GitIdentity>)> {
+        let resolved = match self.profiles {
+            Some(p) => p.resolve(worktree)?,
+            None => ResolvedProfile {
+                profile: None,
+                reason: ProfileReason::None,
+            },
+        };
+        let identity = commit_identity(&resolved, repo.config_identity())
+            .identity
+            .or_else(|| self.identity.clone());
+        Ok((resolved.profile, identity))
+    }
+
+    /// The repository of `worktree`, set up for writing: scanner, push undo, the identity (see
+    /// [`Writer::who`]) and signing.
+    pub fn open(&self, worktree: &Path) -> Result<Repo> {
+        Ok(self.open_as(worktree)?.0)
+    }
+
+    fn open_as(&self, worktree: &Path) -> Result<(Repo, Option<GitIdentity>)> {
+        let repo = crate::git::open(worktree)?;
+        let (profile, identity) = self.who(&repo, worktree)?;
+        let mut repo = repo
+            .with_scanner(Some(Arc::new(SecretScanner)))
+            .with_push_undo(true)
+            .with_author(identity.clone());
+        if let Some(s) = self.signer {
+            repo = repo.with_signing(s.signing(worktree, profile.as_ref())?);
+        }
+        Ok((repo, identity))
+    }
+
+    /// The identity a commit in `worktree` would carry (`GitApi.identity`); `None`: the form
+    /// asks for one.
+    pub fn identity(&self, worktree: &Path) -> Result<Option<GitIdentity>> {
+        let repo = crate::git::open(worktree)?;
+        Ok(self.who(&repo, worktree)?.1)
+    }
+
+    fn options(&self) -> ActionOptions<'_> {
+        ActionOptions {
+            unsaved: self.unsaved,
+            credentials: self.credentials,
+            identity: self.identity.as_ref(),
+        }
+    }
+
+    /// What `action` would do (reads only).
+    pub fn plan(&self, worktree: &Path, action: &GitAction) -> Result<GitPlan> {
+        let repo = self.open(worktree)?;
+        let mut plan = repo.plan(action, self.unsaved)?;
+        if matches!(action, GitAction::Push | GitAction::Publish { .. })
+            && let Some(branch) = pushed_branch(&repo, action)
+            && is_protected(&branch)
+            && !protected_undo_allowed(&repo)
+        {
+            plan.warnings.push(format!(
+                "{branch} is protected: undoing this push needs `git config gittailor.undoProtectedPush true` first; a revert commit always works."
+            ));
+        }
+        Ok(plan)
+    }
+
+    /// Runs `action` (plans again first and refuses what is blocked).
+    pub fn apply(&self, worktree: &Path, action: &GitAction) -> Result<GitActionResult> {
+        let (repo, identity) = self.open_as(worktree)?;
+        if identity.is_none() && needs_identity(action) {
+            return Err(AppError::invalid(
+                "Set your name and email first: no profile applies here and the Git configuration has none.",
+            ));
+        }
+        let done = repo.apply(action, &self.options()).map_err(plain)?;
+        if matches!(action, GitAction::Commit { .. } | GitAction::Amend { .. })
+            && let Some(f) = self.committed
+        {
+            f(worktree);
+        }
+        Ok(done)
+    }
+
+    /// Takes back the journal entry `id`; a push only while the remote still is what was
+    /// pushed, and on a protected branch only where the repository allows it.
+    pub fn undo(&self, worktree: &Path, id: &str) -> Result<GitActionResult> {
+        let repo = self.open(worktree)?;
+        if let Some((_, remote_ref)) = repo.pushed_ref(id)? {
+            let branch = remote_ref
+                .strip_prefix("refs/heads/")
+                .unwrap_or(&remote_ref);
+            if is_protected(branch) && !protected_undo_allowed(&repo) {
+                return Err(AppError::Git {
+                    message: format!(
+                        "{branch} is a protected branch, so GitTailor does not take a push back there. Make a commit that reverts it, or allow it with `git config gittailor.undoProtectedPush true`."
+                    ),
+                });
+            }
+        }
+        Ok(repo.undo_with(id, self.unsaved, self.credentials)?)
+    }
+
+    /// `GitApi.commit`: the action `commit` of exactly `paths` (relative to the repository root,
+    /// with or without a leading `/`), answered with the new commit.
+    pub fn commit(&self, worktree: &Path, message: &str, paths: &[String]) -> Result<GitCommit> {
+        self.commit_action(
+            worktree,
+            GitAction::Commit {
+                message: message.to_owned(),
+                paths: paths.to_vec(),
+                staged: false,
+            },
+        )
+    }
+
+    /// `GitApi.commitStaged`: the action `commit` of what the index holds.
+    pub fn commit_staged(&self, worktree: &Path, commit: &GitStagedCommit) -> Result<GitCommit> {
+        self.commit_action(
+            worktree,
+            GitAction::Commit {
+                message: commit.message.clone(),
+                paths: Vec::new(),
+                staged: true,
+            },
+        )
+    }
+
+    fn commit_action(&self, worktree: &Path, action: GitAction) -> Result<GitCommit> {
+        self.apply(worktree, &action)?;
+        crate::git::read::log(worktree, 1)?
+            .into_iter()
+            .next()
+            .ok_or_else(|| AppError::Git {
+                message: "the commit was not written".into(),
+            })
+    }
+
+    /// `GitApi.checkout`: the action `switch`.
+    pub fn checkout(&self, worktree: &Path, branch: &str) -> Result<()> {
+        self.apply(
+            worktree,
+            &GitAction::Switch {
+                target: branch.to_owned(),
+            },
+        )
+        .map(|_| ())
+    }
+
+    /// `GitApi.createBranch`: the action `create-branch` at `HEAD`.
+    pub fn create_branch(&self, worktree: &Path, name: &str, checkout: bool) -> Result<()> {
+        self.apply(
+            worktree,
+            &GitAction::CreateBranch {
+                name: name.to_owned(),
+                start: "HEAD".into(),
+                switch: checkout,
+            },
+        )
+        .map(|_| ())
+    }
+
+    /// `GitApi.push`: the action `push`, fast-forward only; a branch without upstream is
+    /// published to `origin` first (`publish`). Never force.
+    pub fn push(&self, worktree: &Path) -> Result<GitActionResult> {
+        let repo = self.open(worktree)?;
+        let plan = repo.plan(&GitAction::Push, self.unsaved)?;
+        let action = match &plan.blocked {
+            Some(b) if b.reason == GitBlockReason::NoUpstream => {
+                let branch =
+                    crate::git::read::status(worktree)?
+                        .branch
+                        .ok_or_else(|| AppError::Git {
+                            message: b.message.clone(),
+                        })?;
+                GitAction::Publish {
+                    branch,
+                    remote: "origin".into(),
+                }
+            }
+            _ => GitAction::Push,
+        };
+        repo.apply(&action, &self.options()).map_err(plain)
+    }
+
+    /// `GitApi.pull`: the action `pull` (fetch, then fast-forward or a merge commit; conflicts
+    /// stop the merge for the conflict views).
+    pub fn pull(&self, worktree: &Path) -> Result<GitPullResult> {
+        let r = self.apply(worktree, &GitAction::Pull)?;
+        Ok(r.outcome.unwrap_or(GitPullResult::UpToDate))
+    }
+
+    pub fn conflict(&self, worktree: &Path, path: &str) -> Result<GitConflict> {
+        Ok(self.open(worktree)?.conflict(path)?)
+    }
+
+    /// Picks a side for a conflicted file; the commit that follows concludes the merge (and is
+    /// undoable), `abort` takes the whole merge back.
+    pub fn resolve(&self, worktree: &Path, path: &str, resolution: GitResolution) -> Result<()> {
+        Ok(self.open(worktree)?.resolve(path, resolution)?)
+    }
+
+    pub fn resolve_text(&self, worktree: &Path, path: &str, text: &str) -> Result<()> {
+        Ok(self.open(worktree)?.resolve_text(path, text)?)
+    }
+}
+
+/// A refused push in plain words: the server has commits this branch lacks.
+fn plain(e: GitError) -> AppError {
+    match &e {
+        GitError::Failed(m) if m.contains("pull first") => AppError::Git {
+            message: "The server has commits you do not have yet. Pull first, then push again."
+                .into(),
+        },
+        _ => e.into(),
+    }
+}
+
+/// `main`, `master` and `release/*` are protected (Technische Leitplanken).
+pub fn is_protected(branch: &str) -> bool {
+    branch == "main" || branch == "master" || branch.starts_with("release/")
+}
+
+fn protected_undo_allowed(repo: &Repo) -> bool {
+    repo.config_value("gittailor.undoProtectedPush")
+        .is_some_and(|v| matches!(v.trim(), "true" | "yes" | "on" | "1"))
+}
+
+/// The branch a push or publish would set on the remote.
+fn pushed_branch(repo: &Repo, action: &GitAction) -> Option<String> {
+    match action {
+        GitAction::Publish { branch, .. } => Some(branch.clone()),
+        _ => {
+            let status = repo.status().ok()?;
+            let up = status.upstream?;
+            up.split_once('/').map(|(_, b)| b.to_owned())
+        }
+    }
+}
+
+// ---- identity and configuration -----------------------------------------------------------------
+
+/// The app's own identity (`git-identity.json` in `config_dir`), the last fallback of a commit.
+pub fn app_identity(config_dir: Option<&Path>) -> Option<GitIdentity> {
+    tk_git::identity::load(config_dir).ok().flatten()
+}
+
+/// `GitApi.setIdentity`: the app's own identity (never the Git configuration); the previous file
+/// is kept as `git-identity.json.bak`.
+pub fn set_identity(config_dir: &Path, identity: &GitIdentity) -> Result<()> {
+    let file = config_dir.join(tk_git::identity::FILE);
+    if file.exists() {
+        std::fs::copy(&file, backup_path(&file))?;
+    }
+    Ok(tk_git::identity::save(Some(config_dir), identity)?)
+}
+
+fn backup_path(file: &Path) -> PathBuf {
+    let mut name = file.file_name().unwrap_or_default().to_os_string();
+    name.push(".bak");
+    file.with_file_name(name)
+}
+
+/// A key `config` answers that Git does not have: the text of the file `commit.template` names
+/// (`~/` and paths relative to the repository root resolved), for the commit form.
+pub const COMMIT_TEMPLATE_TEXT: &str = "gittailor.commit.templatetext";
+
+/// `GitApi.config`: the effective value of `key` (repository, then global and system
+/// configuration), and [`COMMIT_TEMPLATE_TEXT`].
+pub fn config(worktree: &Path, key: &str, home: Option<&Path>) -> Result<Option<String>> {
+    let repo = crate::git::open(worktree)?;
+    if key != COMMIT_TEMPLATE_TEXT {
+        return Ok(repo.config_value(key));
+    }
+    let Some(path) = repo.config_value("commit.template") else {
+        return Ok(None);
+    };
+    let path = path.trim();
+    let file = match (path.strip_prefix("~/"), home) {
+        (Some(rest), Some(home)) => home.join(rest),
+        _ if Path::new(path).is_absolute() => PathBuf::from(path),
+        _ => repo.workdir().join(path),
+    };
+    match std::fs::read_to_string(&file) {
+        Ok(text) => Ok(Some(text)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e.into()),
+    }
+}
+
+/// The newest journal entry (for tests and the CLI; the app reads it with `git_last_action`).
+pub fn last_action(worktree: &Path) -> Result<Option<GitUndoEntry>> {
+    crate::git::read::last_action(worktree)
+}
+
+// ---- pull requests (GitHub) ------------------------------------------------------------------------
+
+fn review_error(e: ReviewError, host: &str) -> AppError {
+    match e {
+        ReviewError::NoToken(h) => AppError::GitAuth { message: h },
+        ReviewError::Auth(_) => AppError::GitAuth {
+            message: host.to_owned(),
+        },
+        ReviewError::NotFound(m) => AppError::not_found(m),
+        other => AppError::Git {
+            message: other.to_string(),
+        },
+    }
+}
+
+/// The Git host and project of `origin`; `None` for a remote that is on no host the app knows.
+pub fn review_repo(worktree: &Path) -> Result<Option<ReviewRepo>> {
+    let remotes = crate::git::read::remotes(worktree)?;
+    Ok(remotes
+        .iter()
+        .find(|r| r.name == "origin")
+        .and_then(|r| tk_review::detect(&r.url, &[])))
+}
+
+pub fn has_token(store: &dyn SecretStore, host: &str) -> Result<bool> {
+    Ok(store
+        .get(&tk_review::token_slot(host))
+        .map_err(secret_error)?
+        .is_some_and(|t| !t.trim().is_empty()))
+}
+
+/// Keeps the token in the store; an empty one deletes it.
+pub fn set_token(store: &dyn SecretStore, host: &str, token: &str) -> Result<()> {
+    let token = token.trim();
+    let slot = tk_review::token_slot(host);
+    if token.is_empty() {
+        store.delete(&slot)
+    } else {
+        store.set(&slot, token)
+    }
+    .map_err(secret_error)
+}
+
+pub fn delete_token(store: &dyn SecretStore, host: &str) -> Result<()> {
+    store
+        .delete(&tk_review::token_slot(host))
+        .map_err(secret_error)
+}
+
+/// Opens a pull request on `repo` (GitHub; `tk-review` does GitLab as well) with the token from
+/// the store, from a branch that is on the remote already. Runs its own small runtime: call it on
+/// a blocking thread.
+pub fn create_pull_request(
+    repo: &ReviewRepo,
+    store: &dyn SecretStore,
+    pull: &NewPullRequest,
+) -> Result<PullRequest> {
+    let token = store
+        .get(&tk_review::token_slot(&repo.host))
+        .map_err(secret_error)?
+        .filter(|t| !t.trim().is_empty())
+        .ok_or_else(|| AppError::GitAuth {
+            message: repo.host.clone(),
+        })?;
+    if pull.title.trim().is_empty() || pull.head.trim().is_empty() || pull.base.trim().is_empty() {
+        return Err(AppError::invalid(
+            "a pull request needs a title, a branch and a target branch",
+        ));
+    }
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?;
+    runtime.block_on(async {
+        let transport =
+            tk_net::transport::native::NativeTransport::new().map_err(|e| AppError::Git {
+                message: format!("the Git host could not be reached: {e}"),
+            })?;
+        let provider =
+            tk_review::provider::<_, ()>(&transport, repo, &token, crate::git::PRODUCT.name);
+        provider
+            .create(pull)
+            .await
+            .map_err(|e| review_error(e, &repo.host))
+    })
+}

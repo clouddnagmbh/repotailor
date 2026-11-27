@@ -13,7 +13,4 @@ test.describe("wave 1 gate", () => {
   test("A-8 ssh keys: generate, import, fingerprint, delete through the trash", async ({ page }) => {
     await manageKeys(page);
   });
-  test.skip("F-2 commit form: message, template, conventional commit helper, amend", async () => {});
-  test.skip("F-5 a pull with a conflict leads to the conflict view; the commit ends the merge", async () => {});
-  test.skip("F-8 commit_keystrokes: at most three keys from app start to a commit", async () => {});
 });

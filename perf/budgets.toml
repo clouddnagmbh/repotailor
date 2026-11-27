@@ -51,7 +51,6 @@ max = 20
 description = "Keystrokes from app start to a commit (the last repository reopens; typing the message is not counted)"
 unit = "keys"
 max = 3
-pending = "wave 1, strand F"
 
 [metrics.repo_switch]
 description = "Switching between two open repository tabs until the changes view is interactive (median of 9)"

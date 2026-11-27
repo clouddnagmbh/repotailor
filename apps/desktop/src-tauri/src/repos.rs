@@ -14,8 +14,8 @@ use std::time::{Duration, Instant};
 
 use gt_app::git::types::repos::GitRepoSummary;
 use gt_app::workspace::{
-    self, Activity, BackgroundFetch, CloneRequest, CredentialSource, FetchIssue, NoCredentials,
-    SyncSettings, WorktreeInfo,
+    self, Activity, BackgroundFetch, CloneRequest, CredentialSource, FetchIssue, SyncSettings,
+    WorktreeInfo,
 };
 use gt_app::{AppError, RepoSet, RepoTab};
 use tauri::{Manager as _, State};
@@ -82,8 +82,8 @@ pub fn start_background_fetch(app: tauri::AppHandle) {
             else {
                 return;
             };
-            // Seam for strand F: the keychain credential source of the HTTPS remotes.
-            ws.fetch_pass(&tabs, &NoCredentials);
+            // The keychain credential source of the HTTPS remotes (strand F).
+            ws.fetch_pass(&tabs, &crate::sync::credentials());
             std::thread::sleep(PASS_EVERY);
         }
     });
@@ -175,8 +175,10 @@ pub async fn repos_clone<R: tauri::Runtime>(
             }
         }
     };
-    let cloned =
-        blocking(move || workspace::clone_repository(&request, &parent, &NoCredentials)).await?;
+    let cloned = blocking(move || {
+        workspace::clone_repository(&request, &parent, &crate::sync::credentials())
+    })
+    .await?;
     tabs.open(&cloned)
 }
 
