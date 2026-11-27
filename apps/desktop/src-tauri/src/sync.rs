@@ -335,7 +335,9 @@ pub async fn review_create(
         .map_err(|e| AppError::invalid(format!("not a pull request: {e}")))?;
     let made = on_active(&tabs, move |p| {
         let repo = sync::review_repo(p)?.ok_or_else(|| {
-            AppError::not_found("the origin of this repository is not on GitHub or GitLab")
+            AppError::not_found(
+                "the origin of this repository is on no Git host the app knows (add it under Settings, Hosts)",
+            )
         })?;
         sync::create_pull_request(&repo, store(), &pull)
     })

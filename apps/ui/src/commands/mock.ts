@@ -165,7 +165,7 @@ export class MockBackend implements Backend {
   readonly lfs = new MockLfs();
   readonly hooks = new MockHooks();
   readonly plugins = new MockPlugins();
-  readonly hosts = new MockHosts();
+  readonly hosts: MockHosts;
 
   constructor(options: MockOptions = {}) {
     this.tabs = new MockTabs(options);
@@ -175,6 +175,7 @@ export class MockBackend implements Backend {
     this.undo = new MockUndo(git.git);
     this.repositories = git.repositories;
     this.review = git.review;
+    this.hosts = new MockHosts(git.review);
     this.workspace = new MockWorkspace(git.git, this.tabs, options);
     this.signing = new MockSigning(git.git);
     this.profiles = new MockProfiles({ activeId: () => this.tabs.activeId, git: this.git });

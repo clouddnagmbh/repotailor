@@ -15,5 +15,4 @@ test.describe("wave 3 gate", () => {
   test.skip("D-4 submodules in the sidebar, open one as a tab, commit the new pointer", async () => {});
   test.skip("E-6 LFS view, download, track and untrack, progress in the status bar", async () => {});
   test.skip("G-6 Lines / Structure switch, plugins page", async () => {});
-  test.skip("H-3 hosts page; create a pull request on every host", async () => {});
 });

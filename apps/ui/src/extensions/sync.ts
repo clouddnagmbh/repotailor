@@ -44,7 +44,7 @@ export function syncExtension(deps: ExtensionDeps): GitExtension | null {
     try {
       const review = state.review ?? (await app.backend.review.repo());
       if (!review) {
-        app.error = "The origin of this repository is not on GitHub, so GitTailor cannot open a pull request there.";
+        app.error = "The origin of this repository is on no Git host GitTailor knows. Add it under Settings, Hosts, to open pull requests there.";
         return;
       }
       if (!(await app.backend.review.hasToken(review.host))) {

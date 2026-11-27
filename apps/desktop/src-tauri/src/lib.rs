@@ -75,6 +75,8 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             // Wave 3: hook output events (strand F) and the merger plugins (strand G).
             hooks::setup(app.handle());
             plugins::setup(app.handle());
+            // Wave 3: the user's own Git hosts (strand H).
+            hosts::setup(&config_dir(app));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

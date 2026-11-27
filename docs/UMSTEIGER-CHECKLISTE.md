@@ -28,7 +28,7 @@ is green when every line is ☑ and the gate demo W3-9 has shown the wave 3 line
 | | Several remotes: add, rename, change URL, remove | kit actions (wave 1, F) | F-7, kit wizard tests | ☑ |
 | | Identities per folder or remote (profiles), "commit as" | wave 1, E | E-1 … E-6 | ☐ |
 | | Hosts: GitHub, GitLab | wave 1, F | F-6 | ☐ |
-| | Hosts: Bitbucket (Cloud, Data Center), Azure DevOps (Services, Server), Gitea/Forgejo, self-hosted | wave 3, H | H-1 … H-4 | ☐ |
+| | Hosts: Bitbucket (Cloud, Data Center), Azure DevOps (Services, Server), Gitea/Forgejo, self-hosted | wave 3, H | H-1 … H-4 | ◐ (H-4 by hand) |
 | **Changes and commit** | Changes without staging (default) and with a staging view | wave 1, B | B-2, B-3 | ☑ |
 | | Stage and unstage files, hunks and single lines | wave 1, B | B-1 | ☑ |
 | | Discard hunks or lines, with a way back | wave 1, B | B-4 | ☑ |
@@ -66,7 +66,7 @@ is green when every line is ☑ and the gate demo W3-9 has shown the wave 3 line
 | | Force push, always with lease (`--force-with-lease`, `--force-if-includes`), with backup | wave 3, B | B-1 … B-3, B-5 | ☐ |
 | | Protected branches (`main`, `release/*` by default, configurable) | wave 3, B | B-4, B-6 | ☐ |
 | **Pull requests** | Create a pull request after pushing | wave 1, F | F-6 | ☐ |
-| | Pull requests on the new hosts (list, read, comment, review, CI state, create) | wave 3, H | H-2, H-3 | ☐ |
+| | Pull requests on the new hosts (list, read, comment, review, CI state, create) | wave 3, H | H-2, H-3 | ◐ (H-4 by hand) |
 | **Safety net** | Undo of every action (⌘/Ctrl+Z), redo | wave 2, B | B-1 … B-6 | ☐ |
 | | Backup before every rewrite; snapshots of uncommitted work; timeline with restore | wave 2, A | A-1 … A-8 | ◐ |
 | | Dry run of rewriting actions (graph and diff before accepting) | wave 2, C | C-1 … C-5 | ☐ |

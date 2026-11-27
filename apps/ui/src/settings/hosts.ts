@@ -3,6 +3,7 @@
 
 // Wave 3, strand H: the settings page for self-hosted Git hosts (`<config>/hosts.json`) and their tokens (keychain).
 
+import HostsSettingsPage from "./HostsSettingsPage.svelte";
 import type { SettingsPage } from "./pages";
 
-export const page: SettingsPage | null = null;
+export const page: SettingsPage | null = { id: "hosts", title: "Git hosts", component: HostsSettingsPage };

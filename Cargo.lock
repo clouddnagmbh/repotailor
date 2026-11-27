@@ -3199,6 +3199,7 @@ name = "gt-app"
 version = "0.1.0"
 dependencies = [
  "gix",
+ "gt-hosts",
  "serde",
  "serde_json",
  "tempfile",
@@ -3225,6 +3226,21 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-dialog",
  "tempfile",
+]
+
+[[package]]
+name = "gt-hosts"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "bytes",
+ "serde_json",
+ "tk-net",
+ "tk-review",
+ "tk-secrets",
+ "tokio",
+ "url",
+ "web-time",
 ]
 
 [[package]]

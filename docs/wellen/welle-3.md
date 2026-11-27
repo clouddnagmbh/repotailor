@@ -165,9 +165,9 @@ Regel (Welle 2, Invariante 1, ausdrücklich für Welle 3): was Refs, Index, Arbe
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| H-1 | Kit: neue `ReviewKind`, Erkennung aller URL-Formen (HTTPS, SSH, Azure `v3/` und `_git/`, eigene Hosts) nach Tabelle | `cargo test -p tk-review detect` im Kit | ☐ |
-| H-2 | `gt-hosts`: Liste, PR lesen, Kommentare, Kommentieren, Review abgeben, CI-Status, PR anlegen für Bitbucket (Cloud, Data Center), Azure DevOps (Services, Server), Gitea/Forgejo gegen aufgezeichnete HTTP-Antworten eines lokalen Stubs; Token aus dem Schlüsselbund, nie in Fehlern oder Protokollen | `cargo test -p gt-hosts` | ☐ |
-| H-3 | Hostliste (`<config>/hosts.json`, Version 1, atomar, beschädigt oder neuer wird nie überschrieben) und Seite „Hosts“; PR anlegen und Liste funktionieren mit jedem Host auf dem Mock | `cargo test -p gt-app --test hosts`, Playwright `hosts.spec.ts` | ☐ |
+| H-1 | Kit: neue `ReviewKind`, Erkennung aller URL-Formen (HTTPS, SSH, Azure `v3/` und `_git/`, eigene Hosts) nach Tabelle | `cargo test -p tk-review detect` im Kit | ☑ |
+| H-2 | `gt-hosts`: Liste, PR lesen, Kommentare, Kommentieren, Review abgeben, CI-Status, PR anlegen für Bitbucket (Cloud, Data Center), Azure DevOps (Services, Server), Gitea/Forgejo gegen aufgezeichnete HTTP-Antworten eines lokalen Stubs; Token aus dem Schlüsselbund, nie in Fehlern oder Protokollen | `cargo test -p gt-hosts` | ☑ |
+| H-3 | Hostliste (`<config>/hosts.json`, Version 1, atomar, beschädigt oder neuer wird nie überschrieben) und Seite „Hosts“; PR anlegen und Liste funktionieren mit jedem Host auf dem Mock | `cargo test -p gt-app --test hosts`, Playwright `hosts.spec.ts` | ☑ |
 | H-4 | Von Hand: je ein PR auf bitbucket.org, dev.azure.com und codeberg.org anlegen und kommentieren | Vorführung | ☐ |
 
 ### Querschnitt (Schnittstelle und Gate)
