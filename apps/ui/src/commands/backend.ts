@@ -28,6 +28,7 @@ import type {
   GpgKey,
   HookEnvironment,
   HookInfo,
+  HookOutput,
   HookRun,
   HostConfig,
   HostKeyDecision,
@@ -303,6 +304,9 @@ export interface HooksApi {
   diff(path: string, from?: string, tool?: string): Promise<void>;
   merge(path: string, tool?: string): Promise<OperationResult>;
   open(target: OpenTarget, path?: string): Promise<void>;
+  /** Live output lines of every hook run (the Tauri event `hooks://output`); returns the way to
+   *  stop listening. */
+  onOutput(handler: (line: HookOutput) => void): () => void;
 }
 
 /** WASM plugins and the structure diff (wave 3, strand G; Rust: `gt_app::plugins::PluginService`). */

@@ -142,12 +142,12 @@ Regel (Welle 2, Invariante 1, ausdrücklich für Welle 3): was Refs, Index, Arbe
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| F-1 | Dieselben Hooks in derselben Reihenfolge mit denselben Argumenten, stdin und Umgebung (`GIT_INDEX_FILE` u. a.) wie echtes `git` bei Commit, Amend, Merge, Pull, Switch, Push, Rebase (`pre-rebase`, `post-rewrite`) — Marker-Hooks schreiben ein Protokoll, beide Läufe werden verglichen | `cargo test -p gt-app --test hooks` | ☐ |
-| F-2 | `pre-commit`, `commit-msg`, `pre-push`, `pre-rebase` mit Exit-Code ungleich 0 halten die Aktion an, bevor etwas geändert ist (keine Operation); `commit-msg` darf die Nachricht ändern; Exit-Codes der `post-*`-Hooks ändern nichts | `cargo test -p gt-app --test hooks` | ☐ |
-| F-3 | `core.hooksPath` (auch relativ) wird beachtet; „Hooks einmal überspringen“ wirkt wie `--no-verify` (nur `pre-commit`, `commit-msg`, `pre-push`) | `cargo test -p gt-app --test hooks` | ☐ |
-| F-4 | Ausgabe live (stdout und stderr in Reihenfolge), letzte Läufe, Abbrechen eines hängenden Hooks; die Oberfläche bleibt bedienbar | Playwright `hooks.spec.ts` auf dem Mock, Vorführung | ☐ |
-| F-5 | Windows: `sh` von Git for Windows oder aus `PATH` wird gefunden; fehlt es, nennt die App beim Öffnen die betroffenen Hooks in einfachen Worten | `cargo test -p gt-app --test hooks` (Suche mit Attrappe), Vorführung auf Windows | ☐ |
-| F-6 | Externe Werkzeuge: `diff.tool`/`merge.tool` mit `difftool.<t>.cmd`/`mergetool.<t>.cmd` und die bekannten Werkzeuge starten mit `$LOCAL`, `$REMOTE`, `$BASE`, `$MERGED`; das Ergebnis des Merge-Werkzeugs ist eine Operation mit Undo; „In Terminal/Finder/Explorer/Editor öffnen“ | `cargo test -p gt-app --test tools` (Werkzeug-Attrappe), Vorführung | ☐ |
+| F-1 | Dieselben Hooks in derselben Reihenfolge mit denselben Argumenten, stdin und Umgebung (`GIT_INDEX_FILE` u. a.) wie echtes `git` bei Commit, Amend, Merge, Pull, Switch, Push, Rebase (`pre-rebase`, `post-rewrite`) — Marker-Hooks schreiben ein Protokoll, beide Läufe werden verglichen | `cargo test -p gt-app --test hooks` | ☑ |
+| F-2 | `pre-commit`, `commit-msg`, `pre-push`, `pre-rebase` mit Exit-Code ungleich 0 halten die Aktion an, bevor etwas geändert ist (keine Operation); `commit-msg` darf die Nachricht ändern; Exit-Codes der `post-*`-Hooks ändern nichts | `cargo test -p gt-app --test hooks` | ☑ |
+| F-3 | `core.hooksPath` (auch relativ) wird beachtet; „Hooks einmal überspringen“ wirkt wie `--no-verify` (nur `pre-commit`, `commit-msg`, `pre-push`) | `cargo test -p gt-app --test hooks` | ☑ |
+| F-4 | Ausgabe live (stdout und stderr in Reihenfolge), letzte Läufe, Abbrechen eines hängenden Hooks; die Oberfläche bleibt bedienbar | Playwright `hooks.spec.ts` auf dem Mock, Vorführung | ☑ (Mock; Vorführung offen) |
+| F-5 | Windows: `sh` von Git for Windows oder aus `PATH` wird gefunden; fehlt es, nennt die App beim Öffnen die betroffenen Hooks in einfachen Worten | `cargo test -p gt-app --test hooks` (Suche mit Attrappe), Vorführung auf Windows | ☑ (Suche; Vorführung auf Windows offen) |
+| F-6 | Externe Werkzeuge: `diff.tool`/`merge.tool` mit `difftool.<t>.cmd`/`mergetool.<t>.cmd` und die bekannten Werkzeuge starten mit `$LOCAL`, `$REMOTE`, `$BASE`, `$MERGED`; das Ergebnis des Merge-Werkzeugs ist eine Operation mit Undo; „In Terminal/Finder/Explorer/Editor öffnen“ | `cargo test -p gt-app --test tools` (Werkzeug-Attrappe), Vorführung | ☑ (Vorführung offen) |
 
 ### Strang G – Struktur-Diff und Plugins
 

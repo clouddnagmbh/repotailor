@@ -294,7 +294,13 @@ impl Writer<'_> {
         if let Some(done) = crate::parking::intercept(self, worktree, action)? {
             return Ok(done);
         }
-        self.logged(worktree, action, || self.apply_unhooked(worktree, action))
+        // Wave 3, strand F: the hooks `git` runs first (a failing one leaves no operation, and
+        // `commit-msg` may change the message); the seam inside `apply_unhooked` then stands by.
+        let changed = crate::hooks::before_action(worktree, action)?;
+        let action = changed.as_ref().unwrap_or(action);
+        crate::hooks::prepared(|| {
+            self.logged(worktree, action, || self.apply_unhooked(worktree, action))
+        })
     }
 
     /// Runs `run` (the kit action `action`) as one operation: refused before the operation
