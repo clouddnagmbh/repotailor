@@ -46,7 +46,7 @@ pub fn find_worktree(path: &Path, home: Option<&Path>) -> Result<RepoTab, AppErr
 
 /// Windows: `canonicalize` returns verbatim paths (`\\?\C:\…`); a plain drive path is what the
 /// user sees and what `git` prints. Other verbatim forms (network shares) stay as they are.
-fn simplify(path: PathBuf) -> PathBuf {
+pub(crate) fn simplify(path: PathBuf) -> PathBuf {
     let mut components = path.components();
     if let Some(Component::Prefix(p)) = components.next()
         && let Prefix::VerbatimDisk(drive) = p.kind()

@@ -48,6 +48,8 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
                 eprintln!("GitTailor: {e}");
             }
             app.manage(std::sync::Arc::new(profiles));
+            app.manage(repos::Workspace::new(config_dir(app)));
+            repos::start_background_fetch(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -99,6 +101,8 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             staging::git_restore_discard,
             repos::repos_summary,
             repos::repos_worktrees,
+            repos::repos_recent,
+            repos::repos_fetch_issues,
             repos::repos_sync_settings,
             repos::repos_set_sync_settings,
             repos::repos_clone,

@@ -218,6 +218,8 @@ describe("wave 1 interface (strands A, C, D, E)", () => {
     await backend.ssh.answerHostKey("p1", "reject");
     await backend.workspace.summary("/a");
     await backend.workspace.worktrees("/a");
+    await backend.workspace.recent();
+    await backend.workspace.fetchIssues();
     await backend.workspace.syncSettings();
     await backend.workspace.setSyncSettings({ background_fetch: true, interval_secs: 60 });
     await backend.workspace.clone({ url: "u" });
@@ -237,12 +239,12 @@ describe("wave 1 interface (strands A, C, D, E)", () => {
       "ssh_keys", "ssh_agent", "ssh_generate_key", "ssh_import_key", "ssh_delete_key", "ssh_restore_key",
       "ssh_set_passphrase", "ssh_forget_passphrase", "ssh_known_hosts", "ssh_remove_known_host",
       "ssh_pending_host_keys", "ssh_answer_host_key",
-      "repos_summary", "repos_worktrees", "repos_sync_settings", "repos_set_sync_settings", "repos_clone", "repos_init",
+      "repos_summary", "repos_worktrees", "repos_recent", "repos_fetch_issues", "repos_sync_settings", "repos_set_sync_settings", "repos_clone", "repos_init",
       "signing_capabilities", "signing_gpg_keys", "signing_allowed_signers", "signing_allow_signer", "signing_remove_signer",
       "profiles_list", "profiles_save", "profiles_delete", "profiles_set_default", "profiles_assign", "profiles_resolve",
     ]);
     expect(calls[2]![1]).toMatchObject({ request: { name: "k" } });
-    expect(calls[22]![1]).toEqual({ principal: "a@b", publicKey: "k" });
+    expect(calls[24]![1]).toEqual({ principal: "a@b", publicKey: "k" });
   });
 });
 

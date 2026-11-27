@@ -11,6 +11,8 @@ export function workspaceApi(call: Call): WorkspaceApi {
   return {
     summary: (id) => call("repos_summary", { id }),
     worktrees: (id) => call("repos_worktrees", { id }),
+    recent: () => call("repos_recent"),
+    fetchIssues: () => call("repos_fetch_issues"),
     syncSettings: () => call("repos_sync_settings"),
     setSyncSettings: (settings) => call("repos_set_sync_settings", { settings }),
     clone: (request) => call("repos_clone", { request }),

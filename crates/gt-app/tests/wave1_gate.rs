@@ -17,9 +17,6 @@ macro_rules! gate {
 }
 
 gate! {
-    c1_summaries_match_git_status: "C", "branch, ahead/behind and changes per tab equal `git status`";
-    c2_worktrees_match_git_worktree_list: "C", "equal to `git worktree list --porcelain`";
-    c4_background_fetch_updates_behind: "C", "a fetch in the background changes `behind`, rests during an action, can be turned off";
     f3_secret_scan_stops_a_commit: "F", "CommitScanner on tk-scan finds a secret and the commit does not happen";
     f4_push_is_fast_forward_only: "F", "plan shows the commits; rejected push says to pull first; never force";
     f5_pull_fast_forward_merge_conflict: "F", "all three outcomes against a local remote; the commit ends the merge";

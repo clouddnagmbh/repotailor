@@ -26,7 +26,7 @@ use gt_app::signing::{AllowedSigner, GpgKey, SigningCapabilities};
 use gt_app::ssh::{
     HostKeyDecision, HostKeyPrompt, KnownHost, SshAgentStatus, SshKey, SshKeyRequest,
 };
-use gt_app::workspace::{CloneRequest, SyncSettings, WorktreeInfo};
+use gt_app::workspace::{CloneRequest, FetchIssue, SyncSettings, WorktreeInfo};
 use gt_app::{AppError, RepoSet, RepoTab};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -211,6 +211,13 @@ fn wave1_fixtures() -> Vec<(&'static str, &'static str, Value)> {
             via::<Vec<WorktreeInfo>>(json!([
                 { "path": "/Users/me/src/app", "branch": "main", "head": "1111111111111111111111111111111111111111", "main": true, "locked": false, "missing": false },
                 { "path": "/Users/me/src/app-review", "head": "2222222222222222222222222222222222222222", "main": false, "locked": true, "missing": false }
+            ])),
+        ),
+        (
+            "fetchIssues",
+            "FetchIssue[]",
+            via::<Vec<FetchIssue>>(json!([
+                { "id": "/Users/me/src/app", "message": "cannot fetch from github.com: could not resolve host" }
             ])),
         ),
         (

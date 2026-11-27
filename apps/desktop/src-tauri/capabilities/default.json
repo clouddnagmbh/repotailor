@@ -54,6 +54,8 @@
     "allow-git-restore-discard",
     "allow-repos-summary",
     "allow-repos-worktrees",
+    "allow-repos-recent",
+    "allow-repos-fetch-issues",
     "allow-repos-sync-settings",
     "allow-repos-set-sync-settings",
     "allow-repos-clone",

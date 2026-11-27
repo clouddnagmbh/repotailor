@@ -61,6 +61,8 @@ const COMMANDS: &[&str] = &[
     // Strand C.
     "repos_summary",
     "repos_worktrees",
+    "repos_recent",
+    "repos_fetch_issues",
     "repos_sync_settings",
     "repos_set_sync_settings",
     "repos_clone",
