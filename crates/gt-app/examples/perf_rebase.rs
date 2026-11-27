@@ -41,11 +41,12 @@ fn ahead(path: &Path) -> usize {
 
 fn backups_holding(path: &Path, id: &str) -> usize {
     let repo = gix::open(path).expect("repository");
+    let id = gix::ObjectId::from_hex(id.as_bytes()).expect("an id");
     let refs = repo.references().expect("refs");
     refs.prefixed("refs/gittailor/backup/")
         .expect("prefixed")
         .filter_map(Result::ok)
-        .filter(|r| r.id().to_string() == id)
+        .filter(|r| r.id() == id)
         .count()
 }
 
