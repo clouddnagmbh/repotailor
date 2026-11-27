@@ -486,7 +486,8 @@ impl Profiles {
     }
 
     fn context(&self, worktree: &Path) -> ResolveContext {
-        let remote_urls = crate::git::open(worktree)
+        // Without the SSH connector: it resolves the profile of this repository itself.
+        let remote_urls = crate::git::open_plain(worktree)
             .and_then(|r| r.remotes().map_err(AppError::from))
             .map(|remotes| {
                 remotes
