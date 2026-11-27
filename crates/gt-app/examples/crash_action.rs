@@ -43,7 +43,9 @@ fn main() {
             let repo = gt_app::git::open(&worktree).expect("open");
             let result = repo
                 .apply(
-                    &GitAction::Switch { target: arg.clone() },
+                    &GitAction::Switch {
+                        target: arg.clone(),
+                    },
                     &ActionOptions {
                         unsaved: false,
                         credentials: &NoCredentials,
@@ -53,7 +55,8 @@ fn main() {
                 .expect("switch");
             crash_point("kit:after");
             log.step(&mut pending, result.undo.as_ref()).expect("step");
-            log.finish(pending, &format!("Switched to {arg}")).expect("finish");
+            log.finish(pending, &format!("Switched to {arg}"))
+                .expect("finish");
         }
         "restore" => {
             GitTimeMachine::new(log)

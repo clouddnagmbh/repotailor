@@ -90,7 +90,7 @@ Branch `wave2/interfaces`. Inhalt (Einzelheiten in `CLAUDE.md`, Abschnitt „Sic
 | A-7 | Einstellungen in `.git/gittailor/config` (lesbar mit `git config -f`); `enabled = false` stoppt nur den Zeitgeber, Schnappschüsse vor Aktionen bleiben; Abstand mindestens 1 Minute, Standard 5 | `cargo test -p gt-app --test timemachine`, Playwright `timemachine.spec.ts` | ☑ |
 | A-8 | Zeitleiste mit Regler: Operationen und Schnappschüsse in einer Folge, Vorschau eines Punktes (Graph und Diff), Wiederherstellen, Hinweis nach Abbruch | Playwright `timemachine.spec.ts` auf dem Mock, Vorführung | ◐ (Playwright grün, Vorführung offen) |
 | A-9 | Verknüpfte Arbeitsbäume haben eigene Schnappschüsse (`wt-<Name>`), die sich nie mischen | `cargo test -p gt-app --test timemachine` | ☑ |
-| A-10 | Budget `snapshot_write` (100 geänderte Dateien) unter 200 ms, `pending` aus `perf/budgets.toml` entfernt | `node scripts/perf/run.mjs --only snapshot`, `check-perf-budgets.mjs --require-all` | ☐ |
+| A-10 | Budget `snapshot_write` (100 geänderte Dateien) unter 200 ms, `pending` aus `perf/budgets.toml` entfernt | `node scripts/perf/run.mjs --only snapshot`, `check-perf-budgets.mjs --require-all` | ☑ (40 ms, macOS, unter Last) |
 
 ### Strang B – Undo für alles
 

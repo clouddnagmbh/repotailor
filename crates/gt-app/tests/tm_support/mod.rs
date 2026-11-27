@@ -158,7 +158,11 @@ pub fn git_files_outside_own(dir: &Path) -> String {
         for e in std::fs::read_dir(&d).unwrap() {
             let e = e.unwrap();
             let p = e.path();
-            let rel = p.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/");
+            let rel = p
+                .strip_prefix(&root)
+                .unwrap()
+                .to_string_lossy()
+                .replace('\\', "/");
             if rel == "objects" || rel == "refs/gittailor" || rel == "gittailor" {
                 continue;
             }

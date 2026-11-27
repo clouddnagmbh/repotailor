@@ -97,11 +97,20 @@ fn a1_every_operation_is_one_commit_on_the_oplog() {
 
     let subjects = git(
         dir,
-        &["log", "--first-parent", "--format=%s", "refs/gittailor/oplog"],
+        &[
+            "log",
+            "--first-parent",
+            "--format=%s",
+            "refs/gittailor/oplog",
+        ],
     );
     assert_eq!(
         subjects.lines().collect::<Vec<_>>(),
-        ["switch: switch done", "create-branch: create-branch done", "commit: commit done"]
+        [
+            "switch: switch done",
+            "create-branch: create-branch done",
+            "commit: commit done"
+        ]
     );
     let json = git(dir, &["show", "refs/gittailor/oplog:operation.json"]);
     let parsed: Operation = serde_json::from_str(&json).unwrap();
@@ -111,9 +120,19 @@ fn a1_every_operation_is_one_commit_on_the_oplog() {
         git(dir, &["show", "refs/gittailor/oplog:refs"]),
         format!("ref: refs/heads/feature/x HEAD\n{}", for_each_ref(dir))
     );
-    assert_eq!(git(dir, &["show", "refs/gittailor/oplog~1:refs"]), refs_after_two);
+    assert_eq!(
+        git(dir, &["show", "refs/gittailor/oplog~1:refs"]),
+        refs_after_two
+    );
     // Second parent: the snapshot before, which its ref names (the first log commit has none).
-    assert!(!run(dir, &["rev-parse", "--verify", "-q", "refs/gittailor/oplog~2^"]).status.success());
+    assert!(
+        !run(
+            dir,
+            &["rev-parse", "--verify", "-q", "refs/gittailor/oplog~2^"]
+        )
+        .status
+        .success()
+    );
     let second = git(dir, &["rev-parse", "refs/gittailor/oplog^2"]);
     assert_eq!(
         second.trim(),
@@ -122,7 +141,11 @@ fn a1_every_operation_is_one_commit_on_the_oplog() {
     // The refs it moved and the files it changed.
     assert!(one.refs.iter().any(|m| m.name == "refs/heads/main"));
     assert_eq!(one.files, vec!["/one.txt".to_owned()]);
-    assert!(two.refs.iter().any(|m| m.name == "refs/heads/feature/x" && m.before.is_none()));
+    assert!(
+        two.refs
+            .iter()
+            .any(|m| m.name == "refs/heads/feature/x" && m.before.is_none())
+    );
     assert!(three.refs.iter().any(|m| m.name == "HEAD") || three.refs.is_empty());
     assert!(!dir.join(".git/gittailor/pending.json").exists());
 
@@ -153,7 +176,10 @@ fn undoes_is_kept_and_a_second_begin_is_refused() {
     let dir = &f.dir;
     let (log, _) = machine();
     let p = log.begin(dir, start("commit", "c")).unwrap();
-    assert!(log.begin(dir, start("commit", "d")).is_err(), "one at a time");
+    assert!(
+        log.begin(dir, start("commit", "d")).is_err(),
+        "one at a time"
+    );
     let one = log.finish(p, "c").unwrap();
     let mut s = start("undo", "undo c");
     s.undoes = Some(one.id.clone());
@@ -175,8 +201,18 @@ fn a2_snapshot_keeps_every_changed_and_untracked_file_byte_for_byte() {
     let s = tm.snapshot(dir).unwrap();
     assert_eq!(s.reason, SnapshotReason::Manual);
     assert_eq!(s.skipped, vec!["/big.bin".to_owned()]);
-    for path in ["/a.txt", "/gone.txt", "/new/deep/c.txt", "/staged.txt", "/dir/b.txt"] {
-        assert!(s.files.contains(&path.to_owned()), "{path} in {:?}", s.files);
+    for path in [
+        "/a.txt",
+        "/gone.txt",
+        "/new/deep/c.txt",
+        "/staged.txt",
+        "/dir/b.txt",
+    ] {
+        assert!(
+            s.files.contains(&path.to_owned()),
+            "{path} in {:?}",
+            s.files
+        );
     }
     let r = &s.reference;
     let show = |p: &str| {
@@ -188,11 +224,20 @@ fn a2_snapshot_keeps_every_changed_and_untracked_file_byte_for_byte() {
     assert_eq!(show("new/deep/c.txt"), b"untracked\n");
     assert_eq!(show("staged.txt"), b"staged, then edited\n");
     let tree = git(dir, &["ls-tree", "-r", &format!("{r}:files")]);
-    assert!(!tree.contains("gone.txt") && !tree.contains("debug.log") && !tree.contains("big.bin"), "{tree}");
+    assert!(
+        !tree.contains("gone.txt") && !tree.contains("debug.log") && !tree.contains("big.bin"),
+        "{tree}"
+    );
     #[cfg(unix)]
     {
-        assert!(tree.contains("100755 blob") && tree.contains("\tdir/b.txt"), "{tree}");
-        assert!(tree.contains("120000 blob") && tree.contains("\tlink"), "{tree}");
+        assert!(
+            tree.contains("100755 blob") && tree.contains("\tdir/b.txt"),
+            "{tree}"
+        );
+        assert!(
+            tree.contains("120000 blob") && tree.contains("\tlink"),
+            "{tree}"
+        );
     }
     // `index/` is the index (stage 0): what `git write-tree` writes.
     let index_tree = git(dir, &["rev-parse", &format!("{r}:index")]);
@@ -200,18 +245,31 @@ fn a2_snapshot_keeps_every_changed_and_untracked_file_byte_for_byte() {
     let json = git(dir, &["show", &format!("{r}:snapshot.json")]);
     let parsed: gt_app::timemachine::Snapshot = serde_json::from_str(&json).unwrap();
     assert_eq!(parsed.id, s.id);
-    assert_eq!(git(dir, &["rev-parse", &format!("{r}^")]).trim(), git(dir, &["rev-parse", "HEAD"]).trim());
+    assert_eq!(
+        git(dir, &["rev-parse", &format!("{r}^")]).trim(),
+        git(dir, &["rev-parse", "HEAD"]).trim()
+    );
 
     // The timer takes none without a change, and one after a change.
     tick(10 * 60);
-    assert!(gt_app::timemachine::timer_snapshot(dir, clock()).unwrap().is_none());
+    assert!(
+        gt_app::timemachine::timer_snapshot(dir, clock())
+            .unwrap()
+            .is_none()
+    );
     write(dir, "a.txt", "again\n");
-    let t = gt_app::timemachine::timer_snapshot(dir, clock()).unwrap().unwrap();
+    let t = gt_app::timemachine::timer_snapshot(dir, clock())
+        .unwrap()
+        .unwrap();
     assert_eq!(t.reason, SnapshotReason::Timer);
     // Not before the interval is over.
     write(dir, "a.txt", "and again\n");
     tick(60);
-    assert!(gt_app::timemachine::timer_snapshot(dir, clock()).unwrap().is_none());
+    assert!(
+        gt_app::timemachine::timer_snapshot(dir, clock())
+            .unwrap()
+            .is_none()
+    );
 }
 
 #[test]
@@ -258,10 +316,18 @@ fn a4_restore_any_point_gives_that_state() {
         .restore_plan(dir, &RestorePoint::Snapshot { id: s0.id.clone() })
         .unwrap();
     assert_eq!(seen(dir), latest);
-    assert!(plan.refs.iter().any(|m| m.name == "refs/heads/later" && m.after.is_none()));
+    assert!(
+        plan.refs
+            .iter()
+            .any(|m| m.name == "refs/heads/later" && m.after.is_none())
+    );
     assert!(plan.refs.iter().any(|m| m.name == "refs/heads/main"));
     for p in ["/a.txt", "/later.txt", "/untracked-late.txt"] {
-        assert!(plan.files.iter().any(|x| x.path == p), "{p} in {:?}", plan.files);
+        assert!(
+            plan.files.iter().any(|x| x.path == p),
+            "{p} in {:?}",
+            plan.files
+        );
     }
     assert!(plan.exact && plan.id.is_empty());
     assert!(!plan.graph.commits.is_empty());
@@ -340,7 +406,8 @@ fn a4_a_restore_with_work_edited_since_is_refused() {
     write(dir, "a.txt", "two\n");
     // A restore checks against the snapshot it takes itself, so edits are safe in it.
     tick(1);
-    tm.restore(dir, &RestorePoint::Snapshot { id: s0.id.clone() }).unwrap();
+    tm.restore(dir, &RestorePoint::Snapshot { id: s0.id.clone() })
+        .unwrap();
     assert_eq!(read(dir, "a.txt"), "one\n");
     let two = gt_app::timemachine::snapshots(dir)
         .unwrap()
@@ -385,7 +452,11 @@ fn timeline_mixes_operations_and_snapshots_newest_first() {
         .collect();
     assert_eq!(
         kinds,
-        [format!("op {}", op.id), "snap BeforeAction".into(), "snap Manual".into()]
+        [
+            format!("op {}", op.id),
+            "snap BeforeAction".into(),
+            "snap Manual".into()
+        ]
     );
     let older = tm
         .timeline(
@@ -413,7 +484,11 @@ fn a6_retention_removes_old_points_and_keeps_the_rest_restorable() {
     let head = git(dir, &["rev-parse", "HEAD"]);
     git(
         dir,
-        &["update-ref", &format!("refs/gittailor/backup/{}/main", clock()), head.trim()],
+        &[
+            "update-ref",
+            &format!("refs/gittailor/backup/{}/main", clock()),
+            head.trim(),
+        ],
     );
     // New, 20 days later.
     tick(20 * day);
@@ -425,15 +500,34 @@ fn a6_retention_removes_old_points_and_keeps_the_rest_restorable() {
     git(dir, &["update-ref", &fresh_backup, "HEAD"]);
 
     let pruned = gt_app::timemachine::prune(dir, 14, clock()).unwrap();
-    assert_eq!((pruned.snapshots, pruned.backups, pruned.operations), (2, 1, 1));
+    assert_eq!(
+        (pruned.snapshots, pruned.backups, pruned.operations),
+        (2, 1, 1)
+    );
     let ops = log.list(dir, None, 10).unwrap();
-    assert_eq!(ops.iter().map(|o| o.id.clone()).collect::<Vec<_>>(), [new_op.id.clone()]);
+    assert_eq!(
+        ops.iter().map(|o| o.id.clone()).collect::<Vec<_>>(),
+        [new_op.id.clone()]
+    );
     assert!(log.get(dir, &old_op.id).unwrap().is_none());
     assert_eq!(
-        git(dir, &["log", "--first-parent", "--format=%s", "refs/gittailor/oplog"]).trim(),
+        git(
+            dir,
+            &[
+                "log",
+                "--first-parent",
+                "--format=%s",
+                "refs/gittailor/oplog"
+            ]
+        )
+        .trim(),
         "commit: commit done"
     );
-    assert!(run(dir, &["rev-parse", "--verify", "-q", &fresh_backup]).status.success());
+    assert!(
+        run(dir, &["rev-parse", "--verify", "-q", &fresh_backup])
+            .status
+            .success()
+    );
 
     // The newest snapshot (the one before the newest operation) always stays, even when old.
     tick(30 * day);
@@ -447,7 +541,13 @@ fn a6_retention_removes_old_points_and_keeps_the_rest_restorable() {
     git(dir, &["gc", "-q", "--prune=now"]);
     fsck_clean(dir);
     write(dir, "a.txt", "after gc\n");
-    tm.restore(dir, &RestorePoint::Snapshot { id: left[0].id.clone() }).unwrap();
+    tm.restore(
+        dir,
+        &RestorePoint::Snapshot {
+            id: left[0].id.clone(),
+        },
+    )
+    .unwrap();
     assert_eq!(seen(dir), before_new);
     assert_ne!(left[0].id, new_snap.id);
 }
@@ -459,7 +559,11 @@ fn a7_settings_live_in_git_gittailor_config() {
     let (log, tm) = machine();
     assert_eq!(tm.settings(dir).unwrap(), TimeMachineSettings::default());
     std::fs::create_dir_all(dir.join(".git/gittailor")).unwrap();
-    std::fs::write(dir.join(".git/gittailor/config"), "[parking]\n\tenabled = false\n").unwrap();
+    std::fs::write(
+        dir.join(".git/gittailor/config"),
+        "[parking]\n\tenabled = false\n",
+    )
+    .unwrap();
     let off = TimeMachineSettings {
         enabled: false,
         interval_minutes: 1,
@@ -485,11 +589,24 @@ fn a7_settings_live_in_git_gittailor_config() {
     // Off: the timer takes none, an operation still takes its snapshot before.
     write(dir, "a.txt", "changed\n");
     tick(3600);
-    assert!(gt_app::timemachine::timer_snapshot(dir, clock()).unwrap().is_none());
+    assert!(
+        gt_app::timemachine::timer_snapshot(dir, clock())
+            .unwrap()
+            .is_none()
+    );
     let op = operation(&log, dir, "commit", |_| commit_all(dir, "c"));
     assert!(op.snapshot.is_some());
     // Written by `git config` itself, read back.
-    git(dir, &["config", "-f", ".git/gittailor/config", "timeMachine.intervalMinutes", "7"]);
+    git(
+        dir,
+        &[
+            "config",
+            "-f",
+            ".git/gittailor/config",
+            "timeMachine.intervalMinutes",
+            "7",
+        ],
+    );
     assert_eq!(tm.settings(dir).unwrap().interval_minutes, 7);
 }
 
@@ -498,7 +615,17 @@ fn a9_linked_worktrees_have_their_own_snapshots() {
     let f = fixture();
     let dir = &f.dir;
     let wt = dir.parent().unwrap().join("review-tree");
-    git(dir, &["worktree", "add", "-q", wt.to_str().unwrap(), "-b", "review"]);
+    git(
+        dir,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            wt.to_str().unwrap(),
+            "-b",
+            "review",
+        ],
+    );
     let wt = tk_git::canonical(&wt).unwrap();
     let (log, tm) = machine();
     write(dir, "a.txt", "main work\n");
@@ -507,7 +634,11 @@ fn a9_linked_worktrees_have_their_own_snapshots() {
     let wt_snap = tm.snapshot(&wt).unwrap();
     assert_eq!(main_snap.worktree, "main");
     assert_eq!(wt_snap.worktree, "wt-review-tree");
-    assert!(wt_snap.reference.starts_with("refs/gittailor/snapshots/wt-review-tree/"));
+    assert!(
+        wt_snap
+            .reference
+            .starts_with("refs/gittailor/snapshots/wt-review-tree/")
+    );
     let ids = |d: &Path| {
         gt_app::timemachine::snapshots(d)
             .unwrap()
@@ -522,7 +653,13 @@ fn a9_linked_worktrees_have_their_own_snapshots() {
     let main_seen = disk(dir);
     write(&wt, "a.txt", "review, later\n");
     tick(1);
-    tm.restore(&wt, &RestorePoint::Snapshot { id: wt_snap.id.clone() }).unwrap();
+    tm.restore(
+        &wt,
+        &RestorePoint::Snapshot {
+            id: wt_snap.id.clone(),
+        },
+    )
+    .unwrap();
     assert_eq!(read(&wt, "a.txt"), "review work\n");
     assert_eq!(disk(dir), main_seen);
     let op = log.list(&wt, None, 1).unwrap().remove(0);
@@ -530,10 +667,18 @@ fn a9_linked_worktrees_have_their_own_snapshots() {
     assert!(log.list(dir, None, 10).unwrap().is_empty());
     // Ids are per working tree: the main tree's plan of the same id is its own snapshot.
     let plan = tm
-        .restore_plan(dir, &RestorePoint::Snapshot { id: main_snap.id.clone() })
+        .restore_plan(
+            dir,
+            &RestorePoint::Snapshot {
+                id: main_snap.id.clone(),
+            },
+        )
         .unwrap();
     assert!(plan.files.is_empty(), "{:?}", plan.files);
-    assert!(git_dir(&wt).join("gittailor").is_dir(), "pending.json lives per working tree");
+    assert!(
+        git_dir(&wt).join("gittailor").is_dir(),
+        "pending.json lives per working tree"
+    );
 }
 
 #[test]
@@ -544,21 +689,32 @@ fn recovery_after_an_interrupted_operation() {
     write(dir, "a.txt", "work\n");
     let before = seen(dir);
     // A process begins, changes something and ends without finishing.
-    let p = log.begin(dir, start("commit", "Commit everything")).unwrap();
+    let p = log
+        .begin(dir, start("commit", "Commit everything"))
+        .unwrap();
     commit_all(dir, "half");
     drop(p);
     let fresh = GitTimeMachine::new(Arc::new(GitOperationLog::with_clock(clock)));
     let rec = fresh.recovery(dir).unwrap().unwrap();
     assert_eq!(rec.summary, "Commit everything");
     assert!(rec.changed);
-    assert!(tm.recovery(dir).unwrap().is_none(), "still running in its own process");
+    assert!(
+        tm.recovery(dir).unwrap().is_none(),
+        "still running in its own process"
+    );
     tick(1);
-    let r = fresh.resolve_recovery(dir, RecoveryChoice::Back).unwrap().unwrap();
+    let r = fresh
+        .resolve_recovery(dir, RecoveryChoice::Back)
+        .unwrap()
+        .unwrap();
     assert_eq!(seen(dir), before);
     assert_eq!(r.operation.action, "restore");
     assert!(fresh.recovery(dir).unwrap().is_none());
     let ops = log.list(dir, None, 10).unwrap();
-    assert!(ops.iter().any(|o| o.interrupted && o.summary.starts_with("interrupted:")));
+    assert!(
+        ops.iter()
+            .any(|o| o.interrupted && o.summary.starts_with("interrupted:"))
+    );
     fsck_clean(dir);
 }
 
@@ -566,7 +722,11 @@ fn recovery_after_an_interrupted_operation() {
 fn parked(dir: &Path) -> String {
     git(
         dir,
-        &["for-each-ref", "--format=%(objectname) %(refname)", "refs/gittailor/parked/"],
+        &[
+            "for-each-ref",
+            "--format=%(objectname) %(refname)",
+            "refs/gittailor/parked/",
+        ],
     )
 }
 
@@ -581,16 +741,26 @@ fn a4_restore_brings_parked_changes_back_and_snapshots_keep_them_reachable() {
     let tree = git(dir, &["write-tree"]);
     git(dir, &["reset", "-q"]);
     write(dir, "a.txt", "a\n");
-    let parked_commit = git(dir, &["commit-tree", tree.trim(), "-p", "HEAD", "-m", "parked"]);
+    let parked_commit = git(
+        dir,
+        &["commit-tree", tree.trim(), "-p", "HEAD", "-m", "parked"],
+    );
     git(
         dir,
-        &["update-ref", "refs/gittailor/parked/main/feature", parked_commit.trim()],
+        &[
+            "update-ref",
+            "refs/gittailor/parked/main/feature",
+            parked_commit.trim(),
+        ],
     );
     let with = parked(dir);
     let s0 = tm.snapshot(dir).unwrap();
 
     // Dropped and collected: only the snapshot still holds the commit.
-    git(dir, &["update-ref", "-d", "refs/gittailor/parked/main/feature"]);
+    git(
+        dir,
+        &["update-ref", "-d", "refs/gittailor/parked/main/feature"],
+    );
     git(dir, &["reflog", "expire", "--expire=now", "--all"]);
     git(dir, &["gc", "-q", "--prune=now"]);
     assert_eq!(parked(dir), "");

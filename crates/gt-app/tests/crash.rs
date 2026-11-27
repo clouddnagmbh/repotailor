@@ -52,13 +52,21 @@ fn many_files(n: usize) -> Fixture {
     let f = fixture();
     let dir = &f.dir;
     for i in 0..n {
-        write(dir, &format!("f/{:02}/{i:05}.txt", i % 50), &format!("main {i}\n"));
+        write(
+            dir,
+            &format!("f/{:02}/{i:05}.txt", i % 50),
+            &format!("main {i}\n"),
+        );
     }
     git(dir, &["add", "-A"]);
     git(dir, &["commit", "-qm", "many"]);
     git(dir, &["switch", "-qc", "big"]);
     for i in 0..n {
-        write(dir, &format!("f/{:02}/{i:05}.txt", i % 50), &format!("big {i}\n"));
+        write(
+            dir,
+            &format!("f/{:02}/{i:05}.txt", i % 50),
+            &format!("big {i}\n"),
+        );
     }
     write(dir, "only-big.txt", "big\n");
     git(dir, &["add", "-A"]);
@@ -115,17 +123,32 @@ fn a5_a_killed_process_leaves_a_recoverable_state_at_every_crash_point() {
     if !cfg!(debug_assertions) {
         return; // crash points exist in debug builds only
     }
-    let switch_points = ["begin", "kit:before", "kit:after", "step", "finish:commit", "finish:logged"];
+    let switch_points = [
+        "begin",
+        "kit:before",
+        "kit:after",
+        "step",
+        "finish:commit",
+        "finish:logged",
+    ];
     for point in switch_points {
         for choice in [RecoveryChoice::Back, RecoveryChoice::Keep] {
             let f = many_files(40);
             let before = seen(&f.dir);
-            let out = child(&f.dir, "switch", "big", Some(point)).output().unwrap();
+            let out = child(&f.dir, "switch", "big", Some(point))
+                .output()
+                .unwrap();
             assert!(!out.status.success(), "{point}: the child ended there");
             check_recovered(&f.dir, &before, point, choice);
         }
     }
-    let restore_points = ["begin", "restore:before", "restore:after", "finish:commit", "finish:logged"];
+    let restore_points = [
+        "begin",
+        "restore:before",
+        "restore:after",
+        "finish:commit",
+        "finish:logged",
+    ];
     for point in restore_points {
         for choice in [RecoveryChoice::Back, RecoveryChoice::Keep] {
             let f = many_files(40);
@@ -134,7 +157,9 @@ fn a5_a_killed_process_leaves_a_recoverable_state_at_every_crash_point() {
             git(&f.dir, &["switch", "-q", "big"]);
             write(&f.dir, "later.txt", "later\n");
             let before = seen(&f.dir);
-            let out = child(&f.dir, "restore", &snap.id, Some(point)).output().unwrap();
+            let out = child(&f.dir, "restore", &snap.id, Some(point))
+                .output()
+                .unwrap();
             assert!(!out.status.success(), "{point}: the child ended there");
             check_recovered(&f.dir, &before, point, choice);
         }
@@ -146,7 +171,10 @@ struct Lcg(u64);
 
 impl Lcg {
     fn next(&mut self) -> u64 {
-        self.0 = self.0.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        self.0 = self
+            .0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
         self.0 >> 33
     }
 }
@@ -157,7 +185,11 @@ fn a5_a_hard_kill_during_a_switch_over_5000_files_is_recoverable() {
     let f = many_files(5000);
     let t = Instant::now();
     let out = child(&f.dir, "switch", "big", None).output().unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let full = t.elapsed();
     drop(f);
 
@@ -179,14 +211,26 @@ fn a5_a_hard_kill_during_a_switch_over_5000_files_is_recoverable() {
                 assert_eq!(rec.action, "switch");
                 let tm = GitTimeMachine::new(std::sync::Arc::new(log));
                 tm.resolve_recovery(&f.dir, RecoveryChoice::Back).unwrap();
-                assert_eq!(seen(&f.dir), before, "round {round}: back gives the state before");
+                assert_eq!(
+                    seen(&f.dir),
+                    before,
+                    "round {round}: back gives the state before"
+                );
             }
             None if status.success() => {
-                assert_eq!(read(&f.dir, "only-big.txt"), "big\n", "round {round}: it finished");
+                assert_eq!(
+                    read(&f.dir, "only-big.txt"),
+                    "big\n",
+                    "round {round}: it finished"
+                );
             }
             None => {
                 // Killed before the write-ahead record: nothing changed.
-                assert_eq!(seen(&f.dir), before, "round {round}: killed before it began");
+                assert_eq!(
+                    seen(&f.dir),
+                    before,
+                    "round {round}: killed before it began"
+                );
             }
         }
         fsck_clean(&f.dir);

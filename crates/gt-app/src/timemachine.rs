@@ -163,13 +163,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, OnceLock};
 
 use tk_git::Repo;
-use tk_git::state::{CaptureOptions, RecordEntry, RefState, RefValue, StateTarget, WorkingState};
 pub use tk_git::state::StateChange;
+use tk_git::state::{CaptureOptions, RecordEntry, RefState, RefValue, StateTarget, WorkingState};
 use tk_git_types::actions::GitRefMove;
 use tk_git_types::graph::{GitGraphQuery, GitRef, GitRefKind};
 
 use crate::oplog::{
-    GitOperationLog, OperationLog, OperationStart, OPLOG_REF, REFS_FILE, SETTINGS_FILE,
+    GitOperationLog, OPLOG_REF, OperationLog, OperationStart, REFS_FILE, SETTINGS_FILE,
     SNAPSHOT_PREFIX, crash_point, snapshot_ref, worktree_segment,
 };
 
@@ -216,7 +216,12 @@ fn split_section(text: &str, section: &str) -> (Vec<String>, Vec<String>) {
     for line in text.lines() {
         let t = line.trim();
         if t.starts_with('[') {
-            let name = t.trim_start_matches('[').split(']').next().unwrap_or("").trim();
+            let name = t
+                .trim_start_matches('[')
+                .split(']')
+                .next()
+                .unwrap_or("")
+                .trim();
             inside = name.eq_ignore_ascii_case(section);
             if inside {
                 continue;
@@ -628,7 +633,16 @@ pub fn timer_snapshot(worktree: &Path, now: i64) -> Result<Option<Snapshot>, App
             return Ok(None);
         }
     }
-    build_snapshot(&repo, &state, &refs, &parked, SnapshotReason::Timer, None, now).map(Some)
+    build_snapshot(
+        &repo,
+        &state,
+        &refs,
+        &parked,
+        SnapshotReason::Timer,
+        None,
+        now,
+    )
+    .map(Some)
 }
 
 /// Whether the repository differs from the record `name` now (reads only).
@@ -654,7 +668,11 @@ pub(crate) fn differs_from(repo: &Repo, name: &str) -> Result<bool, AppError> {
 /// `begin`/`finish` of its own: call it inside an operation. The parked changes of this
 /// working tree (strand E) are set too, after the rest, each with its expected value; their
 /// moves are part of `StateChange::refs`.
-pub fn restore_state(worktree: &Path, target: &str, expected: &str) -> Result<StateChange, AppError> {
+pub fn restore_state(
+    worktree: &Path,
+    target: &str,
+    expected: &str,
+) -> Result<StateChange, AppError> {
     let repo = crate::git::open(worktree)?;
     let t = read_record(&repo, target)?;
     let e = read_record(&repo, expected)?;
@@ -752,21 +770,31 @@ fn resolve_point(repo: &Repo, point: &RestorePoint) -> Result<(String, String), 
             let snap = snapshots_of(repo, &seg)?
                 .into_iter()
                 .find(|s| &s.id == id)
-                .ok_or_else(|| AppError::not_found(format!("the snapshot {id} no longer exists")))?;
-            Ok((reference, format!("Restore the snapshot of {}", when(snap.time))))
+                .ok_or_else(|| {
+                    AppError::not_found(format!("the snapshot {id} no longer exists"))
+                })?;
+            Ok((
+                reference,
+                format!("Restore the snapshot of {}", when(snap.time)),
+            ))
         }
         RestorePoint::Operation { id, before } => {
             let (commit, op, snap) = crate::oplog::log_commits(repo)?
                 .into_iter()
                 .find(|(_, op, _)| &op.id == id && op.worktree == seg)
-                .ok_or_else(|| AppError::not_found(format!("the operation {id} is not in the log")))?;
+                .ok_or_else(|| {
+                    AppError::not_found(format!("the operation {id} is not in the log"))
+                })?;
             if *before {
                 let snap = snap.or(op.snapshot.clone()).ok_or_else(|| {
                     AppError::not_found("the state before this operation was not kept")
                 })?;
                 Ok((snap, format!("Restore the state before \"{}\"", op.summary)))
             } else {
-                Ok((commit, format!("Restore the state after \"{}\"", op.summary)))
+                Ok((
+                    commit,
+                    format!("Restore the state after \"{}\"", op.summary),
+                ))
             }
         }
     }
@@ -807,7 +835,10 @@ fn large_files(repo: &Repo, max: u64) -> Result<Vec<String>, AppError> {
 
 /// The graph as it would be after setting `refs`: the commits around the target's tips, the
 /// labels of the target.
-fn graph_after(repo: &Repo, refs: &RefState) -> Result<tk_git_types::graph::GitGraphPage, AppError> {
+fn graph_after(
+    repo: &Repo,
+    refs: &RefState,
+) -> Result<tk_git_types::graph::GitGraphPage, AppError> {
     let peel = |id: &str| repo.commit_info(id).ok().map(|c| c.oid);
     let mut targets: BTreeMap<String, String> = BTreeMap::new();
     for (name, value) in &refs.refs {
@@ -836,13 +867,19 @@ fn graph_after(repo: &Repo, refs: &RefState) -> Result<tk_git_types::graph::GitG
     let mut labels: BTreeMap<&str, Vec<String>> = BTreeMap::new();
     let mut list = Vec::new();
     for (full, target) in &targets {
-        labels.entry(target.as_str()).or_default().push(full.clone());
+        labels
+            .entry(target.as_str())
+            .or_default()
+            .push(full.clone());
         let (kind, name) = if let Some(n) = full.strip_prefix("refs/heads/") {
             (GitRefKind::Local, n)
         } else if let Some(n) = full.strip_prefix("refs/remotes/") {
             (GitRefKind::Remote, n)
         } else {
-            (GitRefKind::Tag, full.strip_prefix("refs/tags/").unwrap_or(full))
+            (
+                GitRefKind::Tag,
+                full.strip_prefix("refs/tags/").unwrap_or(full),
+            )
         };
         list.push(GitRef {
             full: full.clone(),
@@ -857,7 +894,10 @@ fn graph_after(repo: &Repo, refs: &RefState) -> Result<tk_git_types::graph::GitG
         });
     }
     for c in &mut page.commits {
-        c.refs = labels.get(c.commit.oid.as_str()).cloned().unwrap_or_default();
+        c.refs = labels
+            .get(c.commit.oid.as_str())
+            .cloned()
+            .unwrap_or_default();
     }
     page.refs = list;
     page.head = head;
@@ -889,7 +929,11 @@ impl TimeMachineService for GitTimeMachine {
             .list(worktree, None, u32::MAX)?
             .into_iter()
             .map(TimelineEntry::Operation)
-            .chain(snapshots(worktree)?.into_iter().map(TimelineEntry::Snapshot))
+            .chain(
+                snapshots(worktree)?
+                    .into_iter()
+                    .map(TimelineEntry::Snapshot),
+            )
             .filter(|e| query.before.is_none_or(|b| time_of(e) < b))
             .collect();
         // Newest first; within one second an operation after the snapshot taken for it.
@@ -911,7 +955,13 @@ impl TimeMachineService for GitTimeMachine {
 
     fn snapshot(&self, worktree: &Path) -> Result<Snapshot, AppError> {
         let repo = crate::git::open(worktree)?;
-        write_snapshot(&repo, worktree, SnapshotReason::Manual, None, self.log.now())
+        write_snapshot(
+            &repo,
+            worktree,
+            SnapshotReason::Manual,
+            None,
+            self.log.now(),
+        )
     }
 
     fn restore_plan(&self, worktree: &Path, point: &RestorePoint) -> Result<DryRun, AppError> {
@@ -930,7 +980,9 @@ impl TimeMachineService for GitTimeMachine {
             warnings.push(format!("{m} no longer exists and is left as it is."));
         }
         for k in &target.keep {
-            warnings.push(format!("{k} is too large for the time machine and is left as it is."));
+            warnings.push(format!(
+                "{k} is too large for the time machine and is left as it is."
+            ));
         }
         if record.refs.refs.get("refs/stash") != repo.ref_state()?.refs.get("refs/stash") {
             warnings.push("The stash list is left as it is.".into());
@@ -960,10 +1012,8 @@ impl TimeMachineService for GitTimeMachine {
             .collect::<BTreeSet<_>>()
             .into_iter()
             .collect();
-        let nothing = change.refs.is_empty()
-            && change.files.is_empty()
-            && !change.index
-            && !change.merge;
+        let nothing =
+            change.refs.is_empty() && change.files.is_empty() && !change.index && !change.merge;
         Ok(DryRun {
             id: String::new(),
             summary: if nothing {
@@ -1103,7 +1153,10 @@ pub fn prune(worktree: &Path, keep_days: u32, now: i64) -> Result<Pruned, AppErr
         }
     }
 
-    let keep: Vec<_> = commits.iter().take_while(|(_, op, _)| op.time >= cutoff).collect();
+    let keep: Vec<_> = commits
+        .iter()
+        .take_while(|(_, op, _)| op.time >= cutoff)
+        .collect();
     if keep.len() < commits.len() {
         let old_tip = commits.first().map(|(c, _, _)| c.clone());
         done.operations = (commits.len() - keep.len()) as u32;

@@ -293,7 +293,11 @@ impl GitOperationLog {
             None => 0,
         };
         let mut last = self.last_id.lock().expect("not poisoned");
-        let n = if last.0 == now { last.1.max(tip_n) + 1 } else { tip_n + 1 };
+        let n = if last.0 == now {
+            last.1.max(tip_n) + 1
+        } else {
+            tip_n + 1
+        };
         *last = (now, n);
         Ok(format!("{now}-{n}"))
     }
@@ -364,7 +368,9 @@ impl GitOperationLog {
             // only); its snapshot is kept by its own ref, which retention leaves while the
             // operation is kept.
             let parents: Vec<String> = match &tip {
-                Some(t) => std::iter::once(t.clone()).chain(snapshot_commit.clone()).collect(),
+                Some(t) => std::iter::once(t.clone())
+                    .chain(snapshot_commit.clone())
+                    .collect(),
                 None => Vec::new(),
             };
             let commit = repo.write_record_commit(&tree, &parents, &message)?;
@@ -377,10 +383,7 @@ impl GitOperationLog {
         }
         crash_point("finish:logged");
         remove_pending(&repo)?;
-        self.running
-            .lock()
-            .expect("not poisoned")
-            .remove(&op.id);
+        self.running.lock().expect("not poisoned").remove(&op.id);
         op.stale = stale_of(worktree, &op);
         Ok(op)
     }
@@ -426,12 +429,8 @@ impl GitOperationLog {
                     source: interrupted.source,
                     undoes: None,
                 };
-                let result = crate::timemachine::restore_operation(
-                    self,
-                    worktree,
-                    start,
-                    &snapshot,
-                )?;
+                let result =
+                    crate::timemachine::restore_operation(self, worktree, start, &snapshot)?;
                 Ok(Some(result))
             }
         }
@@ -748,7 +747,12 @@ impl OperationLog for GitOperationLog {
         let Some(pending) = read_pending(&repo)? else {
             return Ok(None);
         };
-        if self.running.lock().expect("not poisoned").contains_key(&pending.id) {
+        if self
+            .running
+            .lock()
+            .expect("not poisoned")
+            .contains_key(&pending.id)
+        {
             // Still running in this process.
             return Ok(None);
         }

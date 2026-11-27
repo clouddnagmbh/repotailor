@@ -122,7 +122,10 @@ pub async fn tm_resolve_recovery<R: Runtime>(
     tabs: State<'_, Tabs>,
     app: AppHandle<R>,
 ) -> Result<Option<OperationResult>, AppError> {
-    on_active(&tabs, Some(&app), move |p| service().resolve_recovery(p, choice)).await
+    on_active(&tabs, Some(&app), move |p| {
+        service().resolve_recovery(p, choice)
+    })
+    .await
 }
 
 #[tauri::command]
@@ -146,8 +149,7 @@ pub fn setup<R: Runtime>(app: &AppHandle<R>) {
     }
     let app = app.clone();
     std::thread::spawn(move || {
-        let mut pruned: std::collections::HashMap<String, std::time::Instant> =
-            Default::default();
+        let mut pruned: std::collections::HashMap<String, std::time::Instant> = Default::default();
         loop {
             std::thread::sleep(TIMER_EVERY);
             let Some(tabs) = app.try_state::<Tabs>() else {
