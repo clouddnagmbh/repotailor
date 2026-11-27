@@ -20,6 +20,8 @@ tauri-build = { version = "2", features = [] }
 gt-app = { path = "../../../crates/gt-app" }
 # Signing and checking signatures (wave 1, strand D).
 gt-sign = { path = "../../../crates/gt-sign" }
+# SSH remotes and the SSH settings (wave 1, strand A).
+gt-ssh = { path = "../../../crates/gt-ssh" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri = { version = "2", features = [] }

@@ -559,8 +559,9 @@ pub fn fetch_remote(path: &Path, creds: &dyn CredentialSource) -> Result<bool, A
 // Clone and init
 
 /// Clones `request.url` into `parent` (`request.name` or the name from the URL) and returns the new
-/// working tree. HTTPS and repositories on this machine today; `ssh://` and `user@host:path` answer
-/// `unsupported` until the SSH connector (strand A) is set on the options of `crate::git::options`.
+/// working tree. HTTPS, SSH (`ssh://` and `user@host:path`, through the connector the app installed
+/// with `crate::ssh::install_connector`; without one they answer `unsupported`) and repositories
+/// on this machine.
 pub fn clone_repository(
     request: &CloneRequest,
     parent: &Path,
@@ -599,17 +600,15 @@ pub fn clone_repository(
                     .map_or(0, |d| d.as_nanos())
             ));
             fs::create_dir(&holder)?;
-            let result = tk_git::clone(&request.url, &holder, creds, &crate::git::options())
-                .map_err(AppError::from)
-                .and_then(|made| {
-                    let target = parent.join(&name);
-                    fs::rename(made, &target)?;
-                    Ok(target)
-                });
+            let result = crate::ssh::clone(&request.url, &holder, creds).and_then(|made| {
+                let target = parent.join(&name);
+                fs::rename(made, &target)?;
+                Ok(target)
+            });
             let _ = fs::remove_dir_all(&holder);
             result?
         }
-        None => tk_git::clone(&request.url, parent, creds, &crate::git::options())?,
+        None => crate::ssh::clone(&request.url, parent, creds)?,
     };
     if let Some(branch) = request
         .branch

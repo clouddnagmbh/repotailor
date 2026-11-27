@@ -38,6 +38,9 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let home = app.path().home_dir().ok();
+            if let Some(home) = &home {
+                ssh::setup(app.handle(), home.clone(), config_dir(app));
+            }
             let (tabs, error) = Tabs::load(&config_dir(app), home.clone());
             if let Some(e) = error {
                 eprintln!("GitTailor: {e}");
@@ -47,7 +50,9 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             if let Some(e) = profiles.problem() {
                 eprintln!("GitTailor: {e}");
             }
-            app.manage(std::sync::Arc::new(profiles));
+            let profiles = std::sync::Arc::new(profiles);
+            ssh::use_profiles(profiles.clone());
+            app.manage(profiles);
             app.manage(repos::Workspace::new(config_dir(app)));
             repos::start_background_fetch(app.handle().clone());
             Ok(())

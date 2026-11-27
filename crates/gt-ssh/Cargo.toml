@@ -1,0 +1,37 @@
+[package]
+name = "gt-ssh"
+description = "GitTailor SSH: russh connector for tk-git, agent, known_hosts, keys in ~/.ssh, passphrases in the keychain"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+gt-app = { path = "../gt-app" }
+tk-git-types = { path = "../../kit/crates/tk-git-types" }
+tk-secrets = { path = "../../kit/crates/tk-secrets" }
+# SSH client on ring (no aws-lc). `rsa` reads and uses RSA keys (most GitHub users still have
+# one); no zlib compression.
+russh = { version = "0.65", default-features = false, features = ["ring", "rsa"] }
+# Same generations as russh: HMAC-SHA1 for hashed known_hosts entries, wiping key text.
+# Randomness for new keys and their encryption (the generation russh uses).
+rand = "0.10"
+hmac = "0.12"
+sha1 = "0.10"
+zeroize = "1"
+base64 = "0.22"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync", "io-util"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+# The test SSH server runs the installed `git` services (only in tests, as the comparison).
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync", "io-util", "process", "macros"] }
+tk-git = { path = "../../kit/crates/tk-git" }
+gt-app = { path = "../gt-app" }
+log = { version = "0.4", features = ["std"] }
+futures = "0.3"
+
+[lints]
+workspace = true
