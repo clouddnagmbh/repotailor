@@ -127,7 +127,6 @@ fn files_json(files: &[File], secrets: &mut Vec<String>) -> (Value, bool) {
                 for (_, values) in scan.scan_values(&f.path, &raw) {
                     secrets.extend(values);
                 }
-                secrets.extend(assignment_values(&raw));
                 let text = diff_text(d);
                 let (part, was_cut) = cut_lines(&text, budget);
                 budget -= part.len();
@@ -147,45 +146,10 @@ fn files_json(files: &[File], secrets: &mut Vec<String>) -> (Value, bool) {
     (Value::Array(out), cut)
 }
 
-/// The values of `NAME=value`, `NAME = "value"` and `NAME := value` lines whose name says it is a
-/// credential (`PASSWORD=…`, `API_KEY = "…"`, `export GITHUB_TOKEN=…`). `tk-scan` reads YAML-style
-/// `key: value` lines; source files and `.env` files assign with `=`.
-fn assignment_values(text: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    for line in text.lines() {
-        let Some(eq) = line.find('=') else { continue };
-        let bytes = line.as_bytes();
-        // `==`, `=>`, `=~`, `<=`, `>=`, `!=` compare or map; they do not assign.
-        if matches!(bytes.get(eq + 1), Some(b'=' | b'>' | b'~'))
-            || (eq > 0 && matches!(bytes[eq - 1], b'<' | b'>' | b'!' | b'='))
-        {
-            continue;
-        }
-        let name = line[..eq]
-            .trim_end_matches([' ', '\t', ':', '"', '\''])
-            .rsplit(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '.' || c == '-'))
-            .next()
-            .unwrap_or("");
-        if tk_scan::credential_name(name).is_none() {
-            continue;
-        }
-        let value = line[eq + 1..]
-            .trim()
-            .trim_end_matches([';', ','])
-            .trim()
-            .trim_matches(['"', '\'', '`']);
-        if value.len() >= 4 && !tk_scan::is_placeholder(value) {
-            out.push(value.to_owned());
-        }
-    }
-    out
-}
-
 fn scan_text(path: &str, text: &str, secrets: &mut Vec<String>) {
     for (_, values) in scanner().scan_values(path, text) {
         secrets.extend(values);
     }
-    secrets.extend(assignment_values(text));
 }
 
 /// A new file is the whole file as added lines; used when Git has no `HEAD` to compare with.
@@ -387,9 +351,20 @@ mod tests {
     use super::*;
 
     #[test]
-    fn assignments_with_a_credential_name_give_their_value() {
+    fn assignments_with_a_credential_name_are_masked() {
+        // tk-scan reads `NAME=value` since kit v0.4.2.
         let text = "export GITHUB_TOKEN=abcd1234\nAPI_KEY = \"k-5678\";\npassword := 'p4ss'\nname = bob\nTOKEN=$TOKEN\nif token == other {}\nkey=>value";
-        assert_eq!(assignment_values(text), ["abcd1234", "k-5678", "p4ss"]);
+        let mut secrets = Vec::new();
+        scan_text("deploy.sh", text, &mut secrets);
+        for value in ["abcd1234", "k-5678", "p4ss"] {
+            assert!(secrets.iter().any(|s| s == value), "{value} in {secrets:?}");
+        }
+        for value in ["bob", "$TOKEN", "other", "value"] {
+            assert!(
+                !secrets.iter().any(|s| s == value),
+                "{value} in {secrets:?}"
+            );
+        }
     }
 
     #[test]
