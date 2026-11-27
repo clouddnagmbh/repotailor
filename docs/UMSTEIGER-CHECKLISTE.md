@@ -76,17 +76,33 @@ Status 27.11.2026 (quer gegen die Gate-Dokumente geprüft, keine falsche Verweis
 | **Working with the app** | Command palette, everything by keyboard | wave 0 (kit shell) | G-10 | ◐ |
 | | Light and dark mode | kit styles (wave 0) | G-10 | ◐ |
 | | Open the repository in Terminal, Finder/Explorer or the editor | wave 3, F | F-6 | ☑ |
-| | Plugins (WASM): structure diff and mergers, lockfile conflicts resolved by entry | wave 3, G | G-1 … G-6 | ◐ |
+| | Plugins (WASM): structure diff and mergers, lockfile conflicts resolved by entry; SAP (CDS, UI5, i18n, abapGit) in wave 4 | wave 3, G; wave 4, G | G-1 … G-6 | ◐ |
 | | No account, no telemetry, private repositories free | waves 0–2 | G-13, W2-5 | ◐ |
 
-## Later (decided, not part of wave 3)
+## Wave 4 additions (gate point W4-8)
+
+What wave 4 adds for a switcher, and the lines above it completes. The status is that of the gate
+points named in [`docs/wellen/welle-4.md`](wellen/welle-4.md) (A-1 … G-6); the points marked "by hand"
+are listed under "Vorführungen von Hand" there.
+
+| Area | Feature | Where | Decided by | Status |
+| --- | --- | --- | --- | --- |
+| **Learning Git** | Paste a Git command from a tutorial or a colleague: explained in plain words, shown as a plan (a dry run when it rewrites), run as an operation with undo; never in a shell | wave 4, A | A-1 … A-5, A-7 | ☑ (A-7 demo by hand) |
+| | Every action shows the equivalent Git command line | wave 4, A | A-5, A-6 | ☑ |
+| | Practice ground: six lessons in a local repository with its own remote, no network | wave 4, C | C-1 … C-4 | ☑ (C-5 by hand) |
+| **Repository care** | Clean up merged, gone and stale local branches (one operation, undo restores all) | wave 4, B | B-1, B-2, B-5 | ☑ |
+| | Large files in the history, repository health with fixes | wave 4, B | B-3, B-4, B-5 | ☑ |
+| **Teams** | Team rules in `.gittailor.yml`: protected branches, Conventional Commits, issue key, sign-off, branch names, templates; hooks only after approval | wave 4, D | D-1 … D-7 | ☑ |
+| **AI** | Suggest a commit message, explain a commit or diff; your own key in the keychain, the call shown first, secrets masked, off per device, repository or file | wave 4, E | E-1 … E-5, E-7 | ☑ (E-6, E-7 demo with a real key by hand) |
+| **Command line and agents** | `gittailor` in the terminal (status, log, run, undo, timeline, rules, maintenance, practice, ai), same results as the app (`--json`) | wave 4, F | F-1 … F-3 | ☑ |
+| | MCP server for AI assistants, read-only, secrets masked | wave 4, F | F-4, F-5 | ☑ (F-5 by hand) |
+| **SAP** | Structure diff for CDS, UI5 views, i18n and abapGit | wave 4, G | G-1 … G-6 | ☑ (G-6 demo by hand) |
+| **Everything** | Undo for every write wave 4 adds, from the app and from the CLI | wave 4 | W4-3 | ☑ |
+
+## Later (decided, not part of waves 3 and 4)
 
 | Feature | Wave | Why later |
 | --- | --- | --- |
-| Built-in terminal window | 4 or later | Fork starts the system terminal (line "Open in Terminal" above); a terminal inside the app is new code with its own security questions. |
+| Built-in terminal window | later (not in wave 4) | Fork starts the system terminal (line "Open in Terminal" above); a terminal inside the app is new code with its own security questions. |
 | Git LFS file locking (`git lfs lock`) | later | Tower offers it; needs the lock API of each host. Open decision 2 in `welle-3.md`. |
-| Paste a Git command and run it as a plan | 4, A | Not in Fork or Tower; GitTailor's own. |
-| Repository maintenance (merged branches, large files) | 4, B | |
-| Team rules in `.gittailor.yml` (protected branches, hooks) | 4, D | Wave 3 keeps protected branches per repository. |
-| AI commit messages | 4, E | Tower offers them; with the user's own key. |
 | Rebase keeping merges (`--rebase-merges`) | later | Rarely used from a GUI. |
