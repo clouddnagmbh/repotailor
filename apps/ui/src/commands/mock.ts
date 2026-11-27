@@ -164,7 +164,7 @@ export class MockBackend implements Backend {
   readonly parking = new MockParking();
   readonly secrets = new MockSecrets();
   readonly rebase: MockRebase;
-  readonly lease = new MockForcePush();
+  readonly lease = new MockForcePush(() => this.git);
   readonly stacks = new MockStacks();
   readonly submodules: MockSubmodules;
   readonly lfs = new MockLfs();

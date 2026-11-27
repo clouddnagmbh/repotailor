@@ -23,6 +23,7 @@
 //                     operation of GitTailor), so the last operation is stale (strand B)
 //   ?hooks=demo|hang  hook runs: two finished ones, or a pre-commit that runs until it is stopped (strand F)
 //   ?recovery=1       the last run did not finish an operation (the time machine's question, strand A)
+//   ?rewritten=1      feature/login was pushed and then rewritten here: a normal push is refused (wave 3, strand B)
 
 import { startApp } from "@gittailor/ui";
 import { installBigDiff } from "./bigdiff";
@@ -63,6 +64,7 @@ if (params.get("template") === "1") {
   MOCK_GIT_CONFIG.set("gittailor.commit.templatetext", "Subject in a few words\n\n# Why is this change needed?\nWhy:\n");
 }
 if (params.get("recovery") === "1") backend.timeMachine.seedRecovery();
+if (params.get("rewritten") === "1") backend.lease.seedRewritten();
 const hooks = params.get("hooks");
 if (hooks === "demo" || hooks === "hang") backend.hooks.seed(hooks);
 if (params.get("submodules") === "1") {
