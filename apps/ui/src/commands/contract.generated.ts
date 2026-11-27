@@ -2023,6 +2023,12 @@ export const commandSteps: CommandStep[] = [
     "step": "unstage"
   },
   {
+    "paths": [
+      "/build"
+    ],
+    "step": "untrack"
+  },
+  {
     "request": {
       "url": "https://github.com/acme/app.git"
     },

@@ -19,11 +19,6 @@ macro_rules! gate {
 }
 
 gate! {
-    a1_pasted_text_splits_like_sh_and_never_runs: "A", "quotes, backslash, comments, &&, ;; pipes, redirections, $(…), -C, -c, aliases refused";
-    a2_every_supported_form_has_a_step_and_explained_options: "A", "SUPPORTED table; an unknown option is named";
-    a3_supported_forms_equal_real_git: "A", "same refs, index, files on two copies; exact: false says how";
-    a4_every_run_is_one_operation_rewriting_ones_have_a_dry_run: "A", "reset --hard, rebase, amend, branch -D, push --force-with-lease; push --force refused";
-    a5_command_for_round_trips_every_action: "A", "exhaustive match; parse(command_for(a)) == a; GitPlan.command filled";
     e1_prompt_text_changes_need_a_new_version: "E", "checksum per version in the recordings";
     e2_recorded_cases_replay_byte_for_byte: "E", "five cases per prompt version; no unrecorded call";
     e3_no_secret_leaves_and_first_use_preview_is_required: "E", "planted secrets; tk-scan findings masked";

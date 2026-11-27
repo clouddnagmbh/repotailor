@@ -7,6 +7,7 @@
   import { tick } from "svelte";
 
   import type { RepoTab } from "../commands/types";
+  import { gitCommandEntries } from "../gitcmd/open";
   import type { AppState } from "../state/app.svelte";
   import { summaryText, type WorkspaceState } from "./workspace.svelte";
 
@@ -50,7 +51,11 @@
   let listEl = $state<HTMLElement>();
   let returnFocus: HTMLElement | null = null;
 
-  const shown = $derived(fuzzyFilter(entries, query, (e) => `${e.label} ${e.detail}`));
+  /** Wave 4, strand A: "Paste Git command…" (with nothing typed), and a typed line `git …` opens it with that line. */
+  const gitEntries = $derived(gitCommandEntries(app, query).map<Entry>((e) => ({ ...e, open: false })));
+  const shown = $derived(
+    gitEntries.length > 0 && query.trim() !== "" ? gitEntries : [...fuzzyFilter(entries, query, (e) => `${e.label} ${e.detail}`), ...gitEntries],
+  );
   const current = $derived(shown[Math.min(index, shown.length - 1)]);
 
   $effect.pre(() => {
