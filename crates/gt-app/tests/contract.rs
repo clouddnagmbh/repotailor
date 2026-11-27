@@ -21,6 +21,12 @@ use gt_app::git::types::graph::{GitChangedFile, GitGraphPage, GitGraphQuery, Git
 use gt_app::git::types::history::{GitBlame, GitHistoryPage, GitHistoryQuery, GitReflogEntry};
 use gt_app::git::types::plumbing::GitCommitDetails;
 use gt_app::git::types::{GitBranch, GitCommit, GitDiff, GitFileCommit, GitStatus};
+use gt_app::profiles::{Profile, ProfileList, ResolvedProfile};
+use gt_app::signing::{AllowedSigner, GpgKey, SigningCapabilities};
+use gt_app::ssh::{
+    HostKeyDecision, HostKeyPrompt, KnownHost, SshAgentStatus, SshKey, SshKeyRequest,
+};
+use gt_app::workspace::{CloneRequest, SyncSettings, WorktreeInfo};
 use gt_app::{AppError, RepoSet, RepoTab};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -74,7 +80,157 @@ fn fixtures() -> Vec<(&'static str, &'static str, Value)> {
         ),
     ];
     all.extend(git_fixtures());
+    all.extend(wave1_fixtures());
     all
+}
+
+/// Wave 1 (interface commit): the types of SSH, profiles, signing and the workspace.
+fn wave1_fixtures() -> Vec<(&'static str, &'static str, Value)> {
+    let key = json!({
+        "id": "SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s", "name": "id_ed25519",
+        "path": "/Users/me/.ssh/id_ed25519", "kind": "ed25519", "comment": "me@laptop",
+        "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl me@laptop",
+        "encrypted": true, "in_agent": false, "passphrase_saved": true
+    });
+    let profile = json!({
+        "id": "work", "name": "Work", "identity": { "name": "Ada Lovelace", "email": "ada@acme.example" },
+        "ssh_key": "SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s",
+        "signing": { "format": "ssh", "key": "SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s", "sign_commits": true },
+        "rules": [
+            { "kind": "folder", "path": "~/src/acme" },
+            { "kind": "remote", "host": "github.com", "owner": "acme" },
+            { "kind": "remote", "host": "git.acme.example" }
+        ]
+    });
+    let personal = json!({
+        "id": "personal", "name": "Personal", "identity": { "name": "Ada", "email": "ada@home.example" }, "rules": []
+    });
+    vec![
+        ("sshKey", "SshKey", via::<SshKey>(key.clone())),
+        (
+            "sshAgent",
+            "SshAgentStatus",
+            via::<SshAgentStatus>(
+                json!({ "source": "openssh", "fingerprints": ["SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s"] }),
+            ),
+        ),
+        (
+            "sshKeyRequest",
+            "SshKeyRequest",
+            via::<SshKeyRequest>(
+                json!({ "name": "id_ed25519_work", "kind": "ed25519", "comment": "work", "passphrase": "correct horse", "remember": true }),
+            ),
+        ),
+        (
+            "sshKeyRequestPlain",
+            "SshKeyRequest",
+            via::<SshKeyRequest>(
+                json!({ "name": "id_rsa_old", "kind": "rsa", "comment": "", "remember": false }),
+            ),
+        ),
+        (
+            "knownHosts",
+            "KnownHost[]",
+            via::<Vec<KnownHost>>(json!([
+                { "host": "github.com", "key_type": "ssh-ed25519", "fingerprint": "SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU", "hashed": false },
+                { "host": "|1|F1E1KeoE/eEWhi10WpGv4OdiO6Y=|3988QV0VE8wmZL7suNrYQLITLCg=", "key_type": "ecdsa-sha2-nistp256", "fingerprint": "SHA256:p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM", "hashed": true }
+            ])),
+        ),
+        (
+            "hostKeyPrompts",
+            "HostKeyPrompt[]",
+            via::<Vec<HostKeyPrompt>>(json!([
+                { "id": "p1", "host": "git.acme.example", "key_type": "ssh-ed25519", "fingerprint": "SHA256:abc", "problem": "unknown" },
+                { "id": "p2", "host": "github.com", "key_type": "ssh-ed25519", "fingerprint": "SHA256:new", "problem": "changed", "previous_fingerprint": "SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU" }
+            ])),
+        ),
+        (
+            "hostKeyDecisions",
+            "HostKeyDecision[]",
+            serde_json::to_value(vec![
+                HostKeyDecision::TrustOnce,
+                HostKeyDecision::TrustAlways,
+                HostKeyDecision::Reject,
+            ])
+            .unwrap(),
+        ),
+        ("profile", "Profile", via::<Profile>(profile.clone())),
+        (
+            "profileList",
+            "ProfileList",
+            via::<ProfileList>(
+                json!({ "profiles": [profile.clone(), personal.clone()], "default_id": "personal" }),
+            ),
+        ),
+        (
+            "profileListEmpty",
+            "ProfileList",
+            via::<ProfileList>(json!({ "profiles": [] })),
+        ),
+        (
+            "resolvedProfiles",
+            "ResolvedProfile[]",
+            via::<Vec<ResolvedProfile>>(json!([
+                { "profile": profile, "reason": "remote" },
+                { "profile": personal, "reason": "default" },
+                { "reason": "none" }
+            ])),
+        ),
+        (
+            "signingCapabilities",
+            "SigningCapabilities",
+            via::<SigningCapabilities>(
+                json!({ "gpg": { "program": "/opt/homebrew/bin/gpg", "version": "2.4.7" }, "allowed_signers_file": "/Users/me/.ssh/allowed_signers" }),
+            ),
+        ),
+        (
+            "signingCapabilitiesNoGpg",
+            "SigningCapabilities",
+            via::<SigningCapabilities>(
+                json!({ "allowed_signers_file": "C:/Users/me/.ssh/allowed_signers" }),
+            ),
+        ),
+        (
+            "gpgKeys",
+            "GpgKey[]",
+            via::<Vec<GpgKey>>(json!([
+                { "fingerprint": "AAAA1111BBBB2222CCCC3333DDDD4444EEEE5555", "user_ids": ["Ada Lovelace <ada@acme.example>"], "expires": 1_800_000_000 },
+                { "fingerprint": "5555EEEE4444DDDD3333CCCC2222BBBB1111AAAA", "user_ids": ["Ada <ada@home.example>"] }
+            ])),
+        ),
+        (
+            "allowedSigners",
+            "AllowedSigner[]",
+            via::<Vec<AllowedSigner>>(json!([
+                { "principal": "ada@acme.example", "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" }
+            ])),
+        ),
+        (
+            "worktrees",
+            "WorktreeInfo[]",
+            via::<Vec<WorktreeInfo>>(json!([
+                { "path": "/Users/me/src/app", "branch": "main", "head": "1111111111111111111111111111111111111111", "main": true, "locked": false, "missing": false },
+                { "path": "/Users/me/src/app-review", "head": "2222222222222222222222222222222222222222", "main": false, "locked": true, "missing": false }
+            ])),
+        ),
+        (
+            "syncSettings",
+            "SyncSettings",
+            via::<SyncSettings>(json!({ "background_fetch": true, "interval_secs": 300 })),
+        ),
+        (
+            "cloneRequest",
+            "CloneRequest",
+            via::<CloneRequest>(
+                json!({ "url": "git@github.com:acme/app.git", "parent": "/Users/me/src", "name": "app", "branch": "main" }),
+            ),
+        ),
+        (
+            "cloneRequestMinimal",
+            "CloneRequest",
+            via::<CloneRequest>(json!({ "url": "https://github.com/acme/app.git" })),
+        ),
+    ]
 }
 
 const OID_A: &str = "1111111111111111111111111111111111111111";

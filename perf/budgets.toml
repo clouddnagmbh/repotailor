@@ -47,7 +47,8 @@ unit = "ms"
 max = 20
 pending = "wave 0, strand G2"
 
-# New in GitTailor, wave 1. Start values.
+# New in GitTailor, wave 1. Start values, kept by the interface commit: there is nothing to measure
+# before strands C and F land, so the first measurement confirms or corrects them.
 [metrics.commit_keystrokes]
 description = "Keystrokes from app start to a commit (the last repository reopens; typing the message is not counted)"
 unit = "keys"

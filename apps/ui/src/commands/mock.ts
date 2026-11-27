@@ -8,6 +8,10 @@ import { createMockGitBackend, type MockGit, type MockRepositories } from "@tail
 import type { ReviewApi } from "@tailor-kit/git-ui/api";
 
 import { BackendError, type Backend, type RepositoryTabsApi } from "./backend";
+import { MockProfiles } from "./mock/profiles";
+import { MockSigning } from "./mock/signing";
+import { MockSsh } from "./mock/ssh";
+import { MockWorkspace } from "./mock/workspace";
 import type { RepoSet, RepoTab } from "./types";
 
 /** Working trees the mock knows, by path. A path inside one opens it (like `find_worktree`). */
@@ -100,6 +104,10 @@ export class MockBackend implements Backend {
   readonly git: MockGit;
   readonly repositories: MockRepositories;
   readonly review: ReviewApi;
+  readonly ssh = new MockSsh();
+  readonly profiles = new MockProfiles();
+  readonly signing = new MockSigning();
+  readonly workspace: MockWorkspace;
 
   constructor(options: MockOptions = {}) {
     this.tabs = new MockTabs(options);
@@ -108,5 +116,6 @@ export class MockBackend implements Backend {
     this.git = git.git;
     this.repositories = git.repositories;
     this.review = git.review;
+    this.workspace = new MockWorkspace(git.git);
   }
 }

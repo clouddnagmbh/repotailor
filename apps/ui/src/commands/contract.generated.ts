@@ -6,7 +6,7 @@
 // those of the kit (@tailor-kit/git-ui/types): the type check of apps/ui fails if they drift apart.
 
 import type { GitBlame, GitBlob, GitBranch, GitChangedFile, GitCommit, GitCommitDetails, GitDiff, GitFileCommit, GitGraphPage, GitGraphQuery, GitHistoryPage, GitHistoryQuery, GitRef, GitReflogEntry, GitRemote, GitStash, GitStatus, GitTreeEntry, GitUndoEntry, GitWorkingCopy } from "@tailor-kit/git-ui/types";
-import type { AppError, RepoSet, RepoTab } from "./types";
+import type { AllowedSigner, AppError, CloneRequest, GpgKey, HostKeyDecision, HostKeyPrompt, KnownHost, Profile, ProfileList, RepoSet, RepoTab, ResolvedProfile, SigningCapabilities, SshAgentStatus, SshKey, SshKeyRequest, SyncSettings, WorktreeInfo } from "./types";
 
 export const repoTab: RepoTab = {
   "id": "/Users/me/src/app",
@@ -550,4 +550,274 @@ export const gitUndoEntry: GitUndoEntry = {
   ],
   "summary": "Merged feature into main",
   "time": 1700000060
+};
+
+export const sshKey: SshKey = {
+  "comment": "me@laptop",
+  "encrypted": true,
+  "id": "SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s",
+  "in_agent": false,
+  "kind": "ed25519",
+  "name": "id_ed25519",
+  "passphrase_saved": true,
+  "path": "/Users/me/.ssh/id_ed25519",
+  "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl me@laptop"
+};
+
+export const sshAgent: SshAgentStatus = {
+  "fingerprints": [
+    "SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s"
+  ],
+  "source": "openssh"
+};
+
+export const sshKeyRequest: SshKeyRequest = {
+  "comment": "work",
+  "kind": "ed25519",
+  "name": "id_ed25519_work",
+  "passphrase": "correct horse",
+  "remember": true
+};
+
+export const sshKeyRequestPlain: SshKeyRequest = {
+  "comment": "",
+  "kind": "rsa",
+  "name": "id_rsa_old",
+  "remember": false
+};
+
+export const knownHosts: KnownHost[] = [
+  {
+    "fingerprint": "SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU",
+    "hashed": false,
+    "host": "github.com",
+    "key_type": "ssh-ed25519"
+  },
+  {
+    "fingerprint": "SHA256:p2QAMXNIC1TJYWeIOttrVc98/R1BUFWu3/LiyKgUfQM",
+    "hashed": true,
+    "host": "|1|F1E1KeoE/eEWhi10WpGv4OdiO6Y=|3988QV0VE8wmZL7suNrYQLITLCg=",
+    "key_type": "ecdsa-sha2-nistp256"
+  }
+];
+
+export const hostKeyPrompts: HostKeyPrompt[] = [
+  {
+    "fingerprint": "SHA256:abc",
+    "host": "git.acme.example",
+    "id": "p1",
+    "key_type": "ssh-ed25519",
+    "problem": "unknown"
+  },
+  {
+    "fingerprint": "SHA256:new",
+    "host": "github.com",
+    "id": "p2",
+    "key_type": "ssh-ed25519",
+    "previous_fingerprint": "SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU",
+    "problem": "changed"
+  }
+];
+
+export const hostKeyDecisions: HostKeyDecision[] = [
+  "trust-once",
+  "trust-always",
+  "reject"
+];
+
+export const profile: Profile = {
+  "id": "work",
+  "identity": {
+    "email": "ada@acme.example",
+    "name": "Ada Lovelace"
+  },
+  "name": "Work",
+  "rules": [
+    {
+      "kind": "folder",
+      "path": "~/src/acme"
+    },
+    {
+      "host": "github.com",
+      "kind": "remote",
+      "owner": "acme"
+    },
+    {
+      "host": "git.acme.example",
+      "kind": "remote"
+    }
+  ],
+  "signing": {
+    "format": "ssh",
+    "key": "SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s",
+    "sign_commits": true
+  },
+  "ssh_key": "SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s"
+};
+
+export const profileList: ProfileList = {
+  "default_id": "personal",
+  "profiles": [
+    {
+      "id": "work",
+      "identity": {
+        "email": "ada@acme.example",
+        "name": "Ada Lovelace"
+      },
+      "name": "Work",
+      "rules": [
+        {
+          "kind": "folder",
+          "path": "~/src/acme"
+        },
+        {
+          "host": "github.com",
+          "kind": "remote",
+          "owner": "acme"
+        },
+        {
+          "host": "git.acme.example",
+          "kind": "remote"
+        }
+      ],
+      "signing": {
+        "format": "ssh",
+        "key": "SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s",
+        "sign_commits": true
+      },
+      "ssh_key": "SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s"
+    },
+    {
+      "id": "personal",
+      "identity": {
+        "email": "ada@home.example",
+        "name": "Ada"
+      },
+      "name": "Personal",
+      "rules": []
+    }
+  ]
+};
+
+export const profileListEmpty: ProfileList = {
+  "profiles": []
+};
+
+export const resolvedProfiles: ResolvedProfile[] = [
+  {
+    "profile": {
+      "id": "work",
+      "identity": {
+        "email": "ada@acme.example",
+        "name": "Ada Lovelace"
+      },
+      "name": "Work",
+      "rules": [
+        {
+          "kind": "folder",
+          "path": "~/src/acme"
+        },
+        {
+          "host": "github.com",
+          "kind": "remote",
+          "owner": "acme"
+        },
+        {
+          "host": "git.acme.example",
+          "kind": "remote"
+        }
+      ],
+      "signing": {
+        "format": "ssh",
+        "key": "SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s",
+        "sign_commits": true
+      },
+      "ssh_key": "SHA256:uNiVztksCsDhcc0u9e8BujQXVUpKZIDTMczCvj3tD2s"
+    },
+    "reason": "remote"
+  },
+  {
+    "profile": {
+      "id": "personal",
+      "identity": {
+        "email": "ada@home.example",
+        "name": "Ada"
+      },
+      "name": "Personal",
+      "rules": []
+    },
+    "reason": "default"
+  },
+  {
+    "reason": "none"
+  }
+];
+
+export const signingCapabilities: SigningCapabilities = {
+  "allowed_signers_file": "/Users/me/.ssh/allowed_signers",
+  "gpg": {
+    "program": "/opt/homebrew/bin/gpg",
+    "version": "2.4.7"
+  }
+};
+
+export const signingCapabilitiesNoGpg: SigningCapabilities = {
+  "allowed_signers_file": "C:/Users/me/.ssh/allowed_signers"
+};
+
+export const gpgKeys: GpgKey[] = [
+  {
+    "expires": 1800000000,
+    "fingerprint": "AAAA1111BBBB2222CCCC3333DDDD4444EEEE5555",
+    "user_ids": [
+      "Ada Lovelace <ada@acme.example>"
+    ]
+  },
+  {
+    "fingerprint": "5555EEEE4444DDDD3333CCCC2222BBBB1111AAAA",
+    "user_ids": [
+      "Ada <ada@home.example>"
+    ]
+  }
+];
+
+export const allowedSigners: AllowedSigner[] = [
+  {
+    "principal": "ada@acme.example",
+    "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl"
+  }
+];
+
+export const worktrees: WorktreeInfo[] = [
+  {
+    "branch": "main",
+    "head": "1111111111111111111111111111111111111111",
+    "locked": false,
+    "main": true,
+    "missing": false,
+    "path": "/Users/me/src/app"
+  },
+  {
+    "head": "2222222222222222222222222222222222222222",
+    "locked": true,
+    "main": false,
+    "missing": false,
+    "path": "/Users/me/src/app-review"
+  }
+];
+
+export const syncSettings: SyncSettings = {
+  "background_fetch": true,
+  "interval_secs": 300
+};
+
+export const cloneRequest: CloneRequest = {
+  "branch": "main",
+  "name": "app",
+  "parent": "/Users/me/src",
+  "url": "git@github.com:acme/app.git"
+};
+
+export const cloneRequestMinimal: CloneRequest = {
+  "url": "https://github.com/acme/app.git"
 };

@@ -39,6 +39,19 @@ impl AppError {
         }
     }
 
+    pub fn unsupported(message: impl Into<String>) -> Self {
+        Self::Unsupported {
+            message: message.into(),
+        }
+    }
+
+    /// The answer of a wave-1 interface stub until its strand lands.
+    pub fn not_yet(strand: &str, what: &str) -> Self {
+        Self::unsupported(format!(
+            "{what} is not available yet (wave 1, strand {strand})"
+        ))
+    }
+
     pub fn invalid(message: impl Into<String>) -> Self {
         Self::Invalid {
             message: message.into(),

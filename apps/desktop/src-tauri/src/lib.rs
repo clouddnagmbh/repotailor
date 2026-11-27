@@ -9,6 +9,12 @@
 
 pub mod git;
 pub mod perf;
+pub mod profiles;
+pub mod repos;
+pub mod signing;
+pub mod ssh;
+pub mod staging;
+pub mod sync;
 pub mod tabs;
 
 use std::path::PathBuf;
@@ -67,6 +73,66 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             git::git_search_history,
             git::git_reflog,
             git::git_commit_info,
+            ssh::ssh_keys,
+            ssh::ssh_agent,
+            ssh::ssh_generate_key,
+            ssh::ssh_import_key,
+            ssh::ssh_delete_key,
+            ssh::ssh_restore_key,
+            ssh::ssh_set_passphrase,
+            ssh::ssh_forget_passphrase,
+            ssh::ssh_known_hosts,
+            ssh::ssh_remove_known_host,
+            ssh::ssh_pending_host_keys,
+            ssh::ssh_answer_host_key,
+            staging::git_index_diff,
+            staging::git_stage,
+            staging::git_unstage,
+            staging::git_stage_patch,
+            staging::git_unstage_patch,
+            staging::git_discard_patch,
+            repos::repos_summary,
+            repos::repos_worktrees,
+            repos::repos_sync_settings,
+            repos::repos_set_sync_settings,
+            repos::repos_clone,
+            repos::repos_init,
+            signing::signing_capabilities,
+            signing::signing_gpg_keys,
+            signing::signing_allowed_signers,
+            signing::signing_allow_signer,
+            signing::signing_remove_signer,
+            signing::git_verify,
+            profiles::profiles_list,
+            profiles::profiles_save,
+            profiles::profiles_delete,
+            profiles::profiles_set_default,
+            profiles::profiles_assign,
+            profiles::profiles_resolve,
+            sync::git_plan,
+            sync::git_apply,
+            sync::git_undo,
+            sync::git_commit,
+            sync::git_commit_staged,
+            sync::git_checkout,
+            sync::git_create_branch,
+            sync::git_push,
+            sync::git_pull,
+            sync::git_conflict,
+            sync::git_resolve,
+            sync::git_resolve_text,
+            sync::git_identity,
+            sync::git_set_identity,
+            sync::git_has_credentials,
+            sync::git_set_credentials,
+            sync::git_delete_credentials,
+            sync::git_scan,
+            sync::git_config,
+            sync::review_repo,
+            sync::review_has_token,
+            sync::review_set_token,
+            sync::review_delete_token,
+            sync::review_create,
         ])
 }
 

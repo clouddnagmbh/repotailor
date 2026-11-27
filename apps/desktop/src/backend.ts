@@ -8,6 +8,13 @@
 import type { GitApi } from "@tailor-kit/git-ui/api";
 import { BackendError, type Backend, type RepositoryTabsApi } from "@gittailor/ui/backend";
 
+import { profilesApi } from "./wave1/profiles";
+import { workspaceApi } from "./wave1/repos";
+import { signingApi, signingGit } from "./wave1/signing";
+import { sshApi } from "./wave1/ssh";
+import { stagingGit } from "./wave1/staging";
+import { syncGit, syncReview } from "./wave1/sync";
+
 /** The read operations of the real Git core (`gt_app::git::read`), one command each. They act on
  *  the active tab; wave 0 has no command that writes. */
 export const GIT_COMMANDS = [
@@ -34,6 +41,78 @@ export const GIT_COMMANDS = [
   "git_commit_info",
 ] as const;
 
+/** Wave 1 (interface commit): registered on the Rust side with a body that answers `unsupported`
+ *  until the strand named in the comment lands. Read-only ones are also in `READ_ONLY`; every other
+ *  one has an undo class in `gt_app::undo::WRITE_COMMANDS` (`backend.test.ts` checks both). */
+export const WAVE1_COMMANDS = [
+  // Strand A: SSH.
+  "ssh_keys",
+  "ssh_agent",
+  "ssh_generate_key",
+  "ssh_import_key",
+  "ssh_delete_key",
+  "ssh_restore_key",
+  "ssh_set_passphrase",
+  "ssh_forget_passphrase",
+  "ssh_known_hosts",
+  "ssh_remove_known_host",
+  "ssh_pending_host_keys",
+  "ssh_answer_host_key",
+  // Strand B: staging.
+  "git_index_diff",
+  "git_stage",
+  "git_unstage",
+  "git_stage_patch",
+  "git_unstage_patch",
+  "git_discard_patch",
+  // Strand C: repositories.
+  "repos_summary",
+  "repos_worktrees",
+  "repos_sync_settings",
+  "repos_set_sync_settings",
+  "repos_clone",
+  "repos_init",
+  // Strand D: signing.
+  "signing_capabilities",
+  "signing_gpg_keys",
+  "signing_allowed_signers",
+  "signing_allow_signer",
+  "signing_remove_signer",
+  "git_verify",
+  // Strand E: profiles.
+  "profiles_list",
+  "profiles_save",
+  "profiles_delete",
+  "profiles_set_default",
+  "profiles_assign",
+  "profiles_resolve",
+  // Strand F: commit and sync.
+  "git_plan",
+  "git_apply",
+  "git_undo",
+  "git_commit",
+  "git_commit_staged",
+  "git_checkout",
+  "git_create_branch",
+  "git_push",
+  "git_pull",
+  "git_conflict",
+  "git_resolve",
+  "git_resolve_text",
+  "git_identity",
+  "git_set_identity",
+  "git_has_credentials",
+  "git_set_credentials",
+  "git_delete_credentials",
+  "git_scan",
+  "git_config",
+  "review_repo",
+  "review_has_token",
+  "review_set_token",
+  "review_delete_token",
+  "review_create",
+] as const;
+
 export const COMMANDS = [
   "tabs_list",
   "tabs_pick",
@@ -42,9 +121,41 @@ export const COMMANDS = [
   "tabs_close",
   "tabs_reorder",
   ...GIT_COMMANDS,
+  ...WAVE1_COMMANDS,
 ] as const;
 
+/** The commands that never change anything (undo needs none); every other command is in
+ *  `gt_app::undo::WRITE_COMMANDS`. */
+export const READ_ONLY: ReadonlySet<string> = new Set([
+  "tabs_list",
+  ...GIT_COMMANDS,
+  "ssh_keys",
+  "ssh_agent",
+  "ssh_known_hosts",
+  "ssh_pending_host_keys",
+  "git_index_diff",
+  "repos_summary",
+  "repos_worktrees",
+  "repos_sync_settings",
+  "signing_capabilities",
+  "signing_gpg_keys",
+  "signing_allowed_signers",
+  "git_verify",
+  "profiles_list",
+  "profiles_resolve",
+  "git_plan",
+  "git_conflict",
+  "git_identity",
+  "git_has_credentials",
+  "git_scan",
+  "git_config",
+  "review_repo",
+  "review_has_token",
+]);
+
 export type Command = (typeof COMMANDS)[number];
+/** Calls one command; rejects with a `BackendError`. */
+export type Call = <T>(cmd: Command, args?: Record<string, unknown>) => Promise<T>;
 export type Invoke = (cmd: Command, args?: Record<string, unknown>) => Promise<unknown>;
 
 /** The `GitApi` methods that change a repository: refused until their wave brings the plan, the
@@ -93,18 +204,26 @@ function refusing<T extends object>(part: string, implemented: Partial<T>, optio
 export class TauriBackend implements Backend {
   readonly kind = "tauri" as const;
   readonly tabs: RepositoryTabsApi;
+  readonly ssh: Backend["ssh"];
+  readonly profiles: Backend["profiles"];
+  readonly signing: Backend["signing"];
+  readonly workspace: Backend["workspace"];
   readonly git: Backend["git"];
   readonly repositories = refusing<Backend["repositories"]>("repositories", {}, ["openPath"]);
-  readonly review = refusing<Backend["review"]>("review", {});
+  readonly review: Backend["review"];
 
   constructor(invoke: Invoke) {
-    const call = async <T>(cmd: Command, args?: Record<string, unknown>): Promise<T> => {
+    const call: Call = async <T>(cmd: Command, args?: Record<string, unknown>): Promise<T> => {
       try {
         return (await invoke(cmd, args)) as T;
       } catch (e) {
         throw BackendError.from(e);
       }
     };
+    this.ssh = sshApi(call);
+    this.profiles = profilesApi(call);
+    this.signing = signingApi(call);
+    this.workspace = workspaceApi(call);
     this.tabs = {
       list: () => call("tabs_list"),
       pick: () => call("tabs_pick"),
@@ -136,6 +255,7 @@ export class TauriBackend implements Backend {
       reflog: (name, limit) => call("git_reflog", { name, limit }),
       commitInfo: (rev) => call("git_commit_info", { rev }),
     };
-    this.git = refusing<Backend["git"]>("git", reads, ["pickRepository"]);
+    this.git = refusing<Backend["git"]>("git", { ...reads, ...stagingGit(call), ...signingGit(call), ...syncGit(call) }, ["pickRepository"]);
+    this.review = refusing<Backend["review"]>("review", syncReview(call));
   }
 }

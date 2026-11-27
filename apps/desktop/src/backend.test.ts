@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { COMMANDS, GIT_COMMANDS, TauriBackend, type Command } from "./backend";
+import { COMMANDS, GIT_COMMANDS, READ_ONLY, TauriBackend, WAVE1_COMMANDS, type Command } from "./backend";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -170,5 +170,67 @@ describe("every command is registered three times, and nothing else is allowed",
     };
     expect(listed(read("../src-tauri/build.rs"), /const COMMANDS: &\[&str\] = &\[/)).toEqual([...COMMANDS].sort());
     expect(listed(read("../src-tauri/src/lib.rs"), /generate_handler!\[/)).toEqual([...COMMANDS].sort());
+  });
+});
+
+describe("wave 1 interface (strands A, C, D, E)", () => {
+  it("calls each command with the argument names of the Rust handlers", async () => {
+    const calls: [Command, Record<string, unknown> | undefined][] = [];
+    const backend = new TauriBackend(async (cmd, args) => {
+      calls.push([cmd, args]);
+      return null;
+    });
+    await backend.ssh.keys();
+    await backend.ssh.agent();
+    await backend.ssh.generateKey({ name: "k", kind: "ed25519", comment: "", remember: false });
+    await backend.ssh.importKey("/k");
+    await backend.ssh.deleteKey("SHA256:a");
+    await backend.ssh.restoreKey("SHA256:a");
+    await backend.ssh.setPassphrase("SHA256:a", "p");
+    await backend.ssh.forgetPassphrase("SHA256:a");
+    await backend.ssh.knownHosts();
+    await backend.ssh.removeKnownHost("github.com");
+    await backend.ssh.pendingHostKeys();
+    await backend.ssh.answerHostKey("p1", "reject");
+    await backend.workspace.summary("/a");
+    await backend.workspace.worktrees("/a");
+    await backend.workspace.syncSettings();
+    await backend.workspace.setSyncSettings({ background_fetch: true, interval_secs: 60 });
+    await backend.workspace.clone({ url: "u" });
+    await backend.workspace.init();
+    await backend.signing.capabilities();
+    await backend.signing.gpgKeys();
+    await backend.signing.allowedSigners();
+    await backend.signing.allowSigner({ principal: "a@b", public_key: "k" });
+    await backend.signing.removeSigner("a@b", "k");
+    await backend.profiles.list();
+    await backend.profiles.save({ id: "w", name: "W", identity: { name: "n", email: "e" }, rules: [] });
+    await backend.profiles.delete("w");
+    await backend.profiles.setDefault(null);
+    await backend.profiles.assign("w");
+    await backend.profiles.resolve();
+    expect(calls.map(([c]) => c)).toEqual([
+      "ssh_keys", "ssh_agent", "ssh_generate_key", "ssh_import_key", "ssh_delete_key", "ssh_restore_key",
+      "ssh_set_passphrase", "ssh_forget_passphrase", "ssh_known_hosts", "ssh_remove_known_host",
+      "ssh_pending_host_keys", "ssh_answer_host_key",
+      "repos_summary", "repos_worktrees", "repos_sync_settings", "repos_set_sync_settings", "repos_clone", "repos_init",
+      "signing_capabilities", "signing_gpg_keys", "signing_allowed_signers", "signing_allow_signer", "signing_remove_signer",
+      "profiles_list", "profiles_save", "profiles_delete", "profiles_set_default", "profiles_assign", "profiles_resolve",
+    ]);
+    expect(calls[2]![1]).toMatchObject({ request: { name: "k" } });
+    expect(calls[22]![1]).toEqual({ principal: "a@b", publicKey: "k" });
+  });
+});
+
+describe("undo contract (product principle 3)", () => {
+  it("every command is read-only or has an undo class in gt_app::undo::WRITE_COMMANDS, never both", () => {
+    const table = read("../../../crates/gt-app/src/undo.rs");
+    const classes = new Map([...table.matchAll(/^\s*\("([a-z_]+)", Undo::(\w+)\),/gm)].map((m) => [m[1]!, m[2]!]));
+    const writes = [...COMMANDS].filter((c) => !READ_ONLY.has(c));
+    expect([...classes.keys()].sort()).toEqual(writes.sort());
+    expect([...READ_ONLY].filter((c) => classes.has(c))).toEqual([]);
+    expect([...READ_ONLY].filter((c) => !(COMMANDS as readonly string[]).includes(c))).toEqual([]);
+    expect(new Set(classes.values())).toEqual(new Set(["Journal", "Inverse", "Trash", "Remote"]));
+    expect(WAVE1_COMMANDS.length).toBeGreaterThan(0);
   });
 });
