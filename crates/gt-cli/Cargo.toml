@@ -14,6 +14,8 @@ path = "src/main.rs"
 [dependencies]
 # The command layer the app uses too (product principle 6): no logic of its own here.
 gt-app = { path = "../gt-app" }
+# Signing of the commits the CLI writes, as the app signs them (same signer, same keys).
+gt-sign = { path = "../gt-sign" }
 # Small, no dependencies (as `rt` in RequestTailor): keeps the start lean; clap is not needed.
 lexopt = "0.3"
 serde = { version = "1", features = ["derive"] }

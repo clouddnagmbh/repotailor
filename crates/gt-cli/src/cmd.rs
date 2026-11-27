@@ -10,9 +10,12 @@
 
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use gt_app::AppError;
 use gt_app::oplog::OperationResult;
+use gt_app::profiles::{Profile, ProfileLookup, Profiles};
+use gt_app::sync::SignerSource;
 use gt_app::timemachine::{RestorePoint, TimeMachineService as _};
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -287,18 +290,62 @@ pub fn parse_point(text: &str) -> Result<RestorePoint, AppError> {
     })
 }
 
-/// The writer the CLI uses for operations that go through `Writer` (undo, redo, `run`): the
-/// profile and signing of the app are not loaded here, the Git configuration decides.
+/// What the app has at start and the CLI loads too: the profile store of the app
+/// (`<config>/profiles.json`, the same folder as the desktop's), strand D's signer and the
+/// keychain credentials. A commit from the CLI so has the identity of the resolved profile and
+/// is signed when the profile (or `commit.gpgsign`) says so.
+struct Shell {
+    profiles: Arc<Profiles>,
+    sign: Sign,
+}
+
+/// Strand D's signing for the commits written here (as `gt_desktop::sync`).
+struct Sign {
+    profiles: Arc<dyn ProfileLookup>,
+}
+
+impl SignerSource for Sign {
+    fn signing(
+        &self,
+        _worktree: &Path,
+        _profile: Option<&Profile>,
+    ) -> Result<gt_app::sync::Signing, AppError> {
+        Ok(gt_sign::signing(
+            gt_sign::SignEnv::from_process(),
+            Some(Arc::clone(&self.profiles)),
+        ))
+    }
+}
+
+impl Shell {
+    fn load() -> Self {
+        let home = std::env::home_dir();
+        let profiles = Arc::new(Profiles::load(
+            &config_dir().unwrap_or_else(|| PathBuf::from(".")),
+            home,
+        ));
+        gt_app::team::set_signing_probe(Some(gt_app::team::profile_probe(profiles.clone())));
+        let lookup: Arc<dyn ProfileLookup> = profiles.clone();
+        Self {
+            profiles,
+            sign: Sign { profiles: lookup },
+        }
+    }
+}
+
+/// The writer the CLI uses for operations that go through `Writer` (undo, redo, `run`).
 fn with_writer<T>(
     f: impl FnOnce(&gt_app::sync::Writer<'_>) -> Result<T, AppError>,
 ) -> Result<T, AppError> {
+    let shell = Shell::load();
     let store = gt_app::sync::keychain();
     let credentials = gt_app::sync::StoredCredentials { store: &store };
     let config = config_dir();
+    let finish = |worktree: &Path| shell.profiles.finish_commit(worktree);
     let writer = gt_app::sync::Writer {
-        profiles: None,
-        committed: None,
-        signer: None,
+        profiles: Some(&*shell.profiles),
+        committed: Some(&finish),
+        signer: Some(&shell.sign),
         credentials: &credentials,
         identity: gt_app::sync::app_identity(config.as_deref()),
         unsaved: false,
@@ -473,7 +520,7 @@ fn undo_redo(run: &mut Run<'_, '_>, undo: bool) -> i32 {
 }
 
 fn run_git(run: &mut Run<'_, '_>, text: &str) -> i32 {
-    use gt_app::gitcmd::{CommandKind, GitCommandService as _, GitCommands};
+    use gt_app::gitcmd::{CommandKind, GitCommandService as _, GitCommands, GitCommandsOn};
     let parsed = match GitCommands.parse(Some(&run.worktree), text) {
         Ok(p) => p,
         Err(e) => return run.fail(&e),
@@ -486,7 +533,13 @@ fn run_git(run: &mut Run<'_, '_>, text: &str) -> i32 {
                 if let Some(d) = &c.difference {
                     plan.push_str(&format!("\n  Differs from git: {d}"));
                 }
-                match GitCommands.plan(&run.worktree, step) {
+                match with_writer(|w| {
+                    GitCommandsOn {
+                        writer: w,
+                        dry: None,
+                    }
+                    .plan(&run.worktree, step)
+                }) {
                     Ok(p) => {
                         if let Some(d) = p.dry_run {
                             plan.push_str(&format!("\n  {}", d.summary));
@@ -497,7 +550,13 @@ fn run_git(run: &mut Run<'_, '_>, text: &str) -> i32 {
                 if !run.confirm(&plan) {
                     return EXIT_REFUSED;
                 }
-                match GitCommands.run(&run.worktree, step) {
+                match with_writer(|w| {
+                    GitCommandsOn {
+                        writer: w,
+                        dry: None,
+                    }
+                    .run(&run.worktree, step)
+                }) {
                     Ok(r) => last = run.done(&r),
                     Err(e) => return run.fail(&e),
                 }

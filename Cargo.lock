@@ -3240,6 +3240,7 @@ name = "gt-cli"
 version = "0.1.0"
 dependencies = [
  "gt-app",
+ "gt-sign",
  "lexopt",
  "serde",
  "serde_json",
