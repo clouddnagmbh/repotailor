@@ -345,6 +345,21 @@ fn rev(dir: &Path, r: &str) -> String {
     git(dir, &["rev-parse", r]).trim().to_owned()
 }
 
+/// Git's one quirk the comparison allows: when the last `fixup` of a squash chain is dropped as
+/// empty (`--empty=drop`), `git` commits its unedited working message, comment lines and all
+/// ("# This is a combination of 2 commits."; seen with Git 2.39). GitTailor gives the chain's
+/// message. Such commits are compared without their message (tree, author and date still count).
+fn git_quirk(ours: &mut [String], theirs: &mut [String]) {
+    for (a, b) in ours.iter_mut().zip(theirs.iter_mut()) {
+        let (head, msg) = b.split_once('\n').unwrap_or((b.as_str(), ""));
+        if msg.starts_with("# This is a combination of") {
+            let head = head.to_owned();
+            *b = head;
+            *a = a.lines().next().unwrap_or_default().to_owned();
+        }
+    }
+}
+
 /// Runs case `i`; `Some(why)` when GitTailor and `git` differ.
 fn compare(i: usize) -> Option<String> {
     let mut rng = Rng::new(SEED ^ (i as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));
@@ -462,7 +477,8 @@ fn compare(i: usize) -> Option<String> {
     );
     match (git_stopped, &ours_out.stopped) {
         (false, None) => {
-            let (a, b) = (history(&ours, "main..feat"), history(&theirs, "main..feat"));
+            let (mut a, mut b) = (history(&ours, "main..feat"), history(&theirs, "main..feat"));
+            git_quirk(&mut a, &mut b);
             if a != b {
                 return Some(format!(
                     "{what}: histories differ:\nours: {a:#?}\ngit: {b:#?}"
@@ -507,6 +523,7 @@ fn compare(i: usize) -> Option<String> {
                 return Some(format!("{what}: conflicts {ca:?}, git {cb:?}"));
             }
             let (mut a, mut b) = (history(&ours, "main..HEAD"), history(&theirs, "main..HEAD"));
+            git_quirk(&mut a, &mut b);
             // A squash chain in progress: `HEAD` carries Git's working message (with its
             // comments); the message the chain ends with is the kit test's matter. Trees and
             // authors still count.
