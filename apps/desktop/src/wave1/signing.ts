@@ -19,8 +19,10 @@ export function signingApi(call: Call): SigningApi {
   };
 }
 
-/** The `GitApi` methods of this strand. Interface commit: none wired (`verify` -> `git_verify`
- *  with `{ oids }` comes with the strand, together with its entry in the refusing test). */
-export function signingGit(_call: Call): Partial<GitApi> {
-  return {};
+/** The `GitApi` methods of this strand: `verify` checks commits of the active tab as `git
+ *  verify-commit` does (`git_verify`, read-only). */
+export function signingGit(call: Call): Partial<GitApi> {
+  return {
+    verify: (oids) => call("git_verify", { oids }),
+  };
 }

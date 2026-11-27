@@ -106,7 +106,7 @@ export class MockBackend implements Backend {
   readonly review: ReviewApi;
   readonly ssh = new MockSsh();
   readonly profiles = new MockProfiles();
-  readonly signing = new MockSigning();
+  readonly signing: MockSigning;
   readonly workspace: MockWorkspace;
 
   constructor(options: MockOptions = {}) {
@@ -117,5 +117,6 @@ export class MockBackend implements Backend {
     this.repositories = git.repositories;
     this.review = git.review;
     this.workspace = new MockWorkspace(git.git);
+    this.signing = new MockSigning(git.git);
   }
 }

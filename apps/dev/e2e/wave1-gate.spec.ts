@@ -15,7 +15,6 @@ test.describe("wave 1 gate", () => {
   test.skip("C-3 quick switcher (Cmd/Ctrl+P) filters open and recent repositories", async () => {});
   test.skip("C-5 clone and init from the dialog end in a new tab", async () => {});
   test.skip("C-6 the settings view shows the pages of pages.ts; empty is not broken", async () => {});
-  test.skip("D-5 signature badges in the graph and the commit details", async () => {});
   test.skip("E-5 a missing identity is asked for instead of guessed", async () => {});
   test.skip("E-6 the commit form shows who commits and lets the user switch for this commit", async () => {});
   test.skip("F-2 commit form: message, template, conventional commit helper, amend", async () => {});
