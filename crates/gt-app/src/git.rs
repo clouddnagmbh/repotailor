@@ -42,11 +42,13 @@ pub fn options() -> Options {
     Options::new(profile())
 }
 
-/// Opens the repository whose working tree contains `path`, whole (scope: the working tree root).
+/// Opens the repository whose working tree contains `path`, whole (scope: the working tree root),
+/// with the installed SSH connector for its SSH remotes ([`crate::ssh::connector_for`]).
 pub fn open(path: &Path) -> Result<Repo, AppError> {
-    Repo::open_repository(path, &options())?.ok_or_else(|| {
+    let repo = Repo::open_repository(path, &options())?.ok_or_else(|| {
         AppError::not_found(format!("{} is not in a Git working tree", path.display()))
-    })
+    })?;
+    Ok(repo.with_ssh(crate::ssh::connector_for(path)))
 }
 
 /// The read operations behind the Git views, one per command of the desktop app. Each opens the

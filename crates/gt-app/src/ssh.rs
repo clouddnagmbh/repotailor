@@ -10,7 +10,11 @@
 //! passphrases are secrets: the OS keychain (`tk-secrets`, slot `gittailor/ssh/<fingerprint>`),
 //! never a file, never a log (principle 4). Deleting a key moves the files to the trash folder.
 
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, RwLock};
+
 use serde::{Deserialize, Serialize};
+use tk_git_types::ssh::SshConnector;
 
 use crate::AppError;
 
@@ -139,4 +143,51 @@ pub trait SshService: Send + Sync {
     fn known_hosts(&self) -> Result<Vec<KnownHost>, AppError>;
     /// Removes the entries of `host` (the lines are kept in the trash folder).
     fn remove_known_host(&self, host: &str) -> Result<(), AppError>;
+}
+
+/// Picks the SSH connector for the repository whose working tree is the argument (its profile
+/// decides the key, strand E).
+pub type ConnectorFor = dyn Fn(&Path) -> Option<Arc<dyn SshConnector>> + Send + Sync;
+
+static CONNECTORS: RwLock<Option<Arc<ConnectorFor>>> = RwLock::new(None);
+
+/// Makes SSH remotes work in this process: the desktop app installs `gt-ssh`'s connector at
+/// start, the CLI and the MCP server theirs (with a prompter that fits them). Until then, and in
+/// tests that install nothing, SSH remotes answer `unsupported`. Installing again replaces it.
+pub fn install_connector(
+    connector_for: impl Fn(&Path) -> Option<Arc<dyn SshConnector>> + Send + Sync + 'static,
+) {
+    *CONNECTORS.write().unwrap_or_else(|e| e.into_inner()) = Some(Arc::new(connector_for));
+}
+
+/// The connector for the repository at `worktree` ([`crate::git::open`] passes it to the kit's
+/// `Repo::with_ssh`); `None` when none is installed.
+pub fn connector_for(worktree: &Path) -> Option<Arc<dyn SshConnector>> {
+    let installed = CONNECTORS
+        .read()
+        .unwrap_or_else(|e| e.into_inner())
+        .clone()?;
+    installed(worktree)
+}
+
+/// Clones `url` (HTTPS, SSH `ssh://…` or `user@host:path`, or a repository on this machine) into
+/// `<parent>/<name>` with the installed SSH connector (chosen for `parent`); returns the new
+/// working tree. What strand C's clone dialog calls.
+pub fn clone(
+    url: &str,
+    parent: &Path,
+    credentials: &dyn tk_git::CredentialSource,
+) -> Result<PathBuf, AppError> {
+    let home = std::env::var_os("HOME")
+        .filter(|h| !h.is_empty())
+        .or_else(|| std::env::var_os("USERPROFILE").filter(|h| !h.is_empty()))
+        .map(PathBuf::from);
+    Ok(tk_git::clone_with_ssh(
+        url,
+        parent,
+        home.as_deref(),
+        credentials,
+        &crate::git::options(),
+        connector_for(parent),
+    )?)
 }
