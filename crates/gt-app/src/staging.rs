@@ -10,6 +10,10 @@
 //! discarding is `Trash`: the kit writes the file as it was to `refs/gittailor/backup/<unix>/
 //! discard[-n]` first, [`restore_discard`] brings it back through the action `RestoreFiles`
 //! (which itself keeps a backup and a journal entry, so even a restore can be undone).
+//!
+//! Wave 2 (strand B): each of them runs as one operation in the operation log with a snapshot
+//! before it, and the kit journals it ([`tk_git::Repo::record`]), so `UndoApi.undo` takes it
+//! back exactly (index with its stages, the files a discard wrote) and its undo is the redo.
 
 use std::path::{Path, PathBuf};
 
@@ -27,25 +31,84 @@ pub fn index_diff(worktree: &Path, path: &str, side: GitPatchSide) -> Result<Git
 }
 
 pub fn stage(worktree: &Path, paths: &[String]) -> Result<()> {
-    Ok(open(worktree)?.stage(paths)?)
+    let what = files_word(paths);
+    logged(worktree, "stage", &format!("Staged {what}."), false, |r| {
+        r.stage(paths)
+    })
 }
 
 pub fn unstage(worktree: &Path, paths: &[String]) -> Result<()> {
-    Ok(open(worktree)?.unstage(paths)?)
+    let what = files_word(paths);
+    logged(
+        worktree,
+        "unstage",
+        &format!("Unstaged {what}."),
+        false,
+        |r| r.unstage(paths),
+    )
 }
 
 pub fn stage_patch(worktree: &Path, patch: &GitPatch) -> Result<()> {
-    Ok(open(worktree)?.stage_patch(patch)?)
+    let summary = format!("Staged lines of {}.", shown(&patch.path));
+    logged(worktree, "stage-patch", &summary, false, |r| {
+        r.stage_patch(patch)
+    })
 }
 
 pub fn unstage_patch(worktree: &Path, patch: &GitPatch) -> Result<()> {
-    Ok(open(worktree)?.unstage_patch(patch)?)
+    let summary = format!("Unstaged lines of {}.", shown(&patch.path));
+    logged(worktree, "unstage-patch", &summary, false, |r| {
+        r.unstage_patch(patch)
+    })
 }
 
 /// Takes the chosen lines out of the working file. The kit keeps the file as it was under a
 /// backup ref first; [`restore_discard`] finds it again.
 pub fn discard_patch(worktree: &Path, patch: &GitPatch) -> Result<()> {
-    Ok(open(worktree)?.discard_patch(patch)?)
+    let summary = format!("Discarded lines of {}.", shown(&patch.path));
+    logged(worktree, "discard-patch", &summary, true, |r| {
+        r.discard_patch(patch)
+    })
+}
+
+fn shown(path: &str) -> &str {
+    path.trim_start_matches('/')
+}
+
+fn files_word(paths: &[String]) -> String {
+    match paths {
+        [one] => shown(one).to_owned(),
+        many => format!("{} files", many.len()),
+    }
+}
+
+/// Runs the index command `change` as one operation (wave 2, strand B): the kit journals it
+/// ([`tk_git::Repo::record`]: index, refs and, with `files`, the working files), the operation
+/// log keeps a snapshot before it, and `UndoApi.undo` takes it back exactly. Without an
+/// operation log it runs as in wave 1.
+fn logged(
+    worktree: &Path,
+    tag: &str,
+    summary: &str,
+    files: bool,
+    change: impl FnOnce(&tk_git::Repo) -> std::result::Result<(), tk_git_types::GitError>,
+) -> Result<()> {
+    let repo = open(worktree)?;
+    if crate::undo::operation_log().is_none() {
+        return Ok(change(&repo)?);
+    }
+    crate::undo::record(
+        worktree,
+        tag,
+        summary,
+        None,
+        |rec| {
+            let (_, entry) = repo.record(tag, summary, files, change)?;
+            rec.step(entry.as_ref())
+        },
+        |_| summary.to_owned(),
+    )?;
+    Ok(())
 }
 
 /// Puts `path` (repository-relative, with or without a leading `/`) back to what the most recent
@@ -72,7 +135,22 @@ pub fn restore_discard(worktree: &Path, path: &str) -> Result<()> {
         credentials: &NoCredentials,
         identity: None,
     };
-    repo.apply(&action, &opts)?;
+    let summary = format!("Brought back the discarded lines of {wanted}.");
+    if crate::undo::operation_log().is_none() {
+        repo.apply(&action, &opts)?;
+        return Ok(());
+    }
+    crate::undo::record(
+        worktree,
+        "restore-discard",
+        &summary,
+        None,
+        |rec| {
+            let done = repo.apply(&action, &opts)?;
+            rec.step(done.undo.as_ref())
+        },
+        |_| summary.clone(),
+    )?;
     Ok(())
 }
 

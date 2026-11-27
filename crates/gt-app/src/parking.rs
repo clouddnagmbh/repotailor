@@ -778,6 +778,7 @@ impl<'a> GitParking<'a> {
                 action: action.to_owned(),
                 summary,
                 source: OperationSource::App,
+                undoes: None,
             },
         )
     }

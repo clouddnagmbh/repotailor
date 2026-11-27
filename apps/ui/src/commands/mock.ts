@@ -145,7 +145,7 @@ export class MockBackend implements Backend {
   readonly signing: MockSigning;
   readonly workspace: MockWorkspace;
   readonly timeMachine = new MockTimeMachine();
-  readonly undo = new MockUndo();
+  readonly undo: MockUndo;
   readonly dryRun = new MockDryRun(() => this.git);
   readonly radar = new MockRadar();
   readonly parking = new MockParking();
@@ -156,6 +156,7 @@ export class MockBackend implements Backend {
     const git = createMockGitBackend();
     git.git.scenario(options.scenario ?? "showcase");
     this.git = withMockStaging(git.git);
+    this.undo = new MockUndo(git.git);
     this.repositories = git.repositories;
     this.review = git.review;
     this.workspace = new MockWorkspace(git.git, this.tabs, options);

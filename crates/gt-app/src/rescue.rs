@@ -804,6 +804,7 @@ impl SecretProtectionService for SecretProtection<'_> {
                         .join(", ")
                 ),
                 source: self.source,
+                undoes: None,
             },
         )?;
         crash_point("rescue-before-rewrite");

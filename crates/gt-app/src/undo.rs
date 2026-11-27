@@ -21,12 +21,18 @@
 //!    operation log with a snapshot before it; undo is itself an operation, its undo is the redo
 //!    (the invariants: docs/wellen/welle-2.md).
 
+use std::collections::HashSet;
 use std::path::Path;
+use std::sync::{Arc, RwLock};
 
 use serde::{Deserialize, Serialize};
+use tk_git_types::actions::{GitActionResult, GitUndoEntry};
 
 use crate::AppError;
-use crate::oplog::{Operation, OperationResult};
+use crate::oplog::{
+    Operation, OperationLog, OperationResult, OperationSource, OperationStart, PendingOperation,
+};
+use crate::sync::Writer;
 
 /// How a write command is taken back.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -143,4 +149,382 @@ pub trait UndoService: Send + Sync {
     fn undo(&self, worktree: &Path, id: &str) -> Result<OperationResult, AppError>;
     /// Takes the undo `id` back.
     fn redo(&self, worktree: &Path, id: &str) -> Result<OperationResult, AppError>;
+}
+
+// ---- the log every write records through (strand B) -----------------------------------------
+
+static LOG: RwLock<Option<Arc<dyn OperationLog>>> = RwLock::new(None);
+
+/// Installs the operation log of this process (the app: strand A's `GitOperationLog`; tests: a
+/// fake). Until one is installed nothing is logged and every write behaves as in wave 1.
+pub fn install_operation_log(log: Arc<dyn OperationLog>) {
+    *LOG.write().unwrap_or_else(|e| e.into_inner()) = Some(log);
+}
+
+/// The installed operation log, if any.
+pub fn operation_log() -> Option<Arc<dyn OperationLog>> {
+    LOG.read().unwrap_or_else(|e| e.into_inner()).clone()
+}
+
+/// One running operation (`begin` → kit steps → `finish`, the undo invariant 1). Without an
+/// installed log it records nothing.
+pub struct Recording {
+    log: Option<Arc<dyn OperationLog>>,
+    pending: Option<PendingOperation>,
+}
+
+impl Recording {
+    /// Starts an operation: the log takes the snapshot before and writes `pending.json`.
+    pub fn begin(
+        worktree: &Path,
+        action: &str,
+        summary: &str,
+        undoes: Option<&str>,
+    ) -> Result<Self, AppError> {
+        let log = operation_log();
+        let pending = match &log {
+            Some(log) => Some(log.begin(
+                worktree,
+                OperationStart {
+                    action: action.to_owned(),
+                    summary: summary.to_owned(),
+                    source: OperationSource::App,
+                    undoes: undoes.map(str::to_owned),
+                },
+            )?),
+            None => None,
+        };
+        Ok(Self { log, pending })
+    }
+
+    /// The snapshot the log took before the operation.
+    pub fn snapshot(&self) -> Option<&str> {
+        self.pending.as_ref()?.snapshot.as_deref()
+    }
+
+    /// A kit step finished (its journal entry, `None` for a step without one).
+    pub fn step(&mut self, entry: Option<&GitUndoEntry>) -> Result<(), AppError> {
+        match (&self.log, &mut self.pending) {
+            (Some(log), Some(pending)) => log.step(pending, entry),
+            _ => Ok(()),
+        }
+    }
+
+    /// Writes the log entry; `summary` says how it ended.
+    pub fn finish(self, summary: &str) -> Result<Option<Operation>, AppError> {
+        match (self.log, self.pending) {
+            (Some(log), Some(pending)) => log.finish(pending, summary).map(Some),
+            _ => Ok(None),
+        }
+    }
+}
+
+/// Runs `run` as one operation `action`: a failure is logged too (`failed: …`, undoable like
+/// any other), then returned. `done` says in plain words how it ended.
+pub fn record<T>(
+    worktree: &Path,
+    action: &str,
+    summary: &str,
+    undoes: Option<&str>,
+    run: impl FnOnce(&mut Recording) -> Result<T, AppError>,
+    done: impl FnOnce(&T) -> String,
+) -> Result<(T, Option<Operation>), AppError> {
+    let mut rec = Recording::begin(worktree, action, summary, undoes)?;
+    match run(&mut rec) {
+        Ok(value) => {
+            let op = rec.finish(&done(&value))?;
+            Ok((value, op))
+        }
+        Err(e) => {
+            // The error the user sees is the operation's, not the log's.
+            let _ = rec.finish(&format!("failed: {e}"));
+            Err(e)
+        }
+    }
+}
+
+// ---- stale, state, undo, redo -----------------------------------------------------------------
+
+/// The journal entries of `op`'s kit steps, in the order they ran, with `stale` set; `None`
+/// when it has none or one has left the journal (then the snapshot before is the way back).
+fn kit_steps(repo: &tk_git::Repo, op: &Operation) -> Result<Option<Vec<GitUndoEntry>>, AppError> {
+    if op.kit_undo.is_empty() {
+        return Ok(None);
+    }
+    let mut out = Vec::new();
+    for id in &op.kit_undo {
+        match repo.action(id)? {
+            Some(e) => out.push(e),
+            None => return Ok(None),
+        }
+    }
+    Ok(Some(out))
+}
+
+/// Short, readable name of a ref for the stale message.
+fn ref_label(name: &str) -> String {
+    if name == "HEAD" {
+        return "the current commit".into();
+    }
+    name.strip_prefix("refs/heads/")
+        .or_else(|| name.strip_prefix("refs/tags/"))
+        .or_else(|| name.strip_prefix("refs/remotes/"))
+        .unwrap_or(name)
+        .to_owned()
+}
+
+/// Why an undo of `op` would be refused now, in plain words (undo invariant 3), `None` when it
+/// can be taken back. Through the kit's journal when its steps are still there (refs, `HEAD`,
+/// configuration, stash, staged changes and files it wrote); else the refs it moved, compared
+/// with what they are now.
+pub fn staleness(worktree: &Path, op: &Operation) -> Result<Option<String>, AppError> {
+    let repo = crate::git::open(worktree)?;
+    if let Some(steps) = kit_steps(&repo, op)? {
+        // The newest step decides: earlier ones may have moved what a later one moved again.
+        if let Some(stale) = steps.last().and_then(|e| e.stale.clone()) {
+            return Ok(Some(stale));
+        }
+        for step in &steps {
+            if let Some(refusal) = crate::sync::protected_push_refusal(&repo, &step.id)? {
+                return Ok(Some(refusal));
+            }
+        }
+        return Ok(None);
+    }
+    if op.snapshot.is_none() {
+        return Ok(Some(
+            "There is no snapshot from before it, so it cannot be taken back.".into(),
+        ));
+    }
+    let state = repo.ref_state()?;
+    let peel = |v: Option<&tk_git::state::RefValue>| -> Option<String> {
+        use tk_git::state::RefValue;
+        match v? {
+            RefValue::Id(id) => Some(id.clone()),
+            RefValue::Symbolic(n) => match state.refs.get(n)? {
+                RefValue::Id(id) => Some(id.clone()),
+                RefValue::Symbolic(_) => None,
+            },
+        }
+    };
+    let mut moved: Vec<String> = Vec::new();
+    for m in &op.refs {
+        if m.name.starts_with("refs/gittailor/") || m.name.starts_with("refs/requesttailor/") {
+            continue;
+        }
+        let now = if m.name == "HEAD" {
+            peel(Some(&state.head))
+        } else {
+            peel(state.refs.get(&m.name))
+        };
+        if now != m.after {
+            let label = ref_label(&m.name);
+            if !moved.contains(&label) {
+                moved.push(label);
+            }
+        }
+    }
+    Ok((!moved.is_empty()).then(|| {
+        format!(
+            "{} changed since, so undoing would lose newer work.",
+            moved.join(", ")
+        )
+    }))
+}
+
+/// Which operations are in effect, newest first: an undo cancels what it took back, a redo
+/// cancels the undo (and so brings what that undo took back into effect again).
+fn in_effect(ops: &[Operation]) -> Vec<&Operation> {
+    let mut cancelled: HashSet<&str> = HashSet::new();
+    let mut out = Vec::new();
+    for op in ops {
+        if cancelled.contains(op.id.as_str()) {
+            continue;
+        }
+        if let Some(t) = &op.undoes {
+            cancelled.insert(t.as_str());
+        }
+        out.push(op);
+    }
+    out
+}
+
+/// It changed something (a refused action logged as `failed` without effect has nothing to
+/// take back).
+fn has_effect(op: &Operation) -> bool {
+    !op.refs.is_empty() || !op.files.is_empty() || !op.kit_undo.is_empty()
+}
+
+/// The operations of strand E (parking), taken back by `parking::GitParking::undo_operation`.
+const PARKING_ACTIONS: [&str; 3] = ["switch-parked", "unpark", "drop-parked"];
+
+/// How many operations [`state`] looks at.
+const STATE_DEPTH: u32 = 200;
+
+/// What ⌘/Ctrl+Z and ⇧⌘Z/Ctrl+Shift+Z would take back in `worktree` (with `stale` set where
+/// they would be refused). `undo`: the newest operation in effect that is no undo; `redo`: the
+/// newest undo in effect, as long as no new operation came after it (redos in between do not
+/// count).
+pub fn state(worktree: &Path) -> Result<UndoState, AppError> {
+    let Some(log) = operation_log() else {
+        return Ok(UndoState {
+            undo: None,
+            redo: None,
+        });
+    };
+    let ops = log.list(worktree, None, STATE_DEPTH)?;
+    let active = in_effect(&ops);
+    let undo = active
+        .iter()
+        .find(|o| o.action != "undo" && has_effect(o))
+        .map(|o| (*o).clone());
+    let redo = active
+        .iter()
+        .find(|o| o.action != "redo")
+        .filter(|o| o.action == "undo")
+        .map(|o| (*o).clone());
+    let with_stale = |op: Option<Operation>| -> Result<Option<Operation>, AppError> {
+        match op {
+            Some(mut op) => {
+                op.stale = staleness(worktree, &op)?;
+                Ok(Some(op))
+            }
+            None => Ok(None),
+        }
+    };
+    Ok(UndoState {
+        undo: with_stale(undo)?,
+        redo: with_stale(redo)?,
+    })
+}
+
+/// Sets the repository to the snapshot `target` inside the running operation (refs, `HEAD`,
+/// index with its conflict stages, merge files, working files), expecting what `expected`
+/// holds: the way back when the kit's journal no longer has an operation's steps.
+fn restore_snapshot(worktree: &Path, target: &str, expected: Option<&str>) -> Result<(), AppError> {
+    let _ = (worktree, target, expected);
+    Err(AppError::coming(
+        2,
+        "A",
+        "taking an operation back through its snapshot",
+    ))
+}
+
+impl Writer<'_> {
+    /// Takes the operation `id` back (⌘/Ctrl+Z): itself an operation (`undo`, with a snapshot
+    /// before it and `undoes` = `id`), refused without any change when it is stale.
+    pub fn undo_operation(&self, worktree: &Path, id: &str) -> Result<OperationResult, AppError> {
+        self.take_back(worktree, id, false)
+    }
+
+    /// Takes the undo `id` back (⇧⌘Z/Ctrl+Shift+Z): the state after the original operation
+    /// comes back identically.
+    pub fn redo_operation(&self, worktree: &Path, id: &str) -> Result<OperationResult, AppError> {
+        self.take_back(worktree, id, true)
+    }
+
+    fn take_back(
+        &self,
+        worktree: &Path,
+        id: &str,
+        redo: bool,
+    ) -> Result<OperationResult, AppError> {
+        let (verb, tag) = if redo {
+            ("redo", "redo")
+        } else {
+            ("undo", "undo")
+        };
+        let log = operation_log()
+            .ok_or_else(|| AppError::unsupported("There is no operation log to undo from."))?;
+        let op = log
+            .get(worktree, id)?
+            .ok_or_else(|| AppError::not_found(format!("There is no operation {id}.")))?;
+        if redo && op.action != "undo" {
+            return Err(AppError::invalid("Only an undo can be redone."));
+        }
+        if let Some(stale) = staleness(worktree, &op)? {
+            return Err(AppError::Git {
+                message: format!("Cannot {verb}: {stale}"),
+            });
+        }
+        let what = op
+            .summary
+            .strip_prefix("Undid: ")
+            .or_else(|| op.summary.strip_prefix("Redid: "))
+            .unwrap_or(&op.summary)
+            .to_owned();
+        let summary = if redo {
+            format!("Redid: {what}")
+        } else {
+            format!("Undid: {what}")
+        };
+        let repo = self.open(worktree)?;
+        let steps = kit_steps(&repo, &op)?;
+        let (reload, operation) = record(
+            worktree,
+            tag,
+            &summary,
+            Some(id),
+            |rec| match &steps {
+                // Strand E's operations hold a parked ref and an index tree the kit's journal
+                // cannot: parking takes them back itself (its kit steps included).
+                _ if PARKING_ACTIONS.contains(&op.action.as_str()) => {
+                    crate::parking::GitParking::new(self, log.as_ref())
+                        .undo_operation(worktree, &op)?;
+                    rec.step(None)?;
+                    Ok(true)
+                }
+                // The kit takes its steps back in reverse order (push with a lease, the
+                // configuration, the stash list live there); each undo is journaled itself.
+                Some(steps) => {
+                    let mut reload = false;
+                    for step in steps.iter().rev() {
+                        let r = self.undo(worktree, &step.id)?;
+                        reload |= r.reload;
+                        rec.step(r.undo.as_ref())?;
+                    }
+                    Ok(reload)
+                }
+                None => {
+                    let target = op.snapshot.as_deref().ok_or_else(|| AppError::Git {
+                        message: format!("Cannot {verb}: there is no snapshot from before it."),
+                    })?;
+                    restore_snapshot(worktree, target, rec.snapshot())?;
+                    rec.step(None)?;
+                    Ok(true)
+                }
+            },
+            |_| summary.clone(),
+        )?;
+        let operation = operation.ok_or_else(|| AppError::Git {
+            message: format!("The {verb} was not logged."),
+        })?;
+        Ok(OperationResult {
+            message: summary,
+            operation,
+            reload,
+            outcome: None,
+        })
+    }
+}
+
+/// The operation in `worktree` that holds the kit journal entry `entry` as a step.
+pub fn operation_of(worktree: &Path, entry: &str) -> Result<Option<Operation>, AppError> {
+    let Some(log) = operation_log() else {
+        return Ok(None);
+    };
+    Ok(log
+        .list(worktree, None, STATE_DEPTH)?
+        .into_iter()
+        .find(|o| o.kit_undo.iter().any(|k| k == entry)))
+}
+
+/// A result of the kit's form for an undo that ran as an operation.
+pub(crate) fn as_action_result(r: OperationResult) -> GitActionResult {
+    GitActionResult {
+        message: r.message,
+        undo: None,
+        outcome: r.outcome,
+        reload: r.reload,
+    }
 }
