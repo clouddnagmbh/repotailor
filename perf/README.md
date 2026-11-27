@@ -15,7 +15,8 @@ says what is measured and how. Definitions follow RequestTailor's `perf/README.m
 | `cold_start` | ≤ 500 ms | desktop release build, median of 9 starts (release gate) | wave 0 |
 | `idle_memory` | ≤ 150 MB | desktop release build, one repository open (release gate) | wave 0 |
 | `git_status_large` | ≤ 300 ms | working copy, 50 000 files, 100 changed, native | wave 0 (from RequestTailor) |
-| `git_graph_large` | ≤ 1500 ms | graph of 100 000 commits, first rows | wave 0 (from RequestTailor) |
+| `git_graph_native` | ≤ 1500 ms | native part of `git_graph_large`: first page (2000 rows) of 100 000 commits | wave 0 |
+| `git_graph_large` | ≤ 1500 ms | graph of 100 000 commits, first page native plus first rows visible (pending: view part) | wave 0 (from RequestTailor) |
 | `git_graph_frame` | ≤ 20 ms | p95 frame interval while scrolling the graph | wave 0 |
 | `commit_keystrokes` | ≤ 3 | keystrokes from app start to a commit | wave 1 |
 | `repo_switch` | ≤ 150 ms | tab switch until the changes view is interactive | wave 1 |
@@ -27,3 +28,28 @@ says what is measured and how. Definitions follow RequestTailor's `perf/README.m
 CI measures on macOS and Windows and takes the worse value. `cold_start` and `idle_memory` are
 release gates: CI reports them, and before every release
 `node scripts/check-perf-budgets.mjs --require-all --release` runs on a quiet machine.
+
+## Git core (`git_status_large`, `git_graph_native`, `git_graph_large`)
+
+Same fixtures, warm-up and median rules as RequestTailor, but measured through GitTailor's own
+read path: `gt_app::git::read` with GitTailor's profile, which opens the repository on every
+call, so each sample includes opening it (what the app, CLI and MCP do). Fixtures are made by
+`scripts/perf/git.mjs` with the real `git` in a temporary folder and deleted afterwards.
+`node scripts/perf/run.mjs --only status,graph` (also part of the default run) builds the release
+examples `crates/gt-app/examples/perf_{status,graph}.rs` and writes `perf/results.json`.
+
+- `git_status_large`: 50 000 tracked files in nested folders, 100 changed (40 modified, 30 new,
+  30 deleted). One sample is `read::working_copy`; one warm-up run, then the median of nine. The
+  example fails if the working copy does not list exactly 100 files.
+- `git_graph_native`: 100 000 commits from `git fast-import` (main line, feature branches,
+  octopus merges, a second root). One sample is `read::graph` for the first 2000 rows (all
+  refs); one warm-up run, then the median of five. It is the native part of `git_graph_large`.
+- `git_graph_large` is still **pending**. RequestTailor adds the time until the first rows are
+  on screen (browser test on a mock with 100 000 commits). GitTailor's graph view exists (gate
+  point G-10) but only on the mock's small `showcase` history, and the mock has no 100 000 commit
+  scenario yet. Until the view part is measured, the definition stays as it is and the metric
+  stays pending; `git_graph_native` alone is bounded by the same 1500 ms because the sum cannot
+  be smaller than its native part.
+
+CI runs the default parts on macOS and Windows; each OS checks its own values against the budgets,
+so the worse platform decides.

@@ -10,6 +10,7 @@ import { basename, join } from "node:path";
 
 import { isSettled, median, parseMarks, tabsFile } from "./desktop.mjs";
 import { descendants, newWebKitPids, parseFootprint, parseProcStatPpid, parsePs, procField, summarize } from "./memory.mjs";
+import { COMMITS, FILES, MODIFIED, NEW, DELETED, fastImport, fileOf, folderOf } from "./git.mjs";
 import { defaultBinary, parseArgs } from "./run.mjs";
 
 test("marks: first value per name, junk ignored", () => {
@@ -42,7 +43,9 @@ test("run options", () => {
   assert.match(defaultBinary("darwin"), /target[\\/]release[\\/]gt-desktop$/);
   assert.match(defaultBinary("win32"), /gt-desktop\.exe$/);
   assert.deepEqual(parseArgs(["--only", "desktop", "--runs", "5"]).only, ["desktop"]);
-  assert.throws(() => parseArgs(["--only", "graph"]), /unknown part/);
+  assert.deepEqual(parseArgs([]).only, ["desktop", "status", "graph"]);
+  assert.deepEqual(parseArgs(["--only", "status,graph"]).only, ["status", "graph"]);
+  assert.throws(() => parseArgs(["--only", "frames"]), /unknown part/);
   assert.throws(() => parseArgs(["--runs", "1"]), /at least 2/);
 });
 
@@ -95,4 +98,18 @@ test("summaries add up in MB", () => {
   assert.equal(s.ownMB, 100);
   assert.equal(s.rssMB, 190);
   assert.deepEqual(s.processes.map((p) => p.name), ["gt-desktop", "msedgewebview2.exe"]);
+});
+
+test("git fixtures: 25 files per folder, 100 changes, deterministic history stream", () => {
+  assert.equal(FILES, 50_000);
+  assert.equal(MODIFIED + NEW + DELETED, 100);
+  assert.equal(COMMITS, 100_000);
+  assert.equal(folderOf(0), folderOf(24));
+  assert.notEqual(folderOf(24), folderOf(25));
+  assert.equal(new Set(Array.from({ length: 50_000 }, (_, i) => folderOf(i))).size, 2000);
+  assert.match(fileOf(7), /file-7\.yml$/);
+  const stream = [...fastImport(300)].join("");
+  assert.equal([...fastImport(300)].join(""), stream);
+  assert.equal(stream.match(/^commit /gm).length >= 300, true);
+  assert.ok(stream.endsWith("done\n"));
 });
