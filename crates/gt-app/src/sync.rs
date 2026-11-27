@@ -745,6 +745,26 @@ pub fn delete_token(store: &dyn SecretStore, host: &str) -> Result<()> {
         .map_err(secret_error)
 }
 
+/// [`create_pull_request`] for the repository of `worktree`: an empty description is filled
+/// with the pull request template of `.gittailor.yml` (wave 4, strand D).
+pub fn create_pull_request_in(
+    worktree: &Path,
+    repo: &ReviewRepo,
+    store: &dyn SecretStore,
+    pull: &NewPullRequest,
+) -> Result<PullRequest> {
+    if pull.body.trim().is_empty()
+        && let Some(template) = crate::team::pull_request_template(worktree)?
+    {
+        let filled = NewPullRequest {
+            body: template,
+            ..pull.clone()
+        };
+        return create_pull_request(repo, store, &filled);
+    }
+    create_pull_request(repo, store, pull)
+}
+
 /// Opens a pull request on `repo` (GitHub; `tk-review` does GitLab as well) with the token from
 /// the store, from a branch that is on the remote already. Runs its own small runtime: call it on
 /// a blocking thread.

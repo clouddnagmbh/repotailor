@@ -172,9 +172,16 @@ impl ProtectedBranches {
 /// The patterns `git::open` hands the kit (`Repo::with_protected`). A damaged file protects the
 /// default set: never less than the rules say.
 pub fn patterns(repo: &Repo) -> Vec<String> {
-    ProtectedBranches::of(repo)
+    let mut patterns = ProtectedBranches::of(repo)
         .unwrap_or_else(|_| ProtectedBranches::default_set())
-        .patterns
+        .patterns;
+    // Wave 4, strand D: the team file adds its branches; locally they cannot be lifted.
+    for p in crate::team::protected_patterns(repo.workdir()) {
+        if !patterns.contains(&p) {
+            patterns.push(p);
+        }
+    }
+    patterns
 }
 
 /// The protected branches of the repository of `worktree`.

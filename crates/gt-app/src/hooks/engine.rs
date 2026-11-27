@@ -167,8 +167,13 @@ impl Ctx {
         self.hooks_dir.join(name.file())
     }
 
-    /// The hook file exists and could run (executable bit on Unix; any script on Windows).
+    /// The hook exists as a Git hook or as a trusted hook of `.gittailor.yml`.
     pub fn exists(&self, name: HookName) -> bool {
+        self.git_hook_exists(name) || !crate::team::hooks(&self.worktree, name.file()).is_empty()
+    }
+
+    /// The hook file exists and could run (executable bit on Unix; any script on Windows).
+    fn git_hook_exists(&self, name: HookName) -> bool {
         let path = self.hook_path(name);
         let Ok(meta) = std::fs::metadata(&path) else {
             return false;
@@ -337,7 +342,25 @@ pub(super) fn run(ctx: &Ctx, spec: &Spec<'_>) -> Result<Option<HookRun>, AppErro
     if let Some(problem) = ctx.problem() {
         return Err(AppError::unsupported(problem));
     }
-    let path = ctx.hook_path(spec.name);
+    // Git's own hook first; then the trusted hooks of `.gittailor.yml` (wave 4, strand D), which
+    // run as one script and only when the first one did not fail.
+    let mut last = None;
+    if ctx.git_hook_exists(spec.name) {
+        let r = run_file(ctx, spec, &ctx.hook_path(spec.name))?;
+        if !r.succeeded() {
+            return Ok(Some(r));
+        }
+        last = Some(r);
+    }
+    if let Some(script) = crate::team::hook_script(&ctx.worktree, spec.name.file())? {
+        last = Some(run_file(ctx, spec, &script)?);
+    }
+    Ok(last)
+}
+
+/// Runs the hook file `path` and waits for it. An error only when it cannot be started at all.
+fn run_file(ctx: &Ctx, spec: &Spec<'_>, path: &Path) -> Result<HookRun, AppError> {
+    let path = path.to_path_buf();
     let (reader, writer) = std::io::pipe()?;
     let mut child = spawn(ctx, spec, &path, &writer).map_err(|e| AppError::Io {
         message: format!("the {} hook could not be started: {e}", spec.name.file()),
@@ -451,7 +474,7 @@ pub(super) fn run(ctx: &Ctx, spec: &Spec<'_>) -> Result<Option<HookRun>, AppErro
             *slot = run.clone();
         }
     }
-    Ok(Some(run))
+    Ok(run)
 }
 
 impl HookRun {

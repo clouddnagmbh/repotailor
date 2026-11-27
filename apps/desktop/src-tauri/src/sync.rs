@@ -339,7 +339,7 @@ pub async fn review_create(
                 "the origin of this repository is on no Git host the app knows (add it under Settings, Hosts)",
             )
         })?;
-        sync::create_pull_request(&repo, store(), &pull)
+        sync::create_pull_request_in(p, &repo, store(), &pull)
     })
     .await?;
     serde_json::to_value(made).map_err(failed)

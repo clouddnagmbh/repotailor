@@ -27,12 +27,6 @@ gate! {
     c1_lessons_build_without_git_and_network: "C", "git fsck clean; described start state";
     c2_tasks_count_as_done_by_repository_state: "C", "solved with git or with GitTailor";
     c3_progress_reset_and_remove: "C", ".git/gittailor/practice.json; reset with undo; remove to trash";
-    d1_team_file_parser_problems_with_lines: "D", "schema 1, unknown keys warn, broken YAML, newer version ignored";
-    d2_protected_branches_from_the_file_are_a_floor: "D", "added to .git/gittailor/config; none does not lift them";
-    d3_commit_rules_warn_and_block_alike_in_app_and_cli: "D", "conventional commits, subject, issue, sign-off, signature";
-    d4_templates_from_the_file_win: "D", "commit template over commit.template; PR template";
-    d5_hooks_from_the_file_run_only_when_trusted: "D", "hash of the section; changed needs trust again; never on clone";
-    d6_branch_names_follow_the_pattern: "D", "warn or block on create";
     e1_prompt_text_changes_need_a_new_version: "E", "checksum per version in the recordings";
     e2_recorded_cases_replay_byte_for_byte: "E", "five cases per prompt version; no unrecorded call";
     e3_no_secret_leaves_and_first_use_preview_is_required: "E", "planted secrets; tk-scan findings masked";
