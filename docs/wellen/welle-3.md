@@ -133,12 +133,12 @@ Stand Strang A (27.11.2026): Kit `v0.3.7`. A-2 zählt eine Eigenheit von `git` n
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| E-1 | Kit: `ContentFilter` wird nach `.gitattributes` (`filter=<name>`) beim Auschecken, Commit, Lesen von Blobs, Status und Schnappschuss angewandt; ohne Filter ist alles byte-gleich wie vorher | `cargo test -p tk-git content_filter` im Kit | ☐ |
-| E-2 | Zeiger nach Spezifikation v1 byte-gleich lesen und schreiben (Testdaten aus der Spezifikation); Objekte unter `.git/lfs/objects/<aa>/<bb>/<oid>`, SHA-256 geprüft | `cargo test -p gt-app --test lfs` | ☐ |
-| E-3 | Batch-API gegen einen lokalen LFS-Stub: Download und Upload (HTTPS mit den gespeicherten Zugangsdaten, SSH über `git-lfs-authenticate`), Fortschritt, abgebrochener Download hinterlässt kein halbes Objekt | `cargo test -p gt-app --test lfs` | ☐ |
-| E-4 | Checkout, Switch, Clone und Pull zeigen echte Dateien (fehlende werden geladen); ohne Netz bleibt der Zeiger mit Hinweis, nie eine kaputte Datei; Commit legt den Zeiger ab; Push lädt fehlende Objekte vorher hoch und bricht ab, wenn das scheitert | `cargo test -p gt-app --test lfs` | ☐ |
-| E-5 | Ein mit echtem `git lfs` angelegtes Repository (Fixture) checkt byte-gleich aus; `git lfs` wird zur Laufzeit nicht gebraucht; Schnappschüsse der Zeitmaschine halten LFS-Dateien als Zeiger, deren Objekte bleiben | `cargo test -p gt-app --test lfs` | ☐ |
-| E-6 | `track`/`untrack` ändern `.gitattributes` wie `git lfs track` (Operation, Undo); LFS-Ansicht (Dateien, fehlende Objekte, „Download“) und Fortschritt in der Statuszeile | `cargo test -p gt-app --test lfs`, Playwright `lfs.spec.ts` | ☐ |
+| E-1 | Kit: `ContentFilter` wird nach `.gitattributes` (`filter=<name>`) beim Auschecken, Commit, Lesen von Blobs, Status und Schnappschuss angewandt; ohne Filter ist alles byte-gleich wie vorher | `cargo test -p tk-git content_filter` im Kit | ☑ |
+| E-2 | Zeiger nach Spezifikation v1 byte-gleich lesen und schreiben (Testdaten aus der Spezifikation); Objekte unter `.git/lfs/objects/<aa>/<bb>/<oid>`, SHA-256 geprüft | `cargo test -p gt-app --test lfs` | ☑ |
+| E-3 | Batch-API gegen einen lokalen LFS-Stub: Download und Upload (HTTPS mit den gespeicherten Zugangsdaten, SSH über `git-lfs-authenticate`), Fortschritt, abgebrochener Download hinterlässt kein halbes Objekt | `cargo test -p gt-app --test lfs` | ☑ |
+| E-4 | Checkout, Switch, Clone und Pull zeigen echte Dateien (fehlende werden geladen); ohne Netz bleibt der Zeiger mit Hinweis, nie eine kaputte Datei; Commit legt den Zeiger ab; Push lädt fehlende Objekte vorher hoch und bricht ab, wenn das scheitert | `cargo test -p gt-app --test lfs` | ☑ |
+| E-5 | Ein mit echtem `git lfs` angelegtes Repository (Fixture) checkt byte-gleich aus; `git lfs` wird zur Laufzeit nicht gebraucht; Schnappschüsse der Zeitmaschine halten LFS-Dateien als Zeiger, deren Objekte bleiben | `cargo test -p gt-app --test lfs` | ☑ |
+| E-6 | `track`/`untrack` ändern `.gitattributes` wie `git lfs track` (Operation, Undo); LFS-Ansicht (Dateien, fehlende Objekte, „Download“) und Fortschritt in der Statuszeile | `cargo test -p gt-app --test lfs`, Playwright `lfs.spec.ts` | ☑ |
 
 ### Strang F – Hooks und externe Werkzeuge
 

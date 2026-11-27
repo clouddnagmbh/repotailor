@@ -2,6 +2,7 @@
 <!-- Copyright 2026 The GitTailor Authors -->
 <script lang="ts">
   import type { AppState } from "../state/app.svelte";
+  import LfsStatus from "../lfs/LfsStatus.svelte";
   import UndoHint from "../undo/UndoHint.svelte";
 
   let { app }: { app: AppState } = $props();
@@ -17,6 +18,8 @@
   {/if}
   <!-- Wave 2, strand B: "Undo" for a few seconds after each operation, and the shortcuts. -->
   <UndoHint {app} />
+  <!-- Wave 3, strand E: a running LFS transfer. -->
+  <LfsStatus {app} />
   {#if app.backend.kind === "mock"}
     <span class="kind">mock backend</span>
   {/if}
