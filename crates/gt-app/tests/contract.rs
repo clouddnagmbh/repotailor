@@ -15,17 +15,26 @@
 //! a value of that type) and written back with serde, so optional fields appear as the core
 //! really writes them.
 
+use gt_app::dryrun::DryRun;
 use gt_app::git::types::actions::{GitRemote, GitStash, GitUndoEntry};
 use gt_app::git::types::files::{GitBlob, GitTreeEntry, GitWorkingCopy};
 use gt_app::git::types::graph::{GitChangedFile, GitGraphPage, GitGraphQuery, GitRef};
 use gt_app::git::types::history::{GitBlame, GitHistoryPage, GitHistoryQuery, GitReflogEntry};
 use gt_app::git::types::plumbing::GitCommitDetails;
 use gt_app::git::types::{GitBranch, GitCommit, GitDiff, GitFileCommit, GitStatus};
+use gt_app::oplog::{Operation, OperationResult, Recovery, RecoveryChoice};
+use gt_app::parking::{ParkedChanges, ParkingSettings, SwitchOutcome};
 use gt_app::profiles::{Profile, ProfileList, ResolvedProfile};
+use gt_app::radar::ConflictRadar;
+use gt_app::rescue::{OutgoingScan, RescueRequest};
 use gt_app::signing::{AllowedSigner, GpgKey, SigningCapabilities};
 use gt_app::ssh::{
     HostKeyDecision, HostKeyPrompt, KnownHost, SshAgentStatus, SshKey, SshKeyRequest,
 };
+use gt_app::timemachine::{
+    RestorePoint, Snapshot, TimeMachineSettings, TimelinePage, TimelineQuery,
+};
+use gt_app::undo::UndoState;
 use gt_app::workspace::{CloneRequest, FetchIssue, SyncSettings, WorktreeInfo};
 use gt_app::{AppError, RepoSet, RepoTab};
 use serde::Serialize;
@@ -81,7 +90,218 @@ fn fixtures() -> Vec<(&'static str, &'static str, Value)> {
     ];
     all.extend(git_fixtures());
     all.extend(wave1_fixtures());
+    all.extend(wave2_fixtures());
     all
+}
+
+/// Wave 2 (interface commit): operation log, time machine, undo, dry run, radar, parking and
+/// secret protection.
+fn wave2_fixtures() -> Vec<(&'static str, &'static str, Value)> {
+    let op = json!({
+        "id": "1700000100-1", "action": "merge", "summary": "Merged feature into main",
+        "time": 1_700_000_100, "source": "app", "worktree": "main",
+        "refs": [{ "name": "refs/heads/main", "before": OID_B, "after": OID_C }],
+        "files": ["/src/lib.rs"], "snapshot": "refs/gittailor/snapshots/main/1700000099-1",
+        "kit_undo": ["1700000100-000000001-0"], "undoable": true, "interrupted": false
+    });
+    let undo = json!({
+        "id": "1700000200-1", "action": "undo", "summary": "Took back: Merged feature into main",
+        "time": 1_700_000_200, "source": "cli", "worktree": "wt-review",
+        "refs": [{ "name": "refs/heads/main", "before": OID_C, "after": OID_B }],
+        "undoes": "1700000100-1", "undoable": true, "interrupted": false,
+        "stale": "main has moved since (a new commit); take that back first."
+    });
+    let snapshot = json!({
+        "id": "1700000099-1", "reference": "refs/gittailor/snapshots/main/1700000099-1",
+        "time": 1_700_000_099, "reason": "before-action", "worktree": "main", "commit": OID_A,
+        "head": OID_B, "branch": "main", "files": ["/src/lib.rs", "/notes.txt"],
+        "skipped": ["/video.mov"], "operation": "1700000100-1"
+    });
+    let timer = json!({
+        "id": "1700000400-1", "reference": "refs/gittailor/snapshots/wt-review/1700000400-1",
+        "time": 1_700_000_400, "reason": "timer", "worktree": "wt-review", "commit": OID_C, "files": []
+    });
+    let graph = json!({
+        "commits": [
+            { "oid": OID_C, "summary": "Merge feature", "author": "Ada", "time": 1_700_000_100,
+              "parents": [OID_B, OID_A], "email": "ada@example.org", "refs": ["refs/heads/main"] }
+        ],
+        "refs": [{ "full": "refs/heads/main", "name": "main", "kind": "local", "target": OID_C, "current": true }],
+        "head": OID_C, "detached": false, "more": false
+    });
+    let result = json!({
+        "message": "Merged feature into main", "operation": op.clone(), "reload": true,
+        "outcome": { "outcome": "merged", "oid": OID_C }
+    });
+    let parked = json!({
+        "branch": "feature/login", "worktree": "main",
+        "reference": "refs/gittailor/parked/main/feature%2Flogin", "commit": OID_A, "base": OID_B,
+        "time": 1_700_000_300, "files": ["/src/login.rs"], "orphaned": false
+    });
+    let finding = json!({
+        "commit": OID_B, "path": "config/app.env", "line": 3, "kind": "AWS access key",
+        "snippet": "AWS_ACCESS_KEY_ID=***", "hint": "Revoke the key and read it from the environment."
+    });
+    vec![
+        ("operation", "Operation", via::<Operation>(op.clone())),
+        ("operationUndo", "Operation", via::<Operation>(undo.clone())),
+        (
+            "operationResult",
+            "OperationResult",
+            via::<OperationResult>(result.clone()),
+        ),
+        (
+            "recovery",
+            "Recovery",
+            via::<Recovery>(json!({
+                "id": "1700000500-1", "action": "switch", "summary": "Switch to main",
+                "time": 1_700_000_500, "snapshot": "refs/gittailor/snapshots/main/1700000500-1",
+                "steps_done": 0, "changed": true
+            })),
+        ),
+        (
+            "recoveryChoices",
+            "RecoveryChoice[]",
+            serde_json::to_value(vec![RecoveryChoice::Back, RecoveryChoice::Keep]).unwrap(),
+        ),
+        ("snapshot", "Snapshot", via::<Snapshot>(snapshot)),
+        ("snapshotTimer", "Snapshot", via::<Snapshot>(timer)),
+        (
+            "timelinePage",
+            "TimelinePage",
+            via::<TimelinePage>(json!({
+                "entries": [
+                    { "kind": "snapshot", "id": "1700000400-1",
+                      "reference": "refs/gittailor/snapshots/wt-review/1700000400-1",
+                      "time": 1_700_000_400, "reason": "timer", "worktree": "wt-review", "commit": OID_C, "files": [] },
+                    { "kind": "operation", "id": "1700000100-1", "action": "merge", "summary": "Merged feature into main",
+                      "time": 1_700_000_100, "source": "app", "worktree": "main",
+                      "refs": [{ "name": "refs/heads/main", "before": OID_B, "after": OID_C }],
+                      "undoable": true, "interrupted": false },
+                    { "kind": "snapshot", "id": "1700000099-1", "reference": "refs/gittailor/snapshots/main/1700000099-1",
+                      "time": 1_700_000_099, "reason": "manual", "worktree": "main", "commit": OID_A, "files": ["/a.txt"] }
+                ],
+                "more": true
+            })),
+        ),
+        (
+            "timelineQueries",
+            "TimelineQuery[]",
+            via::<Vec<TimelineQuery>>(
+                json!([{ "limit": 50 }, { "before": 1_700_000_099, "limit": 50 }]),
+            ),
+        ),
+        (
+            "restorePoints",
+            "RestorePoint[]",
+            via::<Vec<RestorePoint>>(json!([
+                { "kind": "snapshot", "id": "1700000400-1" },
+                { "kind": "operation", "id": "1700000100-1", "before": true },
+                { "kind": "operation", "id": "1700000100-1" }
+            ])),
+        ),
+        (
+            "timeMachineSettings",
+            "TimeMachineSettings",
+            serde_json::to_value(TimeMachineSettings::default()).unwrap(),
+        ),
+        (
+            "undoState",
+            "UndoState",
+            via::<UndoState>(json!({ "undo": op.clone(), "redo": undo })),
+        ),
+        ("undoStateEmpty", "UndoState", via::<UndoState>(json!({}))),
+        (
+            "dryRun",
+            "DryRun",
+            via::<DryRun>(json!({
+                "id": "dry-1", "summary": "Merges feature into main",
+                "plan": {
+                    "action": { "action": "merge", "from": "feature" },
+                    "steps": ["Merges feature into main with a merge commit."],
+                    "refs": [{ "name": "refs/heads/main", "before": OID_B, "after": "" }],
+                    "files": ["/src/lib.rs"], "network": false, "backup": true, "undoable": true, "destructive": false
+                },
+                "refs": [{ "name": "refs/heads/main", "before": OID_B, "after": OID_C }],
+                "graph": graph.clone(),
+                "files": [{ "path": "/src/lib.rs", "change": "modified" }],
+                "warnings": ["feature is not pushed yet."],
+                "exact": true
+            })),
+        ),
+        (
+            "dryRunBlocked",
+            "DryRun",
+            via::<DryRun>(json!({
+                "id": "", "summary": "Restore the state of 14:05",
+                "refs": [{ "name": "refs/heads/old", "before": null, "after": OID_A }],
+                "graph": graph, "left_behind": [OID_C],
+                "files": [{ "path": "/README.md", "change": "added" }],
+                "conflicts": ["/README.md"],
+                "blocked": { "reason": "local-changes", "message": "README.md changed since; save it as a snapshot first." },
+                "exact": false
+            })),
+        ),
+        (
+            "conflictRadar",
+            "ConflictRadar",
+            via::<ConflictRadar>(json!({
+                "branch": "feature",
+                "forecasts": [
+                    { "target": { "kind": "upstream" }, "reference": "refs/remotes/origin/feature",
+                      "ours": OID_B, "theirs": OID_B, "base": OID_B, "up_to_date": true, "fast_forward": false,
+                      "files": [], "conflicts": 0 },
+                    { "target": { "kind": "default-branch" }, "reference": "refs/remotes/origin/main",
+                      "ours": OID_B, "theirs": OID_C, "base": OID_A, "up_to_date": false, "fast_forward": false,
+                      "files": [
+                          { "path": "/src/lib.rs", "semantic": false, "clean": 2, "conflicts": ["lines 10-14"] },
+                          { "path": "/README.md", "semantic": false, "clean": 1, "conflicts": [] }
+                      ],
+                      "conflicts": 1, "uncommitted": ["/README.md"] },
+                    { "target": { "kind": "pull-request", "number": 42, "title": "Faster graph" },
+                      "reference": "refs/gittailor/review/github/42", "ours": OID_B, "theirs": OID_A,
+                      "up_to_date": false, "fast_forward": false, "files": [], "conflicts": 0 }
+                ],
+                "computed": 1_700_000_600, "pending": false,
+                "problems": ["origin/HEAD is not set; compared with main."]
+            })),
+        ),
+        (
+            "conflictRadarEmpty",
+            "ConflictRadar",
+            via::<ConflictRadar>(json!({ "forecasts": [], "computed": 0, "pending": true })),
+        ),
+        (
+            "parkedChanges",
+            "ParkedChanges[]",
+            via::<Vec<ParkedChanges>>(json!([parked.clone()])),
+        ),
+        (
+            "parkingSettings",
+            "ParkingSettings",
+            serde_json::to_value(ParkingSettings::default()).unwrap(),
+        ),
+        (
+            "switchOutcome",
+            "SwitchOutcome",
+            via::<SwitchOutcome>(json!({
+                "result": result, "parked": parked.clone(), "restored": parked, "conflicts": ["/src/login.rs"]
+            })),
+        ),
+        (
+            "outgoingScan",
+            "OutgoingScan",
+            via::<OutgoingScan>(json!({
+                "branch": "feature", "upstream": "refs/remotes/origin/feature",
+                "commits": [commit(OID_B, "Add config", 1_700_000_010)], "findings": [finding.clone()]
+            })),
+        ),
+        (
+            "rescueRequest",
+            "RescueRequest",
+            via::<RescueRequest>(json!({ "findings": [finding], "replacement": "REDACTED" })),
+        ),
+    ]
 }
 
 /// Wave 1 (interface commit): the types of SSH, profiles, signing and the workspace.

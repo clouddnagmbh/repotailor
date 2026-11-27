@@ -106,6 +106,40 @@ const COMMANDS: &[&str] = &[
     "review_set_token",
     "review_delete_token",
     "review_create",
+    // Wave 2 (interface commit): stubs that answer `unsupported` until their strand lands.
+    // Strand A.
+    "tm_timeline",
+    "tm_snapshot",
+    "tm_restore_plan",
+    "tm_restore",
+    "tm_settings",
+    "tm_set_settings",
+    "tm_recovery",
+    "tm_resolve_recovery",
+    // Strand B.
+    "undo_state",
+    "undo_undo",
+    "undo_redo",
+    // Strand C.
+    "dryrun_run",
+    "dryrun_file_diff",
+    "dryrun_accept",
+    "dryrun_discard",
+    // Strand D.
+    "radar_get",
+    "radar_refresh",
+    // Strand E.
+    "parking_list",
+    "parking_switch",
+    "parking_unpark",
+    "parking_drop",
+    "parking_settings",
+    "parking_set_settings",
+    // Strand F.
+    "secrets_scan_outgoing",
+    "secrets_scan_history",
+    "secrets_rescue_plan",
+    "secrets_rescue",
 ];
 
 fn main() {

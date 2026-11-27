@@ -8,27 +8,44 @@
 
 import type { GitHostBackend } from "@tailor-kit/git-ui/api";
 
-import type { GitRepoSummary } from "@tailor-kit/git-ui/types";
+import type { GitAction, GitDiff, GitRepoSummary } from "@tailor-kit/git-ui/types";
 
 import type {
   AllowedSigner,
   AppError,
   CloneRequest,
+  CommitFinding,
+  ConflictRadar,
+  DryRun,
   FetchIssue,
   GpgKey,
   HostKeyDecision,
   HostKeyPrompt,
   KnownHost,
+  OperationResult,
+  OutgoingScan,
+  ParkedChanges,
+  ParkingSettings,
   Profile,
   ProfileList,
   RepoSet,
   RepoTab,
+  Recovery,
+  RecoveryChoice,
+  RescueRequest,
   ResolvedProfile,
+  RestorePoint,
   SigningCapabilities,
+  Snapshot,
   SshAgentStatus,
   SshKey,
   SshKeyRequest,
+  SwitchOutcome,
   SyncSettings,
+  TimeMachineSettings,
+  TimelinePage,
+  TimelineQuery,
+  UndoState,
   WorktreeInfo,
 } from "./types";
 
@@ -107,6 +124,68 @@ export interface WorkspaceApi {
   init(): Promise<RepoSet>;
 }
 
+// ---- Wave 2 (interface commit): the safety net. Every method acts on the active tab. ----
+
+/** The time machine (wave 2, strand A; Rust: `gt_app::timemachine::TimeMachineService`):
+ *  operations and snapshots in one timeline, restoring any point, recovery after a crash. */
+export interface TimeMachineApi {
+  timeline(query: TimelineQuery): Promise<TimelinePage>;
+  /** A snapshot now (reason `manual`). */
+  snapshot(): Promise<Snapshot>;
+  /** What restoring would change (reads only). */
+  restorePlan(point: RestorePoint): Promise<DryRun>;
+  /** Restores as an operation (snapshot before, undoable). */
+  restore(point: RestorePoint): Promise<OperationResult>;
+  settings(): Promise<TimeMachineSettings>;
+  setSettings(settings: TimeMachineSettings): Promise<TimeMachineSettings>;
+  /** The operation the last run did not finish, if any. */
+  recovery(): Promise<Recovery | null>;
+  resolveRecovery(choice: RecoveryChoice): Promise<OperationResult | null>;
+}
+
+/** Undo and redo of every operation (wave 2, strand B; Rust: `gt_app::undo::UndoService`). */
+export interface UndoApi {
+  state(): Promise<UndoState>;
+  undo(id: string): Promise<OperationResult>;
+  redo(id: string): Promise<OperationResult>;
+}
+
+/** Dry runs in memory (wave 2, strand C; Rust: `gt_app::dryrun::DryRunService`). Running and
+ *  discarding change nothing in the repository; `accept` reproduces the preview exactly. */
+export interface DryRunApi {
+  run(action: GitAction): Promise<DryRun>;
+  fileDiff(id: string, path: string): Promise<GitDiff>;
+  accept(id: string): Promise<OperationResult>;
+  discard(id: string): Promise<void>;
+}
+
+/** The conflict radar (wave 2, strand D; Rust: `gt_app::radar::ConflictRadarService`). Read-only,
+ *  in memory, no network of its own. */
+export interface ConflictRadarApi {
+  get(): Promise<ConflictRadar>;
+  refresh(): Promise<ConflictRadar>;
+}
+
+/** Switching without a stash (wave 2, strand E; Rust: `gt_app::parking::ParkingService`). */
+export interface ParkingApi {
+  list(): Promise<ParkedChanges[]>;
+  switch(target: string): Promise<SwitchOutcome>;
+  unpark(branch: string): Promise<OperationResult>;
+  /** Keeps a snapshot of them first. */
+  drop(branch: string): Promise<ParkedChanges[]>;
+  settings(): Promise<ParkingSettings>;
+  setSettings(settings: ParkingSettings): Promise<ParkingSettings>;
+}
+
+/** Secret protection (wave 2, strand F; Rust: `gt_app::rescue::SecretProtectionService`). The
+ *  secret itself never crosses this boundary. */
+export interface SecretProtectionApi {
+  scanOutgoing(): Promise<OutgoingScan>;
+  scanHistory(): Promise<CommitFinding[]>;
+  rescuePlan(request: RescueRequest): Promise<DryRun>;
+  rescue(request: RescueRequest): Promise<OperationResult>;
+}
+
 /** The repository tabs plus what the Git views call (`git`, `repositories`, `review`, `kind`).
  *  The real Git core arrives with the gate point G-11; until then the Tauri backend rejects
  *  every Git call and only the mock answers. */
@@ -118,6 +197,12 @@ export interface Backend extends GitHostBackend {
   readonly profiles: ProfilesApi;
   readonly signing: SigningApi;
   readonly workspace: WorkspaceApi;
+  readonly timeMachine: TimeMachineApi;
+  readonly undo: UndoApi;
+  readonly dryRun: DryRunApi;
+  readonly radar: ConflictRadarApi;
+  readonly parking: ParkingApi;
+  readonly secrets: SecretProtectionApi;
 }
 
 const APP_ERROR_KINDS: readonly AppError["kind"][] = ["not-found", "invalid", "io", "git", "git-auth", "unsupported"];

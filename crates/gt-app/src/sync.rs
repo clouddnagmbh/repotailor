@@ -265,6 +265,8 @@ impl Writer<'_> {
     pub fn plan(&self, worktree: &Path, action: &GitAction) -> Result<GitPlan> {
         let repo = self.open(worktree)?;
         let mut plan = repo.plan(action, self.unsaved)?;
+        // Wave 2, strand E: a switch with local changes parks them instead of being blocked.
+        crate::parking::adjust_plan(&repo, action, &mut plan)?;
         if matches!(action, GitAction::Push | GitAction::Publish { .. })
             && let Some(branch) = pushed_branch(&repo, action)
             && is_protected(&branch)
@@ -279,6 +281,15 @@ impl Writer<'_> {
 
     /// Runs `action` (plans again first and refuses what is blocked).
     pub fn apply(&self, worktree: &Path, action: &GitAction) -> Result<GitActionResult> {
+        // Wave 2, strand E: a switch with parking (it calls `apply_unhooked` itself).
+        if let Some(done) = crate::parking::intercept(self, worktree, action)? {
+            return Ok(done);
+        }
+        self.apply_unhooked(worktree, action)
+    }
+
+    /// [`Writer::apply`] without the seams of wave 2 (for the strands that implement them).
+    pub fn apply_unhooked(&self, worktree: &Path, action: &GitAction) -> Result<GitActionResult> {
         let (repo, identity) = self.open_as(worktree)?;
         if identity.is_none() && needs_identity(action) {
             return Err(AppError::invalid(
@@ -392,6 +403,8 @@ impl Writer<'_> {
             }
             _ => GitAction::Push,
         };
+        // Wave 2, strand F: no secret leaves with the push.
+        crate::rescue::check_push(&repo, worktree, &action)?;
         repo.apply(&action, &self.options()).map_err(plain)
     }
 

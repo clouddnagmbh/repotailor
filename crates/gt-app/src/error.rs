@@ -47,8 +47,13 @@ impl AppError {
 
     /// The answer of a wave-1 interface stub until its strand lands.
     pub fn not_yet(strand: &str, what: &str) -> Self {
+        Self::coming(1, strand, what)
+    }
+
+    /// The answer of an interface stub until its strand lands: "… (wave N, strand X)".
+    pub fn coming(wave: u8, strand: &str, what: &str) -> Self {
         Self::unsupported(format!(
-            "{what} is not available yet (wave 1, strand {strand})"
+            "{what} is not available yet (wave {wave}, strand {strand})"
         ))
     }
 

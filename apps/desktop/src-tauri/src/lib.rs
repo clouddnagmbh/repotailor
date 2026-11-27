@@ -7,15 +7,21 @@
 //! own binary from it: it adds its Tauri plugins with `.plugin(…)` and its state with
 //! `.manage(…)`, and reads the command list and capabilities from `DEP_GT_DESKTOP_*`.
 
+pub mod dryrun;
 pub mod git;
+pub mod parking;
 pub mod perf;
 pub mod profiles;
+pub mod radar;
 pub mod repos;
+pub mod rescue;
 pub mod signing;
 pub mod ssh;
 pub mod staging;
 pub mod sync;
 pub mod tabs;
+pub mod timemachine;
+pub mod undo;
 
 use std::path::PathBuf;
 
@@ -55,6 +61,9 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             app.manage(profiles);
             app.manage(repos::Workspace::new(config_dir(app)));
             repos::start_background_fetch(app.handle().clone());
+            // Wave 2: the snapshot timer (strand A) and the background radar (strand D).
+            timemachine::setup(app.handle());
+            radar::setup(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -148,6 +157,33 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             sync::review_set_token,
             sync::review_delete_token,
             sync::review_create,
+            timemachine::tm_timeline,
+            timemachine::tm_snapshot,
+            timemachine::tm_restore_plan,
+            timemachine::tm_restore,
+            timemachine::tm_settings,
+            timemachine::tm_set_settings,
+            timemachine::tm_recovery,
+            timemachine::tm_resolve_recovery,
+            undo::undo_state,
+            undo::undo_undo,
+            undo::undo_redo,
+            dryrun::dryrun_run,
+            dryrun::dryrun_file_diff,
+            dryrun::dryrun_accept,
+            dryrun::dryrun_discard,
+            radar::radar_get,
+            radar::radar_refresh,
+            parking::parking_list,
+            parking::parking_switch,
+            parking::parking_unpark,
+            parking::parking_drop,
+            parking::parking_settings,
+            parking::parking_set_settings,
+            rescue::secrets_scan_outgoing,
+            rescue::secrets_scan_history,
+            rescue::secrets_rescue_plan,
+            rescue::secrets_rescue,
         ])
 }
 

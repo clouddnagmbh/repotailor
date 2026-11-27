@@ -4,7 +4,21 @@
 // TypeScript side of the command layer (crates/gt-app). Every type here has a fixture in
 // contract.generated.ts, written from the real Rust serde JSON by the contract test.
 
-import type { GitIdentity } from "@tailor-kit/git-ui/types";
+import type {
+  GitBlock,
+  GitChangedFile,
+  GitCommit,
+  GitGraphPage,
+  GitIdentity,
+  GitMergeFile,
+  GitPlan,
+  GitPullResult,
+  GitRefMove,
+  SecretFinding,
+} from "@tailor-kit/git-ui/types";
+
+/** The kit's finding of the secret scanner (`tk_scan::Finding`), re-exported for the contract. */
+export type { SecretFinding };
 
 /** One open repository or worktree (`gt_app::RepoTab`). */
 export interface RepoTab {
@@ -177,4 +191,197 @@ export interface CloneRequest {
   parent?: string;
   name?: string;
   branch?: string;
+}
+
+// ---- Wave 2 (interface commit). Rust: crates/gt-app/src/{oplog,timemachine,undo,dryrun,radar,parking,rescue}.rs ----
+
+// Strand A: operation log and time machine.
+
+export type OperationSource = "app" | "cli" | "mcp";
+
+/** One finished operation (`gt_app::oplog::Operation`, `operation.json` on `refs/gittailor/oplog`).
+ *  `action` is a `GitAction` tag or one of GitTailor's own (`stage`, `restore`, `undo`, `redo`,
+ *  `accept-dry-run`, `switch-parked`, `rescue-secret`, …); unknown ones are shown by `summary`. */
+export interface Operation {
+  id: string;
+  action: string;
+  summary: string;
+  time: number;
+  source: OperationSource;
+  /** `main` or `wt-<name>`. */
+  worktree: string;
+  refs: GitRefMove[];
+  files?: string[];
+  /** Full ref of the snapshot before it. */
+  snapshot?: string;
+  kit_undo?: string[];
+  /** For `undo` and `redo`: the operation taken back. */
+  undoes?: string;
+  undoable: boolean;
+  interrupted: boolean;
+  /** Why an undo would be refused now. */
+  stale?: string;
+}
+
+export interface OperationResult {
+  message: string;
+  operation: Operation;
+  reload: boolean;
+  outcome?: GitPullResult;
+}
+
+/** An operation that did not finish (`.git/gittailor/pending.json` was found). */
+export interface Recovery {
+  id: string;
+  action: string;
+  summary: string;
+  time: number;
+  snapshot?: string;
+  steps_done: number;
+  changed: boolean;
+}
+
+export type RecoveryChoice = "back" | "keep";
+
+export type SnapshotReason = "timer" | "before-action" | "manual";
+
+export interface Snapshot {
+  /** `<unix>-<n>`. */
+  id: string;
+  /** `refs/gittailor/snapshots/<worktree>/<id>`. */
+  reference: string;
+  time: number;
+  reason: SnapshotReason;
+  worktree: string;
+  commit: string;
+  head?: string;
+  branch?: string;
+  files: string[];
+  /** Too large, not kept. */
+  skipped?: string[];
+  operation?: string;
+}
+
+export type TimelineEntry = ({ kind: "operation" } & Operation) | ({ kind: "snapshot" } & Snapshot);
+
+export interface TimelineQuery {
+  /** Unix seconds; absent: from the newest. */
+  before?: number;
+  limit: number;
+}
+
+export interface TimelinePage {
+  entries: TimelineEntry[];
+  more: boolean;
+}
+
+export type RestorePoint = { kind: "snapshot"; id: string } | { kind: "operation"; id: string; before: boolean };
+
+/** `.git/gittailor/config`, `[timeMachine]`. */
+export interface TimeMachineSettings {
+  /** Timer snapshots; those before operations are always taken. */
+  enabled: boolean;
+  /** At least 1. */
+  interval_minutes: number;
+  keep_days: number;
+  max_file_bytes: number;
+}
+
+// Strand B: undo for everything.
+
+export interface UndoState {
+  undo?: Operation;
+  redo?: Operation;
+}
+
+// Strand C: dry run (also the preview of a restore and of a secret rescue).
+
+export interface DryRun {
+  /** Handle for accept, discard, fileDiff; empty for previews that are not kept. */
+  id: string;
+  summary: string;
+  plan?: GitPlan;
+  refs: GitRefMove[];
+  /** The graph as it would be, for the kit's graph view. */
+  graph: GitGraphPage;
+  left_behind?: string[];
+  files: GitChangedFile[];
+  conflicts?: string[];
+  warnings?: string[];
+  blocked?: GitBlock;
+  /** Accepting reproduces the preview exactly. */
+  exact: boolean;
+}
+
+// Strand D: conflict radar.
+
+export type ForecastTarget =
+  | { kind: "upstream" }
+  | { kind: "default-branch" }
+  | { kind: "pull-request"; number: number; title: string };
+
+export interface ConflictForecast {
+  target: ForecastTarget;
+  reference: string;
+  ours: string;
+  theirs: string;
+  base?: string;
+  up_to_date: boolean;
+  fast_forward: boolean;
+  files: GitMergeFile[];
+  conflicts: number;
+  /** Local changes in files the other side changes too. */
+  uncommitted?: string[];
+}
+
+export interface ConflictRadar {
+  branch?: string;
+  forecasts: ConflictForecast[];
+  computed: number;
+  pending: boolean;
+  problems?: string[];
+}
+
+// Strand E: switching without a stash.
+
+export interface ParkedChanges {
+  branch: string;
+  worktree: string;
+  /** `refs/gittailor/parked/<worktree>/<branch, escaped>`. */
+  reference: string;
+  commit: string;
+  base: string;
+  time: number;
+  files: string[];
+  orphaned: boolean;
+}
+
+/** `.git/gittailor/config`, `[parking]`. */
+export interface ParkingSettings {
+  enabled: boolean;
+}
+
+export interface SwitchOutcome {
+  result: OperationResult;
+  parked?: ParkedChanges;
+  restored?: ParkedChanges;
+  conflicts?: string[];
+}
+
+// Strand F: secret protection.
+
+export interface CommitFinding extends SecretFinding {
+  commit: string;
+}
+
+export interface OutgoingScan {
+  branch?: string;
+  upstream?: string;
+  commits: GitCommit[];
+  findings: CommitFinding[];
+}
+
+export interface RescueRequest {
+  findings: CommitFinding[];
+  replacement: string;
 }

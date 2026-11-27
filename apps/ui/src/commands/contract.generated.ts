@@ -6,7 +6,7 @@
 // those of the kit (@tailor-kit/git-ui/types): the type check of apps/ui fails if they drift apart.
 
 import type { GitBlame, GitBlob, GitBranch, GitChangedFile, GitCommit, GitCommitDetails, GitDiff, GitFileCommit, GitGraphPage, GitGraphQuery, GitHistoryPage, GitHistoryQuery, GitRef, GitReflogEntry, GitRemote, GitStash, GitStatus, GitTreeEntry, GitUndoEntry, GitWorkingCopy } from "@tailor-kit/git-ui/types";
-import type { AllowedSigner, AppError, CloneRequest, FetchIssue, GpgKey, HostKeyDecision, HostKeyPrompt, KnownHost, Profile, ProfileList, RepoSet, RepoTab, ResolvedProfile, SigningCapabilities, SshAgentStatus, SshKey, SshKeyRequest, SyncSettings, WorktreeInfo } from "./types";
+import type { AllowedSigner, AppError, CloneRequest, ConflictRadar, DryRun, FetchIssue, GpgKey, HostKeyDecision, HostKeyPrompt, KnownHost, Operation, OperationResult, OutgoingScan, ParkedChanges, ParkingSettings, Profile, ProfileList, Recovery, RecoveryChoice, RepoSet, RepoTab, RescueRequest, ResolvedProfile, RestorePoint, SigningCapabilities, Snapshot, SshAgentStatus, SshKey, SshKeyRequest, SwitchOutcome, SyncSettings, TimeMachineSettings, TimelinePage, TimelineQuery, UndoState, WorktreeInfo } from "./types";
 
 export const repoTab: RepoTab = {
   "id": "/Users/me/src/app",
@@ -827,4 +827,589 @@ export const cloneRequest: CloneRequest = {
 
 export const cloneRequestMinimal: CloneRequest = {
   "url": "https://github.com/acme/app.git"
+};
+
+export const operation: Operation = {
+  "action": "merge",
+  "files": [
+    "/src/lib.rs"
+  ],
+  "id": "1700000100-1",
+  "interrupted": false,
+  "kit_undo": [
+    "1700000100-000000001-0"
+  ],
+  "refs": [
+    {
+      "after": "3333333333333333333333333333333333333333",
+      "before": "2222222222222222222222222222222222222222",
+      "name": "refs/heads/main"
+    }
+  ],
+  "snapshot": "refs/gittailor/snapshots/main/1700000099-1",
+  "source": "app",
+  "summary": "Merged feature into main",
+  "time": 1700000100,
+  "undoable": true,
+  "worktree": "main"
+};
+
+export const operationUndo: Operation = {
+  "action": "undo",
+  "id": "1700000200-1",
+  "interrupted": false,
+  "refs": [
+    {
+      "after": "2222222222222222222222222222222222222222",
+      "before": "3333333333333333333333333333333333333333",
+      "name": "refs/heads/main"
+    }
+  ],
+  "source": "cli",
+  "stale": "main has moved since (a new commit); take that back first.",
+  "summary": "Took back: Merged feature into main",
+  "time": 1700000200,
+  "undoable": true,
+  "undoes": "1700000100-1",
+  "worktree": "wt-review"
+};
+
+export const operationResult: OperationResult = {
+  "message": "Merged feature into main",
+  "operation": {
+    "action": "merge",
+    "files": [
+      "/src/lib.rs"
+    ],
+    "id": "1700000100-1",
+    "interrupted": false,
+    "kit_undo": [
+      "1700000100-000000001-0"
+    ],
+    "refs": [
+      {
+        "after": "3333333333333333333333333333333333333333",
+        "before": "2222222222222222222222222222222222222222",
+        "name": "refs/heads/main"
+      }
+    ],
+    "snapshot": "refs/gittailor/snapshots/main/1700000099-1",
+    "source": "app",
+    "summary": "Merged feature into main",
+    "time": 1700000100,
+    "undoable": true,
+    "worktree": "main"
+  },
+  "outcome": {
+    "oid": "3333333333333333333333333333333333333333",
+    "outcome": "merged"
+  },
+  "reload": true
+};
+
+export const recovery: Recovery = {
+  "action": "switch",
+  "changed": true,
+  "id": "1700000500-1",
+  "snapshot": "refs/gittailor/snapshots/main/1700000500-1",
+  "steps_done": 0,
+  "summary": "Switch to main",
+  "time": 1700000500
+};
+
+export const recoveryChoices: RecoveryChoice[] = [
+  "back",
+  "keep"
+];
+
+export const snapshot: Snapshot = {
+  "branch": "main",
+  "commit": "1111111111111111111111111111111111111111",
+  "files": [
+    "/src/lib.rs",
+    "/notes.txt"
+  ],
+  "head": "2222222222222222222222222222222222222222",
+  "id": "1700000099-1",
+  "operation": "1700000100-1",
+  "reason": "before-action",
+  "reference": "refs/gittailor/snapshots/main/1700000099-1",
+  "skipped": [
+    "/video.mov"
+  ],
+  "time": 1700000099,
+  "worktree": "main"
+};
+
+export const snapshotTimer: Snapshot = {
+  "commit": "3333333333333333333333333333333333333333",
+  "files": [],
+  "id": "1700000400-1",
+  "reason": "timer",
+  "reference": "refs/gittailor/snapshots/wt-review/1700000400-1",
+  "time": 1700000400,
+  "worktree": "wt-review"
+};
+
+export const timelinePage: TimelinePage = {
+  "entries": [
+    {
+      "commit": "3333333333333333333333333333333333333333",
+      "files": [],
+      "id": "1700000400-1",
+      "kind": "snapshot",
+      "reason": "timer",
+      "reference": "refs/gittailor/snapshots/wt-review/1700000400-1",
+      "time": 1700000400,
+      "worktree": "wt-review"
+    },
+    {
+      "action": "merge",
+      "id": "1700000100-1",
+      "interrupted": false,
+      "kind": "operation",
+      "refs": [
+        {
+          "after": "3333333333333333333333333333333333333333",
+          "before": "2222222222222222222222222222222222222222",
+          "name": "refs/heads/main"
+        }
+      ],
+      "source": "app",
+      "summary": "Merged feature into main",
+      "time": 1700000100,
+      "undoable": true,
+      "worktree": "main"
+    },
+    {
+      "commit": "1111111111111111111111111111111111111111",
+      "files": [
+        "/a.txt"
+      ],
+      "id": "1700000099-1",
+      "kind": "snapshot",
+      "reason": "manual",
+      "reference": "refs/gittailor/snapshots/main/1700000099-1",
+      "time": 1700000099,
+      "worktree": "main"
+    }
+  ],
+  "more": true
+};
+
+export const timelineQueries: TimelineQuery[] = [
+  {
+    "limit": 50
+  },
+  {
+    "before": 1700000099,
+    "limit": 50
+  }
+];
+
+export const restorePoints: RestorePoint[] = [
+  {
+    "id": "1700000400-1",
+    "kind": "snapshot"
+  },
+  {
+    "before": true,
+    "id": "1700000100-1",
+    "kind": "operation"
+  },
+  {
+    "before": false,
+    "id": "1700000100-1",
+    "kind": "operation"
+  }
+];
+
+export const timeMachineSettings: TimeMachineSettings = {
+  "enabled": true,
+  "interval_minutes": 5,
+  "keep_days": 14,
+  "max_file_bytes": 10485760
+};
+
+export const undoState: UndoState = {
+  "redo": {
+    "action": "undo",
+    "id": "1700000200-1",
+    "interrupted": false,
+    "refs": [
+      {
+        "after": "2222222222222222222222222222222222222222",
+        "before": "3333333333333333333333333333333333333333",
+        "name": "refs/heads/main"
+      }
+    ],
+    "source": "cli",
+    "stale": "main has moved since (a new commit); take that back first.",
+    "summary": "Took back: Merged feature into main",
+    "time": 1700000200,
+    "undoable": true,
+    "undoes": "1700000100-1",
+    "worktree": "wt-review"
+  },
+  "undo": {
+    "action": "merge",
+    "files": [
+      "/src/lib.rs"
+    ],
+    "id": "1700000100-1",
+    "interrupted": false,
+    "kit_undo": [
+      "1700000100-000000001-0"
+    ],
+    "refs": [
+      {
+        "after": "3333333333333333333333333333333333333333",
+        "before": "2222222222222222222222222222222222222222",
+        "name": "refs/heads/main"
+      }
+    ],
+    "snapshot": "refs/gittailor/snapshots/main/1700000099-1",
+    "source": "app",
+    "summary": "Merged feature into main",
+    "time": 1700000100,
+    "undoable": true,
+    "worktree": "main"
+  }
+};
+
+export const undoStateEmpty: UndoState = {};
+
+export const dryRun: DryRun = {
+  "exact": true,
+  "files": [
+    {
+      "binary": false,
+      "change": "modified",
+      "path": "/src/lib.rs"
+    }
+  ],
+  "graph": {
+    "commits": [
+      {
+        "author": "Ada",
+        "email": "ada@example.org",
+        "oid": "3333333333333333333333333333333333333333",
+        "parents": [
+          "2222222222222222222222222222222222222222",
+          "1111111111111111111111111111111111111111"
+        ],
+        "refs": [
+          "refs/heads/main"
+        ],
+        "signed": false,
+        "summary": "Merge feature",
+        "time": 1700000100
+      }
+    ],
+    "detached": false,
+    "head": "3333333333333333333333333333333333333333",
+    "more": false,
+    "refs": [
+      {
+        "ahead": 0,
+        "behind": 0,
+        "current": true,
+        "full": "refs/heads/main",
+        "kind": "local",
+        "name": "main",
+        "target": "3333333333333333333333333333333333333333"
+      }
+    ]
+  },
+  "id": "dry-1",
+  "plan": {
+    "action": {
+      "action": "merge",
+      "from": "feature"
+    },
+    "backup": true,
+    "destructive": false,
+    "files": [
+      "/src/lib.rs"
+    ],
+    "network": false,
+    "refs": [
+      {
+        "after": "",
+        "before": "2222222222222222222222222222222222222222",
+        "name": "refs/heads/main"
+      }
+    ],
+    "steps": [
+      "Merges feature into main with a merge commit."
+    ],
+    "undoable": true
+  },
+  "refs": [
+    {
+      "after": "3333333333333333333333333333333333333333",
+      "before": "2222222222222222222222222222222222222222",
+      "name": "refs/heads/main"
+    }
+  ],
+  "summary": "Merges feature into main",
+  "warnings": [
+    "feature is not pushed yet."
+  ]
+};
+
+export const dryRunBlocked: DryRun = {
+  "blocked": {
+    "message": "README.md changed since; save it as a snapshot first.",
+    "reason": "local-changes"
+  },
+  "conflicts": [
+    "/README.md"
+  ],
+  "exact": false,
+  "files": [
+    {
+      "binary": false,
+      "change": "added",
+      "path": "/README.md"
+    }
+  ],
+  "graph": {
+    "commits": [
+      {
+        "author": "Ada",
+        "email": "ada@example.org",
+        "oid": "3333333333333333333333333333333333333333",
+        "parents": [
+          "2222222222222222222222222222222222222222",
+          "1111111111111111111111111111111111111111"
+        ],
+        "refs": [
+          "refs/heads/main"
+        ],
+        "signed": false,
+        "summary": "Merge feature",
+        "time": 1700000100
+      }
+    ],
+    "detached": false,
+    "head": "3333333333333333333333333333333333333333",
+    "more": false,
+    "refs": [
+      {
+        "ahead": 0,
+        "behind": 0,
+        "current": true,
+        "full": "refs/heads/main",
+        "kind": "local",
+        "name": "main",
+        "target": "3333333333333333333333333333333333333333"
+      }
+    ]
+  },
+  "id": "",
+  "left_behind": [
+    "3333333333333333333333333333333333333333"
+  ],
+  "refs": [
+    {
+      "after": "1111111111111111111111111111111111111111",
+      "before": null,
+      "name": "refs/heads/old"
+    }
+  ],
+  "summary": "Restore the state of 14:05"
+};
+
+export const conflictRadar: ConflictRadar = {
+  "branch": "feature",
+  "computed": 1700000600,
+  "forecasts": [
+    {
+      "base": "2222222222222222222222222222222222222222",
+      "conflicts": 0,
+      "fast_forward": false,
+      "files": [],
+      "ours": "2222222222222222222222222222222222222222",
+      "reference": "refs/remotes/origin/feature",
+      "target": {
+        "kind": "upstream"
+      },
+      "theirs": "2222222222222222222222222222222222222222",
+      "up_to_date": true
+    },
+    {
+      "base": "1111111111111111111111111111111111111111",
+      "conflicts": 1,
+      "fast_forward": false,
+      "files": [
+        {
+          "clean": 2,
+          "conflicts": [
+            "lines 10-14"
+          ],
+          "path": "/src/lib.rs",
+          "semantic": false
+        },
+        {
+          "clean": 1,
+          "conflicts": [],
+          "path": "/README.md",
+          "semantic": false
+        }
+      ],
+      "ours": "2222222222222222222222222222222222222222",
+      "reference": "refs/remotes/origin/main",
+      "target": {
+        "kind": "default-branch"
+      },
+      "theirs": "3333333333333333333333333333333333333333",
+      "uncommitted": [
+        "/README.md"
+      ],
+      "up_to_date": false
+    },
+    {
+      "conflicts": 0,
+      "fast_forward": false,
+      "files": [],
+      "ours": "2222222222222222222222222222222222222222",
+      "reference": "refs/gittailor/review/github/42",
+      "target": {
+        "kind": "pull-request",
+        "number": 42,
+        "title": "Faster graph"
+      },
+      "theirs": "1111111111111111111111111111111111111111",
+      "up_to_date": false
+    }
+  ],
+  "pending": false,
+  "problems": [
+    "origin/HEAD is not set; compared with main."
+  ]
+};
+
+export const conflictRadarEmpty: ConflictRadar = {
+  "computed": 0,
+  "forecasts": [],
+  "pending": true
+};
+
+export const parkedChanges: ParkedChanges[] = [
+  {
+    "base": "2222222222222222222222222222222222222222",
+    "branch": "feature/login",
+    "commit": "1111111111111111111111111111111111111111",
+    "files": [
+      "/src/login.rs"
+    ],
+    "orphaned": false,
+    "reference": "refs/gittailor/parked/main/feature%2Flogin",
+    "time": 1700000300,
+    "worktree": "main"
+  }
+];
+
+export const parkingSettings: ParkingSettings = {
+  "enabled": true
+};
+
+export const switchOutcome: SwitchOutcome = {
+  "conflicts": [
+    "/src/login.rs"
+  ],
+  "parked": {
+    "base": "2222222222222222222222222222222222222222",
+    "branch": "feature/login",
+    "commit": "1111111111111111111111111111111111111111",
+    "files": [
+      "/src/login.rs"
+    ],
+    "orphaned": false,
+    "reference": "refs/gittailor/parked/main/feature%2Flogin",
+    "time": 1700000300,
+    "worktree": "main"
+  },
+  "restored": {
+    "base": "2222222222222222222222222222222222222222",
+    "branch": "feature/login",
+    "commit": "1111111111111111111111111111111111111111",
+    "files": [
+      "/src/login.rs"
+    ],
+    "orphaned": false,
+    "reference": "refs/gittailor/parked/main/feature%2Flogin",
+    "time": 1700000300,
+    "worktree": "main"
+  },
+  "result": {
+    "message": "Merged feature into main",
+    "operation": {
+      "action": "merge",
+      "files": [
+        "/src/lib.rs"
+      ],
+      "id": "1700000100-1",
+      "interrupted": false,
+      "kit_undo": [
+        "1700000100-000000001-0"
+      ],
+      "refs": [
+        {
+          "after": "3333333333333333333333333333333333333333",
+          "before": "2222222222222222222222222222222222222222",
+          "name": "refs/heads/main"
+        }
+      ],
+      "snapshot": "refs/gittailor/snapshots/main/1700000099-1",
+      "source": "app",
+      "summary": "Merged feature into main",
+      "time": 1700000100,
+      "undoable": true,
+      "worktree": "main"
+    },
+    "outcome": {
+      "oid": "3333333333333333333333333333333333333333",
+      "outcome": "merged"
+    },
+    "reload": true
+  }
+};
+
+export const outgoingScan: OutgoingScan = {
+  "branch": "feature",
+  "commits": [
+    {
+      "author": "Ada",
+      "oid": "2222222222222222222222222222222222222222",
+      "summary": "Add config",
+      "time": 1700000010
+    }
+  ],
+  "findings": [
+    {
+      "commit": "2222222222222222222222222222222222222222",
+      "hint": "Revoke the key and read it from the environment.",
+      "kind": "AWS access key",
+      "line": 3,
+      "path": "config/app.env",
+      "snippet": "AWS_ACCESS_KEY_ID=***"
+    }
+  ],
+  "upstream": "refs/remotes/origin/feature"
+};
+
+export const rescueRequest: RescueRequest = {
+  "findings": [
+    {
+      "commit": "2222222222222222222222222222222222222222",
+      "hint": "Revoke the key and read it from the environment.",
+      "kind": "AWS access key",
+      "line": 3,
+      "path": "config/app.env",
+      "snippet": "AWS_ACCESS_KEY_ID=***"
+    }
+  ],
+  "replacement": "REDACTED"
 };
