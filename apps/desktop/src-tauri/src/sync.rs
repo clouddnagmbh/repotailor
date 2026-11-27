@@ -78,7 +78,7 @@ fn failed(e: impl std::fmt::Display) -> AppError {
 }
 
 /// Runs `f` with a [`Writer`] on the working tree of the active tab, on a blocking thread.
-async fn write<R: Runtime, T: Send + 'static>(
+pub(crate) async fn write<R: Runtime, T: Send + 'static>(
     tabs: &Tabs,
     app: &AppHandle<R>,
     f: impl FnOnce(&Writer<'_>, &Path) -> Result<T, AppError> + Send + 'static,
@@ -161,7 +161,8 @@ pub async fn git_undo<R: Runtime>(
     tabs: State<'_, Tabs>,
     app: AppHandle<R>,
 ) -> Result<GitActionResult, AppError> {
-    write(&tabs, &app, move |w, p| w.undo(p, &id)).await
+    // Wave 2: the undo of the operation that holds the entry, itself an operation.
+    write(&tabs, &app, move |w, p| w.undo_entry(p, &id)).await
 }
 
 #[tauri::command]

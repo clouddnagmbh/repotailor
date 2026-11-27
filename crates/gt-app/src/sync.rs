@@ -19,6 +19,12 @@
 //! (strand D). Credentials, review tokens: only the [`SecretStore`] (the OS keychain in the app).
 //! The Git configuration is never written by this module (publish writes the upstream of the
 //! new branch into `.git/config`, as `git push -u` does; its undo takes it back).
+//!
+//! Wave 2 (strand B): every write here runs as one operation in the operation log
+//! (`crate::undo::record`: snapshot before, the kit step with its journal entry, the log entry);
+//! a refused plan starts none. Resolving a conflict is journaled by the kit too
+//! (`Repo::record`), and the kit's undo is journaled itself (`Repo::undo_recorded`), so every
+//! undo can be undone (the redo).
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -279,13 +285,74 @@ impl Writer<'_> {
         Ok(plan)
     }
 
-    /// Runs `action` (plans again first and refuses what is blocked).
+    /// Runs `action` (plans again first and refuses what is blocked) as one operation in the
+    /// operation log (wave 2, strand B: snapshot before, the kit step, the log entry; its undo
+    /// is `undo::Writer::undo_operation`).
     pub fn apply(&self, worktree: &Path, action: &GitAction) -> Result<GitActionResult> {
         // Wave 2, strand E: a switch with parking (it calls `apply_unhooked` itself).
         if let Some(done) = crate::parking::intercept(self, worktree, action)? {
             return Ok(done);
         }
-        self.apply_unhooked(worktree, action)
+        self.logged(worktree, action, || self.apply_unhooked(worktree, action))
+    }
+
+    /// Runs `run` (the kit action `action`) as one operation: refused before the operation
+    /// starts when the plan is blocked (nothing changes, nothing is logged).
+    fn logged(
+        &self,
+        worktree: &Path,
+        action: &GitAction,
+        run: impl FnOnce() -> Result<GitActionResult>,
+    ) -> Result<GitActionResult> {
+        if crate::undo::operation_log().is_none() {
+            return run();
+        }
+        let plan = self.plan(worktree, action)?;
+        if let Some(b) = &plan.blocked {
+            return Err(plain(GitError::Failed(b.message.clone())));
+        }
+        let tag = action_tag(action);
+        let summary = plan.steps.first().cloned().unwrap_or_else(|| tag.clone());
+        let (done, _) = crate::undo::record(
+            worktree,
+            &tag,
+            &summary,
+            None,
+            |rec| {
+                let done = run()?;
+                rec.step(done.undo.as_ref())?;
+                Ok(done)
+            },
+            |done| done.message.clone(),
+        )?;
+        Ok(done)
+    }
+
+    /// Runs `change` (no `GitAction`: resolving a conflict) as one operation, journaled by the
+    /// kit ([`Repo::record`]) so its undo takes it back exactly.
+    fn recorded(
+        &self,
+        worktree: &Path,
+        tag: &str,
+        summary: &str,
+        change: impl FnOnce(&Repo) -> std::result::Result<(), GitError>,
+    ) -> Result<()> {
+        let repo = self.open(worktree)?;
+        if crate::undo::operation_log().is_none() {
+            return Ok(change(&repo)?);
+        }
+        crate::undo::record(
+            worktree,
+            tag,
+            summary,
+            None,
+            |rec| {
+                let (_, entry) = repo.record(tag, summary, true, change)?;
+                rec.step(entry.as_ref())
+            },
+            |_| summary.to_owned(),
+        )?;
+        Ok(())
     }
 
     /// [`Writer::apply`] without the seams of wave 2 (for the strands that implement them).
@@ -309,23 +376,45 @@ impl Writer<'_> {
         Ok(done)
     }
 
-    /// Takes back the journal entry `id`; a push only while the remote still is what was
-    /// pushed, and on a protected branch only where the repository allows it.
+    /// `GitApi.undo` of the journal entry `id` (the command `git_undo`), as an operation: the
+    /// undo of the operation that holds the entry (wave 2, `undo::Writer::undo_operation`);
+    /// for an entry no operation holds, the kit's undo of it in an operation of its own. Without
+    /// an operation log it is [`Writer::undo`].
+    pub fn undo_entry(&self, worktree: &Path, id: &str) -> Result<GitActionResult> {
+        if crate::undo::operation_log().is_none() {
+            return self.undo(worktree, id);
+        }
+        if let Some(op) = crate::undo::operation_of(worktree, id)? {
+            return self
+                .undo_operation(worktree, &op.id)
+                .map(crate::undo::as_action_result);
+        }
+        let what = self.open(worktree)?.action(id)?.map(|e| e.summary);
+        let summary = format!("Undid: {}", what.unwrap_or_else(|| id.to_owned()));
+        let (done, _) = crate::undo::record(
+            worktree,
+            "undo",
+            &summary,
+            None,
+            |rec| {
+                let done = self.undo(worktree, id)?;
+                rec.step(done.undo.as_ref())?;
+                Ok(done)
+            },
+            |done| done.message.clone(),
+        )?;
+        Ok(done)
+    }
+
+    /// Takes back the journal entry `id` in the kit, journaled itself (its undo is the redo),
+    /// within whatever operation runs (no log entry of its own); a push only while the remote
+    /// still is what was pushed, and on a protected branch only where the repository allows it.
     pub fn undo(&self, worktree: &Path, id: &str) -> Result<GitActionResult> {
         let repo = self.open(worktree)?;
-        if let Some((_, remote_ref)) = repo.pushed_ref(id)? {
-            let branch = remote_ref
-                .strip_prefix("refs/heads/")
-                .unwrap_or(&remote_ref);
-            if is_protected(branch) && !protected_undo_allowed(&repo) {
-                return Err(AppError::Git {
-                    message: format!(
-                        "{branch} is a protected branch, so GitTailor does not take a push back there. Make a commit that reverts it, or allow it with `git config gittailor.undoProtectedPush true`."
-                    ),
-                });
-            }
+        if let Some(message) = protected_push_refusal(&repo, id)? {
+            return Err(AppError::Git { message });
         }
-        Ok(repo.undo_with(id, self.unsaved, self.credentials)?)
+        Ok(repo.undo_recorded(id, self.unsaved, self.credentials)?)
     }
 
     /// `GitApi.commit`: the action `commit` of exactly `paths` (relative to the repository root,
@@ -409,7 +498,9 @@ impl Writer<'_> {
         };
         // Wave 2, strand F: no secret leaves with the push.
         crate::rescue::check_push(&repo, worktree, &action)?;
-        repo.apply(&action, &self.options()).map_err(plain)
+        self.logged(worktree, &action, || {
+            repo.apply(&action, &self.options()).map_err(plain)
+        })
     }
 
     /// `GitApi.pull`: the action `pull` (fetch, then fast-forward or a merge commit; conflicts
@@ -426,12 +517,33 @@ impl Writer<'_> {
     /// Picks a side for a conflicted file; the commit that follows concludes the merge (and is
     /// undoable), `abort` takes the whole merge back.
     pub fn resolve(&self, worktree: &Path, path: &str, resolution: GitResolution) -> Result<()> {
-        Ok(self.open(worktree)?.resolve(path, resolution)?)
+        let side = match resolution {
+            GitResolution::Ours => "your side",
+            GitResolution::Theirs => "their side",
+        };
+        let shown = path.trim_start_matches('/');
+        self.recorded(
+            worktree,
+            "resolve",
+            &format!("Resolved {shown} with {side}."),
+            |r| r.resolve(path, resolution),
+        )
     }
 
     pub fn resolve_text(&self, worktree: &Path, path: &str, text: &str) -> Result<()> {
-        Ok(self.open(worktree)?.resolve_text(path, text)?)
+        let shown = path.trim_start_matches('/');
+        self.recorded(worktree, "resolve", &format!("Resolved {shown}."), |r| {
+            r.resolve_text(path, text)
+        })
     }
+}
+
+/// The kit's tag of `action` (`commit`, `switch`, …), the operation's `action`.
+pub fn action_tag(action: &GitAction) -> String {
+    serde_json::to_value(action)
+        .ok()
+        .and_then(|v| v.get("action")?.as_str().map(str::to_owned))
+        .unwrap_or_else(|| "action".into())
 }
 
 /// A refused push in plain words: the server has commits this branch lacks.
@@ -448,6 +560,22 @@ fn plain(e: GitError) -> AppError {
 /// `main`, `master` and `release/*` are protected (Technische Leitplanken).
 pub fn is_protected(branch: &str) -> bool {
     branch == "main" || branch == "master" || branch.starts_with("release/")
+}
+
+/// Why the undo of the journal entry `id` is refused on a protected branch (a push or publish
+/// there, unless the repository allows it); `None` when it is not.
+pub(crate) fn protected_push_refusal(repo: &Repo, id: &str) -> Result<Option<String>> {
+    let Some((_, remote_ref)) = repo.pushed_ref(id)? else {
+        return Ok(None);
+    };
+    let branch = remote_ref
+        .strip_prefix("refs/heads/")
+        .unwrap_or(&remote_ref);
+    Ok((is_protected(branch) && !protected_undo_allowed(repo)).then(|| {
+        format!(
+            "{branch} is a protected branch, so GitTailor does not take a push back there. Make a commit that reverts it, or allow it with `git config gittailor.undoProtectedPush true`."
+        )
+    }))
 }
 
 fn protected_undo_allowed(repo: &Repo) -> bool {

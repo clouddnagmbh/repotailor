@@ -2,6 +2,7 @@
 <!-- Copyright 2026 The GitTailor Authors -->
 <script lang="ts">
   import type { AppState } from "../state/app.svelte";
+  import UndoHint from "../undo/UndoHint.svelte";
 
   let { app }: { app: AppState } = $props();
 </script>
@@ -14,6 +15,8 @@
   {:else}
     <span>No repository open</span>
   {/if}
+  <!-- Wave 2, strand B: "Undo" for a few seconds after each operation, and the shortcuts. -->
+  <UndoHint {app} />
   {#if app.backend.kind === "mock"}
     <span class="kind">mock backend</span>
   {/if}

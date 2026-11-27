@@ -152,6 +152,9 @@ pub struct OperationStart {
     pub action: String,
     pub summary: String,
     pub source: OperationSource,
+    /// For `undo` and `redo`: the operation it takes back (copied into [`Operation::undoes`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub undoes: Option<String>,
 }
 
 /// The running operation: the content of [`PENDING_FILE`].

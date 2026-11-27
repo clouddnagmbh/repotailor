@@ -17,6 +17,8 @@
 //   ?secrets=1|published  a secret in unpublished commits (the rescue wizard) or in published ones (refused)
 //   ?review=github    origin's host is a GitHub the review part knows (pull requests)
 //   ?parked=1         changes are parked on two branches, one of them deleted (strand E)
+//   ?outside=1        `window.gtCommitOutside()` commits as `git` on the command line would (no
+//                     operation of GitTailor), so the last operation is stale (strand B)
 
 import { startApp } from "@gittailor/ui";
 import { MOCK_GIT_CONFIG, MOCK_REMOTE_HOST, MOCK_REPOSITORIES, MockBackend, type MockOptions } from "@gittailor/ui/mock";
@@ -81,5 +83,9 @@ async function prepare(): Promise<void> {
     backend.git.localCommit({ "README.md": `${readme}Ours.\n` }, "Our line", "Ada Lovelace");
     backend.git.remoteCommit({ "README.md": `${readme}Theirs.\n` }, "Their line");
   }
+}
+if (params.get("outside") === "1") {
+  (window as unknown as { gtCommitOutside: () => Promise<void> }).gtCommitOutside = () =>
+    backend.undo.outside(() => void backend.git.localCommit({ "outside.txt": "from the command line\n" }, "On the command line", "Ada Lovelace"));
 }
 void prepare().then(() => startApp(document.getElementById("app")!, backend));
