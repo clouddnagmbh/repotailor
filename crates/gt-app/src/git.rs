@@ -49,9 +49,7 @@ pub fn options() -> Options {
 /// Opens the repository whose working tree contains `path`, whole (scope: the working tree root),
 /// with the installed SSH connector for its SSH remotes ([`crate::ssh::connector_for`]).
 pub fn open(path: &Path) -> Result<Repo, AppError> {
-    let repo = Repo::open_repository(path, &options())?.ok_or_else(|| {
-        AppError::not_found(format!("{} is not in a Git working tree", path.display()))
-    })?;
+    let repo = open_plain(path)?;
     // Wave 3, strand B: the repository's protected branches (`.git/gittailor/config`).
     let protected = crate::lease::patterns(&repo);
     Ok(repo
@@ -59,6 +57,15 @@ pub fn open(path: &Path) -> Result<Repo, AppError> {
         // Wave 3, strand G: the merger plugins (seam N1); none until one is installed.
         .with_merger(crate::plugins::file_merger())
         .with_protected(protected))
+}
+
+/// The repository with GitTailor's profile only: no SSH connector, merger or protected
+/// branches. For readers that only need its configuration and must not call back into the
+/// installed connector (the profiles read the remotes while the connector asks the profiles).
+pub(crate) fn open_plain(path: &Path) -> Result<Repo, AppError> {
+    Repo::open_repository(path, &options())?.ok_or_else(|| {
+        AppError::not_found(format!("{} is not in a Git working tree", path.display()))
+    })
 }
 
 /// The read operations behind the Git views, one per command of the desktop app. Each opens the
