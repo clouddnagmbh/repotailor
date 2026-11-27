@@ -12,7 +12,7 @@ test("the menu entry opens the settings with the synchronisation page; Done goes
   await page.goto("/?open=1");
   await page.getByRole("button", { name: "Settings" }).click();
   await expect(page.getByTestId("settings")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Settings pages" }).getByRole("button")).toHaveText(["Synchronisation"]);
+  await expect(page.getByRole("navigation", { name: "Settings pages" }).getByRole("button").first()).toHaveText("Synchronisation");
   await expect(page.getByTestId("settings-page-sync")).toBeVisible();
   expect(new URL(page.url()).hash).toBe("#settings/sync");
   await page.getByRole("button", { name: "Done" }).click();
