@@ -213,7 +213,6 @@ fn g3_cherry_pick_and_revert_go_through_the_plugin() {
 }
 
 #[test]
-#[ignore = "wave 3, strand A: rebasing lands there; this test then runs as it is"]
 fn g3_rebase_replays_through_the_plugin() {
     with_plugins();
     let f = fixture();
