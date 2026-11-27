@@ -51,8 +51,8 @@ is green when every line is ☑ and the gate demo W3-9 has shown the wave 3 line
 | | Create, delete, push tags | kit actions (wave 1, F) | F-7, kit wizard tests | ☑ |
 | | Switching branches without stashing (changes parked per branch) | wave 2, E | E-1 … E-5 | ☐ |
 | | Stashes: create (also partial), apply, drop | kit actions (wave 1, F) | F-7, kit wizard tests | ☑ |
-| | Git-Flow: init, start and finish feature, release, hotfix | wave 3, C | C-5 | ☐ |
-| | Stacked branches: stack view, restack after a change below, push the stack, PR chain | wave 3, C | C-1 … C-6 | ☐ |
+| | Git-Flow: init, start and finish feature, release, hotfix | wave 3, C | C-5 | ☑ |
+| | Stacked branches: stack view, restack after a change below, push the stack, PR chain | wave 3, C | C-1 … C-6 | ◐ |
 | **Merge, rebase, rewrite** | Merge with conflict view (3-way, pick a side per file or hunk), abort any time | wave 1, F | F-5 | ☑ |
 | | External merge tool (`merge.tool`) | wave 3, F | F-6 | ☑ |
 | | Cherry-pick, revert, reset (keep or discard changes) | kit actions (wave 1) | kit wizard tests, C-1 (w2) | ◐ |

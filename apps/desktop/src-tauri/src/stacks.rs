@@ -1,108 +1,158 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The GitTailor Authors
 
-//! Wave 3, strand C: Stacked branches and git-flow (`gt_app::stacks::StackService`, `gt_app::flow::FlowService`).
-//! Interface stubs: every command answers `unsupported` ("wave 3, strand C") until the strand
-//! fills the bodies; names, argument names and types stay.
+//! Wave 3, strand C: stacked branches and git-flow (`gt_app::stacks::StackService`,
+//! `gt_app::flow::FlowService`). Every command acts on the active tab and runs on a blocking
+//! thread with the same writer as the commit and sync commands (profile, signing, credentials);
+//! writes are operations of the operation log, so the shared undo takes them back. The pull
+//! request chain is the only command that talks to the Git host, with the token of the keychain.
+
+use std::path::Path;
 
 use gt_app::AppError;
 use gt_app::dryrun::DryRun;
-use gt_app::flow::{FlowConfig, FlowRequest};
+use gt_app::flow::{FlowConfig, FlowRequest, FlowService, GitFlow};
 use gt_app::oplog::OperationResult;
-use gt_app::stacks::{StackList, StackPullRequest};
-use tauri::State;
+use gt_app::stacks::{GitStacks, StackList, StackPullRequest, StackService};
+use gt_app::sync::Writer;
+use tauri::{AppHandle, Runtime, State};
 
+use crate::sync::{store, write};
 use crate::tabs::Tabs;
 
-/// The interface stub's answer, after the same check the real command makes first.
-fn not_yet<T>(tabs: &Tabs) -> Result<T, AppError> {
-    tabs.active_path()?;
-    Err(AppError::coming(3, "C", "stacked branches and git-flow"))
+async fn with_stacks<R: Runtime, T: Send + 'static>(
+    tabs: &Tabs,
+    app: &AppHandle<R>,
+    f: impl FnOnce(&GitStacks<'_, '_>, &Path) -> Result<T, AppError> + Send + 'static,
+) -> Result<T, AppError> {
+    write(tabs, app, move |w: &Writer<'_>, p| {
+        f(
+            &GitStacks {
+                writer: w,
+                store: store(),
+                pusher: None,
+            },
+            p,
+        )
+    })
+    .await
+}
+
+async fn with_flow<R: Runtime, T: Send + 'static>(
+    tabs: &Tabs,
+    app: &AppHandle<R>,
+    f: impl FnOnce(&GitFlow<'_, '_>, &Path) -> Result<T, AppError> + Send + 'static,
+) -> Result<T, AppError> {
+    write(tabs, app, move |w: &Writer<'_>, p| {
+        f(&GitFlow { writer: w }, p)
+    })
+    .await
 }
 
 #[tauri::command]
-pub fn stacks_list(tabs: State<'_, Tabs>) -> Result<StackList, AppError> {
-    not_yet(&tabs)
+pub async fn stacks_list<R: Runtime>(
+    tabs: State<'_, Tabs>,
+    app: AppHandle<R>,
+) -> Result<StackList, AppError> {
+    with_stacks(&tabs, &app, |s, p| s.list(p)).await
 }
 
 #[tauri::command]
-pub fn stacks_track(
+pub async fn stacks_track<R: Runtime>(
     branch: String,
     parent: String,
     tabs: State<'_, Tabs>,
+    app: AppHandle<R>,
 ) -> Result<StackList, AppError> {
-    let _ = (branch, parent);
-    not_yet(&tabs)
+    with_stacks(&tabs, &app, move |s, p| s.track(p, &branch, &parent)).await
 }
 
 #[tauri::command]
-pub fn stacks_untrack(branch: String, tabs: State<'_, Tabs>) -> Result<StackList, AppError> {
-    let _ = branch;
-    not_yet(&tabs)
+pub async fn stacks_untrack<R: Runtime>(
+    branch: String,
+    tabs: State<'_, Tabs>,
+    app: AppHandle<R>,
+) -> Result<StackList, AppError> {
+    with_stacks(&tabs, &app, move |s, p| s.untrack(p, &branch)).await
 }
 
 #[tauri::command]
-pub fn stacks_create(
+pub async fn stacks_create<R: Runtime>(
     name: String,
     parent: String,
     tabs: State<'_, Tabs>,
+    app: AppHandle<R>,
 ) -> Result<OperationResult, AppError> {
-    let _ = (name, parent);
-    not_yet(&tabs)
+    with_stacks(&tabs, &app, move |s, p| s.create(p, &name, &parent)).await
 }
 
 #[tauri::command]
-pub fn stacks_restack_plan(from: String, tabs: State<'_, Tabs>) -> Result<DryRun, AppError> {
-    let _ = from;
-    not_yet(&tabs)
+pub async fn stacks_restack_plan<R: Runtime>(
+    from: String,
+    tabs: State<'_, Tabs>,
+    app: AppHandle<R>,
+) -> Result<DryRun, AppError> {
+    with_stacks(&tabs, &app, move |s, p| s.restack_plan(p, &from)).await
 }
 
 #[tauri::command]
-pub fn stacks_restack(from: String, tabs: State<'_, Tabs>) -> Result<OperationResult, AppError> {
-    let _ = from;
-    not_yet(&tabs)
+pub async fn stacks_restack<R: Runtime>(
+    from: String,
+    tabs: State<'_, Tabs>,
+    app: AppHandle<R>,
+) -> Result<OperationResult, AppError> {
+    with_stacks(&tabs, &app, move |s, p| s.restack(p, &from)).await
 }
 
 #[tauri::command]
-pub fn stacks_push(branch: String, tabs: State<'_, Tabs>) -> Result<OperationResult, AppError> {
-    let _ = branch;
-    not_yet(&tabs)
-}
-
-#[tauri::command]
-pub fn stacks_pull_requests(
+pub async fn stacks_push<R: Runtime>(
     branch: String,
     tabs: State<'_, Tabs>,
+    app: AppHandle<R>,
+) -> Result<OperationResult, AppError> {
+    with_stacks(&tabs, &app, move |s, p| s.push(p, &branch)).await
+}
+
+#[tauri::command]
+pub async fn stacks_pull_requests<R: Runtime>(
+    branch: String,
+    tabs: State<'_, Tabs>,
+    app: AppHandle<R>,
 ) -> Result<Vec<StackPullRequest>, AppError> {
-    let _ = branch;
-    not_yet(&tabs)
+    with_stacks(&tabs, &app, move |s, p| s.pull_requests(p, &branch)).await
 }
 
 #[tauri::command]
-pub fn flow_config(tabs: State<'_, Tabs>) -> Result<FlowConfig, AppError> {
-    not_yet(&tabs)
+pub async fn flow_config<R: Runtime>(
+    tabs: State<'_, Tabs>,
+    app: AppHandle<R>,
+) -> Result<FlowConfig, AppError> {
+    with_flow(&tabs, &app, |s, p| s.config(p)).await
 }
 
 #[tauri::command]
-pub fn flow_init(config: FlowConfig, tabs: State<'_, Tabs>) -> Result<OperationResult, AppError> {
-    let _ = config;
-    not_yet(&tabs)
+pub async fn flow_init<R: Runtime>(
+    config: FlowConfig,
+    tabs: State<'_, Tabs>,
+    app: AppHandle<R>,
+) -> Result<OperationResult, AppError> {
+    with_flow(&tabs, &app, move |s, p| s.init(p, &config)).await
 }
 
 #[tauri::command]
-pub fn flow_start(
+pub async fn flow_start<R: Runtime>(
     request: FlowRequest,
     tabs: State<'_, Tabs>,
+    app: AppHandle<R>,
 ) -> Result<OperationResult, AppError> {
-    let _ = request;
-    not_yet(&tabs)
+    with_flow(&tabs, &app, move |s, p| s.start(p, &request)).await
 }
 
 #[tauri::command]
-pub fn flow_finish(
+pub async fn flow_finish<R: Runtime>(
     request: FlowRequest,
     tabs: State<'_, Tabs>,
+    app: AppHandle<R>,
 ) -> Result<OperationResult, AppError> {
-    let _ = request;
-    not_yet(&tabs)
+    with_flow(&tabs, &app, move |s, p| s.finish(p, &request)).await
 }

@@ -372,6 +372,8 @@ impl Writer<'_> {
         }
         let action = &*self.before_kit(&repo, worktree, action)?;
         let done = repo.apply(action, &self.options()).map_err(plain)?;
+        // Wave 3, strand C: a renamed or deleted branch keeps the stack metadata consistent.
+        crate::stacks::after_action(worktree, action);
         crate::hooks::after_action(worktree, action, &done);
         if matches!(action, GitAction::Commit { .. } | GitAction::Amend { .. })
             && let Some(f) = self.committed

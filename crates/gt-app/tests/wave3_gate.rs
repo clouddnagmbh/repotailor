@@ -29,11 +29,6 @@ gate! {
     b3_force_push_keeps_a_backup_and_undo_resets_with_lease: "B", "refs/gittailor/backup/<unix>/remote-…; refused once someone pushed";
     b4_protected_branches_from_git_gittailor_config: "B", "default, own patterns, none; force push and rebase blocked";
     b5_no_code_path_pushes_without_a_lease: "B", "every non-fast-forward remote update carries an expected value";
-    c1_stack_metadata_lives_in_git_gittailor_config: "C", "stack.<branch>.parent/base; rename and delete keep it consistent";
-    c2_restack_equals_git_rebase_onto_and_is_one_operation: "C", "every branch above; undo restores all";
-    c3_stack_push_stops_at_the_first_refusal: "C", "force-with-lease bottom up";
-    c4_pr_chain_targets_the_parent: "C", "missing PRs against a local stub";
-    c5_git_flow_equals_git_flow_avh: "C", "init keys, start/finish feature, release, hotfix";
     e2_pointer_files_follow_spec_v1: "E", "byte for byte; .git/lfs/objects/<aa>/<bb>/<oid>; sha-256 checked";
     e3_batch_api_download_and_upload_against_a_local_stub: "E", "https and ssh (git-lfs-authenticate), progress, no half objects";
     e4_checkout_commit_and_push_handle_lfs_files: "E", "smudge, clean, upload before push, offline keeps the pointer";

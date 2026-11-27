@@ -60,7 +60,7 @@ pub fn set_secret_store(store: Box<dyn SecretStore + Send + Sync>) {
     let _ = STORE.set(store);
 }
 
-fn store() -> &'static dyn SecretStore {
+pub(crate) fn store() -> &'static dyn SecretStore {
     STORE.get_or_init(|| Box::new(sync::keychain())).as_ref()
 }
 
