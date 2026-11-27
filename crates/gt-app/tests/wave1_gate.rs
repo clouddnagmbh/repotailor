@@ -17,10 +17,6 @@ macro_rules! gate {
 }
 
 gate! {
-    b1_index_matches_git_apply_cached: "B", "stage and unstage files, hunks and lines; the index equals real `git apply --cached`";
-    b3_commit_without_staging_leaves_the_index_alone: "B", "`git diff --cached` is the same before and after a commit without staging";
-    b4_discarded_lines_come_back: "B", "discardPatch writes a backup point; restoring returns the bytes";
-    b5_binary_and_stale_patches_are_refused: "B", "refused in plain words, nothing changes";
     c1_summaries_match_git_status: "C", "branch, ahead/behind and changes per tab equal `git status`";
     c2_worktrees_match_git_worktree_list: "C", "equal to `git worktree list --porcelain`";
     c4_background_fetch_updates_behind: "C", "a fetch in the background changes `behind`, rests during an action, can be turned off";

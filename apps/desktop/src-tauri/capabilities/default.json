@@ -51,6 +51,7 @@
     "allow-git-stage-patch",
     "allow-git-unstage-patch",
     "allow-git-discard-patch",
+    "allow-git-restore-discard",
     "allow-repos-summary",
     "allow-repos-worktrees",
     "allow-repos-sync-settings",

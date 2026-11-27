@@ -9,8 +9,6 @@ import { test } from "@playwright/test";
 
 test.describe("wave 1 gate", () => {
   test.skip("A-8 ssh keys: generate, import, fingerprint, delete through the trash", async () => {});
-  test.skip("B-2 staging view shows both sides of a partly staged file; space and arrows select", async () => {});
-  test.skip("B-3 without staging is the default; the commit button commits the chosen files", async () => {});
   test.skip("C-2 sidebar lists branches, remotes, tags, stashes and worktrees", async () => {});
   test.skip("C-3 quick switcher (Cmd/Ctrl+P) filters open and recent repositories", async () => {});
   test.skip("C-5 clone and init from the dialog end in a new tab", async () => {});

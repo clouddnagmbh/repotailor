@@ -79,11 +79,11 @@ Welle 2 verallgemeinert das Operations-Protokoll; Welle 1 liefert nichts ohne Un
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| B-1 | Datei, Hunk und einzelne Zeilen stagen und entstagen; der Index stimmt danach byte-genau mit dem von echtem `git apply --cached` überein (CRLF, fehlender Zeilenumbruch am Ende, Umbenennung) | `cargo test -p gt-app --test staging_compare` | ☐ |
-| B-2 | Die Ansicht zeigt gestagte und ungestagte Seite einer teilweise gestagten Datei; Auswahl per Maus und Tastatur (Leertaste, Pfeile) | Playwright `staging.spec.ts` auf dem Mock | ☐ |
-| B-3 | „Ohne Staging“ ist Standard: der Commit-Knopf committet die gewählten Dateien, ohne den Index zu berühren (`git diff --cached` vor und nach dem Commit gleich) | Playwright, `cargo test -p gt-app --test staging_compare` | ☐ |
-| B-4 | Verwerfen eines Hunks oder einer Auswahl legt einen Sicherungspunkt an; „Wiederherstellen“ bringt die Bytes zurück | `cargo test -p gt-app --test discard_undo` | ☐ |
-| B-5 | Binärdateien und Dateien, die sich seit der Anzeige geändert haben, werden in einfachen Worten abgelehnt, nichts wird verändert | `cargo test -p gt-app --test staging_compare` | ☐ |
+| B-1 | Datei, Hunk und einzelne Zeilen stagen und entstagen; der Index stimmt danach byte-genau mit dem von echtem `git apply --cached` überein (CRLF, fehlender Zeilenumbruch am Ende, Umbenennung) | `cargo test -p gt-app --test staging_compare` | ☑ |
+| B-2 | Die Ansicht zeigt gestagte und ungestagte Seite einer teilweise gestagten Datei; Auswahl per Maus und Tastatur (Leertaste, Pfeile) | Playwright `staging.spec.ts` auf dem Mock | ☑ |
+| B-3 | „Ohne Staging“ ist Standard: der Commit-Knopf committet die gewählten Dateien, ohne den Index zu berühren (`git diff --cached` vor und nach dem Commit gleich) | Playwright, `cargo test -p gt-app --test staging_compare` | ☑ |
+| B-4 | Verwerfen eines Hunks oder einer Auswahl legt einen Sicherungspunkt an; „Wiederherstellen“ bringt die Bytes zurück | `cargo test -p gt-app --test discard_undo` | ☑ |
+| B-5 | Binärdateien und Dateien, die sich seit der Anzeige geändert haben, werden in einfachen Worten abgelehnt, nichts wird verändert | `cargo test -p gt-app --test staging_compare` | ☑ |
 
 ### Strang C – Repos
 

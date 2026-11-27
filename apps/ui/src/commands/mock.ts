@@ -11,6 +11,7 @@ import { BackendError, type Backend, type RepositoryTabsApi } from "./backend";
 import { MockProfiles } from "./mock/profiles";
 import { MockSigning } from "./mock/signing";
 import { MockSsh } from "./mock/ssh";
+import { withMockStaging, type MockGitWithStaging } from "./mock/staging";
 import { MockWorkspace } from "./mock/workspace";
 import type { RepoSet, RepoTab } from "./types";
 
@@ -101,7 +102,7 @@ export class MockBackend implements Backend {
   readonly kind = "mock" as const;
   readonly tabs: MockTabs;
   /** The Git part is the kit's in-memory Git: one demo repository behind every tab. */
-  readonly git: MockGit;
+  readonly git: MockGitWithStaging;
   readonly repositories: MockRepositories;
   readonly review: ReviewApi;
   readonly ssh = new MockSsh();
@@ -113,7 +114,7 @@ export class MockBackend implements Backend {
     this.tabs = new MockTabs(options);
     const git = createMockGitBackend();
     git.git.scenario(options.scenario ?? "showcase");
-    this.git = git.git;
+    this.git = withMockStaging(git.git);
     this.repositories = git.repositories;
     this.review = git.review;
     this.workspace = new MockWorkspace(git.git);

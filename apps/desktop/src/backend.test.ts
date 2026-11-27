@@ -106,6 +106,33 @@ describe("TauriBackend Git reads (G-11)", () => {
   });
 });
 
+describe("TauriBackend staging (wave 1, strand B)", () => {
+  it("calls the index commands with the argument names of the Rust handlers", async () => {
+    const calls: [Command, Record<string, unknown> | undefined][] = [];
+    const backend = new TauriBackend(async (cmd, args) => {
+      calls.push([cmd, args]);
+      return null;
+    });
+    const patch = { path: "/a", side: "unstaged" as const, old: "1", new: "2", hunks: [] };
+    await backend.git.indexDiff("/a", "staged");
+    await backend.git.stage(["/a"]);
+    await backend.git.unstage(["/a"]);
+    await backend.git.stagePatch!(patch);
+    await backend.git.unstagePatch!(patch);
+    await backend.git.discardPatch!(patch);
+    await (backend.git as unknown as { restoreDiscard(p: string): Promise<void> }).restoreDiscard("/a");
+    expect(calls).toEqual([
+      ["git_index_diff", { path: "/a", side: "staged" }],
+      ["git_stage", { paths: ["/a"] }],
+      ["git_unstage", { paths: ["/a"] }],
+      ["git_stage_patch", { patch }],
+      ["git_unstage_patch", { patch }],
+      ["git_discard_patch", { patch }],
+      ["git_restore_discard", { path: "/a" }],
+    ]);
+  });
+});
+
 describe("TauriBackend refuses everything that is not a read", () => {
   const invoked: string[] = [];
   const backend = new TauriBackend(async (cmd) => {
@@ -121,9 +148,6 @@ describe("TauriBackend refuses everything that is not a read", () => {
       () => backend.git.push(),
       () => backend.git.pull(),
       () => backend.git.resolve("a", "ours" as never),
-      () => backend.git.stage(["a"]),
-      () => backend.git.unstage(["a"]),
-      () => backend.git.discardPatch({} as never),
       () => backend.git.commitStaged({} as never),
       () => backend.git.apply({} as never),
       () => backend.git.undo("1"),

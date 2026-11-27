@@ -11,6 +11,7 @@ pub mod profiles;
 pub mod repos;
 pub mod signing;
 pub mod ssh;
+pub mod staging;
 pub mod undo;
 pub mod workspace;
 pub mod worktree;
