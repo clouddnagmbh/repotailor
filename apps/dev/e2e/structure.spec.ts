@@ -8,18 +8,13 @@
 
 import { expect, test, type Page } from "@playwright/test";
 
-/** The synthetic history of the kit's mock lists `/openapi.yaml` among the files of some commits. */
+/** The synthetic history of the kit's mock lists `/openapi.yaml` among the files of its second commit. */
 async function openYamlDiff(page: Page, query = "open=1") {
   await page.goto(`/?${query}&graph=40`);
   await page.getByTestId("git-tool-graph").click();
-  const file = page.getByTestId("graph-file").and(page.locator('[data-path="/openapi.yaml"]'));
-  for (let i = 0; i < 20; i++) {
-    await page.getByTestId("graph-row").nth(i).click();
-    await expect(page.getByTestId("graph-files")).toBeVisible();
-    await expect(page.getByTestId("graph-file").first()).toBeVisible();
-    if ((await file.count()) > 0) break;
-  }
-  await file.first().click();
+  // The second commit of the synthetic history lists /openapi.yaml (its files follow from its id).
+  await page.getByTestId("graph-row").nth(1).click();
+  await page.getByTestId("graph-file").and(page.locator('[data-path="/openapi.yaml"]')).click();
 }
 
 test("G-6 the diff of a YAML file switches from lines to structure and back", async ({ page }) => {
