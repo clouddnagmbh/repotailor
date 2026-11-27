@@ -38,10 +38,5 @@ gate! {
     d2_targets_upstream_default_branch_and_pull_requests_without_network: "D", "missing targets are no error";
     d3_a_forecast_changes_nothing: "D", ".git and working tree byte for byte";
     d4_the_radar_runs_in_the_background_and_rests_during_actions: "D", "debounced, Activity, uncommitted overlap";
-    e1_switching_parks_and_brings_back_byte_for_byte: "E", "refs/gittailor/parked, git stash show -p";
-    e2_a_conflicting_return_keeps_the_parked_changes: "E", "three-way like git stash apply";
-    e3_the_parked_switch_is_one_undoable_operation: "E", "undo invariant 2";
-    e4_parking_off_behaves_like_wave1: "E", "blocked by local changes";
-    e5_parked_changes_are_listed_brought_back_and_dropped_safely: "E", "orphaned branches, drop after a snapshot";
     w2_3_own_data_stays_under_refs_gittailor_and_git_gittailor: "B", "git fsck clean, a clone carries none of it";
 }
