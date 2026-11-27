@@ -5,6 +5,8 @@
 //   ?open=<n>         the first n mock repositories are open at start (the last one active)
 //   ?picks=<a>,<b>    answers of the folder picker in order; "-" is a cancelled picker
 //   ?readme=multi     README.md of the mock repository has several changed lines (staging tests)
+//   ?graph=<n>        the kit's synthetic history of n commits behind every repository (the
+//                     graph budgets, e2e-perf/); read by @tailor-kit/git-ui/mock, no code here
 
 import { startApp } from "@gittailor/ui";
 import { MOCK_REPOSITORIES, MockBackend, type MockOptions } from "@gittailor/ui/mock";

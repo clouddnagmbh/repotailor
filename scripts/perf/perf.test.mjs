@@ -11,6 +11,7 @@ import { basename, join } from "node:path";
 import { isSettled, median, parseMarks, tabsFile } from "./desktop.mjs";
 import { descendants, newWebKitPids, parseFootprint, parseProcStatPpid, parsePs, procField, summarize } from "./memory.mjs";
 import { COMMITS, FILES, MODIFIED, NEW, DELETED, fastImport, fileOf, folderOf } from "./git.mjs";
+import { combineGraphLarge } from "./graph-view.mjs";
 import { defaultBinary, parseArgs } from "./run.mjs";
 
 test("marks: first value per name, junk ignored", () => {
@@ -43,7 +44,8 @@ test("run options", () => {
   assert.match(defaultBinary("darwin"), /target[\\/]release[\\/]gt-desktop$/);
   assert.match(defaultBinary("win32"), /gt-desktop\.exe$/);
   assert.deepEqual(parseArgs(["--only", "desktop", "--runs", "5"]).only, ["desktop"]);
-  assert.deepEqual(parseArgs([]).only, ["desktop", "status", "graph"]);
+  assert.deepEqual(parseArgs([]).only, ["desktop", "status", "graph", "graph-view"]);
+  assert.deepEqual(parseArgs(["--only", "graph,graph-view"]).only, ["graph", "graph-view"]);
   assert.deepEqual(parseArgs(["--only", "status,graph"]).only, ["status", "graph"]);
   assert.throws(() => parseArgs(["--only", "frames"]), /unknown part/);
   assert.throws(() => parseArgs(["--runs", "1"]), /at least 2/);
@@ -112,4 +114,10 @@ test("git fixtures: 25 files per folder, 100 changes, deterministic history stre
   assert.equal([...fastImport(300)].join(""), stream);
   assert.equal(stream.match(/^commit /gm).length >= 300, true);
   assert.ok(stream.endsWith("done\n"));
+});
+
+test("git_graph_large is the native first page plus the view part", () => {
+  assert.equal(combineGraphLarge(120.04, 310.26), 430.3);
+  assert.throws(() => combineGraphLarge(undefined, 300), /git_graph_native is missing/);
+  assert.throws(() => combineGraphLarge(100, NaN), /no first_rows_ms/);
 });

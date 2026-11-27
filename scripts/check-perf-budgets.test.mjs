@@ -24,7 +24,8 @@ test("budgets.toml carries the product budgets", () => {
   assert.equal(budgets.git_status_large.max, 300);
   assert.equal(budgets.git_graph_native.max, 1500);
   assert.equal(budgets.git_status_large.pending, undefined);
-  assert.equal(typeof budgets.git_graph_large.pending, "string");
+  assert.equal(budgets.git_graph_large.pending, undefined);
+  assert.equal(budgets.git_graph_frame.pending, undefined);
   assert.equal(budgets.git_graph_frame.max, 20);
   // New in GitTailor (IMPLEMENTIERUNG.md, section 7).
   assert.equal(budgets.commit_keystrokes.max, 3);

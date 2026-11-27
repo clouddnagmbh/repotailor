@@ -4,10 +4,13 @@
 // Measures the budgets that have a measurement on this machine and writes perf/results.json
 // (and perf/report.json with the details). Then check with scripts/check-perf-budgets.mjs.
 //
-// Usage: node scripts/perf/run.mjs [--only desktop,status,graph] [--runs N] [--binary PATH] [--check]
+// Usage: node scripts/perf/run.mjs [--only desktop,status,graph,graph-view] [--runs N] [--binary PATH] [--check]
 //   desktop   cold_start, idle_memory: the release build of apps/desktop (wave 0, strand G2)
 //   status    git_status_large: 50 000 files, 100 changed, gt_app::git::read (./git.mjs)
 //   graph     git_graph_native: first page of 100 000 commits, gt_app::git::read (./git.mjs)
+//   graph-view  git_graph_large (= git_graph_native + first rows on screen) and git_graph_frame:
+//             Playwright in apps/dev on the mock with the kit's synthetic history (./graph-view.mjs);
+//             needs git_graph_native from `graph` in the same run or in perf/results.json
 // Without --only every part runs. Each part adds its values to perf/results.json.
 // --check runs the budget gate afterwards (`--require-all --release` for the release gates).
 
@@ -18,9 +21,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { measureDesktop } from "./desktop.mjs";
 import { measureGraph, measureStatus } from "./git.mjs";
+import { measureGraphView } from "./graph-view.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const PARTS = ["desktop", "status", "graph"];
+export const PARTS = ["desktop", "status", "graph", "graph-view"];
 
 export function defaultBinary(platform = process.platform) {
   return resolve(ROOT, "target", "release", platform === "win32" ? "gt-desktop.exe" : "gt-desktop");
@@ -68,6 +72,13 @@ async function main() {
     Object.assign(results, r.results);
     report.parts.graph = r.details;
     console.log(`graph: git_graph_native ${r.results.git_graph_native} ms`);
+  }
+  if (opts.only.includes("graph-view")) {
+    console.log("graph-view: first rows with 100 000 commits (median of 5), scroll frames with 10 000 (Chrome, mock backend)");
+    const r = await measureGraphView({ root: ROOT, nativeMs: results.git_graph_native });
+    Object.assign(results, r.results);
+    report.parts["graph-view"] = r.details;
+    console.log(`graph-view: git_graph_large ${r.results.git_graph_large} ms (native ${r.details.native_ms} + view ${r.details.view_ms}), git_graph_frame ${r.results.git_graph_frame} ms`);
   }
   writeFileSync(resultsPath, `${JSON.stringify(results, null, 2)}\n`);
   writeFileSync(resolve(ROOT, "perf/report.json"), `${JSON.stringify(report, null, 2)}\n`);
