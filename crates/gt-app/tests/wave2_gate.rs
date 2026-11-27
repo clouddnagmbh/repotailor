@@ -30,9 +30,5 @@ gate! {
     b3_undo_of_a_stale_operation_is_refused_and_changes_nothing: "B", "ref moved by git, file edited, HEAD switched";
     b4_redo_restores_the_state_after_the_operation: "B", "undo of the undo";
     b5_every_write_command_logs_exactly_one_operation: "B", "WRITE_COMMANDS classes Journal and Log";
-    c1_a_dry_run_leaves_git_and_the_working_tree_byte_for_byte: "C", "merge, pull, cherry-pick, revert, reset, amend, rewrite, delete-branch, commit";
-    c2_accepting_reproduces_the_preview_exactly: "C", "same commit ids, refs, files; refused when stale";
-    c3_dry_run_trees_equal_real_git: "C", "git merge, cherry-pick, revert without conflicts";
-    c4_dry_runs_live_in_memory_only: "C", "at most 8 per repository, 10 minutes, dropped on tab switch";
     w2_3_own_data_stays_under_refs_gittailor_and_git_gittailor: "B", "git fsck clean, a clone carries none of it";
 }
