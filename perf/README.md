@@ -104,3 +104,15 @@ tracked files; 90 of them changed, 10 new) and runs the release example
 changes, write the record and its ref), the median counts. Before every run the 100 files get
 new contents, so each snapshot writes 100 new blobs; the example fails if a snapshot keeps
 another number of files. First measurement (macOS, loaded machine, 27.11.2026): 40 ms.
+
+## Large diff (`large_diff_frame`)
+
+`node scripts/perf/run.mjs --only large-diff` (`scripts/perf/large-diff.mjs`, Playwright in
+`apps/dev/e2e-perf/large-diff.measure.ts`, config `large-diff.perf.config.ts`, port
+`GT_PERF_DIFF_PORT`, default 48415). The mock backend serves `README.md` as a text of 10 MB with an
+edit every 8 lines (`?bigdiff=10`, about 176 000 diff rows); the test opens it in the changes view
+and scrolls the kit's virtualised text diff in three phases of 240 frames (900 px per frame, a jump
+to a random place per frame, one page per frame). `large_diff_frame` is the p95 frame interval over
+all 720 frames; the test also checks that fewer than 200 rows are in the DOM. It measures the view,
+not Git (reading a 10 MB blob is the `blob` command, up to the kit's 16 MiB text limit).
+`GT_PERF_CPU_THROTTLE=4` slows the page's CPU for a slower machine.

@@ -1,0 +1,31 @@
+# Bundled plugins
+
+`structure` (JSON, YAML, XML, CSV, TOML as a tree of changes) and `lockfile` (merges
+`package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `Cargo.lock` entry by entry) are plugins of
+the GitTailor plugin API v1 (`crates/gt-plugins/API.md`). Each is a Cargo workspace of its own
+(not a member of the root workspace), pure Rust, depending only on `gt-plugin-sdk`, `serde` and
+small parsers (no C code, so no C compiler for wasm32 is needed).
+
+## Build and bundle
+
+```sh
+rustup target add wasm32-unknown-unknown
+node scripts/build-plugins.mjs          # rebuilds plugins/dist/{structure,lockfile}.wasm
+node scripts/build-plugins.mjs --check  # fails if plugins/dist is not what the sources build to
+```
+
+`plugins/dist/*.wasm` are checked in and embedded with `include_bytes!`
+(`crates/gt-plugins/src/bundled.rs`), so building the app needs no wasm32 toolchain. The build
+is reproducible: `--locked`, release profile with `lto`, `opt-level = "s"`, `strip`, `codegen-units = 1`, `panic = "abort"`, and
+`--remap-path-prefix` for the workspace, the Cargo home, the sysroot and the home folder. The
+local gate (`scripts/check-all.sh`) runs the plugins' native tests (the logic is plain Rust,
+tested without wasm), `cargo deny` in each plugin and `--check`.
+
+A change to a plugin is therefore two things in one commit: the sources and the rebuilt
+`plugins/dist` file.
+
+## Not yet
+
+The tree-sitter based diff of source code (syntax-aware, with moved code) is a plugin too but is
+not built yet: it needs a C compiler for wasm32 (clang) to build the tree-sitter runtime and the
+grammars. See `docs/wellen/welle-3.md`, G-4.
