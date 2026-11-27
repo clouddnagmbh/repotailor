@@ -35,6 +35,10 @@ gt-plugin-sdk = { path = "../gt-plugin-sdk" }
 gt-plugins = { path = "../gt-plugins" }
 tk-plugin-host = { path = "../../kit/crates/tk-plugin-host" }
 
+# Wave 4, strand E: the AI basics of Free on the kit's AI layer (providers, masking, preview,
+# versioned prompts).
+tk-ai = { path = "../../kit/crates/tk-ai" }
+
 [dev-dependencies]
 tempfile = "3"
 

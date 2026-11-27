@@ -104,6 +104,30 @@ pub enum OperationSource {
     Mcp,
 }
 
+static SOURCE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+/// Sets who starts the operations of this process (wave 4, strand F: `gittailor` sets
+/// [`OperationSource::Cli`] once at start; the app keeps the default [`OperationSource::App`]).
+pub fn set_source(source: OperationSource) {
+    let n = match source {
+        OperationSource::App => 0,
+        OperationSource::Cli => 1,
+        OperationSource::Mcp => 2,
+    };
+    SOURCE.store(n, std::sync::atomic::Ordering::Relaxed);
+}
+
+impl OperationSource {
+    /// Who starts the operations of this process (see [`set_source`]).
+    pub fn current() -> Self {
+        match SOURCE.load(std::sync::atomic::Ordering::Relaxed) {
+            1 => Self::Cli,
+            2 => Self::Mcp,
+            _ => Self::App,
+        }
+    }
+}
+
 /// One finished operation, as stored in [`OPERATION_FILE`].
 ///
 /// `action` is the kit's `GitAction` tag (`commit`, `switch`, …) or one of GitTailor's own:

@@ -274,6 +274,10 @@ impl Writer<'_> {
         let mut plan = repo.plan(action, self.unsaved)?;
         // Wave 2, strand E: a switch with local changes parks them instead of being blocked.
         crate::parking::adjust_plan(&repo, action, &mut plan)?;
+        // Wave 4: the team rules of `.gittailor.yml` (strand D), then the equivalent Git command
+        // (strand A, `GitPlan.command`).
+        crate::team::adjust_plan(worktree, action, &mut plan)?;
+        crate::gitcmd::annotate(action, &mut plan);
         if matches!(action, GitAction::Push | GitAction::Publish { .. })
             && let Some(branch) = pushed_branch(&repo, action)
             && is_protected(&repo, &branch)
@@ -393,6 +397,8 @@ impl Writer<'_> {
         worktree: &Path,
         action: &'x GitAction,
     ) -> Result<Cow<'x, GitAction>> {
+        // Wave 4, strand D: a `block` rule of `.gittailor.yml` refuses before anything changes.
+        crate::team::before_action(worktree, action)?;
         if matches!(action, GitAction::Push | GitAction::Publish { .. }) {
             crate::rescue::check_push(repo, worktree, action)?;
             crate::lfs::before_push(worktree, action)?;
@@ -664,6 +670,10 @@ pub fn config(worktree: &Path, key: &str, home: Option<&Path>) -> Result<Option<
     let repo = crate::git::open(worktree)?;
     if key != COMMIT_TEMPLATE_TEXT {
         return Ok(repo.config_value(key));
+    }
+    // Wave 4, strand D: the template of `.gittailor.yml` wins over `commit.template`.
+    if let Some(text) = crate::team::commit_template(worktree)? {
+        return Ok(Some(text));
     }
     let Some(path) = repo.config_value("commit.template") else {
         return Ok(None);

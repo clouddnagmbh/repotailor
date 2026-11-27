@@ -1248,6 +1248,11 @@ const ELSEWHERE: &[(&str, &str)] = &[
     ("lfs_track", "wave 3, strand E, gate point E-6"),
     ("lfs_untrack", "wave 3, strand E, gate point E-6"),
     ("tools_merge", "wave 3, strand F, gate point F-6"),
+    // Wave 4 (docs/wellen/welle-4.md): the same rule, W4-3 (`wave4_gate.rs`) runs over all.
+    ("gitcmd_run", "wave 4, strand A, gate point A-4"),
+    ("maintenance_cleanup", "wave 4, strand B, gate point B-2"),
+    ("practice_reset", "wave 4, strand C, gate point C-3"),
+    ("team_init", "wave 4, strand D, gate point W4-3"),
 ];
 
 /// Runs the command `name` once on a fresh repository, as the desktop command does.

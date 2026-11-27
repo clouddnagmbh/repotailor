@@ -171,6 +171,24 @@ pub const WRITE_COMMANDS: &[(&str, Undo)] = &[
     // Strand H: more hosts.
     ("hosts_save", Undo::Inverse),
     ("hosts_remove", Undo::Inverse),
+    // Wave 4 (interface commit). Strand A: a pasted command runs as the operation of its action.
+    ("gitcmd_run", Undo::Log),
+    // Strand B: repository maintenance (local branches only, one operation).
+    ("maintenance_cleanup", Undo::Log),
+    // Strand C: the practice ground (a new repository like `repos_init`; removing keeps a copy).
+    ("practice_start", Undo::Inverse),
+    ("practice_reset", Undo::Log),
+    ("practice_remove", Undo::Trash),
+    // Strand D: team rules (`team_init` writes a new working file).
+    ("team_trust_hooks", Undo::Inverse),
+    ("team_init", Undo::Log),
+    // Strand E: AI settings and keys of this device; AI calls change nothing (`READ_ONLY`).
+    ("ai_set_settings", Undo::Inverse),
+    ("ai_delete_key", Undo::Inverse),
+    ("ai_set_profile_key", Undo::Inverse),
+    ("ai_delete_profile_key", Undo::Inverse),
+    ("ai_set_device_opt_out", Undo::Inverse),
+    ("ai_confirm_preview", Undo::Inverse),
 ];
 
 /// What `UndoApi.state` answers for the active repository.
@@ -231,7 +249,7 @@ impl Recording {
                 OperationStart {
                     action: action.to_owned(),
                     summary: summary.to_owned(),
-                    source: OperationSource::App,
+                    source: OperationSource::current(),
                     undoes: undoes.map(str::to_owned),
                 },
             )?),

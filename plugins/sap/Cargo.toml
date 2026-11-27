@@ -1,0 +1,30 @@
+[package]
+name = "gittailor-plugin-sap"
+description = "GitTailor plugin: structure diff for SAP files (CDS, UI5 XML views, i18n properties, abapGit objects)"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+license = "Apache-2.0"
+publish = false
+
+# A plugin is its own workspace: it builds for wasm32-unknown-unknown (see plugins/README.md)
+# and tests natively. Wave 4, strand G adds `quick-xml` for the XML differs; CDS, ABAP and
+# `.properties` are parsed by hand (no C code in a plugin).
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+gt-plugin-sdk = { path = "../../crates/gt-plugin-sdk" }
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"
+
+[lints.rust]
+unsafe_code = "deny"
