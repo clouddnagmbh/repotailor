@@ -988,8 +988,14 @@ fn w3_5_only_git_formats_and_refs_gittailor() {
             String::from_utf8_lossy(&fsck.stderr)
         );
         assert!(fsck.status.success(), "{who}: git fsck: {said}");
-        for bad in ["error", "missing", "broken", "bad"] {
-            assert!(!said.contains(bad), "{who}: git fsck: {said}");
+        // Dangling objects are normal (a hex id may even contain "bad"): look at the words.
+        let problems: String = said
+            .lines()
+            .filter(|l| !l.starts_with("dangling ") && !l.starts_with("notice:"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        for bad in ["error", "missing", "broken", "bad "] {
+            assert!(!problems.contains(bad), "{who}: git fsck: {said}");
         }
         // The remote carries nothing of ours, and neither does a clone.
         if let Some(remote) = &k.remote {
