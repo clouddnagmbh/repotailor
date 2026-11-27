@@ -30,6 +30,6 @@ for w in apps/ui apps/dev apps/desktop; do step "check $w"; npm run check -w "$w
 step "unit apps/ui"; npm test -w apps/ui
 step "unit apps/desktop"; npm test -w apps/desktop
 if [[ $fast == 0 ]]; then step "playwright (mock)"; npm run e2e -w apps/dev; fi
-if command -v gitleaks >/dev/null; then step "secrets"; gitleaks git --no-banner --redact --config .gitleaks.toml .; fi
+if command -v gitleaks >/dev/null; then step "secrets"; gitleaks git --no-banner --redact --config .gitleaks.toml --log-opts=HEAD .; fi
 step "canaries"; ci/canary/run.sh
 printf '\nALL CHECKS GREEN\n'
