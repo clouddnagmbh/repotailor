@@ -38,6 +38,9 @@ tk-plugin-host = { path = "../../kit/crates/tk-plugin-host" }
 # Wave 4, strand E: the AI basics of Free on the kit's AI layer (providers, masking, preview,
 # versioned prompts).
 tk-ai = { path = "../../kit/crates/tk-ai" }
+# Wave 4, strand D: `.gittailor.yml` (YAML with line numbers) and its patterns.
+saphyr = "0.4"
+regex = "1"
 
 [dev-dependencies]
 tempfile = "3"
