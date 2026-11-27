@@ -34,12 +34,6 @@ gate! {
     c3_stack_push_stops_at_the_first_refusal: "C", "force-with-lease bottom up";
     c4_pr_chain_targets_the_parent: "C", "missing PRs against a local stub";
     c5_git_flow_equals_git_flow_avh: "C", "init keys, start/finish feature, release, hotfix";
-    d1_submodule_list_equals_git_submodule_status: "D", "recursive, states, git status";
-    d2_submodule_update_equals_git_submodule_update_init_recursive: "D", "HEAD, files, .git/modules; local changes block; undo";
-    d3_submodule_add_and_remove_equal_git: "D", "git submodule add; git rm plus deinit";
-    d4_submodule_opens_as_tab_and_the_parent_commits_the_pointer: "D", "status, graph, commit in the submodule";
-    d5_sparse_checkout_equals_git_sparse_checkout_set_cone: "D", ".git/info/sparse-checkout, config, working tree; undo";
-    d6_worktree_add_and_remove_equal_git_worktree: "D", ".git/worktrees/<name>; snapshot before remove";
     e2_pointer_files_follow_spec_v1: "E", "byte for byte; .git/lfs/objects/<aa>/<bb>/<oid>; sha-256 checked";
     e3_batch_api_download_and_upload_against_a_local_stub: "E", "https and ssh (git-lfs-authenticate), progress, no half objects";
     e4_checkout_commit_and_push_handle_lfs_files: "E", "smudge, clean, upload before push, offline keeps the pointer";

@@ -410,6 +410,7 @@ describe("wave 3 interface (strands A to H)", () => {
     await backend.submodules.update({"init": true, "recursive": true});
     await backend.submodules.add({"url": "https://example.org/kit.git", "path": "/kit"});
     await backend.submodules.remove("/kit");
+    await backend.submodules.commitPointer(["/kit"], "Bump kit");
     await backend.submodules.sparse();
     await backend.submodules.setSparse({"enabled": true, "cone": true, "patterns": ["apps/ui"]});
     await backend.submodules.addWorktree({"path": "/tmp/wt", "branch": "main", "new_branch": "review"});
@@ -467,6 +468,7 @@ describe("wave 3 interface (strands A to H)", () => {
       ["submodules_update", { update: {"init": true, "recursive": true} }],
       ["submodules_add", { add: {"url": "https://example.org/kit.git", "path": "/kit"} }],
       ["submodules_remove", { path: "/kit" }],
+      ["submodules_commit", { paths: ["/kit"], message: "Bump kit" }],
       ["sparse_get", undefined],
       ["sparse_set", { sparse: {"enabled": true, "cone": true, "patterns": ["apps/ui"]} }],
       ["worktrees_add", { add: {"path": "/tmp/wt", "branch": "main", "new_branch": "review"} }],

@@ -1056,6 +1056,7 @@ const ELSEWHERE: &[(&str, &str)] = &[
     ("submodules_update", "wave 3, strand D, gate point D-2"),
     ("submodules_add", "wave 3, strand D, gate point D-3"),
     ("submodules_remove", "wave 3, strand D, gate point D-3"),
+    ("submodules_commit", "wave 3, strand D, gate point D-4"),
     ("sparse_set", "wave 3, strand D, gate point D-5"),
     ("lfs_pull", "wave 3, strand E, gate point E-4"),
     ("lfs_track", "wave 3, strand E, gate point E-6"),

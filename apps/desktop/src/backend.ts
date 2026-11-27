@@ -202,6 +202,7 @@ export const WAVE3_COMMANDS = [
   "submodules_update",
   "submodules_add",
   "submodules_remove",
+  "submodules_commit",
   "sparse_get",
   "sparse_set",
   "worktrees_add",

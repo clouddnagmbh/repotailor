@@ -204,7 +204,8 @@ pub fn worktrees(path: &Path) -> Result<Vec<WorktreeInfo>, AppError> {
     let common = plain(&common_dir(&git_dir));
     let main_path = match common.file_name() {
         Some(n) if n == ".git" => common.parent().map(Path::to_path_buf),
-        _ => None,
+        // A submodule (`.git/modules/<name>`): its folder is `core.worktree` (wave 3, strand D).
+        _ => core_worktree(&common),
     }
     .ok_or_else(|| AppError::unsupported("a bare repository has no working tree to list"))?;
 
@@ -241,6 +242,18 @@ pub fn worktrees(path: &Path) -> Result<Vec<WorktreeInfo>, AppError> {
     linked.sort_by(|a, b| a.path.cmp(&b.path));
     out.extend(linked);
     Ok(out)
+}
+
+/// `core.worktree` of the Git folder `common`, resolved against it (how Git finds the folder
+/// of a submodule whose repository lives in the parent's `.git/modules`).
+fn core_worktree(common: &Path) -> Option<PathBuf> {
+    let file =
+        gix::config::File::from_path_no_includes(common.join("config"), gix::config::Source::Local)
+            .ok()?;
+    let value = file.string("core.worktree")?;
+    let p = PathBuf::from(value.to_string());
+    let p = if p.is_absolute() { p } else { common.join(p) };
+    Some(plain(&fs::canonicalize(&p).unwrap_or(p)))
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -153,6 +153,7 @@ pub const WRITE_COMMANDS: &[(&str, Undo)] = &[
     ("submodules_update", Undo::Log),
     ("submodules_add", Undo::Log),
     ("submodules_remove", Undo::Log),
+    ("submodules_commit", Undo::Log),
     ("sparse_set", Undo::Log),
     ("worktrees_add", Undo::Inverse),
     ("worktrees_remove", Undo::Trash),
@@ -320,6 +321,10 @@ fn ref_label(name: &str) -> String {
 /// configuration, stash, staged changes and files it wrote); else the refs it moved, compared
 /// with what they are now.
 pub fn staleness(worktree: &Path, op: &Operation) -> Result<Option<String>, AppError> {
+    // Wave 3, strand D: submodules, sparse checkout and worktrees keep their own undo record.
+    if let Some(stale) = crate::submodules::staleness(worktree, op)? {
+        return Ok(stale);
+    }
     let repo = crate::git::open(worktree)?;
     if let Some(steps) = kit_steps(&repo, op)? {
         // The newest step decides: earlier ones may have moved what a later one moved again.
@@ -418,7 +423,9 @@ pub fn state(worktree: &Path) -> Result<UndoState, AppError> {
     let active = in_effect(&ops);
     let undo = active
         .iter()
-        .find(|o| o.action != "undo" && has_effect(o))
+        .find(|o| {
+            o.action != "undo" && (has_effect(o) || crate::submodules::has_effect(worktree, o))
+        })
         .map(|o| (*o).clone());
     let redo = active
         .iter()
@@ -523,6 +530,13 @@ impl Writer<'_> {
                 _ if PARKING_ACTIONS.contains(&op.action.as_str()) => {
                     crate::parking::GitParking::new(self, log.as_ref())
                         .undo_operation(worktree, &op)?;
+                    rec.step(None)?;
+                    Ok(true)
+                }
+                // Wave 3, strand D: submodules, sparse checkout and worktrees live partly
+                // outside the snapshot and the kit's journal; their own record takes them back.
+                _ if crate::submodules::owns(worktree, &op)? => {
+                    crate::submodules::take_back(worktree, &op)?;
                     rec.step(None)?;
                     Ok(true)
                 }
