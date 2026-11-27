@@ -65,14 +65,14 @@ Welle 2 verallgemeinert das Operations-Protokoll; Welle 1 liefert nichts ohne Un
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| A-1 | Clone, Fetch und Push über `ssh://` und `user@host:pfad` gegen einen lokalen SSH-Testserver (russh-Server im Test, Ed25519-Schlüssel) | `cargo test -p gt-ssh --test transport` | ☐ |
-| A-2 | Dasselbe Verhalten wie echtes `git`: gleiche Refs nach Fetch, gleiche Objekte nach Push, gleiche Ablehnung bei Nicht-Fast-forward; echtes `git` nur als Vergleich im Test | `cargo test -p gt-ssh --test compare_git` | ☐ |
-| A-3 | Schlüssel aus dem Agenten (Unix: `SSH_AUTH_SOCK`; Windows: OpenSSH-Pipe und Pageant) werden benutzt, ohne dass die App den privaten Schlüssel liest | Test mit Agent-Attrappe auf Unix; Windows-Lauf in CI und von Hand | ☐ |
-| A-4 | `known_hosts`: unbekannter Host fragt nach (Fingerabdruck anzeigen), „immer vertrauen“ schreibt eine Zeile, die `ssh-keygen -F` findet; geänderter Schlüssel wird abgelehnt und erlaubt nur „einmal“ oder nach Entfernen des alten Eintrags nicht „immer“; ohne Antwort (CLI ohne Terminal, MCP) wird abgelehnt | `cargo test -p gt-ssh --test known_hosts` | ☐ |
-| A-5 | Passphrase eines verschlüsselten Schlüssels wird einmal abgefragt und im Schlüsselbund gehalten (`SecretSlot` `gittailor/ssh/<fingerprint>`); sie steht in keiner Datei und keinem Protokoll (Test sucht Protokoll und Konfigurationsordner ab) | `cargo test -p gt-ssh --test passphrase` | ☐ |
-| A-6 | `~/.ssh/config`: `Host`-Alias, `HostName`, `User`, `Port`, `IdentityFile` werden beachtet | `cargo test -p gt-ssh --test config` | ☐ |
-| A-7 | Fehler: falscher Schlüssel oder abgelehnter Zugriff ergibt `git-auth` mit dem Host; Netzfehler ergibt `git` in einfachen Worten | `cargo test -p gt-ssh --test errors` | ☐ |
-| A-8 | Schlüsselverwaltung: erzeugen, importieren, Fingerabdruck zeigen, löschen nur über den Papierkorb | `cargo test -p gt-ssh --test keys`, Playwright `ssh.spec.ts` auf dem Mock | ☐ |
+| A-1 | Clone, Fetch und Push über `ssh://` und `user@host:pfad` gegen einen lokalen SSH-Testserver (russh-Server im Test, Ed25519-Schlüssel) | `cargo test -p gt-ssh --test transport` | ☑ (`gt-ssh/tests/transport.rs`, Kit `v0.1.4`) |
+| A-2 | Dasselbe Verhalten wie echtes `git`: gleiche Refs nach Fetch, gleiche Objekte nach Push, gleiche Ablehnung bei Nicht-Fast-forward; echtes `git` nur als Vergleich im Test | `cargo test -p gt-ssh --test compare_git` | ☑ (Vergleich mit `git` über `GIT_SSH_COMMAND`) |
+| A-3 | Schlüssel aus dem Agenten (Unix: `SSH_AUTH_SOCK`; Windows: OpenSSH-Pipe und Pageant) werden benutzt, ohne dass die App den privaten Schlüssel liest | Test mit Agent-Attrappe auf Unix; Windows-Lauf in CI und von Hand | ◐ (Unix-Agent getestet; Windows-Pipe und Pageant nur gebaut, Vorführung offen) |
+| A-4 | `known_hosts`: unbekannter Host fragt nach (Fingerabdruck anzeigen), „immer vertrauen“ schreibt eine Zeile, die `ssh-keygen -F` findet; geänderter Schlüssel wird abgelehnt und erlaubt nur „einmal“ oder nach Entfernen des alten Eintrags nicht „immer“; ohne Antwort (CLI ohne Terminal, MCP) wird abgelehnt | `cargo test -p gt-ssh --test known_hosts` | ☑ |
+| A-5 | Passphrase eines verschlüsselten Schlüssels wird einmal abgefragt und im Schlüsselbund gehalten (`SecretSlot` `gittailor/ssh/<fingerprint>`); sie steht in keiner Datei und keinem Protokoll (Test sucht Protokoll und Konfigurationsordner ab) | `cargo test -p gt-ssh --test passphrase` | ☑ |
+| A-6 | `~/.ssh/config`: `Host`-Alias, `HostName`, `User`, `Port`, `IdentityFile` werden beachtet | `cargo test -p gt-ssh --test config` | ☑ |
+| A-7 | Fehler: falscher Schlüssel oder abgelehnter Zugriff ergibt `git-auth` mit dem Host; Netzfehler ergibt `git` in einfachen Worten | `cargo test -p gt-ssh --test errors` | ☑ |
+| A-8 | Schlüsselverwaltung: erzeugen, importieren, Fingerabdruck zeigen, löschen nur über den Papierkorb | `cargo test -p gt-ssh --test keys`, Playwright `ssh.spec.ts` auf dem Mock | ☑ (Rust und `ssh.spec.ts`) |
 | A-9 | Von Hand: `requesttailor` per SSH von GitHub klonen, auf macOS und Windows | Vorführung | ☐ |
 
 ### Strang B – Staging
@@ -101,13 +101,13 @@ Welle 2 verallgemeinert das Operations-Protokoll; Welle 1 liefert nichts ohne Un
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| D-1 | SSH-Signatur (`ssh-ed25519`, SSHSIG) eines in der App geschriebenen Commits besteht `git verify-commit` mit `gpg.ssh.allowedSignersFile` | `cargo test -p gt-sign --test ssh_compare` | ☐ |
-| D-2 | GPG-Signatur über das installierte `gpg` (Programm aus `gpg.program` oder Suche im Pfad; die Passphrase fragt `gpg-agent`/Pinentry, nie die App) besteht `git verify-commit`; ohne `gpg` meldet die App das in einfachen Worten und schaltet GPG ab, SSH bleibt | `cargo test -p gt-sign --test gpg_compare` (übersprungen ohne `gpg`, in CI vorhanden) | ☐ |
-| D-3 | `verify` liefert für von echtem `git` signierte Commits (SSH, GPG) die Zustände good, untrusted, bad, unknown-key wie `git log --show-signature` | `cargo test -p gt-sign --test verify_compare` | ☐ |
-| D-4 | Jeder Schreiber des Kerns signiert (Commit, Amend, Merge, Cherry-pick, Revert, Stash-Commit), wenn das Profil es verlangt | `cargo test -p gt-sign --test every_writer` | ☐ |
-| D-5 | Abzeichen im Graph und in den Commit-Details (gültig, nicht vertraut, ungültig, unbekannter Schlüssel, nicht signiert) | Playwright `signing.spec.ts` auf dem Mock, Vorführung | ☐ |
-| D-6 | Zulässige Unterzeichner werden verwaltet (Datei `allowed_signers` im Format von OpenSSH, wie `gpg.ssh.allowedSignersFile` sie liest) | `cargo test -p gt-sign --test allowed_signers` | ☐ |
-| D-7 | Kein Schlüsselmaterial und keine Passphrase in Protokollen oder Fehlertexten | `cargo test -p gt-sign --test no_secrets` | ☐ |
+| D-1 | SSH-Signatur (`ssh-ed25519`, SSHSIG) eines in der App geschriebenen Commits besteht `git verify-commit` mit `gpg.ssh.allowedSignersFile` | `cargo test -p gt-sign --test ssh_compare` | ☑ (byte-gleich mit `ssh-keygen -Y sign`, `git verify-commit`) |
+| D-2 | GPG-Signatur über das installierte `gpg` (Programm aus `gpg.program` oder Suche im Pfad; die Passphrase fragt `gpg-agent`/Pinentry, nie die App) besteht `git verify-commit`; ohne `gpg` meldet die App das in einfachen Worten und schaltet GPG ab, SSH bleibt | `cargo test -p gt-sign --test gpg_compare` (übersprungen ohne `gpg`, in CI vorhanden) | ☑ (Tests laufen mit installiertem `gpg`) |
+| D-3 | `verify` liefert für von echtem `git` signierte Commits (SSH, GPG) die Zustände good, untrusted, bad, unknown-key wie `git log --show-signature` | `cargo test -p gt-sign --test verify_compare` | ☑ |
+| D-4 | Jeder Schreiber des Kerns signiert (Commit, Amend, Merge, Cherry-pick, Revert, Stash-Commit), wenn das Profil es verlangt | `cargo test -p gt-sign --test every_writer` | ◐ (alle Schreiber außer Stash-Commits; Kit-Issue #8) |
+| D-5 | Abzeichen im Graph und in den Commit-Details (gültig, nicht vertraut, ungültig, unbekannter Schlüssel, nicht signiert) | Playwright `signing.spec.ts` auf dem Mock, Vorführung | ◐ (auf dem Mock grün, `signing.spec.ts`; Abzeichen je Zeile braucht eine Kit-Naht; Vorführung offen) |
+| D-6 | Zulässige Unterzeichner werden verwaltet (Datei `allowed_signers` im Format von OpenSSH, wie `gpg.ssh.allowedSignersFile` sie liest) | `cargo test -p gt-sign --test allowed_signers` | ☑ |
+| D-7 | Kein Schlüsselmaterial und keine Passphrase in Protokollen oder Fehlertexten | `cargo test -p gt-sign --test no_secrets` | ☑ |
 
 ### Strang E – Profile
 
