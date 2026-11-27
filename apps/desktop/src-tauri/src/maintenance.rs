@@ -1,54 +1,75 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The GitTailor Authors
 
-//! Wave 4, strand B: repository maintenance (`gt_app::maintenance::MaintenanceService`).
-//! Interface stubs: every command answers `unsupported` ("wave 4, strand B") from `gt-app` until
-//! the strand fills the bodies; names, argument names and types stay.
+//! Wave 4, strand B: repository maintenance (`gt_app::maintenance`). Every command acts on the
+//! active tab and runs on a blocking thread (the scans read objects). Only `maintenance_cleanup`
+//! writes: it deletes local branches as one operation of the operation log with the same writer
+//! as the other write commands, so the shared undo takes it back.
+
+use std::path::Path;
 
 use gt_app::AppError;
 use gt_app::dryrun::DryRun;
 use gt_app::maintenance::{
-    BranchReport, CleanupRequest, HealthReport, LargeFileQuery, LargeFiles, Maintenance,
-    MaintenanceService as _,
+    BranchReport, CleanupRequest, GitMaintenance, HealthReport, LargeFileQuery, LargeFiles,
+    Maintenance, MaintenanceService as _,
 };
 use gt_app::oplog::OperationResult;
-use tauri::State;
+use gt_app::sync::Writer;
+use tauri::{AppHandle, Runtime, State};
 
+use crate::sync::write;
 use crate::tabs::Tabs;
 
+async fn read<T: Send + 'static>(
+    tabs: &Tabs,
+    f: impl FnOnce(&Path) -> Result<T, AppError> + Send + 'static,
+) -> Result<T, AppError> {
+    let path = tabs.active_path()?;
+    tauri::async_runtime::spawn_blocking(move || f(&path))
+        .await
+        .map_err(|e| AppError::Git {
+            message: format!("Git failed: {e}"),
+        })?
+}
+
 #[tauri::command]
-pub fn maintenance_branches(
+pub async fn maintenance_branches(
     stale_days: Option<u32>,
     tabs: State<'_, Tabs>,
 ) -> Result<BranchReport, AppError> {
-    Maintenance.branches(&tabs.active_path()?, stale_days)
+    read(&tabs, move |p| Maintenance.branches(p, stale_days)).await
 }
 
 #[tauri::command]
-pub fn maintenance_large_files(
+pub async fn maintenance_large_files(
     query: LargeFileQuery,
     tabs: State<'_, Tabs>,
 ) -> Result<LargeFiles, AppError> {
-    Maintenance.large_files(&tabs.active_path()?, &query)
+    read(&tabs, move |p| Maintenance.large_files(p, &query)).await
 }
 
 #[tauri::command]
-pub fn maintenance_health(tabs: State<'_, Tabs>) -> Result<HealthReport, AppError> {
-    Maintenance.health(&tabs.active_path()?)
+pub async fn maintenance_health(tabs: State<'_, Tabs>) -> Result<HealthReport, AppError> {
+    read(&tabs, move |p| Maintenance.health(p)).await
 }
 
 #[tauri::command]
-pub fn maintenance_cleanup_plan(
+pub async fn maintenance_cleanup_plan(
     request: CleanupRequest,
     tabs: State<'_, Tabs>,
 ) -> Result<DryRun, AppError> {
-    Maintenance.cleanup_plan(&tabs.active_path()?, &request)
+    read(&tabs, move |p| Maintenance.cleanup_plan(p, &request)).await
 }
 
 #[tauri::command]
-pub fn maintenance_cleanup(
+pub async fn maintenance_cleanup<R: Runtime>(
     request: CleanupRequest,
     tabs: State<'_, Tabs>,
+    app: AppHandle<R>,
 ) -> Result<OperationResult, AppError> {
-    Maintenance.cleanup(&tabs.active_path()?, &request)
+    write(&tabs, &app, move |w: &Writer<'_>, p| {
+        GitMaintenance { writer: w }.cleanup(p, &request)
+    })
+    .await
 }

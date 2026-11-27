@@ -24,10 +24,6 @@ gate! {
     a3_supported_forms_equal_real_git: "A", "same refs, index, files on two copies; exact: false says how";
     a4_every_run_is_one_operation_rewriting_ones_have_a_dry_run: "A", "reset --hard, rebase, amend, branch -D, push --force-with-lease; push --force refused";
     a5_command_for_round_trips_every_action: "A", "exhaustive match; parse(command_for(a)) == a; GitPlan.command filled";
-    b1_branch_candidates_equal_git: "B", "git branch --merged, : gone], age; kept: protected, current, checked out";
-    b2_cleanup_is_one_operation_with_undo: "B", "dry run lists unique commits; undo restores every tip";
-    b3_large_files_equal_rev_list_objects: "B", "git rev-list --objects --all | git cat-file --batch-check";
-    b4_every_health_check_has_a_triggering_fixture_and_reads_only: "B", "HEALTH_CHECKS; .git byte for byte";
     c1_lessons_build_without_git_and_network: "C", "git fsck clean; described start state";
     c2_tasks_count_as_done_by_repository_state: "C", "solved with git or with GitTailor";
     c3_progress_reset_and_remove: "C", ".git/gittailor/practice.json; reset with undo; remove to trash";

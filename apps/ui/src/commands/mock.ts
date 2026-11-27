@@ -177,7 +177,7 @@ export class MockBackend implements Backend {
   readonly plugins: MockPlugins;
   readonly hosts: MockHosts;
   readonly gitCommand = new MockGitCommand();
-  readonly maintenance = new MockMaintenance();
+  readonly maintenance = new MockMaintenance(() => this.git);
   readonly practice = new MockPractice();
   readonly team = new MockTeam();
   readonly ai = new MockAi();

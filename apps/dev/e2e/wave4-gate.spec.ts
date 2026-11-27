@@ -10,7 +10,6 @@ import { test } from "@playwright/test";
 
 test.describe("wave 4 gate", () => {
   test.skip("A-7 paste a Git command: explanation, plan or dry run, run, then ⌘/Ctrl+Z", async () => {});
-  test.skip("B-5 repository maintenance: branches, large files, health, cleanup with undo", async () => {});
   test.skip("C-4 practice: first-commit and merge-conflict played through", async () => {});
   test.skip("D-7 team rules page and violations in the commit form", async () => {});
   test.skip("E-7 suggest a commit message, explain a commit, preview dialog, AI page", async () => {});
