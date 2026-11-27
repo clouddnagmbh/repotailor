@@ -91,6 +91,10 @@ impl Tabs {
             )));
         }
         next.save(&self.file)?;
+        // The quick switcher's list of recent repositories; best effort, it never blocks a tab.
+        if let Some(dir) = self.file.parent() {
+            let _ = gt_app::workspace::record_recent(dir, &next);
+        }
         *guard = next.clone();
         Ok(next)
     }

@@ -12,6 +12,7 @@
     },
     "./backend": "./src/commands/backend.ts",
     "./mock": "./src/commands/mock.ts",
+    "./settings": "./src/settings/pages.ts",
     "./types": "./src/commands/types.ts"
   },
   "scripts": {

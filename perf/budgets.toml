@@ -57,7 +57,6 @@ pending = "wave 1, strand F"
 description = "Switching between two open repository tabs until the changes view is interactive (median of 9)"
 unit = "ms"
 max = 150
-pending = "wave 1, strand C"
 
 # Wave 2. Start values.
 [metrics.snapshot_write]

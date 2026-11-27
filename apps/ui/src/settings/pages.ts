@@ -11,6 +11,7 @@ import type { Backend } from "../commands/backend";
 import { page as profiles } from "./profiles";
 import { page as signing } from "./signing";
 import { page as ssh } from "./ssh";
+import { page as sync } from "./sync";
 
 export interface SettingsPage {
   /** Stable, used in the URL hash and by tests (`ssh`, `signing`, `profiles`). */
@@ -19,6 +20,15 @@ export interface SettingsPage {
   component: Component<{ backend: Backend }>;
 }
 
+let override: SettingsPage[] | null = null;
+
+/** Replaces the list of pages (the browser harness shows the view without any page with it);
+ *  `null` restores the real list. */
+export function overrideSettingsPages(pages: SettingsPage[] | null): void {
+  override = pages;
+}
+
 export function settingsPages(): SettingsPage[] {
-  return [ssh, signing, profiles].filter((p): p is SettingsPage => p !== null);
+  if (override) return override;
+  return [sync, ssh, signing, profiles].filter((p): p is SettingsPage => p !== null);
 }

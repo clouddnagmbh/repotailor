@@ -2,8 +2,9 @@
 <!-- Copyright 2026 The GitTailor Authors -->
 <script lang="ts">
   import type { AppState } from "../state/app.svelte";
+  import { summaryText, summarySentence, type WorkspaceState } from "./workspace.svelte";
 
-  let { app }: { app: AppState } = $props();
+  let { app, ws, onclone }: { app: AppState; ws: WorkspaceState; onclone: () => void } = $props();
 
   /** The tab being dragged, for reordering. */
   let dragging = $state<string | null>(null);
@@ -36,17 +37,27 @@
           class="label"
           role="tab"
           aria-selected={tab.id === app.set.active}
-          title={tab.location}
+          title={`${tab.location}${ws.summaries[tab.id] ? `\n${summarySentence(ws.summaries[tab.id])}` : ""}`}
+          aria-describedby={ws.summaries[tab.id] ? `tab-summary-${i}` : undefined}
           onclick={() => app.activate(tab.id)}
         >
           {#if tab.linked}<span class="linked" aria-label="worktree">⑂</span>{/if}
           {tab.name}
         </button>
+        {#if ws.summaries[tab.id]}
+          <span class="summary" id="tab-summary-{i}" data-testid="tab-summary" aria-label={summarySentence(ws.summaries[tab.id])}>{summaryText(ws.summaries[tab.id])}</span>
+        {/if}
+        {#if ws.issues[tab.id]}
+          <span class="issue" data-testid="tab-fetch-issue" role="img" aria-label="Could not check the remote" title={ws.issues[tab.id]}>!</span>
+        {/if}
         <button class="close" aria-label={`Close ${tab.name}`} title="Close" onclick={() => app.close(tab.id)}>×</button>
       </div>
     {/each}
   </div>
   <button class="open" aria-label="Open repository" title="Open repository (⌘O / Ctrl+O)" onclick={app.pick}>+</button>
+  <span class="spacer"></span>
+  <button class="open" aria-label="Clone repository" title="Clone repository" onclick={onclone}>⇣</button>
+  <button class="open" aria-label="Settings" title="Settings (⌘, / Ctrl+,)" onclick={ws.openSettings}>⚙</button>
 </div>
 
 <style>
@@ -89,6 +100,20 @@
     overflow: hidden;
     text-overflow: ellipsis;
     cursor: default;
+  }
+  .summary {
+    margin-right: var(--rt-space-2);
+    color: var(--rt-fg-muted);
+    font-family: var(--rt-font-mono);
+    font-size: var(--rt-text-small);
+  }
+  .issue {
+    margin-right: var(--rt-space-2);
+    color: var(--rt-warning, var(--rt-fg-muted));
+    font-weight: 700;
+  }
+  .spacer {
+    flex: 1;
   }
   .linked {
     color: var(--rt-fg-muted);

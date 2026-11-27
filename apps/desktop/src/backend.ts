@@ -69,6 +69,8 @@ export const WAVE1_COMMANDS = [
   // Strand C: repositories.
   "repos_summary",
   "repos_worktrees",
+  "repos_recent",
+  "repos_fetch_issues",
   "repos_sync_settings",
   "repos_set_sync_settings",
   "repos_clone",
@@ -137,6 +139,8 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "git_index_diff",
   "repos_summary",
   "repos_worktrees",
+  "repos_recent",
+  "repos_fetch_issues",
   "repos_sync_settings",
   "signing_capabilities",
   "signing_gpg_keys",

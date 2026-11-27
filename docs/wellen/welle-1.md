@@ -89,13 +89,13 @@ Welle 2 verallgemeinert das Operations-Protokoll; Welle 1 liefert nichts ohne Un
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| C-1 | Jeder Tab zeigt Branch, ahead/behind und Zahl der Änderungen; sie stimmen mit `git status` überein | `cargo test -p gt-app --test workspace` (Vergleich mit echtem `git`) | ☐ |
-| C-2 | Seitenleiste zeigt Branches, Remotes, Tags, Stashes und Worktrees; die Worktrees stimmen mit `git worktree list --porcelain` überein | `cargo test -p gt-app --test workspace`, Playwright `sidebar.spec.ts` | ☐ |
-| C-3 | Schnellwechsel (⌘/Strg+P): offene und zuletzt geöffnete Repositories, Eingabe filtert, Enter wechselt | Playwright `switcher.spec.ts` | ☐ |
-| C-4 | Hintergrund-Fetch: aktualisiert „behind“ ohne Zutun, ruht, solange in diesem Repository eine Aktion läuft, meldet Fehler leise (Zeichen am Tab), ist abschaltbar; kein Netzverkehr zu anderen Hosts als dem Remote | `cargo test -p gt-app --test background_fetch` (lokales Remote), Kanarien-Prüfung | ☐ |
-| C-5 | Klonen (SSH oder HTTPS) und Anlegen aus dem Dialog; das Ergebnis ist ein Tab | Playwright auf dem Mock, Vorführung | ☐ |
-| C-6 | Einstellungen-Rahmen: Menüeintrag und Ansicht zeigen die Seiten aus `pages.ts`; ohne Seiten ist er leer, nicht defekt | Playwright `settings.spec.ts` | ☐ |
-| C-7 | Budget `repo_switch` unter 150 ms | `node scripts/perf/run.mjs --only switch`, `check-perf-budgets.mjs --require-all` | ☐ |
+| C-1 | Jeder Tab zeigt Branch, ahead/behind und Zahl der Änderungen; sie stimmen mit `git status` überein | `cargo test -p gt-app --test workspace` (Vergleich mit echtem `git`) | ☑ |
+| C-2 | Seitenleiste zeigt Branches, Remotes, Tags, Stashes und Worktrees; die Worktrees stimmen mit `git worktree list --porcelain` überein | `cargo test -p gt-app --test workspace`, Playwright `sidebar.spec.ts` | ☑ |
+| C-3 | Schnellwechsel (⌘/Strg+P): offene und zuletzt geöffnete Repositories, Eingabe filtert, Enter wechselt | Playwright `switcher.spec.ts` | ☑ |
+| C-4 | Hintergrund-Fetch: aktualisiert „behind“ ohne Zutun, ruht, solange in diesem Repository eine Aktion läuft, meldet Fehler leise (Zeichen am Tab), ist abschaltbar; kein Netzverkehr zu anderen Hosts als dem Remote | `cargo test -p gt-app --test background_fetch` (lokales Remote), Kanarien-Prüfung | ☑ |
+| C-5 | Klonen (SSH oder HTTPS) und Anlegen aus dem Dialog; das Ergebnis ist ein Tab | Playwright auf dem Mock, Vorführung | ◐ |
+| C-6 | Einstellungen-Rahmen: Menüeintrag und Ansicht zeigen die Seiten aus `pages.ts`; ohne Seiten ist er leer, nicht defekt | Playwright `settings.spec.ts` | ☑ |
+| C-7 | Budget `repo_switch` unter 150 ms | `node scripts/perf/run.mjs --only switch`, `check-perf-budgets.mjs --require-all` | ☑ |
 
 ### Strang D – Signieren
 
