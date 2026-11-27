@@ -13,7 +13,7 @@ export function profilesApi(call: Call): ProfilesApi {
     save: (profile) => call("profiles_save", { profile }),
     delete: (id) => call("profiles_delete", { id }),
     setDefault: (id) => call("profiles_set_default", { id }),
-    assign: (id) => call("profiles_assign", { id }),
+    assign: (id, once) => call("profiles_assign", { id, once: once ?? false }),
     resolve: () => call("profiles_resolve"),
   };
 }

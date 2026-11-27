@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { BackendError } from "./backend";
 import { MOCK_REPOSITORIES, MockBackend, MockTabs } from "./mock";
-import type { RepoSet } from "./types";
+import type { Profile, RepoSet } from "./types";
 
 const [A, B, C] = MOCK_REPOSITORIES.map((r) => r.id) as [string, string, string];
 const names = (s: RepoSet) => s.tabs.map((t) => t.name);
@@ -105,5 +105,51 @@ describe("MockBackend Git part", () => {
 
   it("takes another scenario", async () => {
     expect((await new MockBackend({ scenario: "clean" }).git.status()).files).toEqual([]);
+  });
+});
+
+describe("MockProfiles follows gt_app::profiles", () => {
+  const profile = (id: string, rules: Profile["rules"] = []): Profile => ({
+    id,
+    name: id,
+    identity: { name: `${id} name`, email: `${id}@example.com` },
+    rules,
+  });
+
+  it("resolves chosen, remote (owner before host), folder, default, none", async () => {
+    const backend = new MockBackend({ initial: { tabs: [MOCK_REPOSITORIES[0]!], active: A } });
+    const p = backend.profiles;
+    expect((await p.resolve()).reason).toBe("none");
+    await p.save(profile("def"));
+    await p.setDefault("def");
+    expect((await p.resolve()).reason).toBe("default");
+    await p.save(profile("dir", [{ kind: "folder", path: "/Users/dev/src" }]));
+    expect(await p.resolve()).toMatchObject({ reason: "folder", profile: { id: "dir" } });
+    await p.save(profile("host", [{ kind: "remote", host: "git.example.com" }]));
+    expect(await p.resolve()).toMatchObject({ reason: "remote", profile: { id: "host" } });
+    await p.save(profile("owner", [{ kind: "remote", host: "GIT.example.com", owner: "Acme" }]));
+    expect(await p.resolve()).toMatchObject({ reason: "remote", profile: { id: "owner" } });
+    await p.assign("def");
+    expect(await p.resolve()).toMatchObject({ reason: "chosen", profile: { id: "def" } });
+    await p.assign("dir", true);
+    expect(await p.resolve()).toMatchObject({ reason: "chosen", profile: { id: "dir" } });
+  });
+
+  it("the longer folder wins and a deleted default is cleared", async () => {
+    const backend = new MockBackend({ initial: { tabs: [MOCK_REPOSITORIES[0]!], active: A } });
+    const p = backend.profiles;
+    await p.save(profile("short", [{ kind: "folder", path: "/Users/dev" }]));
+    await p.save(profile("long", [{ kind: "folder", path: "~/src/gittailor" }]));
+    expect(await p.resolve()).toMatchObject({ profile: { id: "long" } });
+    await p.setDefault("short");
+    expect((await p.delete("short")).default_id).toBeUndefined();
+  });
+
+  it("refuses bad input and takes the identity from the profile, not the configuration", async () => {
+    const backend = new MockBackend({ initial: { tabs: [MOCK_REPOSITORIES[0]!], active: A } });
+    await expect(backend.profiles.save({ ...profile("x"), identity: { name: "A", email: "a<b" } })).rejects.toBeInstanceOf(BackendError);
+    expect(await backend.git.identity()).toBeNull();
+    await backend.profiles.save(profile("w", [{ kind: "folder", path: "/Users/dev/src" }]));
+    expect(await backend.git.identity()).toEqual({ name: "w name", email: "w@example.com" });
   });
 });

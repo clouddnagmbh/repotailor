@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The GitTailor Authors
 
-// Strand E: the settings page for `profiles` (a Svelte component in this folder).
+// Strand E: the settings page for `profiles`.
 
 import type { SettingsPage } from "./pages";
+import ProfilesPage from "./ProfilesPage.svelte";
 
-export const page: SettingsPage | null = null;
+export const page: SettingsPage | null = { id: "profiles", title: "Profiles", component: ProfilesPage };
