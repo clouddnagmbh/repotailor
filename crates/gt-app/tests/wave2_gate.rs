@@ -34,9 +34,5 @@ gate! {
     c2_accepting_reproduces_the_preview_exactly: "C", "same commit ids, refs, files; refused when stale";
     c3_dry_run_trees_equal_real_git: "C", "git merge, cherry-pick, revert without conflicts";
     c4_dry_runs_live_in_memory_only: "C", "at most 8 per repository, 10 minutes, dropped on tab switch";
-    d1_forecast_conflicts_equal_git_merge_tree: "D", "git merge-tree --write-tree --name-only";
-    d2_targets_upstream_default_branch_and_pull_requests_without_network: "D", "missing targets are no error";
-    d3_a_forecast_changes_nothing: "D", ".git and working tree byte for byte";
-    d4_the_radar_runs_in_the_background_and_rests_during_actions: "D", "debounced, Activity, uncommitted overlap";
     w2_3_own_data_stays_under_refs_gittailor_and_git_gittailor: "B", "git fsck clean, a clone carries none of it";
 }

@@ -68,7 +68,6 @@ pending = "wave 2, strand A"
 description = "In-memory merge forecast of a branch with 1000 changed files against its upstream (release, median of 9)"
 unit = "ms"
 max = 500
-pending = "wave 2, strand D"
 
 # Wave 3. Start values.
 [metrics.rebase_100]
