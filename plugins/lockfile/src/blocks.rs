@@ -30,14 +30,25 @@ pub fn merge(
     order: fn(&str, &str) -> Ordering,
 ) -> Merged {
     fn map(v: &[Block]) -> BTreeMap<&str, &str> {
-        v.iter().map(|b| (b.key.as_str(), b.text.as_str())).collect()
+        v.iter()
+            .map(|b| (b.key.as_str(), b.text.as_str()))
+            .collect()
     }
     let (bm, om, tm) = (map(base), map(ours), map(theirs));
     let mut conflicts = Vec::new();
     let mut decided: BTreeMap<&str, Option<&str>> = BTreeMap::new();
-    let keys: BTreeSet<&str> = bm.keys().chain(om.keys()).chain(tm.keys()).copied().collect();
+    let keys: BTreeSet<&str> = bm
+        .keys()
+        .chain(om.keys())
+        .chain(tm.keys())
+        .copied()
+        .collect();
     for key in keys {
-        let (b, o, t) = (bm.get(key).copied(), om.get(key).copied(), tm.get(key).copied());
+        let (b, o, t) = (
+            bm.get(key).copied(),
+            om.get(key).copied(),
+            tm.get(key).copied(),
+        );
         let value = if o == t || t == b {
             o
         } else if o == b {
@@ -97,5 +108,7 @@ pub fn merge_atom<'a>(base: &'a str, ours: &'a str, theirs: &'a str) -> Result<&
 }
 
 pub fn natural(a: &str, b: &str) -> Ordering {
-    a.to_lowercase().cmp(&b.to_lowercase()).then_with(|| a.cmp(b))
+    a.to_lowercase()
+        .cmp(&b.to_lowercase())
+        .then_with(|| a.cmp(b))
 }

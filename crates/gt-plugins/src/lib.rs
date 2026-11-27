@@ -73,7 +73,13 @@ impl PluginManifest for GtManifest {
             return Err("API v1 plugins cannot ask for network access".into());
         }
         let mut ids = std::collections::BTreeSet::new();
-        for c in self.0.contributes.differ.iter().chain(&self.0.contributes.merger) {
+        for c in self
+            .0
+            .contributes
+            .differ
+            .iter()
+            .chain(&self.0.contributes.merger)
+        {
             if c.id.is_empty() || c.patterns.is_empty() {
                 return Err(format!("contribution {:?} has no id or no patterns", c.id));
             }
@@ -275,7 +281,11 @@ impl Registry {
 
     fn plugin(&self, id: &str) -> Option<P> {
         let loaded = self.loaded.read().unwrap_or_else(|e| e.into_inner());
-        loaded.plugins.iter().find(|p| p.id() == id && p.enabled).cloned()
+        loaded
+            .plugins
+            .iter()
+            .find(|p| p.id() == id && p.enabled)
+            .cloned()
     }
 
     fn run<T: serde::de::DeserializeOwned>(&self, plugin: &P, call: &Call) -> Result<T, String> {
@@ -312,7 +322,14 @@ impl Registry {
         let Some(p) = self.plugin(plugin) else {
             return fallback("the plugin is not installed or switched off".into());
         };
-        if !p.manifest.0.contributes.differ.iter().any(|d| d.id == differ) {
+        if !p
+            .manifest
+            .0
+            .contributes
+            .differ
+            .iter()
+            .any(|d| d.id == differ)
+        {
             return fallback(format!("the plugin has no differ {differ}"));
         }
         let call = Call::Diff {

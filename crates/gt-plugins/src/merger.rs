@@ -40,7 +40,11 @@ impl FileMerger for PluginMerger {
         ours: &GroupFiles,
         theirs: &GroupFiles,
     ) -> Option<GroupMerge> {
-        let paths: BTreeSet<&String> = base.keys().chain(ours.keys()).chain(theirs.keys()).collect();
+        let paths: BTreeSet<&String> = base
+            .keys()
+            .chain(ours.keys())
+            .chain(theirs.keys())
+            .collect();
         let mut out = GroupMerge::default();
         for path in paths {
             let (b, o, t) = (base.get(path), ours.get(path), theirs.get(path));

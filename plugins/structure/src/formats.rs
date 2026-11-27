@@ -8,7 +8,9 @@ use saphyr::{LoadableYamlNode, MarkedYamlOwned, ScalarOwned, YamlDataOwned};
 use crate::tree::{Kind, Lines, Tree};
 
 pub fn toml(text: &str) -> Result<Tree, String> {
-    let table: ::toml::Table = text.parse().map_err(|e: ::toml::de::Error| format!("invalid TOML: {e}"))?;
+    let table: ::toml::Table = text
+        .parse()
+        .map_err(|e: ::toml::de::Error| format!("invalid TOML: {e}"))?;
     Ok(from_toml(&::toml::Value::Table(table)))
 }
 
@@ -77,7 +79,13 @@ pub fn csv(text: &str, delimiter: u8) -> Result<Tree, String> {
         .map_err(|e| format!("invalid CSV: {e}"))?
         .iter()
         .enumerate()
-        .map(|(i, h)| if h.is_empty() { format!("column {}", i + 1) } else { h.to_owned() })
+        .map(|(i, h)| {
+            if h.is_empty() {
+                format!("column {}", i + 1)
+            } else {
+                h.to_owned()
+            }
+        })
         .collect();
     let mut rows = Vec::new();
     for record in reader.records() {
@@ -87,7 +95,10 @@ pub fn csv(text: &str, delimiter: u8) -> Result<Tree, String> {
             .iter()
             .enumerate()
             .map(|(i, v)| {
-                let name = headers.get(i).cloned().unwrap_or_else(|| format!("column {}", i + 1));
+                let name = headers
+                    .get(i)
+                    .cloned()
+                    .unwrap_or_else(|| format!("column {}", i + 1));
                 (name, Tree::new(Kind::Str(v.to_owned())))
             })
             .collect();
@@ -128,7 +139,10 @@ pub fn xml(text: &str) -> Result<Tree, String> {
             if items.len() == 1 {
                 fields.push((name, items.remove(0)));
             } else {
-                let span = (items[0].lines.map_or(0, |l| l.0), items.last().and_then(|t| t.lines).map_or(0, |l| l.1));
+                let span = (
+                    items[0].lines.map_or(0, |l| l.0),
+                    items.last().and_then(|t| t.lines).map_or(0, |l| l.1),
+                );
                 let mut arr = Tree::at(Kind::Arr(items), span.0, span.1);
                 arr.id_key = None;
                 fields.push((name, arr));
@@ -136,12 +150,18 @@ pub fn xml(text: &str) -> Result<Tree, String> {
         }
         (o.name, Tree::at(Kind::Obj(fields), o.start, end))
     }
-    fn attrs_of(e: &quick_xml::events::BytesStart<'_>, line: u32) -> Result<Vec<(String, Tree)>, String> {
+    fn attrs_of(
+        e: &quick_xml::events::BytesStart<'_>,
+        line: u32,
+    ) -> Result<Vec<(String, Tree)>, String> {
         let mut out = Vec::new();
         for a in e.attributes() {
             let a = a.map_err(|e| format!("invalid XML: {e}"))?;
             let key = format!("@{}", a.key.as_ref());
-            let value = a.normalized_value(quick_xml::XmlVersion::Implicit1_0).map_err(|e| format!("invalid XML: {e}"))?.into_owned();
+            let value = a
+                .normalized_value(quick_xml::XmlVersion::Implicit1_0)
+                .map_err(|e| format!("invalid XML: {e}"))?
+                .into_owned();
             out.push((key, Tree::at(Kind::Str(value), line, line)));
         }
         Ok(out)

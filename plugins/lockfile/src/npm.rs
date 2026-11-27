@@ -21,7 +21,11 @@ fn recurse(path: &[String]) -> bool {
         [] | ["packages"]
             | ["dependencies"]
             | ["packages", ""]
-            | ["packages", "", "dependencies" | "devDependencies" | "peerDependencies" | "optionalDependencies"]
+            | [
+                "packages",
+                "",
+                "dependencies" | "devDependencies" | "peerDependencies" | "optionalDependencies"
+            ]
     )
 }
 
@@ -48,7 +52,11 @@ fn merge_value(
         };
         return Some(Value::Object(merge_objects(path, bm, om, tm, conflicts)));
     }
-    conflicts.push(if path.is_empty() { "file".to_owned() } else { path.join("/") });
+    conflicts.push(if path.is_empty() {
+        "file".to_owned()
+    } else {
+        path.join("/")
+    });
     o.cloned()
 }
 
@@ -77,7 +85,10 @@ fn merge_objects(
         path.pop();
         if let Some(v) = merged {
             // Next to its neighbours, in the order npm writes keys.
-            let at = out.keys().position(|x| natural(x, k).is_gt()).unwrap_or(out.len());
+            let at = out
+                .keys()
+                .position(|x| natural(x, k).is_gt())
+                .unwrap_or(out.len());
             let mut entries: Vec<(String, Value)> = std::mem::take(&mut out).into_iter().collect();
             entries.insert(at, (k.clone(), v));
             out = entries.into_iter().collect();
@@ -99,10 +110,20 @@ pub fn merge(base: &str, ours: &str, theirs: &str) -> Result<Outcome, String> {
         serde_json::from_str(t).map_err(|e| format!("{side} is not valid JSON: {e}"))
     };
     let (o, t) = (parse(ours, "ours")?, parse(theirs, "theirs")?);
-    let b = if base.trim().is_empty() { None } else { Some(parse(base, "base")?) };
+    let b = if base.trim().is_empty() {
+        None
+    } else {
+        Some(parse(base, "base")?)
+    };
     let mut conflicts = Vec::new();
-    let merged = merge_value(&mut Vec::new(), b.as_ref(), Some(&o), Some(&t), &mut conflicts)
-        .ok_or("nothing to write")?;
+    let merged = merge_value(
+        &mut Vec::new(),
+        b.as_ref(),
+        Some(&o),
+        Some(&t),
+        &mut conflicts,
+    )
+    .ok_or("nothing to write")?;
     let indent = indent_of(ours);
     let mut buf = Vec::new();
     let formatter = serde_json::ser::PrettyFormatter::with_indent(indent.as_bytes());

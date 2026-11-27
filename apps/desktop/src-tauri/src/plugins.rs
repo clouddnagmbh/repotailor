@@ -97,7 +97,10 @@ pub async fn plugins_remove(app: AppHandle, id: String) -> Result<Vec<PluginInfo
 }
 
 #[tauri::command]
-pub async fn structure_differs(app: AppHandle, path: String) -> Result<Vec<DifferChoice>, AppError> {
+pub async fn structure_differs(
+    app: AppHandle,
+    path: String,
+) -> Result<Vec<DifferChoice>, AppError> {
     let s = state(&app)?;
     blocking(move || s.differs(&path)).await
 }

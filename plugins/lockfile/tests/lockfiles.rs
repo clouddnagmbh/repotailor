@@ -34,7 +34,10 @@ fn cargo_with(extra: &str, serde: &str, app_deps: &str) -> String {
     CARGO_BASE
         .replace("\"aaaa\"", &format!("\"{serde}\""))
         .replace(" \"serde\",\n]", app_deps)
-        .replace("\n[[package]]\nname = \"zeta\"", &format!("{extra}\n[[package]]\nname = \"zeta\""))
+        .replace(
+            "\n[[package]]\nname = \"zeta\"",
+            &format!("{extra}\n[[package]]\nname = \"zeta\""),
+        )
 }
 
 #[test]
@@ -50,9 +53,21 @@ fn cargo_independent_changes_merge_and_the_result_parses() {
     assert!(r.hint.is_none());
     let text = r.merged.unwrap();
     let table: toml::Table = text.parse().unwrap();
-    let names: Vec<&str> = table["package"].as_array().unwrap().iter().map(|p| p["name"].as_str().unwrap()).collect();
-    assert_eq!(names, ["anyhow", "app", "rand", "serde", "zeta"], "sorted like Cargo writes it");
-    assert!(text.contains("version = \"2.1.0\""), "their change to zeta came in");
+    let names: Vec<&str> = table["package"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        names,
+        ["anyhow", "app", "rand", "serde", "zeta"],
+        "sorted like Cargo writes it"
+    );
+    assert!(
+        text.contains("version = \"2.1.0\""),
+        "their change to zeta came in"
+    );
     assert!(text.starts_with("# This file is automatically @generated"));
 }
 
@@ -63,21 +78,35 @@ fn cargo_same_package_changed_differently_conflicts_with_a_hint() {
     let r = merge("cargo", CARGO_BASE, &ours, &theirs).unwrap();
     assert_eq!(r.conflicts, ["serde 1.0.200"]);
     // A crate both sides moved to a different version is one conflict, not two crates.
-    let (o, t) = (CARGO_BASE.replace("1.0.200", "1.0.201"), CARGO_BASE.replace("1.0.200", "1.0.202"));
+    let (o, t) = (
+        CARGO_BASE.replace("1.0.200", "1.0.201"),
+        CARGO_BASE.replace("1.0.200", "1.0.202"),
+    );
     let r = merge("cargo", CARGO_BASE, &o, &t).unwrap();
     assert_eq!(r.conflicts, ["serde"]);
     let text = r.merged.unwrap();
     assert!(text.contains("1.0.201") && !text.contains("1.0.202"));
     let r = merge("cargo", CARGO_BASE, &ours, &theirs).unwrap();
     assert!(r.hint.unwrap().contains("cargo update -w"));
-    assert!(r.merged.unwrap().contains("\"bbbb\""), "ours is kept in the conflicted entry");
+    assert!(
+        r.merged.unwrap().contains("\"bbbb\""),
+        "ours is kept in the conflicted entry"
+    );
 }
 
 #[test]
 fn text_formats_round_trip_when_one_side_did_not_change() {
-    for (kind, text) in [("cargo", CARGO_BASE), ("yarn", YARN_BASE), ("pnpm", PNPM_BASE)] {
+    for (kind, text) in [
+        ("cargo", CARGO_BASE),
+        ("yarn", YARN_BASE),
+        ("pnpm", PNPM_BASE),
+    ] {
         let r = merge(kind, text, text, text).unwrap();
-        assert_eq!(r.merged.as_deref(), Some(text), "{kind}: unchanged stays byte for byte");
+        assert_eq!(
+            r.merged.as_deref(),
+            Some(text),
+            "{kind}: unchanged stays byte for byte"
+        );
         assert!(r.conflicts.is_empty());
     }
     for (kind, base, changed) in [
@@ -85,9 +114,17 @@ fn text_formats_round_trip_when_one_side_did_not_change() {
         ("pnpm", PNPM_BASE, PNPM_BASE.replace("1.0.1", "1.0.2")),
     ] {
         let r = merge(kind, base, &changed, base).unwrap();
-        assert_eq!(r.merged.as_deref(), Some(changed.as_str()), "{kind}: only ours changed");
+        assert_eq!(
+            r.merged.as_deref(),
+            Some(changed.as_str()),
+            "{kind}: only ours changed"
+        );
         let r = merge(kind, base, base, &changed).unwrap();
-        assert_eq!(r.merged.as_deref(), Some(changed.as_str()), "{kind}: only theirs changed");
+        assert_eq!(
+            r.merged.as_deref(),
+            Some(changed.as_str()),
+            "{kind}: only theirs changed"
+        );
     }
 }
 
@@ -119,7 +156,10 @@ fn yarn_adds_from_both_sides_and_conflicts_on_the_same_package() {
     let r = merge("yarn", &base, &add("zzz"), &add("aaa")).unwrap();
     assert!(r.conflicts.is_empty());
     let text = r.merged.unwrap();
-    let (l, z) = (text.find("\nleft-pad@").unwrap(), text.find("\nzzz@").unwrap());
+    let (l, z) = (
+        text.find("\nleft-pad@").unwrap(),
+        text.find("\nzzz@").unwrap(),
+    );
     assert!(l < z, "{text}");
     assert!(text.contains("aaa@^2.0.0") && text.contains("zzz@^2.0.0"));
 
@@ -170,7 +210,11 @@ fn pnpm_merges_sections_entry_by_entry_and_stays_valid_yaml() {
     assert!(r.conflicts.is_empty(), "{:?}", r.conflicts);
     let text = r.merged.unwrap();
     for pkg in ["a@1.0.1", "b@2.0.0", "c@3.0.0", "d@4.0.0"] {
-        assert_eq!(text.matches(&format!("  {pkg}:")).count(), 2, "{pkg} in packages and snapshots:\n{text}");
+        assert_eq!(
+            text.matches(&format!("  {pkg}:")).count(),
+            2,
+            "{pkg} in packages and snapshots:\n{text}"
+        );
     }
     use saphyr::LoadableYamlNode;
     assert!(saphyr::Yaml::load_from_str(&text).is_ok());
@@ -207,22 +251,43 @@ const NPM_BASE: &str = r#"{
 #[test]
 fn npm_entries_and_root_dependencies_merge() {
     let ours = NPM_BASE
-        .replace("\"a\": \"^1.0.0\"", "\"a\": \"^1.0.0\",\n        \"b\": \"^2.0.0\"")
-        .replace("\n  }\n}", ",\n    \"node_modules/b\": {\n      \"version\": \"2.0.0\"\n    }\n  }\n}");
+        .replace(
+            "\"a\": \"^1.0.0\"",
+            "\"a\": \"^1.0.0\",\n        \"b\": \"^2.0.0\"",
+        )
+        .replace(
+            "\n  }\n}",
+            ",\n    \"node_modules/b\": {\n      \"version\": \"2.0.0\"\n    }\n  }\n}",
+        );
     let theirs = NPM_BASE
-        .replace("\"a\": \"^1.0.0\"", "\"a\": \"^1.0.0\",\n        \"c\": \"^3.0.0\"")
-        .replace("\n  }\n}", ",\n    \"node_modules/c\": {\n      \"version\": \"3.0.0\"\n    }\n  }\n}")
+        .replace(
+            "\"a\": \"^1.0.0\"",
+            "\"a\": \"^1.0.0\",\n        \"c\": \"^3.0.0\"",
+        )
+        .replace(
+            "\n  }\n}",
+            ",\n    \"node_modules/c\": {\n      \"version\": \"3.0.0\"\n    }\n  }\n}",
+        )
         .replace("\"version\": \"1.0.1\"", "\"version\": \"1.0.2\"");
     let r = merge("npm", NPM_BASE, &ours, &theirs).unwrap();
     assert!(r.conflicts.is_empty(), "{:?}", r.conflicts);
     let text = r.merged.unwrap();
-    assert!(text.ends_with("}\n") && text.starts_with("{\n  \"name\""), "indent and final newline kept");
+    assert!(
+        text.ends_with("}\n") && text.starts_with("{\n  \"name\""),
+        "indent and final newline kept"
+    );
     let v: serde_json::Value = serde_json::from_str(&text).unwrap();
     let deps = v["packages"][""]["dependencies"].as_object().unwrap();
     assert_eq!(deps.keys().collect::<Vec<_>>(), ["a", "b", "c"]);
-    assert_eq!(v["packages"]["node_modules/a"]["version"], "1.0.2", "their bump came in");
+    assert_eq!(
+        v["packages"]["node_modules/a"]["version"], "1.0.2",
+        "their bump came in"
+    );
     let keys: Vec<&String> = v["packages"].as_object().unwrap().keys().collect();
-    assert_eq!(keys, ["", "node_modules/a", "node_modules/b", "node_modules/c"]);
+    assert_eq!(
+        keys,
+        ["", "node_modules/a", "node_modules/b", "node_modules/c"]
+    );
 
     // The same package, two different versions: a conflict, ours kept, with a hint.
     let o = NPM_BASE.replace("1.0.1", "1.0.3");

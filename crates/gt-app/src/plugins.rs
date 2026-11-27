@@ -200,8 +200,20 @@ impl Plugins {
                     enabled: e.enabled,
                     bundled: e.bundled,
                     contributes: PluginContributions {
-                        differ: e.manifest.contributes.differ.iter().map(contribution).collect(),
-                        merger: e.manifest.contributes.merger.iter().map(contribution).collect(),
+                        differ: e
+                            .manifest
+                            .contributes
+                            .differ
+                            .iter()
+                            .map(contribution)
+                            .collect(),
+                        merger: e
+                            .manifest
+                            .contributes
+                            .merger
+                            .iter()
+                            .map(contribution)
+                            .collect(),
                     },
                     problem: e.problem,
                 }
@@ -241,18 +253,22 @@ impl PluginService for Plugins {
     }
 
     fn set_enabled(&self, id: &str, enabled: bool) -> Result<Vec<PluginInfo>, AppError> {
-        self.registry.set_enabled(id, enabled).map_err(plugin_error)?;
+        self.registry
+            .set_enabled(id, enabled)
+            .map_err(plugin_error)?;
         Ok(self.infos())
     }
 
     fn install(&self, path: &Path) -> Result<Vec<PluginInfo>, AppError> {
-        let meta = std::fs::metadata(path)
-            .map_err(|e| AppError::Io { message: format!("cannot read {}: {e}", path.display()) })?;
+        let meta = std::fs::metadata(path).map_err(|e| AppError::Io {
+            message: format!("cannot read {}: {e}", path.display()),
+        })?;
         if meta.len() > MAX_MODULE {
             return Err(AppError::invalid("the module is too large for a plugin"));
         }
-        let wasm = std::fs::read(path)
-            .map_err(|e| AppError::Io { message: format!("cannot read {}: {e}", path.display()) })?;
+        let wasm = std::fs::read(path).map_err(|e| AppError::Io {
+            message: format!("cannot read {}: {e}", path.display()),
+        })?;
         self.registry.install(&wasm).map_err(plugin_error)?;
         Ok(self.infos())
     }
@@ -311,7 +327,10 @@ impl PluginService for Plugins {
             (Err(why), _) | (_, Err(why)) => return Ok(done(Vec::new(), Some(why))),
         };
         Ok(
-            match self.registry.diff(&choice.plugin, &choice.differ, &request.path, old, new) {
+            match self
+                .registry
+                .diff(&choice.plugin, &choice.differ, &request.path, old, new)
+            {
                 DiffOutcome::Nodes { nodes, .. } => done(nodes, None),
                 DiffOutcome::Fallback { reason, .. } => done(Vec::new(), Some(reason)),
             },

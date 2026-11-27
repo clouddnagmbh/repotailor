@@ -16,9 +16,13 @@ gt_plugin_sdk::export!(manifest = "manifest.json", handler = handle);
 
 fn handle(call: Call) -> Result<Answer, String> {
     match call {
-        Call::Merge { merger, base, ours, theirs, .. } => {
-            merge(&merger, base.as_deref().unwrap_or(""), &ours, &theirs).map(Answer::Merge)
-        }
+        Call::Merge {
+            merger,
+            base,
+            ours,
+            theirs,
+            ..
+        } => merge(&merger, base.as_deref().unwrap_or(""), &ours, &theirs).map(Answer::Merge),
         Call::Diff { differ, .. } => Err(format!("this plugin has no differ {differ}")),
     }
 }
@@ -41,7 +45,8 @@ pub fn merge(merger: &str, base: &str, ours: &str, theirs: &str) -> Result<Merge
         "cargo" => {
             let o = text::cargo(base, ours, theirs);
             // The result has to be a lock file Cargo reads.
-            toml::from_str::<toml::Table>(&o.text).map_err(|e| format!("the merge is not valid TOML: {e}"))?;
+            toml::from_str::<toml::Table>(&o.text)
+                .map_err(|e| format!("the merge is not valid TOML: {e}"))?;
             (o.text, o.conflicts, "cargo update -w")
         }
         other => return Err(format!("this plugin has no merger {other}")),
@@ -52,5 +57,9 @@ pub fn merge(merger: &str, base: &str, ours: &str, theirs: &str) -> Result<Merge
             conflicts.join(", ")
         )
     });
-    Ok(MergeReply { merged: Some(merged), conflicts, hint })
+    Ok(MergeReply {
+        merged: Some(merged),
+        conflicts,
+        hint,
+    })
 }

@@ -182,7 +182,8 @@ pub fn dispatch(input: &[u8], handler: fn(Call) -> Result<Answer, String>) -> Ve
             },
         },
     };
-    serde_json::to_vec(&reply).unwrap_or_else(|_| br#"{"error":"cannot encode the reply"}"#.to_vec())
+    serde_json::to_vec(&reply)
+        .unwrap_or_else(|_| br#"{"error":"cannot encode the reply"}"#.to_vec())
 }
 
 /// Allocates `len` bytes for the host (`gt_alloc`).
@@ -218,7 +219,8 @@ pub fn pack(bytes: Vec<u8>) -> i64 {
 macro_rules! export {
     (manifest = $manifest:literal, handler = $handler:path) => {
         const _: () = {
-            const MANIFEST: &[u8] = include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/", $manifest));
+            const MANIFEST: &[u8] =
+                include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/", $manifest));
 
             #[allow(unsafe_code)] // Required to put the manifest in its own custom section.
             #[used]
@@ -251,7 +253,10 @@ macro_rules! export {
             pub extern "C" fn gt_call(ptr: i32, len: i32) -> i64 {
                 // SAFETY: the host wrote `len` bytes at `ptr` with `gt_alloc`.
                 let input = unsafe {
-                    std::slice::from_raw_parts(ptr as u32 as usize as *const u8, len as u32 as usize)
+                    std::slice::from_raw_parts(
+                        ptr as u32 as usize as *const u8,
+                        len as u32 as usize,
+                    )
                 };
                 $crate::pack($crate::dispatch(input, $handler))
             }
@@ -290,7 +295,10 @@ mod tests {
                 Call::Merge { .. } => Err("no".into()),
             }
         }
-        let ok = dispatch(br#"{"hook":"diff","differ":"d","path":"/p","old":null,"new":null}"#, handler);
+        let ok = dispatch(
+            br#"{"hook":"diff","differ":"d","path":"/p","old":null,"new":null}"#,
+            handler,
+        );
         assert_eq!(ok, br#"{"ok":{"nodes":[]}}"#);
         let err = dispatch(
             br#"{"hook":"merge","merger":"m","path":"/p","base":null,"ours":"","theirs":""}"#,
@@ -304,7 +312,10 @@ mod tests {
     #[test]
     fn pack_and_free_round_trip() {
         let packed = pack(b"hello".to_vec());
-        let (ptr, len) = ((packed >> 32) as u32 as usize as *mut u8, packed as u32 as usize);
+        let (ptr, len) = (
+            (packed >> 32) as u32 as usize as *mut u8,
+            packed as u32 as usize,
+        );
         assert_eq!(len, 5);
         // The pointer is a 64-bit address on the host, so this only checks the wasm32 layout.
         if usize::BITS == 32 {

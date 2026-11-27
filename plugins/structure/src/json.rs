@@ -30,7 +30,10 @@ struct P<'a> {
 
 impl P<'_> {
     fn err(&self, what: &str) -> String {
-        format!("invalid JSON at line {}: {what}", self.lines.line(self.i.min(self.s.len().saturating_sub(1))))
+        format!(
+            "invalid JSON at line {}: {what}",
+            self.lines.line(self.i.min(self.s.len().saturating_sub(1)))
+        )
     }
 
     fn ws(&mut self) {
@@ -114,7 +117,10 @@ impl P<'_> {
             }
             Some(b'-' | b'0'..=b'9') => {
                 while self.i < self.s.len()
-                    && matches!(self.s[self.i], b'-' | b'+' | b'.' | b'e' | b'E' | b'0'..=b'9')
+                    && matches!(
+                        self.s[self.i],
+                        b'-' | b'+' | b'.' | b'e' | b'E' | b'0'..=b'9'
+                    )
                 {
                     self.i += 1;
                 }
@@ -126,7 +132,10 @@ impl P<'_> {
             }
             _ => return Err(self.err("expected a value")),
         };
-        let (a, b) = (self.lines.line(start), self.lines.line(self.i.saturating_sub(1)));
+        let (a, b) = (
+            self.lines.line(start),
+            self.lines.line(self.i.saturating_sub(1)),
+        );
         Ok(Tree::at(kind, a, b))
     }
 

@@ -182,7 +182,12 @@ fn g3_cherry_pick_and_revert_go_through_the_plugin() {
     let tip = two_sides(&f);
     assert!(git_stops(&f, &["cherry-pick", &tip]));
     writer()
-        .apply(&f.work, &GitAction::CherryPick { commit: tip.clone() })
+        .apply(
+            &f.work,
+            &GitAction::CherryPick {
+                commit: tip.clone(),
+            },
+        )
         .unwrap();
     let picked = read(&f.work, "Cargo.lock");
     no_markers(&picked);
@@ -250,10 +255,7 @@ fn g3_pull_merges_what_the_remote_changed() {
     assert!(git_stops(&f, &["merge", "origin/main"]));
 
     let result = writer().pull(w).unwrap();
-    assert!(
-        matches!(result, GitPullResult::Merged { .. }),
-        "{result:?}"
-    );
+    assert!(matches!(result, GitPullResult::Merged { .. }), "{result:?}");
     let merged = read(w, "Cargo.lock");
     no_markers(&merged);
     assert_eq!(names(&merged), ["a", "b", "c", "z"], "{merged}");
@@ -309,7 +311,10 @@ fn g3_a_dry_run_shows_the_plugin_merge_and_accepting_gives_it() {
     let merged = read(&f.work, "Cargo.lock");
     assert_eq!(names(&merged), ["a", "b", "c", "z"], "{merged}");
     assert_eq!(
-        run.refs.iter().find(|r| r.name == "refs/heads/main").and_then(|r| r.after.clone()),
+        run.refs
+            .iter()
+            .find(|r| r.name == "refs/heads/main")
+            .and_then(|r| r.after.clone()),
         Some(git(&f.work, &["rev-parse", "HEAD"]))
     );
 }

@@ -44,7 +44,10 @@ fn bare(change: C, label: &str, addr: &str) -> StructureNode {
 
 fn kids<'a>(t: &'a Tree, addr: &str) -> Vec<(String, String, &'a Tree)> {
     match &t.kind {
-        Kind::Obj(f) => f.iter().map(|(k, v)| (k.clone(), pointer(addr, k), v)).collect(),
+        Kind::Obj(f) => f
+            .iter()
+            .map(|(k, v)| (k.clone(), pointer(addr, k), v))
+            .collect(),
         Kind::Arr(a) => a
             .iter()
             .enumerate()
@@ -126,7 +129,8 @@ fn pair_moves(cx: &Cx<'_>, nodes: Vec<StructureNode>) -> Vec<StructureNode> {
         Kind::Str(s) => s.chars().count() >= 12,
         _ => false,
     };
-    let mut free: Vec<&(String, &Tree)> = cx.removed.iter().filter(|(_, t)| significant(t)).collect();
+    let mut free: Vec<&(String, &Tree)> =
+        cx.removed.iter().filter(|(_, t)| significant(t)).collect();
     let mut as_moved = std::collections::BTreeMap::new();
     let mut drop = std::collections::BTreeSet::new();
     for (addr, t) in cx.added.iter().filter(|(_, t)| significant(t)) {
@@ -171,7 +175,13 @@ fn pair_moves(cx: &Cx<'_>, nodes: Vec<StructureNode>) -> Vec<StructureNode> {
     apply(nodes, &as_moved, &drop)
 }
 
-fn node<'a>(cx: &mut Cx<'a>, label: &str, addr: &str, o: &'a Tree, n: &'a Tree) -> Option<StructureNode> {
+fn node<'a>(
+    cx: &mut Cx<'a>,
+    label: &str,
+    addr: &str,
+    o: &'a Tree,
+    n: &'a Tree,
+) -> Option<StructureNode> {
     let children = match (&o.kind, &n.kind) {
         (Kind::Obj(a), Kind::Obj(b)) => object(cx, addr, a, b),
         (Kind::Arr(a), Kind::Arr(b)) => array(cx, addr, o, n, a, b),
@@ -225,7 +235,8 @@ fn object<'a>(
 fn identity(ot: &Tree, nt: &Tree, a: &[Tree], b: &[Tree]) -> Option<String> {
     let unique = |k: &str, side: &[Tree]| {
         let mut seen = std::collections::BTreeSet::new();
-        side.iter().all(|t| t.field(k).is_some_and(|v| seen.insert(v)))
+        side.iter()
+            .all(|t| t.field(k).is_some_and(|v| seen.insert(v)))
     };
     if a.is_empty() && b.is_empty() {
         return None;
@@ -248,7 +259,10 @@ fn array<'a>(
     if let Some(key) = identity(ot, nt, a, b) {
         return by_identity(cx, addr, &key, a, b);
     }
-    let (ha, hb): (Vec<u64>, Vec<u64>) = (a.iter().map(Tree::key).collect(), b.iter().map(Tree::key).collect());
+    let (ha, hb): (Vec<u64>, Vec<u64>) = (
+        a.iter().map(Tree::key).collect(),
+        b.iter().map(Tree::key).collect(),
+    );
     let pairs = lcs(&ha, &hb);
     // Leftovers between the matched pairs, as (old range, new range).
     let mut gaps = Vec::new();
@@ -274,19 +288,47 @@ fn array<'a>(
         for k in 0..go.len().max(gn.len()) {
             match (go.get(k), gn.get(k)) {
                 (Some(&i), Some(&j)) => {
-                    out.extend(node(cx, &format!("[{j}]"), &format!("{addr}/{j}"), &a[i], &b[j]));
+                    out.extend(node(
+                        cx,
+                        &format!("[{j}]"),
+                        &format!("{addr}/{j}"),
+                        &a[i],
+                        &b[j],
+                    ));
                 }
-                (None, Some(&j)) => out.push(whole(cx, true, &format!("[{j}]"), &format!("{addr}/{j}"), &b[j])),
-                (Some(&i), None) => out.push(whole(cx, false, &format!("[{i}]"), &format!("{addr}/{i}"), &a[i])),
+                (None, Some(&j)) => out.push(whole(
+                    cx,
+                    true,
+                    &format!("[{j}]"),
+                    &format!("{addr}/{j}"),
+                    &b[j],
+                )),
+                (Some(&i), None) => out.push(whole(
+                    cx,
+                    false,
+                    &format!("[{i}]"),
+                    &format!("{addr}/{i}"),
+                    &a[i],
+                )),
                 (None, None) => {}
             }
         }
     }
     for (i, j) in moves {
-        out.push(moved(&format!("[{j}]"), &format!("{addr}/{j}"), &format!("{addr}/{i}"), &a[i], &b[j]));
+        out.push(moved(
+            &format!("[{j}]"),
+            &format!("{addr}/{j}"),
+            &format!("{addr}/{i}"),
+            &a[i],
+            &b[j],
+        ));
     }
     out.sort_by_key(|n| {
-        n.address.rsplit('/').next().and_then(|s| s.parse::<usize>().ok()).unwrap_or(usize::MAX)
+        n.address
+            .rsplit('/')
+            .next()
+            .and_then(|s| s.parse::<usize>().ok())
+            .unwrap_or(usize::MAX)
     });
     out
 }
@@ -302,8 +344,12 @@ fn by_identity<'a>(
     let label = |t: &Tree| format!("[{key}={}]", id(t));
     let mut out = Vec::new();
     // Order of the records both sides have, to find moves.
-    let common_old: Vec<usize> = (0..a.len()).filter(|&i| b.iter().any(|t| id(t) == id(&a[i]))).collect();
-    let common_new: Vec<usize> = (0..b.len()).filter(|&j| a.iter().any(|t| id(t) == id(&b[j]))).collect();
+    let common_old: Vec<usize> = (0..a.len())
+        .filter(|&i| b.iter().any(|t| id(t) == id(&a[i])))
+        .collect();
+    let common_new: Vec<usize> = (0..b.len())
+        .filter(|&j| a.iter().any(|t| id(t) == id(&b[j])))
+        .collect();
     let (ha, hb): (Vec<u64>, Vec<u64>) = (
         common_old.iter().map(|&i| str_key(&id(&a[i]))).collect(),
         common_new.iter().map(|&j| str_key(&id(&b[j]))).collect(),
@@ -378,7 +424,13 @@ fn lcs_range(
     out.extend(tail.into_iter().rev());
 }
 
-fn dp(a: &[u64], b: &[u64], ra: &std::ops::Range<usize>, rb: &std::ops::Range<usize>, out: &mut Vec<(usize, usize)>) {
+fn dp(
+    a: &[u64],
+    b: &[u64],
+    ra: &std::ops::Range<usize>,
+    rb: &std::ops::Range<usize>,
+    out: &mut Vec<(usize, usize)>,
+) {
     let (n, m) = (ra.len(), rb.len());
     let w = m + 1;
     let mut table = vec![0u32; (n + 1) * w];

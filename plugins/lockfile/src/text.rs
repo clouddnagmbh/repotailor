@@ -29,7 +29,10 @@ fn trim_blank(mut v: Vec<&str>) -> Vec<&str> {
 /// Version strings as numbers where they are numbers: `1.10.0` after `1.9.0`.
 fn version_order(a: &str, b: &str) -> Ordering {
     let parts = |s: &str| -> Vec<u64> {
-        s.split(|c: char| !c.is_ascii_digit()).filter(|p| !p.is_empty()).map(|p| p.parse().unwrap_or(0)).collect()
+        s.split(|c: char| !c.is_ascii_digit())
+            .filter(|p| !p.is_empty())
+            .map(|p| p.parse().unwrap_or(0))
+            .collect()
     };
     parts(a).cmp(&parts(b)).then_with(|| a.cmp(b))
 }
@@ -44,7 +47,10 @@ struct Parsed {
 fn toml_value(block: &[&str], key: &str) -> String {
     block
         .iter()
-        .find_map(|l| l.strip_prefix(key).and_then(|r| r.trim_start().strip_prefix('=')))
+        .find_map(|l| {
+            l.strip_prefix(key)
+                .and_then(|r| r.trim_start().strip_prefix('='))
+        })
         .map(|v| v.trim().trim_matches('"').to_owned())
         .unwrap_or_default()
 }
@@ -77,17 +83,24 @@ fn parse_cargo(text: &str) -> Parsed {
             } else {
                 format!("\u{ffff}{}", c[0])
             };
-            Block { key, text: c.join("\n") }
+            Block {
+                key,
+                text: c.join("\n"),
+            }
         })
         .collect();
-    Parsed { preamble: trim_blank(preamble).join("\n"), blocks }
+    Parsed {
+        preamble: trim_blank(preamble).join("\n"),
+        blocks,
+    }
 }
 
 fn cargo_order(a: &str, b: &str) -> Ordering {
     let mut pa = a.split('\u{0}');
     let mut pb = b.split('\u{0}');
     let (na, nb) = (pa.next().unwrap_or(""), pb.next().unwrap_or(""));
-    na.cmp(nb).then_with(|| version_order(pa.next().unwrap_or(""), pb.next().unwrap_or("")))
+    na.cmp(nb)
+        .then_with(|| version_order(pa.next().unwrap_or(""), pb.next().unwrap_or("")))
 }
 
 fn join_blocks(preamble: &str, blocks: &[Block]) -> String {
@@ -118,25 +131,47 @@ pub fn cargo(base: &str, ours: &str, theirs: &str) -> Outcome {
     let mut m = blocks::merge(&b.blocks, &o.blocks, &t.blocks, cargo_order);
     conflicts.extend(m.conflicts.iter().map(|k| show_key(k)));
     // A crate both sides moved to a different version is not two crates: keep ours.
-    let names = |v: &[Block], name: &str| v.iter().filter(|b| b.key.split('\u{0}').next() == Some(name)).count();
+    let names = |v: &[Block], name: &str| {
+        v.iter()
+            .filter(|b| b.key.split('\u{0}').next() == Some(name))
+            .count()
+    };
     let moved: Vec<String> = t
         .blocks
         .iter()
-        .filter_map(|tb| tb.key.split('\u{0}').next().filter(|n| !n.starts_with('\u{ffff}')))
-        .filter(|n| names(&b.blocks, n) == 1 && names(&o.blocks, n) == 1 && names(&t.blocks, n) == 1)
+        .filter_map(|tb| {
+            tb.key
+                .split('\u{0}')
+                .next()
+                .filter(|n| !n.starts_with('\u{ffff}'))
+        })
         .filter(|n| {
-            let key = |v: &[Block]| v.iter().find(|x| x.key.split('\u{0}').next() == Some(*n)).map(|x| x.key.clone());
+            names(&b.blocks, n) == 1 && names(&o.blocks, n) == 1 && names(&t.blocks, n) == 1
+        })
+        .filter(|n| {
+            let key = |v: &[Block]| {
+                v.iter()
+                    .find(|x| x.key.split('\u{0}').next() == Some(*n))
+                    .map(|x| x.key.clone())
+            };
             let (bk, ok, tk) = (key(&b.blocks), key(&o.blocks), key(&t.blocks));
             bk != ok && bk != tk && ok != tk
         })
         .map(str::to_owned)
         .collect();
     for name in moved {
-        let theirs_key = t.blocks.iter().find(|x| x.key.split('\u{0}').next() == Some(name.as_str())).map(|x| x.key.clone());
+        let theirs_key = t
+            .blocks
+            .iter()
+            .find(|x| x.key.split('\u{0}').next() == Some(name.as_str()))
+            .map(|x| x.key.clone());
         m.blocks.retain(|x| Some(&x.key) != theirs_key.as_ref());
         conflicts.push(name);
     }
-    Outcome { text: join_blocks(pre, &m.blocks), conflicts }
+    Outcome {
+        text: join_blocks(pre, &m.blocks),
+        conflicts,
+    }
 }
 
 // ---- yarn.lock ------------------------------------------------------------------------------
@@ -184,8 +219,15 @@ fn parse_yarn(text: &str) -> Parsed {
         if blocks.is_empty() {
             preamble = text[..at].to_owned();
         }
-        let key = if c[0].starts_with(' ') { format!("\u{ffff}{}", c[0]) } else { yarn_key(c[0]) };
-        blocks.push(Block { key, text: c.join("\n") });
+        let key = if c[0].starts_with(' ') {
+            format!("\u{ffff}{}", c[0])
+        } else {
+            yarn_key(c[0])
+        };
+        blocks.push(Block {
+            key,
+            text: c.join("\n"),
+        });
     }
     Parsed { preamble, blocks }
 }
@@ -198,9 +240,16 @@ pub fn yarn(base: &str, ours: &str, theirs: &str) -> Outcome {
         ours
     });
     let m = blocks::merge(&b.blocks, &o.blocks, &t.blocks, natural);
-    conflicts.extend(m.conflicts.iter().map(|k| k.trim_start_matches('\u{ffff}').trim().to_owned()));
+    conflicts.extend(
+        m.conflicts
+            .iter()
+            .map(|k| k.trim_start_matches('\u{ffff}').trim().to_owned()),
+    );
     let body: Vec<&str> = m.blocks.iter().map(|b| b.text.as_str()).collect();
-    Outcome { text: format!("{pre}{}\n", body.join("\n\n")), conflicts }
+    Outcome {
+        text: format!("{pre}{}\n", body.join("\n\n")),
+        conflicts,
+    }
 }
 
 // ---- pnpm-lock.yaml -------------------------------------------------------------------------
@@ -255,7 +304,10 @@ fn pnpm_entries(c: &Chunk) -> Vec<Block> {
     out.into_iter()
         .map(|e| {
             let e = trim_blank(e);
-            Block { key: e[0].trim().to_owned(), text: e.join("\n") }
+            Block {
+                key: e[0].trim().to_owned(),
+                text: e.join("\n"),
+            }
         })
         .collect()
 }
@@ -280,8 +332,17 @@ pub fn pnpm(base: &str, ours: &str, theirs: &str) -> Outcome {
         o
     });
     let find = |v: &'_ [Chunk], k: &str| v.iter().position(|c| c.key == k);
-    let as_blocks = |v: &[Chunk]| v.iter().map(|c| Block { key: c.key.clone(), text: c.text.clone() }).collect::<Vec<_>>();
-    let top = blocks::merge(&as_blocks(&bc), &as_blocks(&oc), &as_blocks(&tc), |_, _| Ordering::Less);
+    let as_blocks = |v: &[Chunk]| {
+        v.iter()
+            .map(|c| Block {
+                key: c.key.clone(),
+                text: c.text.clone(),
+            })
+            .collect::<Vec<_>>()
+    };
+    let top = blocks::merge(&as_blocks(&bc), &as_blocks(&oc), &as_blocks(&tc), |_, _| {
+        Ordering::Less
+    });
     let mut parts = Vec::new();
     for block in top.blocks {
         let key = block.key.as_str();
@@ -291,7 +352,11 @@ pub fn pnpm(base: &str, ours: &str, theirs: &str) -> Outcome {
             if let (Some(o), Some(t)) = (o, t) {
                 let be = b.map(|i| pnpm_entries(&bc[i])).unwrap_or_default();
                 let m = blocks::merge(&be, &pnpm_entries(&oc[o]), &pnpm_entries(&tc[t]), natural);
-                conflicts.extend(m.conflicts.iter().map(|k| format!("{key}: {}", k.trim_matches(['\'', '"', ':']))));
+                conflicts.extend(
+                    m.conflicts
+                        .iter()
+                        .map(|k| format!("{key}: {}", k.trim_matches(['\'', '"', ':']))),
+                );
                 let blank = oc[o].lines.get(1).is_some_and(|l| l.trim().is_empty());
                 parts.push(render_section(&oc[o].lines[0], &m.blocks, blank));
                 continue;

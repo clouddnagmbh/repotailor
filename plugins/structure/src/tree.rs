@@ -67,7 +67,12 @@ impl Tree {
         match &self.kind {
             Kind::Null => 0u8.hash(&mut h),
             Kind::Bool(b) => (1u8, b).hash(&mut h),
-            Kind::Num(n) => (2u8, n.parse::<f64>().map_or_else(|_| n.len() as u64, f64::to_bits)).hash(&mut h),
+            Kind::Num(n) => (
+                2u8,
+                n.parse::<f64>()
+                    .map_or_else(|_| n.len() as u64, f64::to_bits),
+            )
+                .hash(&mut h),
             Kind::Str(s) => (3u8, s).hash(&mut h),
             Kind::Arr(a) => {
                 4u8.hash(&mut h);
@@ -91,7 +96,10 @@ impl Tree {
     /// The value of a scalar field of an object (used to identify records).
     pub fn field(&self, name: &str) -> Option<String> {
         match &self.kind {
-            Kind::Obj(fields) => fields.iter().find(|(k, _)| k == name).and_then(|(_, v)| v.scalar()),
+            Kind::Obj(fields) => fields
+                .iter()
+                .find(|(k, _)| k == name)
+                .and_then(|(_, v)| v.scalar()),
             _ => None,
         }
     }
@@ -125,8 +133,7 @@ impl Tree {
 
 /// `1` and `1.0` and `1e0` are the same number.
 fn same_number(a: &str, b: &str) -> bool {
-    a == b
-        || matches!((a.parse::<f64>(), b.parse::<f64>()), (Ok(x), Ok(y)) if x == y)
+    a == b || matches!((a.parse::<f64>(), b.parse::<f64>()), (Ok(x), Ok(y)) if x == y)
 }
 
 /// The 1-based line of a byte offset.
