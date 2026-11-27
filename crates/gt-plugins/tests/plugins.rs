@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use gt_plugin_sdk::StructureChange;
 use gt_plugins::{DiffOutcome, Registry};
-use tk_git_types::{FileMerger, GroupFiles};
+use tk_git_types::GroupFiles;
 use tk_plugin_host::Limits;
 
 fn temp(name: &str) -> PathBuf {
@@ -343,5 +343,5 @@ fn removing_keeps_a_copy_and_a_damaged_module_is_reported() {
 #[test]
 fn limits_are_the_hosts() {
     let _ = Limits::default();
-    assert!(gt_plugins::LIMITS.memory >= 64 * 1024 * 1024);
+    const { assert!(gt_plugins::LIMITS.memory >= 64 * 1024 * 1024) };
 }
