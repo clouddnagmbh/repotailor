@@ -250,6 +250,544 @@ pub trait OperationLog: Send + Sync {
     ) -> Result<Option<OperationResult>, AppError>;
 }
 
+// ---- the operation log (strand A) -------------------------------------------------------------
+
+/// The operation log on the kit's state API (`tk_git::state`): the log commit of a finished
+/// operation holds [`OPERATION_FILE`], [`REFS_FILE`] and the state *after* it in the snapshot
+/// layout (`files/`, `index/`, `conflicts/`, `merge/`, `skipped`), so "restore the state after"
+/// is exact; its second parent is the snapshot before it.
+pub struct GitOperationLog {
+    clock: fn() -> i64,
+    /// Working tree of each running operation (by id): `step` and `finish` take only the record.
+    running: std::sync::Mutex<std::collections::HashMap<String, std::path::PathBuf>>,
+    last_id: std::sync::Mutex<(i64, u32)>,
+}
+
+impl Default for GitOperationLog {
+    fn default() -> Self {
+        Self::with_clock(crate::timemachine::unix_now)
+    }
+}
+
+impl GitOperationLog {
+    /// A log with its own clock (tests of retention give operations an age).
+    pub fn with_clock(clock: fn() -> i64) -> Self {
+        Self {
+            clock,
+            running: Default::default(),
+            last_id: std::sync::Mutex::new((0, 0)),
+        }
+    }
+
+    pub fn now(&self) -> i64 {
+        (self.clock)()
+    }
+
+    fn next_id(&self, repo: &tk_git::Repo) -> Result<String, AppError> {
+        let now = self.now();
+        let tip_n = match log_tip(repo)? {
+            Some((_, op)) => match op.id.split_once('-') {
+                Some((t, n)) if t == now.to_string() => n.parse::<u32>().unwrap_or(0),
+                _ => 0,
+            },
+            None => 0,
+        };
+        let mut last = self.last_id.lock().expect("not poisoned");
+        let n = if last.0 == now { last.1.max(tip_n) + 1 } else { tip_n + 1 };
+        *last = (now, n);
+        Ok(format!("{now}-{n}"))
+    }
+
+    /// Finishes `pending` in `worktree` (also after a restart, from a [`Recovery`]).
+    fn finish_in(
+        &self,
+        worktree: &Path,
+        mut pending: PendingOperation,
+        summary: &str,
+        interrupted: bool,
+    ) -> Result<Operation, AppError> {
+        let repo = crate::git::open(worktree)?;
+        let settings = crate::timemachine::load_settings(worktree)?;
+        let state = repo.capture_working_state(&tk_git::state::CaptureOptions {
+            max_file_bytes: Some(settings.max_file_bytes),
+        })?;
+        let refs = repo.ref_state()?;
+        let before = match &pending.snapshot {
+            Some(r) => Some(crate::timemachine::read_record(&repo, r)?),
+            None => None,
+        };
+        let (moves, files) = match &before {
+            Some(b) => (
+                ref_moves(&b.refs, &refs),
+                changed_files(&repo, b, &state)?,
+            ),
+            None => (Vec::new(), state.changed.clone()),
+        };
+        let mut op = Operation {
+            id: pending.id.clone(),
+            action: pending.start.action.clone(),
+            summary: summary.to_owned(),
+            time: self.now(),
+            source: pending.start.source,
+            worktree: pending.worktree.clone(),
+            refs: moves,
+            files,
+            snapshot: pending.snapshot.clone(),
+            kit_undo: std::mem::take(&mut pending.kit_undo),
+            undoes: undoes_of(&pending),
+            undoable: pending.snapshot.is_some(),
+            interrupted,
+            stale: None,
+        };
+        let json = serde_json::to_vec_pretty(&op)
+            .map_err(|e| AppError::invalid(format!("cannot write the operation: {e}")))?;
+        let mut entries = crate::timemachine::state_entries(&state, &refs);
+        entries.push(tk_git::state::RecordEntry::Blob {
+            name: OPERATION_FILE.into(),
+            bytes: json,
+        });
+        let tree = repo.write_record_tree(&entries)?;
+        let snapshot_commit = match &before {
+            Some(b) => Some(b.commit.clone()),
+            None => None,
+        };
+        let message = format!("{}: {}", op.action, op.summary);
+        // Another working tree may finish at the same moment: compare and swap, retry.
+        let mut tries = 0;
+        loop {
+            let tip = log_tip(&repo)?.map(|(c, _)| c);
+            // The first log commit has no parent (so `git log --first-parent` lists operations
+            // only); its snapshot is kept by its own ref, which retention leaves while the
+            // operation is kept.
+            let parents: Vec<String> = match &tip {
+                Some(t) => std::iter::once(t.clone()).chain(snapshot_commit.clone()).collect(),
+                None => Vec::new(),
+            };
+            let commit = repo.write_record_commit(&tree, &parents, &message)?;
+            crash_point("finish:commit");
+            match repo.set_own_ref(OPLOG_REF, Some(&commit), tip.as_deref()) {
+                Ok(()) => break,
+                Err(_) if tries < 5 => tries += 1,
+                Err(e) => return Err(e.into()),
+            }
+        }
+        crash_point("finish:logged");
+        remove_pending(&repo)?;
+        self.running
+            .lock()
+            .expect("not poisoned")
+            .remove(&op.id);
+        op.stale = stale_of(worktree, &op);
+        Ok(op)
+    }
+
+    /// Back or keep (see [`RecoveryChoice`]).
+    fn resolve(
+        &self,
+        worktree: &Path,
+        choice: RecoveryChoice,
+    ) -> Result<Option<OperationResult>, AppError> {
+        let repo = crate::git::open(worktree)?;
+        let Some(pending) = read_pending(&repo)? else {
+            return Ok(None);
+        };
+        if self.is_logged(&repo, &pending.id)? {
+            remove_pending(&repo)?;
+            return Ok(None);
+        }
+        clear_stale_locks(&repo, pending.time);
+        let summary = pending.start.summary.clone();
+        let snapshot = pending.snapshot.clone();
+        let interrupted =
+            self.finish_in(worktree, pending, &format!("interrupted: {summary}"), true)?;
+        match choice {
+            RecoveryChoice::Keep => Ok(Some(OperationResult {
+                message: format!("Kept the state after the interrupted operation: {summary}"),
+                operation: interrupted,
+                reload: true,
+                outcome: None,
+            })),
+            RecoveryChoice::Back => {
+                let Some(snapshot) = snapshot else {
+                    return Ok(Some(OperationResult {
+                        message: "Nothing had changed yet.".into(),
+                        operation: interrupted,
+                        reload: false,
+                        outcome: None,
+                    }));
+                };
+                let start = OperationStart {
+                    action: "restore".into(),
+                    summary: format!("Back to the state before: {summary}"),
+                    source: interrupted.source,
+                    undoes: None,
+                };
+                let result = crate::timemachine::restore_operation(
+                    self,
+                    worktree,
+                    start,
+                    &snapshot,
+                )?;
+                Ok(Some(result))
+            }
+        }
+    }
+
+    fn is_logged(&self, repo: &tk_git::Repo, id: &str) -> Result<bool, AppError> {
+        Ok(walk(repo, |op, _| op.id == id)?.is_some())
+    }
+}
+
+/// What an `undo`/`redo` operation took back.
+fn undoes_of(pending: &PendingOperation) -> Option<String> {
+    pending.start.undoes.clone()
+}
+
+/// Why an undo of `op` would be refused now. Strand B fills this in (`crate::undo::staleness`);
+/// until then nothing is reported.
+fn stale_of(_worktree: &Path, _op: &Operation) -> Option<String> {
+    None
+}
+
+fn ref_moves(before: &tk_git::state::RefState, after: &tk_git::state::RefState) -> Vec<GitRefMove> {
+    use tk_git::state::RefValue;
+    let peel = |s: &tk_git::state::RefState, v: Option<&RefValue>| match v {
+        Some(RefValue::Id(id)) => Some(id.clone()),
+        Some(RefValue::Symbolic(n)) => match s.refs.get(n) {
+            Some(RefValue::Id(id)) => Some(id.clone()),
+            _ => None,
+        },
+        None => None,
+    };
+    let mut names: Vec<&String> = before.refs.keys().chain(after.refs.keys()).collect();
+    names.sort();
+    names.dedup();
+    let mut out = Vec::new();
+    if before.head_id() != after.head_id() || before.head != after.head {
+        out.push(GitRefMove {
+            name: "HEAD".into(),
+            before: before.head_id().map(str::to_owned),
+            after: after.head_id().map(str::to_owned),
+        });
+    }
+    for n in names {
+        let (b, a) = (before.refs.get(n), after.refs.get(n));
+        if b != a {
+            out.push(GitRefMove {
+                name: n.clone(),
+                before: peel(before, b),
+                after: peel(after, a),
+            });
+        }
+    }
+    out
+}
+
+/// Working files that differ between the state before (a record) and after (a capture).
+fn changed_files(
+    repo: &tk_git::Repo,
+    before: &crate::timemachine::Record,
+    after: &tk_git::state::WorkingState,
+) -> Result<Vec<String>, AppError> {
+    if before.files == after.files {
+        return Ok(Vec::new());
+    }
+    let mut candidates: std::collections::BTreeSet<String> = before
+        .changed
+        .iter()
+        .chain(after.changed.iter())
+        .cloned()
+        .collect();
+    let head_before = before.refs.head_id().map(str::to_owned);
+    match (&head_before, &after.head) {
+        (Some(b), Some(a)) if b != a => {
+            for f in repo.changes(Some(b), a)? {
+                candidates.insert(f.path);
+                if let Some(from) = f.from {
+                    candidates.insert(from);
+                }
+            }
+        }
+        (None, Some(rev)) | (Some(rev), None) => {
+            for path in repo.tree_at(rev)?.files.into_keys() {
+                candidates.insert(format!("/{path}"));
+            }
+        }
+        _ => {}
+    }
+    let mut out = Vec::new();
+    for p in candidates {
+        let rel = p.trim_start_matches('/');
+        if repo.record_entry(&before.files, rel)? != repo.record_entry(&after.files, rel)? {
+            out.push(p);
+        }
+    }
+    Ok(out)
+}
+
+fn pending_path(repo: &tk_git::Repo) -> std::path::PathBuf {
+    repo.own_dir().join(PENDING_FILE)
+}
+
+/// The running (or interrupted) operation of this working tree.
+pub fn read_pending(repo: &tk_git::Repo) -> Result<Option<PendingOperation>, AppError> {
+    match std::fs::read(pending_path(repo)) {
+        Ok(bytes) => serde_json::from_slice(&bytes)
+            .map(Some)
+            .map_err(|e| AppError::invalid(format!("{PENDING_FILE} is damaged: {e}"))),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e.into()),
+    }
+}
+
+fn write_pending(repo: &tk_git::Repo, pending: &PendingOperation) -> Result<(), AppError> {
+    let path = pending_path(repo);
+    std::fs::create_dir_all(path.parent().expect("has a parent"))?;
+    let tmp = path.with_extension("json.tmp");
+    let bytes = serde_json::to_vec_pretty(pending)
+        .map_err(|e| AppError::invalid(format!("cannot write {PENDING_FILE}: {e}")))?;
+    std::fs::write(&tmp, bytes)?;
+    std::fs::rename(&tmp, &path)?;
+    Ok(())
+}
+
+fn remove_pending(repo: &tk_git::Repo) -> Result<(), AppError> {
+    match std::fs::remove_file(pending_path(repo)) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e.into()),
+    }
+}
+
+/// Lock files an ended process left (index, `HEAD`, refs) since the operation began: Git
+/// refuses to work while they exist. Older ones are left alone (another program's).
+fn clear_stale_locks(repo: &tk_git::Repo, since: i64) {
+    let recent = |p: &Path| {
+        std::fs::metadata(p)
+            .and_then(|m| m.modified())
+            .ok()
+            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .is_some_and(|d| d.as_secs() as i64 >= since - 2)
+    };
+    let git_dir = repo.own_dir();
+    let git_dir = git_dir.parent().expect("has a parent");
+    let common = repo.own_common_dir();
+    let common = common.parent().expect("has a parent");
+    let mut locks = vec![
+        git_dir.join("index.lock"),
+        git_dir.join("HEAD.lock"),
+        common.join("packed-refs.lock"),
+    ];
+    let mut stack = vec![common.join("refs")];
+    while let Some(dir) = stack.pop() {
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        for e in entries.flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                stack.push(p);
+            } else if p.extension().is_some_and(|x| x == "lock") {
+                locks.push(p);
+            }
+        }
+    }
+    for l in locks {
+        if l.exists() && recent(&l) {
+            let _ = std::fs::remove_file(l);
+        }
+    }
+}
+
+/// The newest log commit and its operation.
+fn log_tip(repo: &tk_git::Repo) -> Result<Option<(String, Operation)>, AppError> {
+    let Some(tip) = repo
+        .own_refs("oplog")?
+        .into_iter()
+        .find(|(n, _)| n == OPLOG_REF)
+        .map(|(_, id)| id)
+    else {
+        return Ok(None);
+    };
+    Ok(Some((tip.clone(), read_operation(repo, &tip)?)))
+}
+
+/// The operation stored in a log commit.
+pub fn read_operation(repo: &tk_git::Repo, commit: &str) -> Result<Operation, AppError> {
+    let bytes = repo
+        .record_blob(commit, OPERATION_FILE)?
+        .ok_or_else(|| AppError::invalid(format!("the log commit {commit} has no operation")))?;
+    serde_json::from_slice(&bytes)
+        .map_err(|e| AppError::invalid(format!("the log commit {commit} is damaged: {e}")))
+}
+
+/// Walks the log from the newest commit along the first parent until `stop` says so; answers
+/// the commit and operation it stopped at.
+pub(crate) fn walk(
+    repo: &tk_git::Repo,
+    mut stop: impl FnMut(&Operation, &str) -> bool,
+) -> Result<Option<(String, Operation)>, AppError> {
+    let mut next = log_tip(repo)?.map(|(c, _)| c);
+    while let Some(commit) = next {
+        let op = read_operation(repo, &commit)?;
+        if stop(&op, &commit) {
+            return Ok(Some((commit, op)));
+        }
+        next = repo.commit_info(&commit)?.parents.into_iter().next();
+    }
+    Ok(None)
+}
+
+/// The log commits, newest first: (commit, operation, second parent = snapshot before).
+pub(crate) fn log_commits(
+    repo: &tk_git::Repo,
+) -> Result<Vec<(String, Operation, Option<String>)>, AppError> {
+    let mut out = Vec::new();
+    let mut next = log_tip(repo)?.map(|(c, _)| c);
+    while let Some(commit) = next {
+        let op = read_operation(repo, &commit)?;
+        let parents = repo.commit_info(&commit)?.parents;
+        next = parents.first().cloned();
+        out.push((commit, op, parents.get(1).cloned()));
+    }
+    Ok(out)
+}
+
+impl OperationLog for GitOperationLog {
+    fn begin(&self, worktree: &Path, start: OperationStart) -> Result<PendingOperation, AppError> {
+        let repo = crate::git::open(worktree)?;
+        if read_pending(&repo)?.is_some() {
+            return Err(AppError::Git {
+                message: "Another operation is still running here or was interrupted. Answer the recovery first.".into(),
+            });
+        }
+        let id = self.next_id(&repo)?;
+        let snapshot = crate::timemachine::write_snapshot(
+            &repo,
+            worktree,
+            crate::timemachine::SnapshotReason::BeforeAction,
+            Some(&id),
+            self.now(),
+        )?;
+        let pending = PendingOperation {
+            id: id.clone(),
+            start,
+            time: self.now(),
+            worktree: snapshot.worktree.clone(),
+            snapshot: Some(snapshot.reference),
+            kit_undo: Vec::new(),
+        };
+        write_pending(&repo, &pending)?;
+        self.running
+            .lock()
+            .expect("not poisoned")
+            .insert(id, worktree.to_path_buf());
+        crash_point("begin");
+        Ok(pending)
+    }
+
+    fn step(
+        &self,
+        pending: &mut PendingOperation,
+        undo: Option<&GitUndoEntry>,
+    ) -> Result<(), AppError> {
+        let worktree = self.worktree_of(&pending.id)?;
+        if let Some(u) = undo {
+            pending.kit_undo.push(u.id.clone());
+        }
+        write_pending(&crate::git::open(&worktree)?, pending)?;
+        crash_point("step");
+        Ok(())
+    }
+
+    fn finish(&self, pending: PendingOperation, summary: &str) -> Result<Operation, AppError> {
+        let worktree = self.worktree_of(&pending.id)?;
+        self.finish_in(&worktree, pending, summary, false)
+    }
+
+    fn list(
+        &self,
+        worktree: &Path,
+        before: Option<&str>,
+        limit: u32,
+    ) -> Result<Vec<Operation>, AppError> {
+        let repo = crate::git::open(worktree)?;
+        let segment = crate::timemachine::segment(&repo);
+        let mut started = before.is_none();
+        let mut out = Vec::new();
+        walk(&repo, |op, _| {
+            if !started {
+                started = Some(op.id.as_str()) == before;
+                return false;
+            }
+            if op.worktree == segment {
+                out.push(op.clone());
+            }
+            out.len() >= limit as usize
+        })?;
+        for op in &mut out {
+            op.stale = stale_of(worktree, op);
+        }
+        Ok(out)
+    }
+
+    fn get(&self, worktree: &Path, id: &str) -> Result<Option<Operation>, AppError> {
+        let repo = crate::git::open(worktree)?;
+        Ok(walk(&repo, |op, _| op.id == id)?.map(|(_, mut op)| {
+            op.stale = stale_of(worktree, &op);
+            op
+        }))
+    }
+
+    fn recovery(&self, worktree: &Path) -> Result<Option<Recovery>, AppError> {
+        let repo = crate::git::open(worktree)?;
+        let Some(pending) = read_pending(&repo)? else {
+            return Ok(None);
+        };
+        if self.running.lock().expect("not poisoned").contains_key(&pending.id) {
+            // Still running in this process.
+            return Ok(None);
+        }
+        if self.is_logged(&repo, &pending.id)? {
+            // It ended after its log commit: only the clean-up was missing.
+            remove_pending(&repo)?;
+            return Ok(None);
+        }
+        let changed = match &pending.snapshot {
+            Some(s) => crate::timemachine::differs_from(&repo, s)?,
+            None => false,
+        };
+        Ok(Some(Recovery {
+            id: pending.id,
+            action: pending.start.action,
+            summary: pending.start.summary,
+            time: pending.time,
+            snapshot: pending.snapshot,
+            steps_done: pending.kit_undo.len() as u32,
+            changed,
+        }))
+    }
+
+    fn resolve_recovery(
+        &self,
+        worktree: &Path,
+        choice: RecoveryChoice,
+    ) -> Result<Option<OperationResult>, AppError> {
+        self.resolve(worktree, choice)
+    }
+}
+
+impl GitOperationLog {
+    fn worktree_of(&self, id: &str) -> Result<std::path::PathBuf, AppError> {
+        self.running
+            .lock()
+            .expect("not poisoned")
+            .get(id)
+            .cloned()
+            .ok_or_else(|| AppError::invalid(format!("the operation {id} is not running")))
+    }
+}
+
 /// The environment variable of [`crash_point`].
 pub const CRASH_ENV: &str = "GT_CRASH_AT";
 
