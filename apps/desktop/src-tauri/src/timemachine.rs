@@ -9,12 +9,13 @@
 //! removed (retention). The timer rests on a repository while an action runs there.
 
 use std::path::Path;
+use std::sync::Arc;
 use std::time::Duration;
 
 use gt_app::AppError;
 use gt_app::dryrun::DryRun;
 use gt_app::git::types::GitDiff;
-use gt_app::oplog::{OperationResult, Recovery, RecoveryChoice};
+use gt_app::oplog::{OperationLog, OperationResult, Recovery, RecoveryChoice};
 use gt_app::timemachine::{
     self, GitTimeMachine, RestorePoint, Snapshot, TimeMachineService, TimeMachineSettings,
     TimelinePage, TimelineQuery,
@@ -137,13 +138,20 @@ pub async fn tm_file_diff(
     read_active(&tabs, move |p| service().file_diff(p, &point, &path)).await
 }
 
-/// Called once from `builder()`'s setup: hands the process-wide operation log to the services
-/// that record operations and starts the snapshot timer (off while measuring budgets).
-pub fn setup<R: Runtime>(app: &AppHandle<R>) {
-    // One log for the whole process: every service that records operations writes into it.
+/// Hands the one process-wide operation log to every service that records operations: the
+/// dry run (Tauri managed state, strand C), parking (strand E) and the secret rescue (strand F).
+/// Strand B's `gt_app::undo::install_operation_log` joins here when it lands.
+pub fn install_operation_log<R: Runtime>(app: &AppHandle<R>) {
     let log = timemachine::operation_log();
+    app.manage(log.clone() as Arc<dyn OperationLog>);
     crate::rescue::set_operation_log(Box::new(log.clone()));
     gt_app::parking::set_operation_log(Some(log));
+}
+
+/// Called once from `builder()`'s setup: installs the operation log
+/// ([`install_operation_log`]) and starts the snapshot timer (off while measuring budgets).
+pub fn setup<R: Runtime>(app: &AppHandle<R>) {
+    install_operation_log(app);
     if std::env::var_os("GT_PERF_DIR").is_some() {
         return;
     }
