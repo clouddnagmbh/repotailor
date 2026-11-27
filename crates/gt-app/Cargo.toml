@@ -25,6 +25,10 @@ tk-review = { path = "../../kit/crates/tk-review" }
 tk-scan = { path = "../../kit/crates/tk-scan" }
 tk-secrets = { path = "../../kit/crates/tk-secrets" }
 tokio = { version = "1", features = ["rt", "net", "time"] }
+# Wave 3, strand E: Git LFS (SHA-256 of objects, Basic credentials of the batch API). Both
+# already in the tree.
+sha2 = "0.11"
+base64 = "0.22"
 
 # Wave 3, strand G: the WASM plugins (structure diff, lock file mergers).
 gt-plugin-sdk = { path = "../gt-plugin-sdk" }

@@ -20,11 +20,6 @@ macro_rules! gate {
 }
 
 gate! {
-    e2_pointer_files_follow_spec_v1: "E", "byte for byte; .git/lfs/objects/<aa>/<bb>/<oid>; sha-256 checked";
-    e3_batch_api_download_and_upload_against_a_local_stub: "E", "https and ssh (git-lfs-authenticate), progress, no half objects";
-    e4_checkout_commit_and_push_handle_lfs_files: "E", "smudge, clean, upload before push, offline keeps the pointer";
-    e5_a_git_lfs_repository_checks_out_byte_for_byte: "E", "fixture made with git lfs; snapshots keep pointers";
-    e6_track_and_untrack_equal_git_lfs_track: "E", ".gitattributes; operation with undo";
     w3_4_every_log_command_is_one_operation_with_snapshot_and_undo: "W3", "over WRITE_COMMANDS; rewriting ones have a dry run";
     w3_5_only_git_formats_and_refs_gittailor: "W3", "git fsck clean; a clone carries nothing of GitTailor's own";
 }

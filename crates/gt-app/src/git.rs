@@ -34,7 +34,11 @@ pub const NAMESPACE: RefNamespace = RefNamespace::new("gittailor", &["requesttai
 /// for every file). No commit scanner yet: nothing is written in wave 0, and the scanner of
 /// RequestTailor lives in its own crate, not in the kit.
 pub fn profile() -> Profile {
-    Profile::new(PRODUCT, NAMESPACE)
+    let mut profile = Profile::new(PRODUCT, NAMESPACE);
+    // Wave 3, strand E: Git LFS through the kit's content filter (seam N11); in the profile so
+    // the checkout of a clone smudges too.
+    profile.filter = crate::lfs::content_filter();
+    profile
 }
 
 /// Options for opening repositories: the user's own Git configuration, GitTailor's [`profile`].

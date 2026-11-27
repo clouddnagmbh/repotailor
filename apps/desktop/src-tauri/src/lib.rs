@@ -77,6 +77,8 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             plugins::setup(app.handle());
             // Wave 3: the user's own Git hosts (strand H).
             hosts::setup(&config_dir(app));
+            // Wave 3, strand E: LFS transfers use the keychain's HTTPS credentials.
+            lfs::setup(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
