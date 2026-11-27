@@ -178,12 +178,12 @@ Stand Strang A (27.11.2026): Kit `v0.3.7`. A-2 zählt eine Eigenheit von `git` n
 | --- | --- | --- | --- |
 | W3-1 | Vertrag Rust ↔ TypeScript für alle neuen Typen | `cargo test -p gt-app --test contract`, `npm run check -w apps/ui` | ☑ (Schnittstellen-Commit) |
 | W3-2 | Jeder neue Befehl dreifach registriert und in `COMMANDS`; jeder schreibende mit Klasse in `WRITE_COMMANDS` | `npm test -w apps/desktop` | ☑ (Schnittstellen-Commit) |
-| W3-3 | **Umsteiger-Checkliste vollständig abgehakt** (`docs/UMSTEIGER-CHECKLISTE.md`): jede Zeile verweist auf einen grünen Punkt | Durchsicht der Liste, die genannten Tests | ☐ |
-| W3-4 | Jeder schreibende Befehl der Klasse `Log` hinterlässt genau einen Protokolleintrag mit Schnappschuss davor, sein Undo ergibt den Stand davor; jeder umschreibende hat einen Probelauf | `cargo test -p gt-app --test wave3_gate` (läuft über `WRITE_COMMANDS`) | ☐ |
-| W3-5 | Prinzip 1: Eigenes nur unter `refs/gittailor/` und `.git/gittailor/`; sonst nur Dateien in Gits eigenem Format (Entscheidung 6); `git fsck` sauber; ein Klon trägt nichts Eigenes mit | `cargo test -p gt-app --test wave3_gate` | ☐ |
-| W3-6 | Kein Pro-Code, keine Lizenz außerhalb der Allowlist (neue Crates: Liste unten) | `cargo deny --all-features check` (auch in `plugins/*`), `npm run check:licenses`, `node scripts/check-license-headers.mjs` | ☐ |
-| W3-7 | Kein Netzverkehr außer zum Remote, seinem LFS-Endpunkt und dem Git-Host des Remotes; Plugins haben kein Netz | `ci/canary/run.sh`, `node scripts/check-network.mjs --with-repo <pfad>` | ☐ |
-| W3-8 | Budgets `rebase_100` (A-8) und `large_diff_frame` (G-7) gehalten | `node scripts/check-perf-budgets.mjs --require-all` | ☐ |
+| W3-3 | **Umsteiger-Checkliste vollständig abgehakt** (`docs/UMSTEIGER-CHECKLISTE.md`): jede Zeile verweist auf einen grünen Punkt | Durchsicht der Liste, die genannten Tests | ◐ (Stand 27.11.: alle Zeilen der Welle 3 sind ☑ oder warten nur auf die Vorführung; Zeilen, die auf Punkte der Wellen 1 und 2 verweisen, stehen dort noch auf ☐, weil deren Gate-Dokumente nicht nachgeführt sind (Profile E, Hosts GitHub/GitLab und Pull Request F-6, Undo B, Probelauf C, Wechsel ohne Stash E) |
+| W3-4 | Jeder schreibende Befehl der Klasse `Log` hinterlässt genau einen Protokolleintrag mit Schnappschuss davor, sein Undo ergibt den Stand davor; jeder umschreibende hat einen Probelauf | `cargo test -p gt-app --test wave3_gate` (läuft über `WRITE_COMMANDS`) | ◐ (`cargo test -p gt-app --test wave3_gate`: alle 20 Befehle der Klasse `Log` je eine Operation mit Schnappschuss, Undo gibt den Stand davor, Probelauf von Rebase, Neustapeln und Force-Push ändert kein Byte. Ausnahme: `lfs_pull`, siehe „Befunde“) |
+| W3-5 | Prinzip 1: Eigenes nur unter `refs/gittailor/` und `.git/gittailor/`; sonst nur Dateien in Gits eigenem Format (Entscheidung 6); `git fsck` sauber; ein Klon trägt nichts Eigenes mit | `cargo test -p gt-app --test wave3_gate` | ☑ (`wave3_gate`: je Befehl Refs nur in den Namensräumen, neue Dateien in `.git` nur unter `gittailor/` oder in Gits und LFS-Formaten, `git fsck --strict` sauber, Remote und Klon ohne `gittailor`; Plugin- und Host-Einstellungen nur im Konfigurationsordner) |
+| W3-6 | Kein Pro-Code, keine Lizenz außerhalb der Allowlist (neue Crates: Liste unten) | `cargo deny --all-features check` (auch in `plugins/*`), `npm run check:licenses`, `node scripts/check-license-headers.mjs` | ☑ (27.11.: `cargo deny --all-features check` im Workspace und in `plugins/{structure,lockfile}` ok, `npm run check:licenses` ok, Kopfprüfung 424 Dateien ok; keine neue Ausnahme) |
+| W3-7 | Kein Netzverkehr außer zum Remote, seinem LFS-Endpunkt und dem Git-Host des Remotes; Plugins haben kein Netz | `ci/canary/run.sh`, `node scripts/check-network.mjs --with-repo <pfad>` | ◐ (27.11.: `ci/canary/run.sh` ok; `check-network.mjs` ohne und mit `--with-repo`: 0 Verbindungen jenseits Loopback bzw. Remote-Host, aber mit `--allow-unpainted` bei gesperrtem Bildschirm, die Oberfläche wurde nicht gezeichnet; Plugins ohne Netz: `NoHostCalls` in `gt-plugins`, `cargo test -p gt-plugins` lehnt ein Manifest mit Netzrecht ab, Kit-Test `a_plugin_without_a_host_import_never_reaches_the_host`; Lauf bei entsperrtem Bildschirm offen) |
+| W3-8 | Budgets `rebase_100` (A-8) und `large_diff_frame` (G-7) gehalten | `node scripts/check-perf-budgets.mjs --require-all` | ☑ (27.11., macOS, Last über 150 durch andere Läufe: `rebase_100` 950 ms (max 2000), `large_diff_frame` 16,7 ms (max 20); `--require-all` meldet die übrigen Budgets als nicht gemessen, kein Fehler dieser beiden) |
 | W3-9 | **Gate vorgeführt** auf macOS und Windows: GitTailor verwaltet sein eigenes Repository einschließlich des Submoduls `kit/`: Zustand von `kit/` sehen, `kit/` als Tab öffnen, dort einen Branch anlegen, committen, zurück, neuen Zeiger committen; einen Feature-Branch interaktiv aufräumen (Squash, Reword, Drop per Drag-and-drop), Probelauf, Start, Konflikt lösen, Continue, ⌘/Strg+Z; den Branch mit Lease pushen; einen Stapel aus zwei Branches nachziehen und pushen; einen Hook mit sichtbarer Ausgabe laufen lassen; eine LFS-Datei in einem Test-Repository ansehen; einen JSON-Diff als Struktur zeigen; einen PR auf einem der neuen Hosts anlegen | Vorführung von Hand | ☐ |
 | W3-10 | `scripts/check-all.sh` grün | lokales Gate | ☐ |
 
@@ -217,3 +217,39 @@ Hinweis: Die Lizenz im Crate gilt für die mitgelieferten C-Quellen der Grammati
 
 1. **Weitere Hosts im Kit?** Die Lizenzgrenze (26.11.2026) legt Bitbucket, Azure DevOps und Gitea in dieses Repo; IMPLEMENTIERUNG nannte `tk-review`. So gebaut: Kennungen im Kit, Umsetzungen in `gt-hosts`. Sollen sie später ins Kit (dann auch in RequestTailor Free)?
 2. **LFS-Sperren und eingebautes Terminal.** Tower bietet LFS-Sperren, beide Clients ein Terminal-Fenster (Fork als externen Start). Hier ausgelassen; die Checkliste führt sie als „später“. Falls „kein Umsteiger vermisst etwas“ beide schon jetzt verlangt, wird D oder F erweitert.
+
+## Neue Crates der Welle 3 (W3-6)
+
+Alle innerhalb der Allowlist, keine Ausnahme eingetragen (Stand 27.11.2026, aus `Cargo.lock` und `cargo metadata`).
+
+| Crate | Lizenz | Zweck |
+| --- | --- | --- |
+| `gt-hosts`, `gt-plugins`, `gt-plugin-sdk`, `tk-plugin-host` | Apache-2.0 | eigener Code (Hosts, Plugin-Host, SDK; `tk-plugin-host` im Kit) |
+| `wasmi` 2.0.3, `wasmi_core`, `wasmi_ir`, `wasmi_collections` | MIT OR Apache-2.0 | Plugin-Laufzeit |
+| `wasmparser` 0.228 / 0.263, `wasm-encoder` 0.263, `wast` 263, `wat` 1.263 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | Prüfung der Module, WAT-Fixtures in Tests |
+| `string-interner` 0.19, `leb128fmt` 0.1, `unicode-width` 0.2, `hashbrown` (Versionen), `foldhash` 0.1/0.2 (Zlib) | MIT OR Apache-2.0, Zlib | Abhängigkeiten der Laufzeit |
+| Plugins `structure`, `lockfile` (eigene Workspaces, nur im Plugin gebaut): `saphyr`, `saphyr-parser`, `quick-xml`, `csv`, `csv-core`, `toml` (+`toml_*`), `serde`, `serde_json`, `indexmap`, `encoding_rs` ((Apache-2.0 OR MIT) AND BSD-3-Clause), `unicode-ident` (… AND Unicode-3.0), `memchr`, `ryu` (Apache-2.0 OR BSL-1.0) u. a. | MIT, Apache-2.0, Unlicense OR MIT | Struktur-Parser; `cargo deny` in beiden Ordnern ok |
+
+## Befunde des Quergates (27.11.2026)
+
+- **`lfs_pull`: Undo gibt den Zustand davor nicht zurück.** Die Operation hat Schnappschuss und Eintrag, aber `undo::state` bietet sie nicht als Undo an (Git sieht keine Änderung, der Index behält dieselben Blobs), und `undo_operation` per Id lässt die Arbeitsdatei beim heruntergeladenen Inhalt statt beim Zeiger. Gering (ein Download bleibt ein Download), aber gegen „Undo ergibt den Stand davor“. Der Test führt `lfs_pull` in `NOT_OFFERED` und `UNDO_NOT_EXACT`; gehört zu Strang E.
+- Undo von `submodules_update` lässt `.git/modules/<name>` stehen (wie `git submodule deinit`); der Test vergleicht diesen Cache nicht.
+
+## Vorführungen von Hand
+
+Auf macOS und Windows durch den Projektverantwortlichen; sie halten W3-9 und die ◐-Zeilen offen.
+
+| Was tun | Punkt |
+| --- | --- |
+| W3-9 in einem Zug: eigenes Repository mit `kit/`: Zustand von `kit/` sehen, `kit/` als Tab öffnen, Branch anlegen, committen, zurück, Zeiger committen; Feature-Branch interaktiv aufräumen (Squash, Reword, Drop per Drag-and-drop), Probelauf, Start, Konflikt lösen, Continue, ⌘/Strg+Z; mit Lease pushen; Stapel aus zwei Branches nachziehen und pushen; Hook mit sichtbarer Ausgabe; LFS-Datei in einem Test-Repository ansehen; JSON-Diff als Struktur; PR auf einem der neuen Hosts | W3-9 |
+| Interaktiver Rebase und Drag-and-drop im Graph (Editor, Fortschritt, Graph-Ablagen) | A-9 |
+| Force-Push-Angebot nach abgelehntem Push und Seite „Protected branches“ | B-6 |
+| Stapel-Ansicht, Nachziehen mit Probelauf, Stapel pushen, PR-Kette, Git-Flow im Branch-Menü | C-6 |
+| Hook-Ausgabe live, Abbrechen eines hängenden Hooks | F-4 |
+| Windows: Hook mit `sh` von Git for Windows; ohne `sh` nennt die App die Hooks | F-5 |
+| Externes Diff- und Merge-Werkzeug, „In Terminal/Finder/Explorer/Editor öffnen“ | F-6 |
+| Struktur-Diff: tree-sitter-Teil bleibt offen (nicht gebaut, `plugins/README.md`) | G-4 |
+| Je ein PR auf bitbucket.org, dev.azure.com, codeberg.org anlegen und kommentieren | H-4, W3-3 |
+| Netz-Mitschnitt bei entsperrtem Bildschirm, ohne `--allow-unpainted`, auf macOS und Windows | W3-7 |
+| Messungen auf ruhiger Maschine: `node scripts/perf/run.mjs --check`, vor Release `check-perf-budgets.mjs --require-all --release` | W3-8, Wellen 0 bis 2 |
+| Wellen 1 und 2: Vorführungen laut deren Gate-Dokumenten (z. B. A-9, D-5, G-10, G-11), soweit die Checkliste sie nennt | W3-3 |

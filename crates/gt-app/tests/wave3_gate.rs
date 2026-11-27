@@ -381,7 +381,7 @@ fn stack_scene(root: &Path, remote: bool) -> (PathBuf, Option<PathBuf>) {
     ] {
         git(&dir, &["checkout", "-q", "-b", branch, parent]);
         for f in files {
-            write(&dir, &format!("{f}.txt"), &format!("{f}\n"));
+            write(&dir, &format!("{f}.txt"), format!("{f}\n"));
             commit(&dir, f);
         }
     }
