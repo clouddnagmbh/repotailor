@@ -12,7 +12,20 @@ export class TeamStore {
   #known = $state<Record<string, RuleViolation[]>>({});
   #asked = new Set<string>();
 
+  /** The message the commit form showed last, for hints that sit outside the form. */
+  #message = $state("");
+
   constructor(readonly app: AppState) {}
+
+  /** The form shows `message` (called while it renders: the write waits a microtask). */
+  note(message: string): void {
+    if (message !== this.#message) queueMicrotask(() => (this.#message = message));
+  }
+
+  /** The violations of the message the form shows now. */
+  current(): RuleViolation[] | null {
+    return this.violations(this.#message);
+  }
 
   #key(message: string): string {
     return `${this.app.reloadCount}\n${this.app.activeTab?.id ?? ""}\n${message}`;

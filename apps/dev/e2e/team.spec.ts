@@ -8,31 +8,50 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const message = (page: Page) => page.getByTestId("git-message");
-const violations = (page: Page) => page.locator('[data-testid="extension-action"][data-action="team/violations"]');
+// The form's two inline places are taken by the staging mode and the profile; ours is in "More".
+async function more(page: Page, name: RegExp) {
+  await page.getByTestId("git-form-actions").getByRole("button", { name: "More commit message actions" }).click();
+  return page.getByRole("menuitem", { name });
+}
+// The shell shows one hint at a time; the profile's "Commits as …" comes first, so dismiss it.
+async function changes(page: Page) {
+  await page.getByRole("button", { name: "All changes in the repository" }).click();
+  const first = page.getByRole("button", { name: "Dismiss hint" });
+  await expect(first).toBeVisible();
+  await first.click();
+}
 
 test("D-7 the commit form names the rules the message breaks, before the commit", async ({ page }) => {
   await page.goto("/?open=1&identity=1&team=demo");
   await expect(page.getByTestId("git-file")).toHaveCount(3);
   await message(page).fill("add the login");
-  await expect(violations(page)).toContainText("Team rules: 1 to fix before committing");
-  await violations(page).click();
+  await (await more(page, /Team rules: 1 to fix before committing/)).click();
   const list = page.getByTestId("team-violations");
   await expect(list).toContainText("type(scope): description");
   await expect(list.locator('[data-level="block"]')).toHaveCount(1);
   await list.getByRole("button", { name: "Back to the message" }).click();
-  await message(page).fill("feat(ui): add the login");
-  await expect(violations(page)).toHaveCount(0);
   await message(page).fill("wip: add the login");
-  await expect(violations(page)).toBeVisible();
-  await violations(page).click();
+  await (await more(page, /Team rules: 1 to fix/)).click();
   await expect(page.getByTestId("team-violations")).toContainText('The type "wip" is not allowed');
+  await page.getByRole("button", { name: "Back to the message" }).click();
+  await message(page).fill("feat(ui): add the login");
+  await page.getByTestId("git-form-actions").getByRole("button", { name: "More commit message actions" }).click();
+  await expect(page.getByRole("menuitem", { name: /Team rules/ })).toHaveCount(0);
+});
+
+test("D-7 the changes view shows the same words as a hint while the message breaks a rule", async ({ page }) => {
+  await page.goto("/?open=1&identity=1&team=demo");
+  await message(page).fill("add the login");
+  await changes(page);
+  await expect(page.getByText("The team rules ask for changes to your commit message")).toBeVisible();
 });
 
 test("D-7 without a file the form says nothing", async ({ page }) => {
   await page.goto("/?open=1&identity=1");
   await message(page).fill("add the login");
   await expect(page.getByTestId("git-file")).toHaveCount(3);
-  await expect(violations(page)).toHaveCount(0);
+  await page.getByTestId("git-form-actions").getByRole("button", { name: "More commit message actions" }).click();
+  await expect(page.getByRole("menuitem", { name: /Team rules/ })).toHaveCount(0);
 });
 
 test("D-7 the page shows the rules, a warning with its line, and the hooks wait for trust", async ({ page }) => {
@@ -51,7 +70,8 @@ test("D-7 the page shows the rules, a warning with its line, and the hooks wait 
 });
 
 test("D-7 the hint names the hooks and the dialog shows the commands before trusting", async ({ page }) => {
-  await page.goto("/?open=1&team=demo");
+  await page.goto("/?open=1&identity=1&team=demo");
+  await changes(page);
   const hint = page.getByText("They wait for your trust and have not run.");
   await expect(hint).toBeVisible();
   await page.getByRole("button", { name: "Review hooks…" }).click();
@@ -69,8 +89,7 @@ test("D-7 a broken file is an error shown to the user, not skipped", async ({ pa
   await expect(page.getByTestId("team-problems")).toContainText("line 7");
   await page.getByRole("button", { name: "Done" }).click();
   await message(page).fill("anything");
-  await expect(violations(page)).toContainText("Team rules: 1 to look at");
-  await violations(page).click();
+  await (await more(page, /Team rules: 1 to look at/)).click();
   await expect(page.getByTestId("team-violations")).toContainText("line 7");
 });
 
