@@ -412,6 +412,20 @@ fn send(writer: &Writer<'_>, worktree: &Path, ready: &Ready) -> Result<GitAction
     Ok(done)
 }
 
+/// One checked force push inside an operation someone else holds (strand C's stack push): the
+/// same plan, refusal and seams before a push (secret scan, LFS upload, `pre-push`) as
+/// [`push`], without an operation of its own. `None`: the remote already has it.
+pub(crate) fn push_step(
+    writer: &Writer<'_>,
+    worktree: &Path,
+    request: &ForcePushRequest,
+) -> Result<Option<GitActionResult>, AppError> {
+    match prepare(writer, worktree, request)? {
+        Some(ready) => send(writer, worktree, &ready).map(Some),
+        None => Ok(None),
+    }
+}
+
 /// Force pushes `request` with its lease as one operation (snapshot before, the kit step with
 /// its journal entry, the log entry; undo sets the remote back with a lease). Refused before
 /// anything is sent when the plan is blocked (protected, someone pushed, nothing to do).

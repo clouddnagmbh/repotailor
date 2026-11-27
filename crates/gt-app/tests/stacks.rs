@@ -657,12 +657,34 @@ fn the_real_lease_path_runs_once_the_kit_has_force_push() {
                 assert_eq!(rev(&remote, b), rev(&f.dir, b), "{b}");
             }
         }
-        // The kit before `ForcePush` (tailor-kit v0.3.8) plans it blocked.
-        Err(e) if e.to_string().contains("strand B") => {
-            eprintln!("skipped: the kit has no ForcePush yet ({e})");
-        }
         Err(e) => panic!("{e}"),
     }
+}
+
+/// The stack push runs the seams before every push (`pre-push`, the secret scan, the LFS
+/// upload) for each force push, like a single force push does: a refusing `pre-push` hook
+/// stops it before anything is sent.
+#[cfg(unix)]
+#[test]
+fn the_stack_force_push_runs_the_pre_push_hook() {
+    use std::os::unix::fs::PermissionsExt;
+    let (f, remote) = published_and_restacked();
+    let hook = f.dir.join(".git/hooks/pre-push");
+    std::fs::create_dir_all(hook.parent().unwrap()).unwrap();
+    std::fs::write(&hook, "#!/bin/sh\necho refused by pre-push >&2\nexit 1\n").unwrap();
+    std::fs::set_permissions(&hook, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let before: Vec<String> = ["feature/a", "feature/b", "feature/c"]
+        .iter()
+        .map(|b| rev(&remote, b))
+        .collect();
+    let (w, store) = (writer(), Store::default());
+    let err = service(&w, &store).push(&f.dir, "feature/a").unwrap_err();
+    assert!(err.to_string().contains("pre-push"), "{err}");
+    let after: Vec<String> = ["feature/a", "feature/b", "feature/c"]
+        .iter()
+        .map(|b| rev(&remote, b))
+        .collect();
+    assert_eq!(after, before, "nothing was sent");
 }
 
 // ---- C-4: the PR chain ------------------------------------------------------------------------
