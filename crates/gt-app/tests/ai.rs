@@ -1070,6 +1070,58 @@ fn e5_off_on_this_device_for_one_repository() {
     assert_eq!(std::fs::read_to_string(&config).unwrap(), "[ai\n\toff =");
 }
 
+/// E-5: `ai: { enabled: false }` in `.gittailor.yml` turns AI off for that repository: the policy
+/// says `file_off`, no context is built and no request is sent (the transport never sees one).
+#[test]
+fn e5_the_team_file_turns_ai_off_for_the_repository() {
+    let r = rig(Mode::Hang);
+    let (_t, root) = build_repo(
+        &serde_json::json!({ "commits": [{ "message": "c", "files": { "a": "1\n" } }] }),
+    );
+    let (_t2, other) = build_repo(
+        &serde_json::json!({ "commits": [{ "message": "c", "files": { "a": "1\n" } }] }),
+    );
+    r.ai.set_settings(Some(&settings_of(AiConfig {
+        provider: AiProviderKind::OpenaiCompatible,
+        model: "m".into(),
+        base_url: Some("http://localhost:11434/v1".into()),
+    })))
+    .unwrap();
+    r.ai.confirm_preview("default").unwrap();
+    assert_eq!(r.ai.policy(&root).unwrap(), AiPolicy::default());
+
+    std::fs::write(
+        root.join(".gittailor.yml"),
+        "version: 1\nai:\n  enabled: false\n",
+    )
+    .unwrap();
+    assert_eq!(
+        r.ai.policy(&root).unwrap(),
+        AiPolicy {
+            file_off: true,
+            device_off: false
+        }
+    );
+    let task = AiTask::Explain {
+        target: gt_app::ai::ExplainTarget::Commit { rev: "HEAD".into() },
+    };
+    for err in [
+        r.ai.run(&root, "x", &task, &|_| {}).unwrap_err(),
+        r.ai.preview(&root, &task).unwrap_err(),
+    ] {
+        assert!(err.to_string().contains("turned off"), "{err}");
+    }
+    assert!(r.replay.seen.lock().unwrap().is_empty());
+    // Only that repository; and enabled: true (or no file) leaves AI on.
+    assert_eq!(r.ai.policy(&other).unwrap(), AiPolicy::default());
+    std::fs::write(
+        root.join(".gittailor.yml"),
+        "version: 1\nai:\n  enabled: true\n",
+    )
+    .unwrap();
+    assert_eq!(r.ai.policy(&root).unwrap(), AiPolicy::default());
+}
+
 #[test]
 fn e5_a_damaged_settings_file_is_never_overwritten() {
     let r = rig(Mode::Hang);
