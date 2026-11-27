@@ -168,9 +168,12 @@ fn a_dry_run_changes_nothing_and_accepting_gives_the_preview() {
         "dryrun_run",
         json!({ "action": { "action": "merge", "from": "feature" } }),
     );
+    // Compare with this dry run's own preview: the first one may lie in another second, and the
+    // merge commit's timestamp is part of its id.
+    let previewed = dry["refs"][0]["after"].as_str().unwrap().to_owned();
     let done = c("dryrun_accept", json!({ "id": dry["id"] }));
     assert_eq!(done["operation"]["action"], "accept-dry-run");
-    assert_eq!(git(&root, &["rev-parse", "HEAD"]), after);
+    assert_eq!(git(&root, &["rev-parse", "HEAD"]), previewed);
     assert_eq!(git(&root, &["status", "--porcelain"]), "");
 }
 
