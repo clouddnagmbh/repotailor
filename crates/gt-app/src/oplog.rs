@@ -355,10 +355,7 @@ impl GitOperationLog {
             bytes: json,
         });
         let tree = repo.write_record_tree(&entries)?;
-        let snapshot_commit = match &before {
-            Some(b) => Some(b.commit.clone()),
-            None => None,
-        };
+        let snapshot_commit = before.as_ref().map(|b| b.commit.clone());
         let message = format!("{}: {}", op.action, op.summary);
         // Another working tree may finish at the same moment: compare and swap, retry.
         let mut tries = 0;

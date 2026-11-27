@@ -162,7 +162,7 @@ fn a1_every_operation_is_one_commit_on_the_oplog() {
         .into_iter()
         .map(|o| o.id)
         .collect();
-    assert_eq!(after, [two.id.clone()]);
+    assert_eq!(after, std::slice::from_ref(&two.id));
     assert_eq!(log.get(dir, &one.id).unwrap().unwrap().action, "commit");
     let repo = gt_app::git::open(dir).unwrap();
     let tip = git(dir, &["rev-parse", "refs/gittailor/oplog"]);
@@ -507,7 +507,7 @@ fn a6_retention_removes_old_points_and_keeps_the_rest_restorable() {
     let ops = log.list(dir, None, 10).unwrap();
     assert_eq!(
         ops.iter().map(|o| o.id.clone()).collect::<Vec<_>>(),
-        [new_op.id.clone()]
+        std::slice::from_ref(&new_op.id)
     );
     assert!(log.get(dir, &old_op.id).unwrap().is_none());
     assert_eq!(
@@ -646,8 +646,8 @@ fn a9_linked_worktrees_have_their_own_snapshots() {
             .map(|s| s.reference)
             .collect::<Vec<_>>()
     };
-    assert_eq!(ids(dir), [main_snap.reference.clone()]);
-    assert_eq!(ids(&wt), [wt_snap.reference.clone()]);
+    assert_eq!(ids(dir), std::slice::from_ref(&main_snap.reference));
+    assert_eq!(ids(&wt), std::slice::from_ref(&wt_snap.reference));
 
     // Restoring in the linked tree leaves the main tree alone.
     let main_seen = disk(dir);

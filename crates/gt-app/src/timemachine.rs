@@ -653,12 +653,12 @@ pub(crate) fn differs_from(repo: &Repo, name: &str) -> Result<bool, AppError> {
         .parked
         .as_ref()
         .is_some_and(|want| parked_refs(repo).is_ok_and(|now| &now != want));
-    Ok(!(p.refs.is_empty()
-        && p.head.is_none()
-        && p.files.is_empty()
-        && !p.index
-        && !p.merge
-        && !parked_moved))
+    Ok(!p.refs.is_empty()
+        || p.head.is_some()
+        || !p.files.is_empty()
+        || p.index
+        || p.merge
+        || parked_moved)
 }
 
 /// Sets refs, `HEAD`, index, conflict stages, merge files and working files to the record
