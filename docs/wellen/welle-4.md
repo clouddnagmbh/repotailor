@@ -229,12 +229,26 @@ MCP-Werkzeuge (alle lesend): `repo_status`, `log`, `show_commit`, `diff`, `blame
 | --- | --- | --- | --- |
 | W4-1 | Vertrag Rust ↔ TypeScript für alle neuen Typen | `cargo test -p gt-app --test contract`, `npm run check -w apps/ui` | ☑ (Schnittstellen-Commit) |
 | W4-2 | Jeder neue Befehl dreifach registriert und in `COMMANDS`; jeder schreibende mit Klasse in `WRITE_COMMANDS` | `npm test -w apps/desktop` | ☑ (Schnittstellen-Commit) |
-| W4-3 | Jeder schreibende Befehl der Klasse `Log` (auch aus der CLI) hinterlässt genau einen Protokolleintrag mit Schnappschuss davor; sein Undo ergibt den Stand davor | `cargo test -p gt-app --test wave4_gate` | ☐ |
-| W4-4 | Lizenzgrenze: keine Bezahlfunktion, keine Lizenzprüfung, keine Pro-Platzhalter, kein Login; keine Lizenz außerhalb der Allowlist (neue Crates: Liste unten) | `cargo deny --all-features check` (auch `plugins/*`), `npm run check:licenses`, Durchsicht | ☐ |
-| W4-5 | **Netz:** außer zum Git-Host und zum eingerichteten KI-Anbieter keine Verbindung, auch nicht beim ersten Start, im Übungsgelände und aus CLI und MCP | `node scripts/check-network.mjs` (leeres Profil, `--with-repo`, `--with-ai`) auf dem Release-Build, `ci/canary/run.sh` | ☐ |
-| W4-6 | **Budgets:** alle Metriken aus `perf/budgets.toml` gemessen und gehalten auf macOS und Windows, ohne `pending`, Release-Gates auf ruhiger Maschine; auf der Website sichtbar (H-6) | `node scripts/check-perf-budgets.mjs --require-all --release` je Plattform | ☐ |
-| W4-7 | **Gate vorgeführt** auf frischem macOS und frischem Windows (neuer Benutzer oder VM, kein `git`, keine Entwicklerwerkzeuge): Download von der Website, Installation (DMG bzw. Installer; zusätzlich `brew` und `winget`), Start ohne Warnung von Gatekeeper (macOS) bzw. mit signiertem Herausgeber (Windows), Repository über HTTPS klonen, Datei ändern, erster Commit, ⌘/Strg+Z, `gittailor status` im Terminal; während des ganzen Laufs der Netz-Mitschnitt aus W4-5 | Vorführung von Hand | ☐ |
-| W4-8 | Umsteiger-Checkliste bleibt vollständig grün; `scripts/check-all.sh` grün | Durchsicht, lokales Gate | ☐ |
+| W4-3 | Jeder schreibende Befehl der Klasse `Log` (auch aus der CLI) hinterlässt genau einen Protokolleintrag mit Schnappschuss davor; sein Undo ergibt den Stand davor | `cargo test -p gt-app --test wave4_gate`, `cargo test -p gt-cli --test wave4_gate` | ☑ (4 `Log`-Befehle, 15 einfügbare Schreibformen, CLI `run` und `maintenance cleanup`; keine Abweichung, siehe „Ergebnisse“) |
+| W4-4 | Lizenzgrenze: keine Bezahlfunktion, keine Lizenzprüfung, keine Pro-Platzhalter, kein Login; keine Lizenz außerhalb der Allowlist (neue Crates: Liste unten) | `cargo deny --all-features check` (auch `plugins/*`), `npm run check:licenses`, Durchsicht | ☑ (Durchsicht auch von `website/`, `launch/`, `packaging/`: kein Skript, kein Tracker, keine Fremdressource außer Links auf GitHub, keine Preise, kein Login; `public-ready.mjs` bereit) |
+| W4-5 | **Netz:** außer zum Git-Host und zum eingerichteten KI-Anbieter keine Verbindung, auch nicht beim ersten Start, im Übungsgelände und aus CLI und MCP | `node scripts/check-network.mjs` (leeres Profil, `--with-repo`, `--with-ai`) auf dem Release-Build, `ci/canary/run.sh` | ◐ (leeres Profil, `--with-repo`, `--with-ai`, Kanarien grün, CLI und MCP ohne Netz bewiesen; nur mit `--allow-unpainted` (Bildschirm gesperrt), Windows offen, siehe „Vorführungen von Hand“) |
+| W4-6 | **Budgets:** alle Metriken aus `perf/budgets.toml` gemessen und gehalten auf macOS und Windows, ohne `pending`, Release-Gates auf ruhiger Maschine; auf der Website sichtbar (H-6) | `node scripts/check-perf-budgets.mjs --require-all --release` je Plattform | ☐ (nicht hier: ruhige Maschine, beide Plattformen; `pending` und H fehlen) |
+| W4-7 | **Gate vorgeführt** auf frischem macOS und frischem Windows (neuer Benutzer oder VM, kein `git`, keine Entwicklerwerkzeuge): Download von der Website, Installation (DMG bzw. Installer; zusätzlich `brew` und `winget`), Start ohne Warnung von Gatekeeper (macOS) bzw. mit signiertem Herausgeber (Windows), Repository über HTTPS klonen, Datei ändern, erster Commit, ⌘/Strg+Z, `gittailor status` im Terminal; während des ganzen Laufs der Netz-Mitschnitt aus W4-5 | Vorführung von Hand | ☐ (Vorführung von Hand) |
+| W4-8 | Umsteiger-Checkliste bleibt vollständig grün; `scripts/check-all.sh` grün | Durchsicht, lokales Gate | ◐ (`scripts/check-all.sh` grün auf macOS inkl. Playwright, Checkliste ergänzt; Windows-Prüfungen von Hand) |
+
+## Neue Crates in Welle 4 (W4-4)
+
+Vergleich von `Cargo.lock` gegen `f77dd75` (Vorgänger des Schnittstellen-Commits `c18bca7`); alle innerhalb der Allowlist, **keine Ausnahme nötig**, `deny.toml` und `scripts/npm-license-exceptions.json` unverändert.
+
+| Crate | Lizenz | Wozu |
+| --- | --- | --- |
+| `gt-cli` | Apache-2.0 | CLI `gittailor` und MCP-Server (F) |
+| `tk-ai` (Kit) | Apache-2.0 | KI-Anbieter, Maskierung, Prompts (E) |
+| `lexopt` 0.3.2 | MIT | Argumente der CLI (F) |
+| `saphyr` 0.4.1, `saphyr-parser` 0.4.1 | MIT OR Apache-2.0 | `.gittailor.yml` (D) |
+| `hashlink` 0.12.2, `arraydeque` 0.5.1, `ordered-float` 5.5.1 | MIT OR Apache-2.0 / MIT/Apache-2.0 / MIT | von `saphyr` |
+
+Der eigene Workspace `plugins/sap` (G): `gittailor-plugin-sap` und `gt-plugin-sdk` (Apache-2.0), `quick-xml` 0.42.0 (MIT), dazu die schon bekannten `serde`, `serde_json`, `itoa`, `memchr` (Unlicense OR MIT), `zmij` (MIT) und die Hilfen des Derive-Makros (`syn`, `quote`, `proc-macro2`, `unicode-ident`: MIT OR Apache-2.0, Unicode-3.0). npm: nur `@tailor-kit/ai-ui` (Workspace-Paket des Kits) neu in `apps/ui`. Läufe: `cargo deny --all-features check` im Workspace und in `plugins/{lockfile,sap,structure}` ok (nur die Warnung „unmatched license exception“ in den Plugins), `npm run check:licenses` ok (120 Pakete), `node scripts/check-license-headers.mjs` ok (529 Dateien). Durchsicht nach Bezahlfunktion, Lizenzprüfung, Pro-Platzhaltern und Login in `apps/`, `crates/`, `scripts/`, `README.md`: keine; die einzigen Treffer sind Kommentare, die auf `gittailor-pro` verweisen (`apps/desktop/src-tauri/{src/lib.rs,Cargo.toml}`, `crates/gt-cli/src/{lib,mcp}.rs`: „schreibende Werkzeuge sind Pro“), und „login“ als Branch-Name in Testdaten.
 
 ## Budgets
 
@@ -275,3 +289,41 @@ Keine offene Entscheidung blockiert den Start der Stränge. Für das Gate brauch
 3. Repository `clouddnagmbh/homebrew-tap` anlegen; die Einreichung bei `microsoft/winget-pkgs` unter dem Konto der Firma (H-4, H-5).
 4. Domain `gittailor.dev` registrieren, DNS auf GitHub Pages, Branch `gh-pages` freigeben (H-6).
 5. Nach H-9: `clouddnagmbh/gittailor` öffentlich schalten, Release `v1.0.0` aus dem Entwurf veröffentlichen, Launch-Beiträge absenden (H-8). Erst ab hier gilt „veröffentlicht“.
+
+## Ergebnisse (W4-3 bis W4-8, Querschnitt)
+
+Stand 27.11.2026 auf `wave4/close` (auf `wave4/follow-ups`).
+
+- **W4-3 ☑.** `crates/gt-app/tests/wave4_gate.rs` läuft über alle vier `Log`-Befehle von Welle 4 (`gitcmd_run`, `maintenance_cleanup`, `practice_reset`, `team_init`; der Test scheitert, wenn die Tabelle wächst oder schrumpft): genau ein Eintrag im Protokoll, Schnappschuss davor, als Undo angeboten, Undo gibt den Stand davor (Zeuge: `witness`, echtes `git`). `gitcmd_run` läuft über 15 einfügbare Schreibformen (`switch -c`, `checkout`, `branch`, `branch -D`, `tag`, `merge`, `revert`, `cherry-pick`, `reset --hard`, `stash`, `rebase`, `commit --amend`, `add`, `restore --staged`, `push`); jeder Plan (mit Probelauf) ändert kein Byte in `.git`, auch nicht im Objektspeicher. Die übrigen Wave-4-Schreibbefehle sind `Inverse` (KI-Einstellungen, Hooks-Freigabe, `practice_start`) oder `Trash` (`practice_remove`), nicht `Log`; auch das prüft ein Test. `crates/gt-cli/tests/wave4_gate.rs`: `gittailor run "git switch -c …"`, `run "git tag …"` und `maintenance cleanup` je mit Quelle `cli`, genau ein Eintrag mit Schnappschuss, Ablehnen ändert nichts, `gittailor undo` gibt den Stand davor.
+- **W4-4 ☑** (Crates und Läufe: Abschnitt oben).
+- **W4-5 ◐.** Release-Build von `main` (2b8b013 mit „opening a repository no longer loops between SSH and profiles“; der erste Build davor stürzte beim Öffnen eines Repositorys ab, seine Läufe zählen nicht): `check-network.mjs` mit leerem Profil bestanden (0 Verbindungen mit Gegenstelle); `--with-repo` (https-Remote github.com) bestanden, die eine Verbindung ging an github.com:443 (der Hintergrund-Fetch); `--with-repo … --with-ai` (Anbieter-Stub auf Loopback) bestanden: der Anbieter bekam 1 Anfrage, sonst nichts. Alle drei wegen gesperrten Bildschirms nur mit `--allow-unpainted` (die Oberfläche zeichnete nicht; geprüft sind die gestarteten Prozesse, der Aufruf kam trotzdem an). `ci/canary/run.sh` bestanden. CLI und MCP: `gittailor status|log|branches|timeline|radar|rules show|maintenance health|explain-command` und `gittailor mcp` (`initialize`, `tools/list`, `tools/call repo_status|log`) laufen unter `sandbox-exec (deny network*)` (die Sperre ist mit `curl` gegen einen lokalen Server als wirksam geprüft) mit Exit 0 und Antwort; `gt-cli` hat keine eigene Netzabhängigkeit (nur `run` und `ai` sind als `network` markiert, getestet in `cli.rs`). Offen: dieselben Läufe ohne `--allow-unpainted` (Bildschirm entsperrt) und auf Windows.
+- **W4-6 und W4-7 ☐:** Handschritte, siehe unten. Strang H ist gemergt (`website/`, `launch/`, `packaging/`, `scripts/release/`); seine Punkte mit echter Signatur, Notarisierung und Veröffentlichung bleiben Vorführung von Hand.
+- **W4-8 ◐.** Umsteiger-Checkliste um die Zeilen von Welle 4 ergänzt (`docs/UMSTEIGER-CHECKLISTE.md`); `scripts/check-all.sh` (vollständig, mit Playwright) grün, Exit 0, auf `wave4/close` über `main` 2b8b013. Ein früherer Lauf scheiterte einmal an `wave2_gate` (`w2_3_own_data_stays_under_refs_gittailor_and_git_gittailor`: `git fsck` meldete einen dangling commit); allein dreimal und im nächsten Gesamtlauf grün, also ein seltener Zeitfehler, nicht Welle 4 (offen als Befund unten).
+
+## Befunde
+
+- Keine Abweichung des Undo in den `Log`-Befehlen: `UNDO_NOT_EXACT` in `wave4_gate.rs` ist leer.
+- `git push` auf `main` ist als eingefügte Form nicht rückgängig zu machen (Entscheidung vom 27.11.2026: Push-Undo auf `main`/`master`/`release/*` nur mit `gittailor.undoProtectedPush`). Der Test läuft die Form deshalb auf `feature`; die Ablehnung auf `main` prüft `undo_sync`.
+- Leere `.git`-Prüfung der Pläne: `maintenance_cleanup_plan`, `gitcmd_plan` (auch als Probelauf) und das Lesen der Team-Regeln ändern kein Byte.
+
+- Selten: `wave2_gate::w2_3_…` meldete einmal `git fsck: dangling commit` (nicht reproduzierbar, 3 von 3 und der Gesamtlauf danach grün); wer ihn wieder sieht, sucht den Schnappschuss-Commit, den ein abgebrochener `timer_snapshot` hinterlässt.
+
+## Vorführungen von Hand
+
+| Punkt | Was | Wo |
+| --- | --- | --- |
+| A-7 | „Paste Git command…“ und `git …` in der Palette: Erklärung, Plan, Ausführen, ⌘/Strg+Z; Nicht-Unterstütztes mit „Copy“ | entsperrter Bildschirm, Release-Build |
+| B-5 | Ansicht „Repository maintenance“ mit Probelauf, Aufräumen, ⌘/Strg+Z | Release-Build |
+| C-5 | Jede der sechs Lektionen in höchstens 10 Minuten ohne Git-Erfahrung | eine Person ohne Git-Erfahrung |
+| E-6 | `check-network.mjs --with-ai` auf dem Release-Build (hier grün mit `--allow-unpainted`) | entsperrter Bildschirm, Windows |
+| E-7 | „Suggest message“ und „Explain“ mit eigenem Schlüssel | eigener Anbieter-Schlüssel |
+| F-5 | MCP mit einem echten Client (Claude Code, Claude Desktop) liest Status, Log, Konflikt-Prognose | Konfiguration aus der Dokumentation (H-7) |
+| G-6 | SAP-Dateien in einem CAP-, einem UI5- und einem abapGit-Repository: „Structure“ ist Vorgabe | je ein Beispiel-Repository |
+| W4-5 | `check-network.mjs` (leeres Profil, `--with-repo`, `--with-ai`) ohne `--allow-unpainted` | entsperrter Bildschirm; Windows zusätzlich |
+| W4-6 | `node scripts/check-perf-budgets.mjs --require-all --release` auf macOS und Windows, ohne `pending` (auch `rebase_100`) | ruhige Maschine |
+| W4-7 | Download, Installation (DMG, Installer, `brew`, `winget`), Start ohne Warnung, HTTPS-Klon, erster Commit, ⌘/Strg+Z, `gittailor status`, mit Netz-Mitschnitt | frisches macOS und Windows |
+| H-1 | `node scripts/release/macos.mjs`: Signatur, Notarisierung, `spctl`, `stapler validate` | dieser Mac, `$GT_NOTARY_PROFILE` |
+| H-2, H-5 | `node scripts/release/windows.mjs`, `signtool verify /pa`, `winget validate` und Installation | Windows, `$GT_WINDOWS_CERT_THUMBPRINT` |
+| H-4 | `brew audit --cask --strict`, `brew install --cask clouddnagmbh/tap/gittailor` | frischer macOS-Benutzer |
+| H-6 bis H-9 | Website, Doku, Launch-Kit durchsehen; `gitleaks` über die Historie | von Hand |
+| Handschritte | Notarisierungsprofil, Windows-Zertifikat, Homebrew-Tap und winget-Einreichung, Domain `gittailor.dev`, Repository öffentlich schalten, Release `v1.0.0`, Launch-Beiträge (Abschnitt „Handschritte des Projektverantwortlichen“) | Projektverantwortlicher |
