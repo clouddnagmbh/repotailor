@@ -152,6 +152,7 @@
     "allow-submodules-update",
     "allow-submodules-add",
     "allow-submodules-remove",
+    "allow-submodules-commit",
     "allow-sparse-get",
     "allow-sparse-set",
     "allow-worktrees-add",

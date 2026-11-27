@@ -17,10 +17,10 @@ is green when every line is ☑ and the gate demo W3-9 has shown the wave 3 line
 | | Status per tab: branch, ahead/behind, number of changes | wave 1, C | C-1 | ☑ |
 | | Fetch in the background, quiet errors | wave 1, C | C-4 | ☑ |
 | | Worktrees: list | wave 1, C | C-2 | ☑ |
-| | Worktrees: create and remove, open as tab | wave 3, D | D-6 | ☐ |
-| | Submodules: status, init, update (recursive), add, remove | wave 3, D | D-1, D-2, D-3 | ☐ |
-| | Open a submodule in its own tab, commit the new pointer in the parent | wave 3, D | D-4 | ☐ |
-| | Sparse checkout (cone patterns) | wave 3, D | D-5 | ☐ |
+| | Worktrees: create and remove, open as tab | wave 3, D | D-6 | ☑ |
+| | Submodules: status, init, update (recursive), add, remove | wave 3, D | D-1, D-2, D-3 | ☑ |
+| | Open a submodule in its own tab, commit the new pointer in the parent | wave 3, D | D-4 | ☑ |
+| | Sparse checkout (cone patterns) | wave 3, D | D-5 | ☑ |
 | | Git LFS: see LFS files, download with progress, track and untrack patterns | wave 3, E | E-4, E-6 | ☐ |
 | | Git LFS: works on checkout, commit, push without `git lfs` installed | wave 3, E | E-1, E-4, E-5 | ☐ |
 | **Remotes and accounts** | SSH with agent, key generation and import, known hosts | wave 1, A | A-1 … A-8 | ◐ |

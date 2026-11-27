@@ -12,7 +12,6 @@ test.describe("wave 3 gate", () => {
   test.skip("A-9 rebase editor, progress banner, drag and drop in the graph, then ⌘/Ctrl+Z", async () => {});
   test.skip("B-6 refused push after a rebase offers force push with lease; protected branches page", async () => {});
   test.skip("C-6 stack view, new branch on the stack, restack with dry run, push the stack, PR chain; git-flow", async () => {});
-  test.skip("D-4 submodules in the sidebar, open one as a tab, commit the new pointer", async () => {});
   test.skip("E-6 LFS view, download, track and untrack, progress in the status bar", async () => {});
   test.skip("G-6 Lines / Structure switch, plugins page", async () => {});
 });

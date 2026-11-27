@@ -59,6 +59,10 @@ if (params.get("template") === "1") {
 if (params.get("recovery") === "1") backend.timeMachine.seedRecovery();
 const hooks = params.get("hooks");
 if (hooks === "demo" || hooks === "hang") backend.hooks.seed(hooks);
+if (params.get("submodules") === "1") {
+  const repo = options.initial?.tabs.at(-1);
+  if (repo) backend.submodules.seed(repo.id, repo.location);
+}
 if (params.get("parked") === "1") {
   const parked = (branch: string, files: string[], time: number) => ({
     branch,

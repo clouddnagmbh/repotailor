@@ -72,7 +72,7 @@ Regel (Welle 2, Invariante 1, ausdrücklich für Welle 3): was Refs, Index, Arbe
 | A | `rebase_todo`, `rebase_preview` (Probelauf, `DryRun`, übernehmen mit `dryrun_accept`), `rebase_progress` | `rebase_start`, `rebase_continue`, `rebase_skip`, `rebase_abort`, `rebase_pull` (`Log`) |
 | B | `lease_protected`, `lease_plan` | `lease_set_protected` (`Inverse`), `lease_push` (`Log`) |
 | C | `stacks_list`, `stacks_restack_plan` (`DryRun`), `flow_config` | `stacks_track`, `stacks_untrack` (`Inverse`); `stacks_create`, `stacks_restack`, `stacks_push`, `flow_init`, `flow_start`, `flow_finish` (`Log`); `stacks_pull_requests` (`Remote`) |
-| D | `submodules_list`, `sparse_get` | `submodules_update`, `submodules_add`, `submodules_remove`, `sparse_set` (`Log`; `git rm` lässt `.git/modules/<name>` stehen, das Undo setzt Index, `.gitmodules` und Arbeitsbaum zurück); `worktrees_remove` (`Trash`, Schnappschuss seiner Änderungen vorher); `worktrees_add` (`Inverse`) |
+| D | `submodules_list`, `sparse_get` | `submodules_update`, `submodules_add`, `submodules_remove`, `submodules_commit` (Schnittstellenänderung von Strang D: Zeiger committen), `sparse_set` (`Log`; `git rm` lässt `.git/modules/<name>` stehen, das Undo setzt Index, `.gitmodules` und Arbeitsbaum zurück); `worktrees_remove` (`Trash`, Schnappschuss seiner Änderungen vorher); `worktrees_add` (`Inverse`) |
 | E | `lfs_status`, `lfs_progress` | `lfs_pull`, `lfs_track`, `lfs_untrack` (`Log`) |
 | F | `hooks_environment`, `hooks_list`, `hooks_runs`, `hooks_cancel` (beendet nur den Prozess), `tools_list`, `tools_diff`, `tools_open` | `hooks_skip_next` (`Inverse`, nur im Speicher), `tools_merge` (`Log`) |
 | G | `plugins_list`, `structure_differs`, `structure_diff` | `plugins_set_enabled` (`Inverse`), `plugins_install` (`Inverse`; ohne Pfad die Dateiauswahl der Hülle auf der Rust-Seite), `plugins_remove` (`Trash`) |
@@ -120,12 +120,12 @@ Regel (Welle 2, Invariante 1, ausdrücklich für Welle 3): was Refs, Index, Arbe
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| D-1 | Liste: Name, Pfad, URL, eingetragener und ausgecheckter Commit, Zustand (nicht initialisiert, aktuell, anderer Commit, geändert) gleich `git submodule status --recursive` und `git status` (auch verschachtelt) | `cargo test -p gt-app --test submodules` | ☐ |
-| D-2 | Initialisieren und Aktualisieren (rekursiv, HTTPS und SSH mit den Zugangsdaten des Profils): `HEAD`, Dateien und `.git/modules/<name>` wie nach `git submodule update --init --recursive`; lokale Änderungen in einem Submodul blockieren; eine Operation, Undo stellt jedes Submodul zurück | `cargo test -p gt-app --test submodules` (lokale Remotes) | ☐ |
-| D-3 | Hinzufügen (`.gitmodules`, Gitlink, `.git/modules`) und Entfernen (Kopie vorher) gleich `git submodule add` und `git rm` samt `git submodule deinit` | `cargo test -p gt-app --test submodules` | ☐ |
-| D-4 | Submodul als eigener Tab: Status, Graph, Commit wie in jedem Repository; das übergeordnete zeigt „neue Commits“ und committet den Zeiger | `cargo test -p gt-app --test submodules`, Playwright `submodules.spec.ts` | ☐ |
-| D-5 | Sparse Checkout: Cone-Muster zeigen und setzen; `.git/info/sparse-checkout`, `core.sparseCheckout`, `core.sparseCheckoutCone` und Arbeitsbaum wie nach `git sparse-checkout set --cone`; `git status` gleich; lokale Änderungen in entfernten Ordnern blockieren; Undo stellt Dateien und Konfiguration zurück | `cargo test -p gt-app --test sparse` | ☐ |
-| D-6 | Worktrees anlegen (neuer oder vorhandener Branch) und entfernen (Schnappschuss der Änderungen vorher): `.git/worktrees/<name>` wie `git worktree add/remove`, der neue öffnet als Tab | `cargo test -p gt-app --test worktrees` | ☐ |
+| D-1 | Liste: Name, Pfad, URL, eingetragener und ausgecheckter Commit, Zustand (nicht initialisiert, aktuell, anderer Commit, geändert) gleich `git submodule status --recursive` und `git status` (auch verschachtelt) | `cargo test -p gt-app --test submodules` | ☑ |
+| D-2 | Initialisieren und Aktualisieren (rekursiv, HTTPS und SSH mit den Zugangsdaten des Profils): `HEAD`, Dateien und `.git/modules/<name>` wie nach `git submodule update --init --recursive`; lokale Änderungen in einem Submodul blockieren; eine Operation, Undo stellt jedes Submodul zurück | `cargo test -p gt-app --test submodules` (lokale Remotes) | ☑ |
+| D-3 | Hinzufügen (`.gitmodules`, Gitlink, `.git/modules`) und Entfernen (Kopie vorher) gleich `git submodule add` und `git rm` samt `git submodule deinit` | `cargo test -p gt-app --test submodules` | ☑ |
+| D-4 | Submodul als eigener Tab: Status, Graph, Commit wie in jedem Repository; das übergeordnete zeigt „neue Commits“ und committet den Zeiger | `cargo test -p gt-app --test submodules`, Playwright `submodules.spec.ts` | ☑ |
+| D-5 | Sparse Checkout: Cone-Muster zeigen und setzen; `.git/info/sparse-checkout`, `core.sparseCheckout`, `core.sparseCheckoutCone` und Arbeitsbaum wie nach `git sparse-checkout set --cone`; `git status` gleich; lokale Änderungen in entfernten Ordnern blockieren; Undo stellt Dateien und Konfiguration zurück | `cargo test -p gt-app --test sparse` | ☑ |
+| D-6 | Worktrees anlegen (neuer oder vorhandener Branch) und entfernen (Schnappschuss der Änderungen vorher): `.git/worktrees/<name>` wie `git worktree add/remove`, der neue öffnet als Tab | `cargo test -p gt-app --test worktrees` | ☑ |
 
 ### Strang E – LFS
 

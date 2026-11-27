@@ -4,6 +4,7 @@
   import GitPanel from "@tailor-kit/git-ui/GitPanel.svelte";
 
   import type { RepoTab } from "../commands/types";
+  import SubmodulesSection from "../submodules/SubmodulesSection.svelte";
   import type { AppState } from "../state/app.svelte";
   import type { WorkspaceState } from "./workspace.svelte";
 
@@ -70,6 +71,7 @@
       {/each}
     </ul>
   </section>
+  <SubmodulesSection {app} {tab} />
   <section class="list worktrees" aria-label="Worktrees" data-testid="worktrees">
     <h2>Worktrees</h2>
     <ul>

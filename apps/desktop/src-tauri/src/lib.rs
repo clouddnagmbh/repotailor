@@ -226,6 +226,7 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             submodules::submodules_update,
             submodules::submodules_add,
             submodules::submodules_remove,
+            submodules::submodules_commit,
             submodules::sparse_get,
             submodules::sparse_set,
             submodules::worktrees_add,

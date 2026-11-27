@@ -274,6 +274,9 @@ export interface SubmodulesApi {
   update(update: SubmoduleUpdate): Promise<OperationResult>;
   add(add: SubmoduleAdd): Promise<OperationResult>;
   remove(path: string): Promise<OperationResult>;
+  /** Commits the checked-out commits of the submodules at `paths` as their new pointers (one
+   *  operation; undo moves the branch back). */
+  commitPointer(paths: string[], message: string): Promise<OperationResult>;
   sparse(): Promise<SparseCheckout>;
   setSparse(sparse: SparseCheckout): Promise<OperationResult>;
   addWorktree(add: WorktreeAdd): Promise<WorktreeInfo>;

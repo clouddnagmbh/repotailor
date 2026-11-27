@@ -108,7 +108,10 @@ export class MockTabs implements RepositoryTabsApi {
   }
 
   async open(path: string): Promise<RepoSet> {
-    const tab = this.#known.find((r) => path === r.id || path.startsWith(`${r.id}/`));
+    // The innermost working tree (a submodule inside its parent).
+    const tab = this.#known
+      .filter((r) => path === r.id || path.startsWith(`${r.id}/`))
+      .sort((a, b) => b.id.length - a.id.length)[0];
     if (!tab) throw new BackendError("not-found", `${path} is not inside a Git working tree`);
     const existing = this.#set.tabs.findIndex((t) => t.id === tab.id);
     if (existing >= 0) this.#set.tabs[existing] = { ...tab };
@@ -161,7 +164,7 @@ export class MockBackend implements Backend {
   readonly rebase = new MockRebase();
   readonly lease = new MockForcePush();
   readonly stacks = new MockStacks();
-  readonly submodules = new MockSubmodules();
+  readonly submodules: MockSubmodules;
   readonly lfs = new MockLfs();
   readonly hooks = new MockHooks();
   readonly plugins = new MockPlugins();
@@ -169,6 +172,7 @@ export class MockBackend implements Backend {
 
   constructor(options: MockOptions = {}) {
     this.tabs = new MockTabs(options);
+    this.submodules = new MockSubmodules(this.tabs);
     const git = createMockGitBackend();
     git.git.scenario(options.scenario ?? "showcase");
     this.git = withMockStaging(git.git);
