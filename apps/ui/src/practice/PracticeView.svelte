@@ -26,7 +26,7 @@
 
   // A new tab closes the open view; the lesson belongs in front of the new repository.
   async function start(id: string) {
-    if (await store?.start(id)) props.show?.();
+    if (await store?.start(id)) (props.show as (() => void) | undefined)?.();
   }
 
   const level = { beginner: "Beginner", intermediate: "Some experience", advanced: "Advanced" } as const;
