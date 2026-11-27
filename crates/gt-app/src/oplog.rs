@@ -283,16 +283,17 @@ impl GitOperationLog {
         (self.clock)()
     }
 
+    /// A new operation id, unique in this process (and after the newest one in this log): the
+    /// clock is read under the lock and never goes back, so two operations started at the same
+    /// time in different repositories never share an id (`running` is keyed by it).
     fn next_id(&self, repo: &tk_git::Repo) -> Result<String, AppError> {
-        let now = self.now();
-        let tip_n = match log_tip(repo)? {
-            Some((_, op)) => match op.id.split_once('-') {
-                Some((t, n)) if t == now.to_string() => n.parse::<u32>().unwrap_or(0),
-                _ => 0,
-            },
-            None => 0,
-        };
+        let tip = log_tip(repo)?.map(|(_, op)| op.id);
         let mut last = self.last_id.lock().expect("not poisoned");
+        let now = self.now().max(last.0);
+        let tip_n = match tip.as_deref().and_then(|id| id.split_once('-')) {
+            Some((t, n)) if t == now.to_string() => n.parse::<u32>().unwrap_or(0),
+            _ => 0,
+        };
         let n = if last.0 == now {
             last.1.max(tip_n) + 1
         } else {

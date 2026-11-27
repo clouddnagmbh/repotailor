@@ -799,3 +799,30 @@ fn a4_restore_brings_parked_changes_back_and_snapshots_keep_them_reachable() {
     .unwrap();
     assert_eq!(parked(dir), "");
 }
+
+static BACKWARDS: AtomicI64 = AtomicI64::new(0);
+
+/// A clock that goes back once: 1_900_000_001, then 1_900_000_000 for ever after.
+fn backwards() -> i64 {
+    if BACKWARDS.fetch_add(1, Ordering::SeqCst) == 0 {
+        1_900_000_001
+    } else {
+        1_900_000_000
+    }
+}
+
+#[test]
+fn operation_ids_are_unique_across_repositories_even_when_the_clock_goes_back() {
+    // `step` and `finish` find the working tree by the id: two operations in different
+    // repositories at the same time must never share one.
+    let (a, b) = (fixture(), fixture());
+    let log = GitOperationLog::with_clock(backwards);
+    let pa = log.begin(&a.dir, start("commit", "a")).unwrap();
+    let pb = log.begin(&b.dir, start("commit", "b")).unwrap();
+    assert_ne!(pa.id, pb.id);
+    let (ia, ib) = (pa.id.clone(), pb.id.clone());
+    assert_eq!(log.finish(pb, "b").unwrap().id, ib);
+    assert_eq!(log.finish(pa, "a").unwrap().id, ia);
+    assert_eq!(log.list(&a.dir, None, 10).unwrap()[0].summary, "a");
+    assert_eq!(log.list(&b.dir, None, 10).unwrap()[0].summary, "b");
+}
