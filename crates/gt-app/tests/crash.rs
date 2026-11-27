@@ -195,7 +195,12 @@ fn a5_a_hard_kill_during_a_switch_over_5000_files_is_recoverable() {
 
     let mut rng = Lcg(0x5eed_2026);
     let mut recovered = 0;
-    for round in 0..3 {
+    // Three rounds, and more (up to eight) while none has landed inside the operation: under
+    // load a run takes much longer or shorter than the measured one.
+    for round in 0..8 {
+        if round >= 3 && recovered > 0 {
+            break;
+        }
         let f = many_files(5000);
         let before = seen(&f.dir);
         // Somewhere in the middle (20 % … 80 % of a full run).
