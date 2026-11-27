@@ -23,6 +23,7 @@
     "src/**/*.ts",
     "e2e/**/*.ts",
     "e2e-tauri/**/*.ts",
+    "e2e-perf/**/*.ts",
     "*.config.ts"
   ]
 }

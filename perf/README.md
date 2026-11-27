@@ -16,8 +16,8 @@ says what is measured and how. Definitions follow RequestTailor's `perf/README.m
 | `idle_memory` | ≤ 150 MB | desktop release build, one repository open (release gate) | wave 0 |
 | `git_status_large` | ≤ 300 ms | working copy, 50 000 files, 100 changed, native | wave 0 (from RequestTailor) |
 | `git_graph_native` | ≤ 1500 ms | native part of `git_graph_large`: first page (2000 rows) of 100 000 commits | wave 0 |
-| `git_graph_large` | ≤ 1500 ms | graph of 100 000 commits, first page native plus first rows visible (pending: view part) | wave 0 (from RequestTailor) |
-| `git_graph_frame` | ≤ 20 ms | p95 frame interval while scrolling the graph | wave 0 |
+| `git_graph_large` | ≤ 1500 ms | graph of 100 000 commits, first page native plus first rows visible (`graph-view` part) | wave 0 (from RequestTailor) |
+| `git_graph_frame` | ≤ 20 ms | p95 frame interval while scrolling the graph (10 000 commits, Chrome, mock backend) | wave 0 (from RequestTailor) |
 | `commit_keystrokes` | ≤ 3 | keystrokes from app start to a commit | wave 1 |
 | `repo_switch` | ≤ 150 ms | tab switch until the changes view is interactive | wave 1 |
 | `snapshot_write` | ≤ 200 ms | time machine snapshot, 100 changed files | wave 2 |
@@ -44,12 +44,19 @@ examples `crates/gt-app/examples/perf_{status,graph}.rs` and writes `perf/result
 - `git_graph_native`: 100 000 commits from `git fast-import` (main line, feature branches,
   octopus merges, a second root). One sample is `read::graph` for the first 2000 rows (all
   refs); one warm-up run, then the median of five. It is the native part of `git_graph_large`.
-- `git_graph_large` is still **pending**. RequestTailor adds the time until the first rows are
-  on screen (browser test on a mock with 100 000 commits). GitTailor's graph view exists (gate
-  point G-10) but only on the mock's small `showcase` history, and the mock has no 100 000 commit
-  scenario yet. Until the view part is measured, the definition stays as it is and the metric
-  stays pending; `git_graph_native` alone is bounded by the same 1500 ms because the sum cannot
-  be smaller than its native part.
+- `git_graph_large` = `git_graph_native` + the view part (`node scripts/perf/run.mjs --only graph,graph-view`,
+  `scripts/perf/graph-view.mjs`). The view part is `apps/dev/e2e-perf/graph.measure.ts` (config
+  `graph.perf.config.ts`, Vite on `GT_PERF_GRAPH_PORT`, default 48414; not part of `npm run e2e`):
+  installed Chrome, headless, 1440x900, the mock backend with the kit's synthetic history of
+  100 000 commits (`?graph=100000`: branches, merges, octopus merges, a second root, tags). One
+  sample is the time from the click on the graph tool until at least ten rows are on screen (the
+  frame after they were inserted); one warm-up, then the median of five. The list must stay
+  virtualised (fewer than 120 rows in the DOM). `graph-view` takes `git_graph_native` from the
+  same run or from `perf/results.json`; without it the part fails.
+- `git_graph_frame`: same history at 10 000 commits (RequestTailor's method). p95 of the frame
+  intervals in three phases of 240 frames: 900 px of scrolling per frame, a jump to a random place
+  per frame, PageDown per frame; scrolling loads every page. `GT_PERF_CPU_THROTTLE=4` slows the
+  page 4x for a slower machine (off by default).
 
 CI runs the default parts on macOS and Windows; each OS checks its own values against the budgets,
 so the worse platform decides.
