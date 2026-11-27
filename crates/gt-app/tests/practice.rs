@@ -613,7 +613,11 @@ fn c2_rescue_a_secret() {
                 &["rebase", "-i", "origin/main"],
                 &[("GIT_SEQUENCE_EDITOR", seq.as_str())],
             );
-            write(&dir, "settings.env", "API_TOKEN=removed\nMODE=practice\n");
+            write(
+                &dir,
+                "settings.env",
+                "API_TOKEN={{removed}}\nMODE=practice\n",
+            );
             git(&dir, &["add", "settings.env"]);
             git_with(
                 &dir,
@@ -646,7 +650,7 @@ fn c2_rescue_a_secret() {
                 &dir,
                 &gt_app::rescue::RescueRequest {
                     findings,
-                    replacement: "removed".into(),
+                    replacement: "{{removed}}".into(),
                 },
             )
             .unwrap();
