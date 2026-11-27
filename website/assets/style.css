@@ -1,0 +1,84 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* Copyright 2026 The GitTailor Authors */
+/* The GitTailor website: no external fonts, no scripts, no third-party requests. */
+:root {
+  --bg: #fbfaf7;
+  --fg: #1b1a17;
+  --muted: #6a675f;
+  --line: #e4e0d6;
+  --card: #ffffff;
+  --code: #f1eee6;
+  --brand: #ffe14d;
+  --brand-fg: #111111;
+  --link: #2f4bbd;
+  --ok: #1d7a3c;
+  --bad: #b3261e;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151512;
+    --fg: #eeece5;
+    --muted: #a19d92;
+    --line: #2d2b26;
+    --card: #1d1c18;
+    --code: #24231e;
+    --link: #9db0ff;
+    --ok: #62c37f;
+    --bad: #ff8a80;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+a { color: var(--link); }
+header.site {
+  border-bottom: 1px solid var(--line);
+  padding: 0 16px;
+}
+header.site .bar {
+  max-width: 1040px; margin: 0 auto; display: flex; align-items: center; gap: 24px; min-height: 60px; flex-wrap: wrap;
+}
+header.site .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--fg); text-decoration: none; }
+header.site .brand img { width: 28px; height: 28px; }
+header.site nav { display: flex; gap: 18px; flex-wrap: wrap; }
+header.site nav a { color: var(--muted); text-decoration: none; }
+header.site nav a:hover, header.site nav a[aria-current] { color: var(--fg); }
+main { max-width: 1040px; margin: 0 auto; padding: 32px 16px 64px; }
+main.doc { max-width: 760px; }
+h1 { font-size: 2.2rem; line-height: 1.2; margin: 0 0 12px; }
+h2 { font-size: 1.5rem; margin: 40px 0 8px; }
+h3 { font-size: 1.15rem; margin: 28px 0 6px; }
+p.lead { font-size: 1.2rem; color: var(--muted); max-width: 46em; }
+code, pre { font: 0.9em/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+code { background: var(--code); padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--code); padding: 12px 14px; border-radius: 8px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+.button {
+  display: inline-block; background: var(--brand); color: var(--brand-fg); font-weight: 600;
+  padding: 10px 18px; border-radius: 8px; text-decoration: none; margin: 4px 8px 4px 0;
+}
+.button.secondary { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 24px 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.card h3 { margin-top: 0; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.95rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.status-ok { color: var(--ok); font-weight: 600; }
+.status-over { color: var(--bad); font-weight: 600; }
+.status-none { color: var(--muted); }
+.table-wrap { overflow-x: auto; }
+.docs-layout { display: grid; grid-template-columns: 200px 1fr; gap: 32px; }
+.docs-layout aside a { display: block; padding: 4px 0; color: var(--muted); text-decoration: none; }
+.docs-layout aside a[aria-current] { color: var(--fg); font-weight: 600; }
+@media (max-width: 720px) { .docs-layout { grid-template-columns: 1fr; gap: 8px; } }
+footer.site { border-top: 1px solid var(--line); padding: 24px 16px; color: var(--muted); font-size: 0.9rem; }
+footer.site div { max-width: 1040px; margin: 0 auto; }
+blockquote { margin: 16px 0; padding: 4px 16px; border-left: 4px solid var(--brand); color: var(--muted); }
