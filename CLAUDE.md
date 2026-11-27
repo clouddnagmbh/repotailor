@@ -84,6 +84,7 @@ scripts/              Prüfskripte ohne Abhängigkeiten (Lizenzen, Köpfe, DCO, 
 perf/budgets.toml     Performance-Budgets, einzige Quelle für die Schwellwerte
 ci/canary             absichtlich verbotene Abhängigkeiten; die Lizenz-Gates müssen sie ablehnen
 website/              statische Website mit Benchmark-Seite (Welle 4, H); dazu `packaging/` (Homebrew, winget), `launch/`
+samples/              `make-sample.sh` erzeugt die öffentlichen Beispiel-Repositories `clouddnagmbh/gittailor-sample` und `gittailor-sample-lib` (fiktive Identitäten, feste Daten)
 brand/                Logo (nicht Apache)
 docs/wellen/          je Welle ein Gate-Dokument mit Abnahmetests
 ```
