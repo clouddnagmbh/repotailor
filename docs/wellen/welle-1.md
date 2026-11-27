@@ -125,13 +125,13 @@ Welle 2 verallgemeinert das Operations-Protokoll; Welle 1 liefert nichts ohne Un
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
 | F-1 | Kit: `GitAction::Commit { message, paths, staged }` mit Plan, Backup-Ref, Journal und Undo (Commit rückgängig: Branch zurück, Dateien bleiben); Tag, Zeiger angehoben | `cargo test -p tk-git commit_action` im Kit | ☐ |
-| F-2 | Commit-Formular: Nachricht, Vorlage aus `commit.template`, Conventional-Commit-Hilfe (Art, Bereich, Breaking Change); Amend | Playwright `commit.spec.ts` auf dem Mock | ☐ |
-| F-3 | Secret-Scan vor jedem Commit: `CommitScanner` auf Grundlage von `tk-scan`; ein Fund hält den Commit an und zeigt die Stelle | `cargo test -p gt-app --test commit_scan` | ☐ |
-| F-4 | Push (HTTPS und SSH): Plan zeigt die Commits, Fast-forward only; abgelehnter Push nennt in einfachen Worten, dass erst gepullt werden muss; kein Force | `cargo test -p gt-app --test sync` (lokales Remote, bei SSH nach A-1) | ☐ |
-| F-5 | Pull: Fast-forward, Merge-Commit, Konflikt; der Konflikt führt in die Konfliktansicht des Kits, der Commit beendet den Merge | `cargo test -p gt-app --test sync`, Playwright `conflict.spec.ts` | ☐ |
+| F-2 | Commit-Formular: Nachricht, Vorlage aus `commit.template`, Conventional-Commit-Hilfe (Art, Bereich, Breaking Change); Amend | Playwright `commit.spec.ts` auf dem Mock | ☑ |
+| F-3 | Secret-Scan vor jedem Commit: `CommitScanner` auf Grundlage von `tk-scan`; ein Fund hält den Commit an und zeigt die Stelle | `cargo test -p gt-app --test commit_scan` | ☑ |
+| F-4 | Push (HTTPS und SSH): Plan zeigt die Commits, Fast-forward only; abgelehnter Push nennt in einfachen Worten, dass erst gepullt werden muss; kein Force | `cargo test -p gt-app --test sync` (lokales Remote, bei SSH nach A-1) | ☑ (lokal und über SSH, Connector mit `git` als Server-Seite) |
+| F-5 | Pull: Fast-forward, Merge-Commit, Konflikt; der Konflikt führt in die Konfliktansicht des Kits, der Commit beendet den Merge | `cargo test -p gt-app --test sync`, Playwright `conflict.spec.ts` | ☑ |
 | F-6 | Pull Request anlegen (GitHub) aus der Oberfläche nach dem Push, mit Token aus dem Schlüsselbund; automatisch gegen einen lokalen HTTP-Stub | `cargo test -p gt-app --test pull_request`; von Hand gegen GitHub | ☐ |
-| F-7 | Undo jeder Aktion dieses Strangs im Test bewiesen (Commit, Amend, Pull-Merge, Branch anlegen und wechseln); Push ist die dokumentierte Ausnahme | `cargo test -p gt-app --test undo_sync` | ☐ |
-| F-8 | Budget `commit_keystrokes` höchstens 3 | Playwright `keystrokes.spec.ts` (Wiederöffnen des letzten Repositories, Änderungen sichtbar, Nachricht tippen zählt nicht) | ☐ |
+| F-7 | Undo jeder Aktion dieses Strangs im Test bewiesen (Commit, Amend, Pull-Merge, Branch anlegen und wechseln); Push mit Undo per Lease (Entscheidung 27.11.2026), abgelehnt sobald jemand darauf gepusht hat und auf geschützten Branches | `cargo test -p gt-app --test undo_sync` | ☑ |
+| F-8 | Budget `commit_keystrokes` höchstens 3 | Playwright `keystrokes.spec.ts` (Wiederöffnen des letzten Repositories, Änderungen sichtbar, Nachricht tippen zählt nicht) | ☑ |
 
 ### Querschnitt (Schnittstelle und Gate)
 

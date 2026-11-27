@@ -57,6 +57,12 @@ examples `crates/gt-app/examples/perf_{status,graph}.rs` and writes `perf/result
   intervals in three phases of 240 frames: 900 px of scrolling per frame, a jump to a random place
   per frame, PageDown per frame; scrolling loads every page. `GT_PERF_CPU_THROTTLE=4` slows the
   page 4x for a slower machine (off by default).
+- `commit_keystrokes` (`node scripts/perf/run.mjs --only keystrokes`, `scripts/perf/keystrokes.mjs`):
+  `apps/dev/e2e/keystrokes.spec.ts` on the mock backend, installed Chrome. App start with the last
+  repository's tab open and a name and email configured; the changes are listed without a key.
+  Every key the user presses counts, a chord (⌘/Ctrl+Enter) is one; typing the message does not
+  count. The path: ⌘/Ctrl+Enter (to the message), the message, ⌘/Ctrl+Enter (commit) = 2. The count
+  does not depend on the machine; the same test runs in `npm run e2e` and fails above the budget.
 
 CI runs the default parts on macOS and Windows; each OS checks its own values against the budgets,
 so the worse platform decides.

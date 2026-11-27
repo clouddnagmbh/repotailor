@@ -16,10 +16,7 @@ macro_rules! gate {
     )*};
 }
 
-gate! {
-    f3_secret_scan_stops_a_commit: "F", "CommitScanner on tk-scan finds a secret and the commit does not happen";
-    f4_push_is_fast_forward_only: "F", "plan shows the commits; rejected push says to pull first; never force";
-    f5_pull_fast_forward_merge_conflict: "F", "all three outcomes against a local remote; the commit ends the merge";
-    f6_pull_request_against_a_local_stub: "F", "ReviewApi.create against a local HTTP stub, token from the keychain";
-    f7_every_action_of_the_strand_has_an_undo: "F", "commit, amend, pull-merge, create-branch, switch undone through the journal";
-}
+// Strand F's points run as their own test binaries (the names the gate document gives):
+// `commit_scan` (F-3), `sync` (F-4, F-5), `pull_request` (F-6), `undo_sync` (F-7).
+
+gate! {}

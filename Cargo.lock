@@ -3204,6 +3204,11 @@ dependencies = [
  "thiserror 2.0.21",
  "tk-git",
  "tk-git-types",
+ "tk-net",
+ "tk-review",
+ "tk-scan",
+ "tk-secrets",
+ "tokio",
 ]
 
 [[package]]
@@ -7436,6 +7441,14 @@ dependencies = [
  "tk-secrets",
  "url",
  "web-time",
+]
+
+[[package]]
+name = "tk-scan"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "serde",
 ]
 
 [[package]]

@@ -10,9 +10,14 @@
 //   ?summary=<n>:<ahead>:<behind>:<changes>   the tab summary of the n-th mock repository (1-based)
 //   ?fetchIssue=<n>   the last background fetch of the n-th mock repository failed
 //   ?settingsPages=none   the settings view without any page
+//   ?scenario=<name>  the state of the mock repository (`MockGit.scenario`, default `showcase`)
+//   ?identity=1       a name and email for commits are set (as if the Git configuration had them)
+//   ?template=1       `commit.template` names a template (strand F)
+//   ?incoming=conflict  a local commit and a commit on origin change the same line of README.md
+//   ?review=github    origin's host is a GitHub the review part knows (pull requests)
 
 import { startApp } from "@gittailor/ui";
-import { MOCK_REPOSITORIES, MockBackend, type MockOptions } from "@gittailor/ui/mock";
+import { MOCK_GIT_CONFIG, MOCK_REMOTE_HOST, MOCK_REPOSITORIES, MockBackend, type MockOptions } from "@gittailor/ui/mock";
 import { overrideSettingsPages } from "@gittailor/ui/settings";
 
 const params = new URLSearchParams(location.search);
@@ -24,6 +29,8 @@ if (open > 0) {
 }
 const picks = params.get("picks");
 if (picks !== null) options.picks = picks.split(",").map((p) => (p === "-" ? null : p));
+const scenario = params.get("scenario");
+if (scenario) options.scenario = scenario as NonNullable<MockOptions["scenario"]>;
 
 const summary = params.get("summary")?.split(":").map(Number);
 if (summary && summary.length === 4) {
@@ -40,5 +47,18 @@ const backend = new MockBackend(options);
 if (params.get("readme") === "multi") {
   backend.git.writeWork("README.md", "# Demo, changed\n\nA small project with a longer description.\nA fourth line.\n(edited here)\n");
 }
-
-startApp(document.getElementById("app")!, backend);
+if (params.get("template") === "1") {
+  MOCK_GIT_CONFIG.set("gittailor.commit.templatetext", "Subject in a few words\n\n# Why is this change needed?\nWhy:\n");
+}
+async function prepare(): Promise<void> {
+  if (params.get("identity") === "1") await backend.git.setIdentity({ name: "Ada Lovelace", email: "ada@example.org" });
+  if (params.get("review") === "github") {
+    await backend.review.setHosts([{ host: MOCK_REMOTE_HOST, kind: "github", api: `https://${MOCK_REMOTE_HOST}/api/v3` }]);
+  }
+  if (params.get("incoming") === "conflict") {
+    const readme = await backend.git.show("HEAD", "README.md");
+    backend.git.localCommit({ "README.md": `${readme}Ours.\n` }, "Our line", "Ada Lovelace");
+    backend.git.remoteCommit({ "README.md": `${readme}Theirs.\n` }, "Their line");
+  }
+}
+void prepare().then(() => startApp(document.getElementById("app")!, backend));

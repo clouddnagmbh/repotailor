@@ -4,7 +4,7 @@
 // Measures the budgets that have a measurement on this machine and writes perf/results.json
 // (and perf/report.json with the details). Then check with scripts/check-perf-budgets.mjs.
 //
-// Usage: node scripts/perf/run.mjs [--only desktop,status,graph,graph-view,switch] [--runs N] [--binary PATH] [--check]
+// Usage: node scripts/perf/run.mjs [--only desktop,status,graph,graph-view,switch,keystrokes] [--runs N] [--binary PATH] [--check]
 //   desktop   cold_start, idle_memory: the release build of apps/desktop (wave 0, strand G2)
 //   status    git_status_large: 50 000 files, 100 changed, gt_app::git::read (./git.mjs)
 //   graph     git_graph_native: first page of 100 000 commits, gt_app::git::read (./git.mjs)
@@ -12,6 +12,7 @@
 //             Playwright in apps/dev on the mock with the kit's synthetic history (./graph-view.mjs);
 //             needs git_graph_native from `graph` in the same run or in perf/results.json
 //   switch    repo_switch: native reads plus the shell's drawing on the mock, in Chrome (./switch.mjs)
+//   keystrokes  commit_keystrokes: Playwright in apps/dev on the mock (./keystrokes.mjs)
 // Without --only every part runs. Each part adds its values to perf/results.json.
 // --check runs the budget gate afterwards (`--require-all --release` for the release gates).
 
@@ -24,9 +25,10 @@ import { measureDesktop } from "./desktop.mjs";
 import { measureGraph, measureStatus } from "./git.mjs";
 import { measureGraphView } from "./graph-view.mjs";
 import { measureSwitch } from "./switch.mjs";
+import { measureKeystrokes } from "./keystrokes.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-export const PARTS = ["desktop", "status", "graph", "graph-view", "switch"];
+export const PARTS = ["desktop", "status", "graph", "graph-view", "switch", "keystrokes"];
 
 export function defaultBinary(platform = process.platform) {
   return resolve(ROOT, "target", "release", platform === "win32" ? "gt-desktop.exe" : "gt-desktop");
@@ -81,6 +83,13 @@ async function main() {
     Object.assign(results, r.results);
     report.parts["graph-view"] = r.details;
     console.log(`graph-view: git_graph_large ${r.results.git_graph_large} ms (native ${r.details.native_ms} + view ${r.details.view_ms}), git_graph_frame ${r.results.git_graph_frame} ms`);
+  }
+  if (opts.only.includes("keystrokes")) {
+    console.log("keystrokes: from app start to a commit (Chrome, mock backend)");
+    const r = await measureKeystrokes({ root: ROOT });
+    Object.assign(results, r.results);
+    report.parts.keystrokes = r.details;
+    console.log(`keystrokes: commit_keystrokes ${r.results.commit_keystrokes}`);
   }
   writeFileSync(resultsPath, `${JSON.stringify(results, null, 2)}\n`);
   writeFileSync(resolve(ROOT, "perf/report.json"), `${JSON.stringify(report, null, 2)}\n`);

@@ -5,6 +5,7 @@
   import { DialogHost } from "@tailor-kit/shell";
   import { onMount, untrack } from "svelte";
 
+  import MergeFilesView from "../extensions/MergeFilesView.svelte";
   import type { AppState } from "../state/app.svelte";
   import { createGitHost } from "../state/git-host";
   import SettingsView from "../settings/SettingsView.svelte";
@@ -97,7 +98,12 @@
       <Sidebar {app} {ws} tab={app.activeTab} />
       <main data-testid="repository-view" aria-label={app.activeTab.name} class:viewing={views.current !== null}>
         {#if views.current}
-          <GitViewHost {views} />
+          <GitViewHost {views} titles={{ merge: "Resolve conflicts" }} icons={{ merge: "merge" }}>
+            <!-- The views the kit leaves to the product: "merge" lists the conflicted files (strand F). -->
+            {#snippet hostView(view)}
+              {#if view.kind === "merge"}<MergeFilesView />{/if}
+            {/snippet}
+          </GitViewHost>
         {:else}
           <h1>{app.activeTab.name}</h1>
           <p class="muted">Choose Graph, all changes or Browse files in the sidebar.</p>

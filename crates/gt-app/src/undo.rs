@@ -12,7 +12,10 @@
 //! 2. Index changes are undone by their inverse command.
 //! 3. What destroys work (discarding lines, deleting a key or a profile) first writes a restorable
 //!    copy (backup ref, trash folder, `.bak` file).
-//! 4. Push is the one documented exception: fast-forward only, never force.
+//! 4. Push is fast-forward only, never force. Its undo (decided 27.11.2026) sets the remote branch
+//!    back with a lease against the pushed value, only while the remote still points there, and
+//!    never on a protected branch unless the repository allows it; else it is refused and a
+//!    revert commit is offered. What stays `Remote` is what lives on the Git host only.
 
 use serde::{Deserialize, Serialize};
 
@@ -26,8 +29,8 @@ pub enum Undo {
     Inverse,
     /// A restorable copy is kept first (backup ref of the working files, trash folder, `.bak`).
     Trash,
-    /// Cannot be taken back, loses nothing: a fast-forward push. Needs the project owner's
-    /// confirmation as the only exception.
+    /// Lives on the Git host and is taken back there (a pull request is closed on the host);
+    /// loses nothing locally.
     Remote,
 }
 
@@ -69,8 +72,8 @@ pub const WRITE_COMMANDS: &[(&str, Undo)] = &[
     ("profiles_set_default", Undo::Trash),
     ("profiles_assign", Undo::Inverse),
     // Strand F: commit and sync. `git_apply` runs every `GitAction` (commit, amend, pull, branch
-    // actions, ...) with a backup ref and a journal entry; only `Push` and `Publish` inside it
-    // are `Remote`. The direct commands below are thin forms of the same actions.
+    // actions, push and publish, ...) with a backup ref and a journal entry. The direct commands
+    // below are thin forms of the same actions.
     ("git_apply", Undo::Journal),
     ("git_undo", Undo::Journal),
     ("git_commit", Undo::Journal),
@@ -80,7 +83,7 @@ pub const WRITE_COMMANDS: &[(&str, Undo)] = &[
     ("git_pull", Undo::Journal),
     ("git_resolve", Undo::Journal),
     ("git_resolve_text", Undo::Journal),
-    ("git_push", Undo::Remote),
+    ("git_push", Undo::Journal),
     ("git_set_identity", Undo::Trash),
     ("git_set_credentials", Undo::Inverse),
     ("git_delete_credentials", Undo::Inverse),
