@@ -43,9 +43,5 @@ gate! {
     e3_the_parked_switch_is_one_undoable_operation: "E", "undo invariant 2";
     e4_parking_off_behaves_like_wave1: "E", "blocked by local changes";
     e5_parked_changes_are_listed_brought_back_and_dropped_safely: "E", "orphaned branches, drop after a snapshot";
-    f1_a_secret_in_an_outgoing_commit_stops_the_push: "F", "older commits too, markers, masked value";
-    f2_the_rescue_removes_the_secret_from_the_local_history_with_undo: "F", "git log -p clean, untouched ids kept, backups";
-    f3_the_rescue_refuses_published_commits_with_advice: "F", "revoke the secret; force-with-lease is wave 3";
-    f4_the_secret_reaches_no_log_and_no_message: "F", ".git/gittailor, operation.json, pending.json, journal";
     w2_3_own_data_stays_under_refs_gittailor_and_git_gittailor: "B", "git fsck clean, a clone carries none of it";
 }

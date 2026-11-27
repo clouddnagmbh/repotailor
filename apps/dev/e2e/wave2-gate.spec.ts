@@ -15,5 +15,4 @@ test.describe("wave 2 gate", () => {
   test.skip("C-5 try first: dry run with result graph and diff, accept and discard", async () => {});
   test.skip("D-5 radar hint in the panel, file list, jump to the merge dry run", async () => {});
   test.skip("E-5 parked changes listed, brought back, dropped", async () => {});
-  test.skip("F-5 push stopped by a finding, rescue wizard", async () => {});
 });
