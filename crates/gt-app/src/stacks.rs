@@ -244,7 +244,7 @@ struct Upstream {
 // ---- the metadata -----------------------------------------------------------------------------
 
 /// What `.git/gittailor/config` says of one stacked branch.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 struct Link {
     parent: String,
     base: String,
@@ -511,6 +511,115 @@ pub fn after_action(worktree: &Path, action: &GitAction) {
         }
         Ok(())
     })();
+}
+
+// ---- the metadata in undo and redo --------------------------------------------------------------
+
+/// The directory of the metadata undo records in `.git/gittailor/`.
+const RECORDS: &str = "stacks";
+
+/// What an operation changed of the metadata, per branch: `(before, after)`, `None` = no entry.
+/// Kept as JSON in `.git/gittailor/stacks/<snapshot>.json` (principle 1), keyed by the snapshot
+/// the log took before the operation, like strand D's undo records.
+#[derive(Debug, Default, Serialize, Deserialize)]
+struct MetaChange {
+    branches: BTreeMap<String, (Option<Link>, Option<Link>)>,
+}
+
+/// The metadata before an operation ([`crate::undo::record`]).
+pub(crate) struct MetaBefore {
+    config: PathBuf,
+    record: PathBuf,
+    meta: Meta,
+}
+
+fn record_path(env: &Env, snapshot: &str) -> PathBuf {
+    let key = snapshot
+        .strip_prefix(crate::oplog::SNAPSHOT_PREFIX)
+        .unwrap_or(snapshot)
+        .replace(['/', '\\'], "-");
+    env.dir.join(RECORDS).join(format!("{key}.json"))
+}
+
+/// Reads the metadata before the operation whose snapshot before is `snapshot` (none: nothing
+/// to keep).
+pub(crate) fn before_operation(worktree: &Path, snapshot: Option<&str>) -> Option<MetaBefore> {
+    let env = Env::open(worktree).ok()?;
+    let config = env.config_path();
+    Some(MetaBefore {
+        record: record_path(&env, snapshot?),
+        meta: read_meta(&config).ok()?,
+        config,
+    })
+}
+
+/// Keeps what the operation changed of the metadata (a deleted branch's entry, a restack's
+/// bases), so its undo puts it back and the redo of that undo takes it away again. Errors are
+/// not the operation's: it has happened already, and the metadata heals itself when read.
+pub(crate) fn after_operation(before: Option<MetaBefore>) {
+    let Some(b) = before else { return };
+    let Ok(after) = read_meta(&b.config) else {
+        return;
+    };
+    if after == b.meta {
+        return;
+    }
+    let mut change = MetaChange::default();
+    for name in b.meta.keys().chain(after.keys()) {
+        let (x, y) = (b.meta.get(name), after.get(name));
+        if x != y {
+            change
+                .branches
+                .insert(name.clone(), (x.cloned(), y.cloned()));
+        }
+    }
+    let _ = (|| -> Result<(), AppError> {
+        let text = serde_json::to_string_pretty(&change)
+            .map_err(|e| AppError::invalid(format!("cannot write the undo record: {e}")))?;
+        std::fs::create_dir_all(b.record.parent().unwrap_or(Path::new(".")))?;
+        let tmp = b.record.with_extension("tmp");
+        std::fs::write(&tmp, text)?;
+        std::fs::rename(&tmp, &b.record)?;
+        Ok(())
+    })();
+}
+
+/// Takes back what the operation `id` changed of the metadata (inside the running undo or
+/// redo): each entry that is still as the operation left it gets its value from before; one
+/// changed since stays.
+pub(crate) fn take_back_meta(worktree: &Path, id: &str) -> Result<(), AppError> {
+    let Some(log) = crate::undo::operation_log() else {
+        return Ok(());
+    };
+    let Some(snapshot) = log.get(worktree, id)?.and_then(|op| op.snapshot) else {
+        return Ok(());
+    };
+    let snapshot = snapshot.as_str();
+    let env = Env::open(worktree)?;
+    let text = match std::fs::read_to_string(record_path(&env, snapshot)) {
+        Ok(t) => t,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(e.into()),
+    };
+    let change: MetaChange = serde_json::from_str(&text)
+        .map_err(|e| AppError::invalid(format!("the undo record is damaged: {e}")))?;
+    let config = env.config_path();
+    let mut meta = read_meta(&config)?;
+    let mut changed = false;
+    for (name, (before, after)) in change.branches {
+        if meta.get(&name) != after.as_ref() {
+            continue;
+        }
+        match before {
+            Some(link) => meta.insert(name, link),
+            None => meta.remove(&name),
+        };
+        changed = true;
+    }
+    if changed {
+        write_meta(&config, &meta)?;
+    }
+    Ok(())
 }
 
 // ---- restacking ---------------------------------------------------------------------------------

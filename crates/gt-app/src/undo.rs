@@ -273,7 +273,17 @@ pub fn record<T>(
     done: impl FnOnce(&T) -> String,
 ) -> Result<(T, Option<Operation>), AppError> {
     let mut rec = Recording::begin(worktree, action, summary, undoes)?;
-    match run(&mut rec) {
+    // Wave 3, strand C: the stack metadata lives outside the snapshot and the kit's journal.
+    // What an operation changes of it is kept; an undo (or redo) takes it back with the rest.
+    let meta = crate::stacks::before_operation(worktree, rec.snapshot());
+    let result = run(&mut rec).and_then(|value| {
+        if let Some(id) = undoes {
+            crate::stacks::take_back_meta(worktree, id)?;
+        }
+        Ok(value)
+    });
+    crate::stacks::after_operation(meta);
+    match result {
         Ok(value) => {
             let op = rec.finish(&done(&value))?;
             Ok((value, op))

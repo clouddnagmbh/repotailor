@@ -15,6 +15,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use gt_app::AppError;
+use gt_app::flow::{FlowKind, FlowRequest, FlowService, GitFlow};
 use gt_app::oplog::Operation;
 use gt_app::staging;
 use gt_app::sync::Writer;
@@ -65,9 +66,12 @@ fn seed_of(name: &str, i: usize) -> u64 {
     SEED ^ h ^ (i as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)
 }
 
-/// Both sides of a case: the working copy and, for the sync actions, the remote's refs.
+/// Both sides of a case: the working copy (with the stack metadata) and, for the sync actions,
+/// the remote's refs.
 fn seen(case: &Case) -> String {
     let mut out = witness(&case.work);
+    out.push_str("\nstacks:\n");
+    out.push_str(&stack_meta(&case.work));
     if let Some(remote) = &case.remote {
         out.push_str("\nremote:\n");
         out.push_str(&git(
@@ -803,6 +807,188 @@ fn b1_restore_a_discard() {
             run: Box::new(move |_, c| staging::restore_discard(&c.work, &shown)),
         })
     });
+}
+
+// ---- deleting branches (git-flow finish, stacked branches) ------------------------------------
+
+/// The `[stack "…"]` entries of `.git/gittailor/config`, as `git config` lists them.
+fn stack_meta(work: &Path) -> String {
+    let out = git_out(
+        work,
+        &[
+            "config",
+            "-f",
+            ".git/gittailor/config",
+            "--get-regexp",
+            r"^stack\.",
+        ],
+    );
+    String::from_utf8_lossy(&out.stdout).into_owned()
+}
+
+/// Tracks `branch` on `parent` in the stack metadata (what `StackApi.track` writes; the app
+/// writes the entries sorted by name, so call it in that order).
+fn track(work: &Path, branch: &str, parent: &str) {
+    std::fs::create_dir_all(work.join(".git/gittailor")).unwrap();
+    let base = git(work, &["merge-base", parent, branch]);
+    for (key, value) in [("parent", parent), ("base", base.trim())] {
+        git(
+            work,
+            &[
+                "config",
+                "-f",
+                ".git/gittailor/config",
+                &format!("stack.{branch}.{key}"),
+                value,
+            ],
+        );
+    }
+}
+
+#[test]
+fn b1_delete_branch_or_tag() {
+    property("delete branch", &["delete-branch", "delete-tag"], |rng| {
+        let case = branched(rng, false);
+        dirty(rng, &case.work, &case.head, &TRACKED, 30);
+        // Half of the cases stack `other` on `main`, some with a branch on top of it (deleting
+        // `other` hangs it on `main`). In the order the app writes them (by name).
+        if rng.chance(50) {
+            if rng.chance(50) {
+                git(&case.work, &["branch", "-q", "child", "other"]);
+                track(&case.work, "child", "other");
+            }
+            track(&case.work, "other", "main");
+        }
+        let tags = git(&case.work, &["tag", "--list"]);
+        let action = if tags.contains("v1") && rng.chance(30) {
+            GitAction::DeleteTag { name: "v1".into() }
+        } else {
+            GitAction::DeleteBranch {
+                name: "other".into(),
+                // `other` is not merged: without force the plan refuses (and changes nothing).
+                force: rng.chance(80),
+            }
+        };
+        Some(Setup {
+            case,
+            run: Box::new(move |w, c| w.apply(&c.work, &action).map(|_| ())),
+        })
+    });
+}
+
+/// A repository set up for git-flow (`main`, `develop`, the default prefixes) with the branch
+/// `other` of [`branched`] renamed to `feature/x` (`feature`) or `release/1.0`, maybe stacked on
+/// `develop`.
+fn flow_ready(rng: &mut Rng, feature: bool) -> (Case, FlowRequest) {
+    let case = branched(rng, false);
+    let w = &case.work;
+    for (key, value) in [
+        ("gitflow.branch.master", "main"),
+        ("gitflow.branch.develop", "develop"),
+        ("gitflow.prefix.feature", "feature/"),
+        ("gitflow.prefix.release", "release/"),
+        ("gitflow.prefix.hotfix", "hotfix/"),
+        ("gitflow.prefix.versiontag", ""),
+    ] {
+        git(w, &["config", key, value]);
+    }
+    let (kind, name, branch) = if feature {
+        (FlowKind::Feature, "x", "feature/x")
+    } else {
+        (FlowKind::Release, "1.0", "release/1.0")
+    };
+    // `develop` is `main`, or the commit the branch started from (its merge is then a
+    // fast-forward, made `--no-ff`).
+    let start = if rng.chance(50) {
+        "main".to_owned()
+    } else {
+        git(w, &["merge-base", "main", "other"]).trim().to_owned()
+    };
+    git(w, &["branch", "-q", "develop", &start]);
+    git(w, &["branch", "-q", "-m", "other", branch]);
+    if rng.chance(50) {
+        track(w, branch, "develop");
+    }
+    (
+        case,
+        FlowRequest {
+            kind,
+            name: name.into(),
+            message: None,
+        },
+    )
+}
+
+#[test]
+fn b1_flow_finish() {
+    property("flow finish", &["flow-finish"], |rng| {
+        let feature = rng.chance(70);
+        let (case, request) = flow_ready(rng, feature);
+        Some(Setup {
+            case,
+            run: Box::new(move |w, c| GitFlow { writer: w }.finish(&c.work, &request).map(|_| ())),
+        })
+    });
+}
+
+/// B-4 for deletions: undo gives the state before (the deleted branch and its stack entry
+/// back, its child on it again), redo the state after (deleted again, the entry gone, the child
+/// on `main`), byte for byte, and undo again the state before.
+#[test]
+fn b4_undo_and_redo_of_a_deleted_stacked_branch_and_of_a_flow_finish() {
+    let w = writer();
+    let case = branched(&mut fixed(14), false);
+    git(&case.work, &["branch", "-q", "child", "other"]);
+    track(&case.work, "child", "other");
+    track(&case.work, "other", "main");
+    let before = seen(&case);
+    let done = w
+        .apply(
+            &case.work,
+            &GitAction::DeleteBranch {
+                name: "other".into(),
+                force: true,
+            },
+        )
+        .unwrap();
+    assert!(done.undo.is_some());
+    let after = seen(&case);
+    assert!(!after.contains("refs/heads/other\n"), "{after}");
+    let meta = stack_meta(&case.work);
+    assert!(!meta.contains("stack.other."), "{meta}");
+    assert!(meta.contains("stack.child.parent main"), "{meta}");
+    let op = undo::state(&case.work).unwrap().undo.unwrap();
+    let u = w.undo_operation(&case.work, &op.id).unwrap().operation;
+    check_case(&case, "undo", &before);
+    let r = w.redo_operation(&case.work, &u.id).unwrap().operation;
+    check_case(&case, "redo", &after);
+    w.undo_operation(&case.work, &r.id).unwrap();
+    check_case(&case, "undo of the redo", &before);
+
+    // git-flow: finishing a stacked feature merges it into develop and deletes it.
+    let (case, request) = flow_ready(&mut fixed(15), true);
+    if !stack_meta(&case.work).contains("feature/x") {
+        track(&case.work, "feature/x", "develop");
+    }
+    let before = seen(&case);
+    let done = GitFlow { writer: &w }.finish(&case.work, &request).unwrap();
+    let after = seen(&case);
+    assert!(!after.contains("refs/heads/feature/x\n"), "{after}");
+    assert!(!stack_meta(&case.work).contains("feature/x"));
+    let u = w
+        .undo_operation(&case.work, &done.operation.id)
+        .unwrap()
+        .operation;
+    check_case(&case, "flow undo", &before);
+    let r = w.redo_operation(&case.work, &u.id).unwrap().operation;
+    check_case(&case, "flow redo", &after);
+    w.undo_operation(&case.work, &r.id).unwrap();
+    check_case(&case, "flow undo of the redo", &before);
+}
+
+fn check_case(case: &Case, what: &str, want: &str) {
+    let now = seen(case);
+    assert!(now == want, "{what}:\n{}", diff(want, &now));
 }
 
 // ---- B-3 ----------------------------------------------------------------------------------
