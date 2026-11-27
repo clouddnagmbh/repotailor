@@ -4,8 +4,11 @@
 // Measures the budgets that have a measurement on this machine and writes perf/results.json
 // (and perf/report.json with the details). Then check with scripts/check-perf-budgets.mjs.
 //
-// Usage: node scripts/perf/run.mjs [--only desktop] [--runs N] [--binary PATH] [--check]
+// Usage: node scripts/perf/run.mjs [--only desktop,status,graph] [--runs N] [--binary PATH] [--check]
 //   desktop   cold_start, idle_memory: the release build of apps/desktop (wave 0, strand G2)
+//   status    git_status_large: 50 000 files, 100 changed, gt_app::git::read (./git.mjs)
+//   graph     git_graph_native: first page of 100 000 commits, gt_app::git::read (./git.mjs)
+// Without --only every part runs. Each part adds its values to perf/results.json.
 // --check runs the budget gate afterwards (`--require-all --release` for the release gates).
 
 import { spawnSync } from "node:child_process";
@@ -14,9 +17,10 @@ import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { measureDesktop } from "./desktop.mjs";
+import { measureGraph, measureStatus } from "./git.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-const PARTS = ["desktop"];
+const PARTS = ["desktop", "status", "graph"];
 
 export function defaultBinary(platform = process.platform) {
   return resolve(ROOT, "target", "release", platform === "win32" ? "gt-desktop.exe" : "gt-desktop");
@@ -50,6 +54,20 @@ async function main() {
     if (r.idle_memory !== undefined) results.idle_memory = r.idle_memory;
     report.parts.desktop = r.details;
     console.log(`desktop: cold_start ${r.cold_start} ms, idle_memory ${r.idle_memory} MB`);
+  }
+  if (opts.only.includes("status")) {
+    console.log("status: 50 000 tracked files, 100 changed (fixture build takes a while)");
+    const r = await measureStatus({ root: ROOT });
+    Object.assign(results, r.results);
+    report.parts.status = r.details;
+    console.log(`status: git_status_large ${r.results.git_status_large} ms`);
+  }
+  if (opts.only.includes("graph")) {
+    console.log("graph: 100 000 commits (fixture build takes a while)");
+    const r = await measureGraph({ root: ROOT });
+    Object.assign(results, r.results);
+    report.parts.graph = r.details;
+    console.log(`graph: git_graph_native ${r.results.git_graph_native} ms`);
   }
   writeFileSync(resultsPath, `${JSON.stringify(results, null, 2)}\n`);
   writeFileSync(resolve(ROOT, "perf/report.json"), `${JSON.stringify(report, null, 2)}\n`);

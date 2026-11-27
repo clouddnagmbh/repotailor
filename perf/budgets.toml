@@ -22,18 +22,23 @@ unit = "MB"
 max = 150
 gate = "release"
 
-# Taken over from RequestTailor (wave 15); the measurement moves with tk-git (wave 0, strand K4).
+# Taken over from RequestTailor (wave 15); measured through GitTailor's own read path
+# (gt_app::git::read) by scripts/perf/git.mjs. `git_graph_large` keeps `pending` for its view part.
 [metrics.git_status_large]
 description = "Working copy of a repository with 50 000 tracked files, 100 changed, natively (release, warm, median of 9)"
 unit = "ms"
 max = 300
-pending = "wave 0, strand K4"
+
+[metrics.git_graph_native]
+description = "Native part of git_graph_large: open a repository with 100 000 commits and read the first page of 2000 rows (release, warm, median of 5)"
+unit = "ms"
+max = 1500
 
 [metrics.git_graph_large]
 description = "Commit graph of a repository with 100 000 commits: first page native plus first rows visible (median of 5)"
 unit = "ms"
 max = 1500
-pending = "wave 0, strand K4"
+pending = "wave 0, strand G10 (view part: first rows on screen with 100 000 commits)"
 
 [metrics.git_graph_frame]
 description = "p95 frame time while scrolling the commit graph"
