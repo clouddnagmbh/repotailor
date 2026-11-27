@@ -57,6 +57,7 @@ const COMMANDS: &[&str] = &[
     "git_stage_patch",
     "git_unstage_patch",
     "git_discard_patch",
+    "git_restore_discard",
     // Strand C.
     "repos_summary",
     "repos_worktrees",

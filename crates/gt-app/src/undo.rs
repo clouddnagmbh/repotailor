@@ -54,6 +54,8 @@ pub const WRITE_COMMANDS: &[(&str, Undo)] = &[
     ("git_stage_patch", Undo::Inverse),
     ("git_unstage_patch", Undo::Inverse),
     ("git_discard_patch", Undo::Trash),
+    // Takes the lines of the last discard back; keeps a backup ref of the file as it is first.
+    ("git_restore_discard", Undo::Journal),
     // Strand C: repositories.
     ("repos_set_sync_settings", Undo::Inverse),
     ("repos_clone", Undo::Inverse),

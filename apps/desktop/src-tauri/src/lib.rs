@@ -96,6 +96,7 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             staging::git_stage_patch,
             staging::git_unstage_patch,
             staging::git_discard_patch,
+            staging::git_restore_discard,
             repos::repos_summary,
             repos::repos_worktrees,
             repos::repos_sync_settings,
