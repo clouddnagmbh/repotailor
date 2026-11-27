@@ -18,7 +18,10 @@
 use std::ffi::OsString;
 use std::io::Write;
 
+pub mod cmd;
+pub mod mask;
 pub mod mcp;
+pub mod reads;
 
 /// Success.
 pub const EXIT_OK: i32 = 0;
@@ -33,6 +36,9 @@ pub struct Subcommand {
     pub name: &'static str,
     pub strand: &'static str,
     pub writes: bool,
+    /// May reach the Git host (`run` with fetch, pull, push) or the user's AI provider (`ai`);
+    /// no other command opens a connection (F-6).
+    pub network: bool,
     pub summary: &'static str,
 }
 
@@ -46,6 +52,7 @@ const fn sub(
         name,
         strand,
         writes,
+        network: matches!(name.as_bytes(), b"run" | b"ai"),
         summary,
     }
 }
@@ -128,7 +135,7 @@ pub const COMMANDS: &[Subcommand] = &[
 pub const PARITY: &[(&str, &str)] = &[
     ("status", "git_status"),
     ("log", "git_log"),
-    ("show", "git_show"),
+    ("show", "git_commit_info"),
     ("branches", "git_branches"),
     ("timeline", "tm_timeline"),
     ("radar", "radar_get"),
@@ -161,6 +168,8 @@ pub struct Invocation {
     pub global: Global,
     pub command: Option<String>,
     pub args: Vec<String>,
+    /// `--name value` options of the command (`--limit 5`), in order, checked per command.
+    pub options: Vec<(String, String)>,
 }
 
 /// Parses `args` (without the program name).
@@ -185,6 +194,15 @@ pub fn parse(args: Vec<OsString>) -> Result<Invocation, String> {
                     inv.args.push(v);
                 }
             }
+            Long(name) => {
+                let name = name.to_owned();
+                let value = parser
+                    .value()
+                    .map_err(|_| format!("option --{name} needs a value"))?
+                    .string()
+                    .map_err(|e| e.to_string())?;
+                inv.options.push((name, value));
+            }
             other => return Err(other.unexpected().to_string()),
         }
     }
@@ -206,8 +224,18 @@ pub fn help() -> String {
     out
 }
 
-/// Runs one command line; returns the exit code.
+/// Runs one command line with the real standard input; returns the exit code.
 pub fn run(args: Vec<OsString>, stdout: &mut dyn Write, stderr: &mut dyn Write) -> i32 {
+    run_io(args, &mut std::io::stdin().lock(), stdout, stderr)
+}
+
+/// [`run`] with the answers to confirmations (and the MCP messages) read from `input`.
+pub fn run_io(
+    args: Vec<OsString>,
+    input: &mut dyn std::io::BufRead,
+    stdout: &mut dyn Write,
+    stderr: &mut dyn Write,
+) -> i32 {
     gt_app::oplog::set_source(gt_app::oplog::OperationSource::Cli);
     let inv = match parse(args) {
         Ok(inv) => inv,
@@ -216,7 +244,7 @@ pub fn run(args: Vec<OsString>, stdout: &mut dyn Write, stderr: &mut dyn Write) 
             return EXIT_USAGE;
         }
     };
-    if inv.global.version || inv.command.as_deref() == Some("version") {
+    if inv.global.version || (inv.command.as_deref() == Some("version") && !inv.global.help) {
         let _ = writeln!(stdout, "{}", version());
         return EXIT_OK;
     }
@@ -229,7 +257,13 @@ pub fn run(args: Vec<OsString>, stdout: &mut dyn Write, stderr: &mut dyn Write) 
         return EXIT_USAGE;
     };
     if inv.global.help {
-        let _ = writeln!(stdout, "gittailor {}: {}", command.name, command.summary);
+        let _ = writeln!(
+            stdout,
+            "gittailor {}: {}\n\nUsage: {}",
+            command.name,
+            command.summary,
+            cmd::usage(command.name)
+        );
         return EXIT_OK;
     }
     if command.name == "mcp" {
@@ -239,14 +273,18 @@ pub fn run(args: Vec<OsString>, stdout: &mut dyn Write, stderr: &mut dyn Write) 
             .map(std::path::PathBuf::from)
             .or(inv.global.repo)
             .unwrap_or_else(|| std::path::PathBuf::from("."));
-        return mcp::serve(&repo, &mut std::io::stdin().lock(), stdout, stderr);
+        gt_app::oplog::set_source(gt_app::oplog::OperationSource::Mcp);
+        return mcp::serve(&repo, input, stdout, stderr);
     }
-    let _ = writeln!(
-        stderr,
-        "gittailor: {}",
-        gt_app::AppError::coming(4, command.strand, &format!("`gittailor {}`", command.name))
-    );
-    EXIT_USAGE
+    cmd::execute(
+        &inv,
+        command.name,
+        &mut cmd::Io {
+            input,
+            out: stdout,
+            err: stderr,
+        },
+    )
 }
 
 #[cfg(test)]
@@ -281,9 +319,9 @@ mod tests {
 
     #[test]
     fn stubs_name_their_strand() {
-        let (code, _, err) = run_str(&["rules", "check"]);
+        let (code, _, err) = run_str(&["ai", "commit-message"]);
         assert_eq!(code, EXIT_USAGE);
-        assert!(err.contains("wave 4, strand D"), "{err}");
+        assert!(err.contains("wave 4, strand E"), "{err}");
     }
 
     #[test]

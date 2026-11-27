@@ -777,7 +777,7 @@ impl<'a> GitParking<'a> {
             OperationStart {
                 action: action.to_owned(),
                 summary,
-                source: OperationSource::App,
+                source: OperationSource::current(),
                 undoes: None,
             },
         )

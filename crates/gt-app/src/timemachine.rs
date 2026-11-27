@@ -1039,7 +1039,7 @@ impl TimeMachineService for GitTimeMachine {
         let start = OperationStart {
             action: "restore".into(),
             summary,
-            source: crate::oplog::OperationSource::App,
+            source: crate::oplog::OperationSource::current(),
             undoes: None,
         };
         restore_operation(self.log.as_ref(), worktree, start, &name)

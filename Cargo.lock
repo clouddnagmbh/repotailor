@@ -3243,6 +3243,8 @@ dependencies = [
  "lexopt",
  "serde",
  "serde_json",
+ "tempfile",
+ "tk-scan",
 ]
 
 [[package]]

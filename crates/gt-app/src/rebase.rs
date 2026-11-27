@@ -739,7 +739,7 @@ fn unlogged(tag: &str, done: &GitActionResult) -> Operation {
         action: tag.to_owned(),
         summary: done.message.clone(),
         time,
-        source: OperationSource::App,
+        source: OperationSource::current(),
         worktree: crate::oplog::MAIN_WORKTREE.into(),
         refs: done
             .undo
