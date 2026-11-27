@@ -13,7 +13,6 @@ test.describe("wave 1 gate", () => {
   test.skip("C-3 quick switcher (Cmd/Ctrl+P) filters open and recent repositories", async () => {});
   test.skip("C-5 clone and init from the dialog end in a new tab", async () => {});
   test.skip("C-6 the settings view shows the pages of pages.ts; empty is not broken", async () => {});
-  test.skip("D-5 signature badges in the graph and the commit details", async () => {});
   test.skip("F-2 commit form: message, template, conventional commit helper, amend", async () => {});
   test.skip("F-5 a pull with a conflict leads to the conflict view; the commit ends the merge", async () => {});
   test.skip("F-8 commit_keystrokes: at most three keys from app start to a commit", async () => {});
