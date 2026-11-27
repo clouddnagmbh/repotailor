@@ -2,7 +2,7 @@
 // Copyright 2026 The GitTailor Authors
 
 //! D-4: every writer of the core signs when the profile asks for it (commit, commit of the
-//! index, amend, merge, cherry-pick, revert; the stash is open, see below), and each signature passes real `git
+//! index, amend, merge, cherry-pick, revert, stash), and each signature passes real `git
 //! verify-commit`. Without signing in the profile or the configuration nothing is signed.
 
 mod common;
@@ -98,11 +98,8 @@ fn every_writer_signs_when_the_profile_asks() {
     let _ = on_other;
 }
 
-/// Open: the kit writes the commits of a stash without the signer (`tk-git` `undo.rs`
-/// `write_commit` calls `write_object`, not `write_commit_object`). Real `git stash` does not
-/// sign them either. Needs the kit to route `write_commit` through the signer.
+/// The kit routes the commits of a stash (index, working tree, untracked) through the signer.
 #[test]
-#[ignore = "kit: stash commits bypass the signer (tk-git undo.rs write_commit)"]
 fn stash_commits_are_signed_when_the_profile_asks() {
     let w = World::new();
     let repo = w.repo(Some(ssh_profile(&w, true)));
@@ -112,10 +109,17 @@ fn stash_commits_are_signed_when_the_profile_asks() {
         identity: None,
     };
     w.write("README.md", "parked\n");
+    w.write("untracked.txt", "u\n");
     repo.apply(&act(r#"{"action":"stash","message":"parked"}"#), &opts)
         .unwrap();
-    verified(&w, "refs/stash");
-    verified(&w, "refs/stash^2");
+    verified(&w, "stash@{0}");
+    verified(&w, "stash@{0}^2");
+    // The untracked-files commit, when the kit wrote one, is signed as well.
+    if w.git_try(&["rev-parse", "--verify", "-q", "stash@{0}^3"]).0 {
+        verified(&w, "stash@{0}^3");
+    }
+    let list = w.git(&["stash", "list"]);
+    assert!(list.contains("parked"), "{list}");
 }
 
 #[test]

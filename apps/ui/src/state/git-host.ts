@@ -41,13 +41,13 @@ export function memoryStorage(): ShellStorage {
   };
 }
 
-/** GitTailor's own Git actions, offered through the views' extension point: the file view and the
- *  changes list have no built-in way to blame the chosen file, so they get it from here. */
+/** GitTailor's own Git actions, offered through the views' extension point: its "Blame" (id `blame`,
+ *  inline) replaces the kit's built-in one on files; folders get none. "File history" is the kit's. */
 function coreExtension(views: GitViews): GitExtension {
   return {
     id: "gittailor",
     gitActions: (_ctx, target) =>
-      target.kind === "file"
+      target.kind === "file" && !target.directory
         ? [{ id: "blame", label: "Blame", icon: "user", inline: true, run: () => views.open({ kind: "blame", path: target.path, rev: target.rev }) }]
         : [],
   };

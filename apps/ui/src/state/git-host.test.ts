@@ -78,6 +78,12 @@ describe("GitTailor's GitHost", () => {
     expect(views.current).toEqual({ kind: "blame", path: "/src/app.txt", rev: undefined });
   });
 
+  it("offers no blame action on folders", () => {
+    const { host } = setup();
+    const actions = host.extensions!.extensions.flatMap((x) => x.gitActions?.(null, { kind: "file", repository: A, path: "/src", directory: true }) ?? []);
+    expect(actions.map((a) => a.id)).not.toContain("blame");
+  });
+
   it("keeps nothing: the storage of the views lives in memory", () => {
     const { host } = setup();
     host.storage.store("k", 3);

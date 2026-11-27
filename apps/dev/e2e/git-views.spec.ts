@@ -67,6 +67,15 @@ test("blame of a file shows its lines with the commits that changed them", async
   await expect(page.getByTestId("blame-commit")).toHaveText(["Initial commit", "Describe the project better"]);
 });
 
+test("the kit's file history opens from the file menu", async ({ page }) => {
+  await page.goto("/?open=1");
+  await page.getByTestId("git-tool-gt-files").click();
+  await entry(page, "/README.md").click();
+  await page.getByRole("button", { name: "More file actions" }).click();
+  await page.getByRole("menuitem", { name: "File history" }).click();
+  await expect(view(page, "file-history")).toBeVisible();
+});
+
 test("switching tabs closes the open Git view", async ({ page }) => {
   await page.goto("/?open=2");
   await page.getByTestId("git-all-changes").click();
