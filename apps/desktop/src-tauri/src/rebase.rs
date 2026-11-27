@@ -51,7 +51,10 @@ pub async fn rebase_start<R: Runtime>(
     tabs: State<'_, Tabs>,
     app: AppHandle<R>,
 ) -> Result<RebaseOutcome, AppError> {
-    write(&tabs, &app, move |w, p| rebase::run(w, p, &request.action())).await
+    write(&tabs, &app, move |w, p| {
+        rebase::run(w, p, &request.action())
+    })
+    .await
 }
 
 #[tauri::command]
@@ -71,7 +74,10 @@ pub async fn rebase_skip<R: Runtime>(
     tabs: State<'_, Tabs>,
     app: AppHandle<R>,
 ) -> Result<RebaseOutcome, AppError> {
-    write(&tabs, &app, |w, p| rebase::run(w, p, &GitAction::RebaseSkip)).await
+    write(&tabs, &app, |w, p| {
+        rebase::run(w, p, &GitAction::RebaseSkip)
+    })
+    .await
 }
 
 #[tauri::command]
@@ -93,5 +99,8 @@ pub async fn rebase_pull<R: Runtime>(
     tabs: State<'_, Tabs>,
     app: AppHandle<R>,
 ) -> Result<RebaseOutcome, AppError> {
-    write(&tabs, &app, |w, p| rebase::run(w, p, &GitAction::PullRebase)).await
+    write(&tabs, &app, |w, p| {
+        rebase::run(w, p, &GitAction::PullRebase)
+    })
+    .await
 }

@@ -47,8 +47,12 @@ struct Plan {
     feat: Vec<(u32, String)>,
     todo: Vec<(RebaseStepKind, u32, Option<String>)>,
     autosquash: bool,
-    /// What the editor writes, keyed by the first line of the text it is given.
+    /// What the editor writes, keyed by the first line of the text it is given (rewords).
     edits: BTreeMap<String, String>,
+    /// What the editor writes when the text holds this line (the subject of the squash step
+    /// that gives the chain's message: the text Git hands the editor holds every message of
+    /// the chain, also when the chain's owner was left out as empty).
+    squashes: BTreeMap<String, String>,
 }
 
 const WORDS: [&str; 8] = [
@@ -92,7 +96,12 @@ fn generate(rng: &mut Rng) -> Plan {
     let mut main = vec![im.commit("main", &[], &tree, "init")];
     for i in 0..rng.below(3) {
         tree = change_tree(rng, &tree, &TRACKED);
-        main.push(im.commit("main", &[*main.last().unwrap()], &tree, &format!("main {i}")));
+        main.push(im.commit(
+            "main",
+            &[*main.last().unwrap()],
+            &tree,
+            &format!("main {i}"),
+        ));
     }
     let base = *main.last().unwrap();
     let base_tree = tree.clone();
@@ -169,6 +178,7 @@ fn generate(rng: &mut Rng) -> Plan {
 
     // The todo.
     let mut edits = BTreeMap::new();
+    let mut squashes = BTreeMap::new();
     let mut todo: Vec<(RebaseStepKind, u32, Option<String>)> = Vec::new();
     if !autosquash {
         let mut order: Vec<usize> = (0..n).collect();
@@ -179,18 +189,13 @@ fn generate(rng: &mut Rng) -> Plan {
                 order.swap(a, b);
             }
         }
-        let mut owner_subject: Option<String> = None;
-        let mut chain_has_squash = false;
-        let mut chain_msg: Option<String> = None;
-        let close = |edits: &mut BTreeMap<String, String>,
-                     owner: &Option<String>,
-                     has: bool,
-                     msg: &Option<String>| {
-            if let (Some(o), true, Some(m)) = (owner, has, msg) {
-                edits.insert(o.clone(), m.clone());
+        let mut chain_msg: Option<(String, String)> = None;
+        let close = |squashes: &mut BTreeMap<String, String>, msg: &Option<(String, String)>| {
+            if let Some((key, m)) = msg {
+                squashes.insert(key.clone(), m.clone());
             }
         };
-        for (pos, &i) in order.iter().enumerate() {
+        for &i in &order {
             let (mark, subj) = feat[i].clone();
             let mut kind = match rng.below(100) {
                 0..=54 => RebaseStepKind::Pick,
@@ -203,26 +208,21 @@ fn generate(rng: &mut Rng) -> Plan {
             if !effective_before && matches!(kind, RebaseStepKind::Squash | RebaseStepKind::Fixup) {
                 kind = RebaseStepKind::Pick;
             }
-            let _ = pos;
             let folds = matches!(kind, RebaseStepKind::Squash | RebaseStepKind::Fixup);
             if !folds && kind != RebaseStepKind::Drop {
-                close(&mut edits, &owner_subject, chain_has_squash, &chain_msg);
-                chain_has_squash = false;
+                close(&mut squashes, &chain_msg);
                 chain_msg = None;
-                owner_subject = Some(subj.clone());
             }
             let msg = match kind {
                 RebaseStepKind::Reword => {
                     let m = format!("{subj} reworded {}", rng.below(1000));
                     edits.insert(subj.clone(), m.clone());
-                    owner_subject = Some(m.clone());
                     Some(m)
                 }
                 RebaseStepKind::Squash => {
-                    chain_has_squash = true;
                     if rng.chance(50) {
                         let m = format!("squashed {}\n\nGiven body.", rng.below(1000));
-                        chain_msg = Some(m.clone());
+                        chain_msg = Some((subj.clone(), m.clone()));
                         Some(m)
                     } else {
                         None
@@ -232,7 +232,7 @@ fn generate(rng: &mut Rng) -> Plan {
             };
             todo.push((kind, mark, msg));
         }
-        close(&mut edits, &owner_subject, chain_has_squash, &chain_msg);
+        close(&mut squashes, &chain_msg);
     }
     Plan {
         import: im,
@@ -240,6 +240,7 @@ fn generate(rng: &mut Rng) -> Plan {
         todo,
         autosquash,
         edits,
+        squashes,
     }
 }
 
@@ -261,9 +262,15 @@ fn git_rebase(dir: &Path, args: &[&str], side: &Path) -> std::process::Output {
         .expect("git is installed")
 }
 
-/// The editor: the message `edits` names for the first line of the text that is not a comment;
-/// else the text stays (Git then cleans it up).
-fn editors(side: &Path, todo: Option<&str>, edits: &BTreeMap<String, String>) {
+/// The editor: the message `edits` names for the first line of the text that is not a comment,
+/// or the one `squashes` names for a line the text holds; else the text stays (Git then cleans it
+/// up).
+fn editors(
+    side: &Path,
+    todo: Option<&str>,
+    edits: &BTreeMap<String, String>,
+    squashes: &BTreeMap<String, String>,
+) {
     let seq = match todo {
         Some(t) => {
             std::fs::write(side.join("todo"), t).unwrap();
@@ -271,9 +278,8 @@ fn editors(side: &Path, todo: Option<&str>, edits: &BTreeMap<String, String>) {
         }
         None => "#!/bin/sh\nexit 0\n".into(),
     };
-    let mut ed = String::from(
-        "#!/bin/sh\nfirst=$(grep -v '^#' \"$1\" | grep -v '^$' | head -n 1)\n",
-    );
+    let mut ed =
+        String::from("#!/bin/sh\nfirst=$(grep -v '^#' \"$1\" | grep -v '^$' | head -n 1)\n");
     for (i, (key, msg)) in edits.iter().enumerate() {
         let k = side.join(format!("key{i}"));
         let m = side.join(format!("msg{i}"));
@@ -281,6 +287,17 @@ fn editors(side: &Path, todo: Option<&str>, edits: &BTreeMap<String, String>) {
         std::fs::write(&m, format!("{msg}\n")).unwrap();
         ed.push_str(&format!(
             "if [ \"$first\" = \"$(cat '{}')\" ]; then cp '{}' \"$1\"; exit 0; fi\n",
+            k.display(),
+            m.display()
+        ));
+    }
+    for (i, (key, msg)) in squashes.iter().enumerate() {
+        let k = side.join(format!("squash-key{i}"));
+        let m = side.join(format!("squash-msg{i}"));
+        std::fs::write(&k, key).unwrap();
+        std::fs::write(&m, format!("{msg}\n")).unwrap();
+        ed.push_str(&format!(
+            "if grep -qxF \"$(cat '{}')\" \"$1\"; then cp '{}' \"$1\"; exit 0; fi\n",
             k.display(),
             m.display()
         ));
@@ -341,24 +358,10 @@ fn compare(i: usize) -> Option<String> {
     std::fs::create_dir_all(&side).unwrap();
     init(&ours, &plan.import, "feat");
     init(&theirs, &plan.import, "feat");
-    let marks: BTreeMap<u32, String> = plan
-        .feat
-        .iter()
-        .map(|(m, _)| (*m, String::new()))
-        .collect();
-    let _ = marks;
-    // Marks to ids: the branch's commits, oldest first.
-    let feat_ids: Vec<String> = git(&ours, &["rev-list", "--reverse", "main~0..feat"])
-        .lines()
-        .map(str::to_owned)
-        .collect();
-    let base = rev(&ours, "main");
-    let _ = base;
-    let mark_id = |mark: u32| -> String {
-        let at = plan.feat.iter().position(|(m, _)| *m == mark).unwrap();
-        feat_ids[at].clone()
-    };
-    let merge_base = git(&ours, &["merge-base", "main", "feat"]).trim().to_owned();
+    // Marks to ids: the branch's commits, oldest first (from the merge base).
+    let merge_base = git(&ours, &["merge-base", "main", "feat"])
+        .trim()
+        .to_owned();
     let feat_ids: Vec<String> = git(
         &ours,
         &["rev-list", "--reverse", &format!("{merge_base}..feat")],
@@ -367,9 +370,17 @@ fn compare(i: usize) -> Option<String> {
     .map(str::to_owned)
     .collect();
     if feat_ids.len() != plan.feat.len() {
-        return Some(format!("case {i}: generator: {} vs {}", feat_ids.len(), plan.feat.len()));
+        return Some(format!(
+            "case {i}: generator: {} vs {}",
+            feat_ids.len(),
+            plan.feat.len()
+        ));
     }
     let before_ids: BTreeSet<String> = feat_ids.iter().cloned().collect();
+    let mark_id = |mark: u32| -> String {
+        let at = plan.feat.iter().position(|(m, _)| *m == mark).unwrap();
+        feat_ids[at].clone()
+    };
 
     let request = if plan.autosquash {
         RebaseRequest {
@@ -414,7 +425,7 @@ fn compare(i: usize) -> Option<String> {
             })
             .collect::<String>()
     });
-    editors(&side, todo_text.as_deref(), &plan.edits);
+    editors(&side, todo_text.as_deref(), &plan.edits, &plan.squashes);
     let mut args = vec!["rebase", "-i", "--empty=drop"];
     if plan.autosquash {
         args.push("--autosquash");
@@ -453,17 +464,27 @@ fn compare(i: usize) -> Option<String> {
         (false, None) => {
             let (a, b) = (history(&ours, "main..feat"), history(&theirs, "main..feat"));
             if a != b {
-                return Some(format!("{what}: histories differ:\nours: {a:#?}\ngit: {b:#?}"));
+                return Some(format!(
+                    "{what}: histories differ:\nours: {a:#?}\ngit: {b:#?}"
+                ));
             }
             let (ta, tb) = (rev(&ours, "feat^{tree}"), rev(&theirs, "feat^{tree}"));
             if ta != tb {
                 return Some(format!("{what}: tips differ"));
             }
             // A-3: what git kept as it was, GitTailor kept too.
-            let kept_git: BTreeSet<_> = ids(&theirs, "main..feat").intersection(&before_ids).cloned().collect();
-            let kept_ours: BTreeSet<_> = ids(&ours, "main..feat").intersection(&before_ids).cloned().collect();
+            let kept_git: BTreeSet<_> = ids(&theirs, "main..feat")
+                .intersection(&before_ids)
+                .cloned()
+                .collect();
+            let kept_ours: BTreeSet<_> = ids(&ours, "main..feat")
+                .intersection(&before_ids)
+                .cloned()
+                .collect();
             if kept_git != kept_ours {
-                return Some(format!("{what}: kept ids differ: ours {kept_ours:?}, git {kept_git:?}"));
+                return Some(format!(
+                    "{what}: kept ids differ: ours {kept_ours:?}, git {kept_git:?}"
+                ));
             }
             None
         }
@@ -489,8 +510,12 @@ fn compare(i: usize) -> Option<String> {
             // A squash chain in progress: `HEAD` carries Git's working message (with its
             // comments); the message the chain ends with is the kit test's matter. Trees and
             // authors still count.
-            let chain = std::fs::read_to_string(theirs.join(".git/rebase-merge/current-fixups"))
-                .is_ok_and(|t| !t.trim().is_empty());
+            let rm = theirs.join(".git/rebase-merge");
+            let chain = std::fs::read_to_string(rm.join("current-fixups"))
+                .is_ok_and(|t| !t.trim().is_empty())
+                || rm.join("message-squash").exists()
+                || b.last()
+                    .is_some_and(|m| m.contains("\n# This is a combination of"));
             if chain {
                 for h in [&mut a, &mut b] {
                     if let Some(last) = h.last_mut() {
@@ -499,7 +524,9 @@ fn compare(i: usize) -> Option<String> {
                 }
             }
             if a != b {
-                return Some(format!("{what}: histories at the stop differ:\nours: {a:#?}\ngit: {b:#?}"));
+                return Some(format!(
+                    "{what}: histories at the stop differ:\nours: {a:#?}\ngit: {b:#?}"
+                ));
             }
             None
         }
@@ -515,7 +542,6 @@ fn compare(i: usize) -> Option<String> {
 fn a2_a3_rebase_equals_git_rebase_interactive_on_100_random_histories() {
     let next = AtomicUsize::new(0);
     let failures = Mutex::new(Vec::new());
-    let stops = AtomicUsize::new(0);
     std::thread::scope(|s| {
         for _ in 0..WORKERS {
             s.spawn(|| {
@@ -527,7 +553,6 @@ fn a2_a3_rebase_equals_git_rebase_interactive_on_100_random_histories() {
                     if let Some(f) = compare(i) {
                         failures.lock().unwrap().push(f);
                     }
-                    let _ = &stops;
                 }
             });
         }

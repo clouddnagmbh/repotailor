@@ -27,6 +27,7 @@ use tk_git_types::rebase::{GitRebaseState, GitRebaseStep, GitRebaseStepKind, Git
 
 use crate::AppError;
 use crate::dryrun::{DryRun, DryRunService};
+use crate::hooks::HookName;
 use crate::oplog::{Operation, OperationResult, OperationSource};
 use crate::sync::Writer;
 
@@ -393,7 +394,11 @@ pub fn todo(
     let gix = gix::open(worktree).map_err(|e| AppError::Git {
         message: format!("cannot open the repository: {e}"),
     })?;
-    let ids: Vec<String> = preview.steps.iter().map(|s| s.step.commit.clone()).collect();
+    let ids: Vec<String> = preview
+        .steps
+        .iter()
+        .map(|s| s.step.commit.clone())
+        .collect();
     let published = published(&gix, &ids, &preview.base)?;
     let mut items = Vec::with_capacity(preview.steps.len());
     for s in &preview.steps {
@@ -474,16 +479,56 @@ fn published(
 /// Runs the kit action `action` through `writer` as one operation (snapshot before, the kit
 /// step, the log entry); refused before anything changes when its plan is blocked. Answers
 /// with the operation and, when a step stopped, where.
+///
+/// Hooks (strand F) as `git rebase` runs them: `pre-rebase <upstream> [<branch>]` before a
+/// rebase starts (a failing one stops it, nothing changed; for a pull after the fetch, with the
+/// fetched upstream, as `git pull --rebase`), `post-checkout <orig-head> <onto> 1` once the
+/// branch's commits are replayed onto `onto`, `post-rewrite rebase` with the `old new` pairs when
+/// the rebase finishes. `prepare-commit-msg` and `post-commit`, which `git` runs for every
+/// replayed commit, do not run: the kit replays in memory and writes the branch once.
 pub fn run(
     writer: &Writer<'_>,
     worktree: &Path,
     action: &GitAction,
 ) -> Result<RebaseOutcome, AppError> {
+    let starts = matches!(action, GitAction::Rebase { .. } | GitAction::PullRebase);
+    if matches!(action, GitAction::PullRebase) && has_hook(worktree, HookName::PreRebase) {
+        // `git pull --rebase` fetches before `pre-rebase` runs; the fetch moves only
+        // `refs/remotes/*` (not undoable, like the background fetch), the pull's own fetch then
+        // finds nothing new.
+        if progress(worktree)?.is_none() {
+            writer.apply_unhooked(worktree, &GitAction::Fetch { remote: None })?;
+        }
+    }
     let plan = writer.plan(worktree, action)?;
     if let Some(b) = &plan.blocked {
         return Err(AppError::Git {
             message: b.message.clone(),
         });
+    }
+    let before = Head::read(worktree);
+    // What the run replays (the resolved todo; for a continue or skip also the steps done
+    // before the stop), for `post-rewrite`.
+    let replays: Vec<(GitRebaseStepKind, String, bool)> = plan
+        .rebase
+        .iter()
+        .flat_map(|p| &p.steps)
+        .map(|s| (s.step.kind, s.step.commit.clone(), s.empty))
+        .collect();
+    if starts && let Some(p) = &plan.rebase {
+        let (upstream, branch) = match action {
+            GitAction::Rebase {
+                upstream,
+                onto,
+                branch,
+                ..
+            } => (
+                upstream.clone().unwrap_or_else(|| onto.clone()),
+                branch.clone(),
+            ),
+            _ => (p.onto.clone(), None),
+        };
+        crate::hooks::pre_rebase(worktree, &upstream, branch.as_deref())?;
     }
     let tag = crate::sync::action_tag(action);
     let summary = plan.steps.first().cloned().unwrap_or_else(|| tag.clone());
@@ -500,6 +545,15 @@ pub fn run(
         |done| done.message.clone(),
     )?;
     let operation = operation.unwrap_or_else(|| unlogged(&tag, &done));
+    let stopped = progress(worktree)?;
+    after_hooks(
+        worktree,
+        starts,
+        &plan,
+        &before,
+        &replays,
+        stopped.is_none(),
+    );
     Ok(RebaseOutcome {
         result: OperationResult {
             message: done.message,
@@ -507,8 +561,170 @@ pub fn run(
             reload: done.reload,
             outcome: done.outcome,
         },
-        stopped: progress(worktree)?,
+        stopped,
     })
+}
+
+fn has_hook(worktree: &Path, name: HookName) -> bool {
+    use crate::hooks::HookService;
+    crate::hooks::Hooks
+        .list(worktree)
+        .is_ok_and(|l| l.iter().any(|h| h.name == name && h.runnable))
+}
+
+/// `HEAD` before a run: its commit and whether it is on the branch being rebased.
+struct Head {
+    id: Option<String>,
+    branch: Option<String>,
+}
+
+impl Head {
+    fn read(worktree: &Path) -> Self {
+        let repo = gix::open(worktree).ok();
+        let id = repo
+            .as_ref()
+            .and_then(|r| r.head_id().ok())
+            .map(|i| i.to_string());
+        let branch = repo
+            .as_ref()
+            .and_then(|r| r.head_name().ok().flatten())
+            .map(|n| n.as_bstr().to_string());
+        Self { id, branch }
+    }
+}
+
+/// The `post-*` hooks of a run that went through; their exit codes change nothing.
+fn after_hooks(
+    worktree: &Path,
+    starts: bool,
+    plan: &tk_git_types::actions::GitPlan,
+    before: &Head,
+    replays: &[(GitRebaseStepKind, String, bool)],
+    finished: bool,
+) {
+    let Some(p) = &plan.rebase else { return };
+    let current = before
+        .branch
+        .as_deref()
+        .is_some_and(|b| b == p.branch || b.strip_prefix("refs/heads/") == Some(&p.branch))
+        || before.branch.is_none();
+    // Like `git rebase`, picks of commits already on `onto` are skipped: `onto` moves past them
+    // (that is what `post-checkout` names) and they are not rewritten.
+    let (onto, skipped) = skip_unnecessary_picks(worktree, &p.onto, replays);
+    if starts
+        && current
+        && let Some(old) = &before.id
+    {
+        let _ = crate::hooks::post_checkout(worktree, old, &onto, true);
+    }
+    if !finished {
+        return;
+    }
+    let full = if p.branch.starts_with("refs/") {
+        p.branch.clone()
+    } else {
+        format!("refs/heads/{}", p.branch)
+    };
+    let tip = if before.branch.is_none() {
+        Head::read(worktree).id
+    } else {
+        gix::open(worktree).ok().and_then(|r| {
+            let mut found = r.find_reference(full.as_str()).ok()?;
+            found.peel_to_id().ok().map(|i| i.to_string())
+        })
+    };
+    let Some(tip) = tip else { return };
+    let pairs = rewritten(worktree, &onto, &tip, &replays[skipped..]);
+    if !pairs.is_empty() {
+        let _ = crate::hooks::post_rewrite(worktree, "rebase", &pairs);
+    }
+}
+
+/// Where `git rebase` really starts: past the leading picks whose commit already sits on
+/// `onto` (its only parent is `onto`, then the one before). Returns the new `onto` and how many
+/// steps that skips.
+fn skip_unnecessary_picks(
+    worktree: &Path,
+    onto: &str,
+    replays: &[(GitRebaseStepKind, String, bool)],
+) -> (String, usize) {
+    let mut at = onto.to_owned();
+    let Ok(repo) = gix::open(worktree) else {
+        return (at, 0);
+    };
+    let mut n = 0;
+    for (kind, commit, _) in replays {
+        if *kind != GitRebaseStepKind::Pick {
+            break;
+        }
+        let parents: Vec<String> = gix::ObjectId::from_hex(commit.as_bytes())
+            .ok()
+            .and_then(|id| repo.find_commit(id).ok())
+            .map(|c| c.parent_ids().map(|p| p.to_string()).collect())
+            .unwrap_or_default();
+        if parents.len() != 1 || parents[0] != at {
+            break;
+        }
+        at = commit.clone();
+        n += 1;
+    }
+    (at, n)
+}
+
+/// The `old new` pairs `git rebase` hands `post-rewrite`: every replayed commit (also one kept
+/// as it was) with the commit it became; the commits of a squash or fixup chain all with the
+/// chain's last. Empty when the new commits do not line up with the steps (nothing then is
+/// better than wrong pairs).
+fn rewritten(
+    worktree: &Path,
+    onto: &str,
+    tip: &str,
+    replays: &[(GitRebaseStepKind, String, bool)],
+) -> Vec<(String, String)> {
+    let Ok(repo) = gix::open(worktree) else {
+        return Vec::new();
+    };
+    let (Ok(tip), Ok(onto)) = (
+        gix::ObjectId::from_hex(tip.as_bytes()),
+        gix::ObjectId::from_hex(onto.as_bytes()),
+    ) else {
+        return Vec::new();
+    };
+    let Ok(walk) = repo.rev_walk([tip]).with_hidden([onto]).all() else {
+        return Vec::new();
+    };
+    let mut new: Vec<String> = walk
+        .filter_map(|i| i.ok())
+        .map(|i| i.id.to_string())
+        .collect();
+    new.reverse();
+    // Which new commit each step lands in (`None`: dropped).
+    let mut at: Vec<Option<usize>> = Vec::with_capacity(replays.len());
+    let mut count: usize = 0;
+    let mut chain: Option<usize> = None;
+    for (kind, _, empty) in replays {
+        match kind {
+            GitRebaseStepKind::Drop => at.push(None),
+            GitRebaseStepKind::Squash | GitRebaseStepKind::Fixup => match chain {
+                Some(i) => at.push(Some(i)),
+                None => at.push(None),
+            },
+            _ if *empty => at.push(None),
+            _ => {
+                chain = Some(count);
+                at.push(Some(count));
+                count += 1;
+            }
+        }
+    }
+    if count != new.len() {
+        return Vec::new();
+    }
+    replays
+        .iter()
+        .zip(at)
+        .filter_map(|((_, old, _), i)| Some((old.clone(), new.get(i?)?.clone())))
+        .collect()
 }
 
 /// The operation of a run without an installed log (tests, tools): the kit's journal entry is
@@ -525,7 +741,11 @@ fn unlogged(tag: &str, done: &GitActionResult) -> Operation {
         time,
         source: OperationSource::App,
         worktree: crate::oplog::MAIN_WORKTREE.into(),
-        refs: done.undo.as_ref().map(|u| u.refs.clone()).unwrap_or_default(),
+        refs: done
+            .undo
+            .as_ref()
+            .map(|u| u.refs.clone())
+            .unwrap_or_default(),
         files: Vec::new(),
         snapshot: None,
         kit_undo: done.undo.iter().map(|u| u.id.clone()).collect(),
@@ -547,12 +767,28 @@ pub fn pull_mode(worktree: &Path) -> Result<PullMode, AppError> {
     let value = branch
         .and_then(|b| repo.config_value(&format!("branch.{b}.rebase")))
         .or_else(|| repo.config_value("pull.rebase"));
-    Ok(match value.as_deref().map(|v| v.trim().to_ascii_lowercase()) {
-        Some(v) if matches!(v.as_str(), "true" | "yes" | "on" | "1" | "interactive" | "i" | "merges" | "m" | "preserve" | "p") => {
-            PullMode::Rebase
-        }
-        _ => PullMode::Merge,
-    })
+    Ok(
+        match value.as_deref().map(|v| v.trim().to_ascii_lowercase()) {
+            Some(v)
+                if matches!(
+                    v.as_str(),
+                    "true"
+                        | "yes"
+                        | "on"
+                        | "1"
+                        | "interactive"
+                        | "i"
+                        | "merges"
+                        | "m"
+                        | "preserve"
+                        | "p"
+                ) =>
+            {
+                PullMode::Rebase
+            }
+            _ => PullMode::Merge,
+        },
+    )
 }
 
 /// Seam in `Writer::pull` for [`PullMode::Rebase`]: fetch, then rebase the current branch onto

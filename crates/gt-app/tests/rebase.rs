@@ -12,9 +12,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use gt_app::dryrun::{DryRunService, DryRuns, GitDryRun, PlainRepos};
+use gt_app::git::types::actions::GitAction;
 use gt_app::rebase::{
-    self, GitRebase, PullMode, RebaseRequest, RebaseService, RebaseStep, RebaseStepKind,
-    RebaseStop,
+    self, GitRebase, PullMode, RebaseRequest, RebaseService, RebaseStep, RebaseStepKind, RebaseStop,
 };
 use gt_app::sync::Writer;
 use gt_app::undo;
@@ -241,29 +241,52 @@ fn a4_a_rebase_stopped_here_is_finished_by_git() {
     let out = git_rebase(&witness, &["main"], None);
     assert!(!out.status.success(), "git stops at the conflict");
     resolve(&witness, RESOLVED);
-    assert!(git_env(&witness, &["rebase", "--continue"], &[]).status.success());
+    assert!(
+        git_env(&witness, &["rebase", "--continue"], &[])
+            .status
+            .success()
+    );
 
     let stopped = rebase::run(&w, &dir, &onto_main().action()).unwrap();
     let p = stopped.stopped.expect("stopped at the conflict");
     assert_eq!(p.stop, RebaseStop::Conflict);
     assert_eq!(p.conflicts, vec!["/notes.txt".to_owned()]);
     let status = git(&dir, &["status"]);
-    assert!(status.contains("interactive rebase in progress"), "{status}");
+    assert!(
+        status.contains("interactive rebase in progress"),
+        "{status}"
+    );
     resolve(&dir, RESOLVED);
     let out = git_env(&dir, &["rebase", "--continue"], &[]);
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert_eq!(history(&dir, "main..feat"), history(&witness, "main..feat"));
     assert_eq!(rev(&dir, "feat^{tree}"), rev(&witness, "feat^{tree}"));
-    assert_eq!(git(&dir, &["symbolic-ref", "HEAD"]).trim(), "refs/heads/feat");
+    assert_eq!(
+        git(&dir, &["symbolic-ref", "HEAD"]).trim(),
+        "refs/heads/feat"
+    );
 
     // Edit and reword without a message: git continues them too.
     let (tmp, dir) = scene(false);
     let s = steps(
         &dir,
-        &[RebaseStepKind::Edit, RebaseStepKind::Reword, RebaseStepKind::Pick],
+        &[
+            RebaseStepKind::Edit,
+            RebaseStepKind::Reword,
+            RebaseStepKind::Pick,
+        ],
     );
     let witness = copy(&dir, tmp.path(), "git");
-    assert!(git_rebase(&witness, &["main"], Some(&todo_text(&s))).status.success() || true);
+    // git stops for the edit (exit code 0).
+    assert!(
+        git_rebase(&witness, &["main"], Some(&todo_text(&s)))
+            .status
+            .success()
+    );
     let req = RebaseRequest {
         steps: s,
         ..onto_main()
@@ -273,9 +296,17 @@ fn a4_a_rebase_stopped_here_is_finished_by_git() {
     assert!(git(&dir, &["status"]).contains("interactive rebase in progress"));
     // git stops for the edit; continuing runs the reword (the editor keeps the message).
     let out = git_env(&dir, &["rebase", "--continue"], &[]);
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     let out = git_env(&witness, &["rebase", "--continue"], &[]);
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert_eq!(history(&dir, "main..feat"), history(&witness, "main..feat"));
 
     // Abort with git: back to before the start.
@@ -285,7 +316,10 @@ fn a4_a_rebase_stopped_here_is_finished_by_git() {
     assert!(r.stopped.is_some());
     assert!(git_env(&dir, &["rebase", "--abort"], &[]).status.success());
     assert_eq!(rev(&dir, "HEAD"), before);
-    assert_eq!(git(&dir, &["symbolic-ref", "HEAD"]).trim(), "refs/heads/feat");
+    assert_eq!(
+        git(&dir, &["symbolic-ref", "HEAD"]).trim(),
+        "refs/heads/feat"
+    );
     assert_eq!(git(&dir, &["status", "--porcelain"]), "");
 }
 
@@ -303,8 +337,15 @@ fn a4_a_rebase_started_by_git_is_finished_here() {
         assert!(!git_rebase(d, &["main"], None).status.success());
         resolve(d, RESOLVED);
     }
-    assert!(git_env(&witness, &["rebase", "--continue"], &[]).status.success());
-    let p = service.progress(&dir).unwrap().expect("git's rebase is seen");
+    assert!(
+        git_env(&witness, &["rebase", "--continue"], &[])
+            .status
+            .success()
+    );
+    let p = service
+        .progress(&dir)
+        .unwrap()
+        .expect("git's rebase is seen");
     assert_eq!(p.stop, RebaseStop::Conflict);
     let done = service.continue_rebase(&dir, None).unwrap();
     assert!(done.stopped.is_none(), "{:?}", done.stopped);
@@ -319,7 +360,11 @@ fn a4_a_rebase_started_by_git_is_finished_here() {
     for d in [&dir, &witness] {
         assert!(!git_rebase(d, &["main"], None).status.success());
     }
-    assert!(git_env(&witness, &["rebase", "--skip"], &[]).status.success());
+    assert!(
+        git_env(&witness, &["rebase", "--skip"], &[])
+            .status
+            .success()
+    );
     let done = service.skip(&dir).unwrap();
     assert!(done.stopped.is_none());
     assert_eq!(history(&dir, "main..feat"), history(&witness, "main..feat"));
@@ -367,7 +412,7 @@ fn a5_every_rebase_command_is_one_operation_with_undo() {
     let before = state(&dir);
     let started = service.start(&dir, &onto_main()).unwrap();
     assert!(started.stopped.is_some());
-    let at_stop = state(&dir);
+    let stopped_notes = std::fs::read(dir.join("notes.txt")).unwrap();
     resolve(&dir, RESOLVED);
     let resolved = state(&dir);
     let cont = service.continue_rebase(&dir, None).unwrap();
@@ -377,35 +422,34 @@ fn a5_every_rebase_command_is_one_operation_with_undo() {
     assert!(ops.last().unwrap().snapshot.is_some());
     w.undo_operation(&dir, &cont.result.operation.id).unwrap();
     assert_eq!(state(&dir), resolved, "undo of the continue: stopped again");
-    // Back to the stop as it was (the resolution was the user's, not an operation).
-    std::fs::write(
-        dir.join("notes.txt"),
-        std::fs::read(_tmp.path().join("work/notes.txt")).unwrap(),
-    )
-    .unwrap();
-    let _ = at_stop;
-    let (_t2, fresh) = scene(true);
-    let _ = fresh;
+    // The resolution was the user's, not an operation: with the file as the stop left it, the
+    // undo of the start gives the state before.
+    std::fs::write(dir.join("notes.txt"), stopped_notes).unwrap();
+    w.undo_operation(&dir, &started.result.operation.id)
+        .unwrap();
+    assert_eq!(
+        state(&dir),
+        before,
+        "undo of the start after the undo of the continue"
+    );
 
     // Skip: one operation, undo gives the stop.
     let (_tmp, dir) = scene(true);
+    let before = state(&dir);
     let started = service.start(&dir, &onto_main()).unwrap();
     assert!(started.stopped.is_some());
     let at_stop = state(&dir);
     let skipped = service.skip(&dir).unwrap();
     assert!(skipped.stopped.is_none());
     assert_eq!(log.all(&dir).last().unwrap().action, rebase::ACTION_SKIP);
-    w.undo_operation(&dir, &skipped.result.operation.id).unwrap();
+    w.undo_operation(&dir, &skipped.result.operation.id)
+        .unwrap();
     assert_eq!(state(&dir), at_stop, "undo of the skip");
 
     // Abort: the state before the start; its undo the stop.
     let aborted = service.abort(&dir).unwrap();
     assert_eq!(log.all(&dir).last().unwrap().action, rebase::ACTION_ABORT);
-    let _ = before;
-    let (_t3, plain) = scene(true);
-    assert_eq!(rev(&dir, "HEAD"), rev(&plain, "feat"));
-    assert_eq!(git(&dir, &["symbolic-ref", "HEAD"]).trim(), "refs/heads/feat");
-    assert_eq!(git(&dir, &["status", "--porcelain"]), "");
+    assert_eq!(state(&dir), before, "abort: the state before the start");
     w.undo_operation(&dir, &aborted.operation.id).unwrap();
     assert_eq!(state(&dir), at_stop, "undo of the abort");
 
@@ -413,7 +457,8 @@ fn a5_every_rebase_command_is_one_operation_with_undo() {
     let (_tmp, dir) = scene(true);
     let before = state(&dir);
     let started = service.start(&dir, &onto_main()).unwrap();
-    w.undo_operation(&dir, &started.result.operation.id).unwrap();
+    w.undo_operation(&dir, &started.result.operation.id)
+        .unwrap();
     assert_eq!(state(&dir), before, "undo of a start that stopped");
 
     // A refused start changes nothing and logs nothing.
@@ -448,7 +493,11 @@ fn a6_rebase_preview_changes_nothing_and_is_exact() {
     let (_tmp, dir) = scene(false);
     let s = steps(
         &dir,
-        &[RebaseStepKind::Pick, RebaseStepKind::Squash, RebaseStepKind::Pick],
+        &[
+            RebaseStepKind::Pick,
+            RebaseStepKind::Squash,
+            RebaseStepKind::Pick,
+        ],
     );
     let req = RebaseRequest {
         steps: s,
@@ -460,7 +509,10 @@ fn a6_rebase_preview_changes_nothing_and_is_exact() {
     assert!(preview.exact, "{preview:#?}");
     assert!(preview.conflicts.is_empty());
     assert!(!preview.graph.commits.is_empty(), "a result graph");
-    assert!(!preview.files.is_empty(), "the files from now to the result");
+    assert!(
+        !preview.files.is_empty(),
+        "the files from now to the result"
+    );
     let tip = preview
         .refs
         .iter()
@@ -572,9 +624,17 @@ fn a7_pull_with_rebase_follows_pull_rebase_and_branch_rebase() {
         assert_eq!(rebase::pull_mode(&work).unwrap(), expected, "{setting:?}");
         if setting.is_some() {
             let out = git_env(&witness, &["pull", "--rebase"], &[]);
-            assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+            assert!(
+                out.status.success(),
+                "{}",
+                String::from_utf8_lossy(&out.stderr)
+            );
             w.pull(&work).unwrap();
-            assert_eq!(history(&work, "main"), history(&witness, "main"), "{setting:?}");
+            assert_eq!(
+                history(&work, "main"),
+                history(&witness, "main"),
+                "{setting:?}"
+            );
             assert_eq!(
                 git(&work, &["rev-list", "--merges", "main"]),
                 "",
@@ -596,7 +656,11 @@ fn a7_pull_with_rebase_follows_pull_rebase_and_branch_rebase() {
     // `rebase_pull` rebases whatever the setting says, and also when only someone else moved.
     let (tmp, work, _remote) = pull_scene();
     let witness = copy(&work, tmp.path(), "witness");
-    assert!(git_env(&witness, &["pull", "--rebase"], &[]).status.success());
+    assert!(
+        git_env(&witness, &["pull", "--rebase"], &[])
+            .status
+            .success()
+    );
     let service = GitRebase {
         writer: &w,
         dry: None,
@@ -605,6 +669,226 @@ fn a7_pull_with_rebase_follows_pull_rebase_and_branch_rebase() {
     assert!(done.stopped.is_none());
     assert_eq!(history(&work, "main"), history(&witness, "main"));
     w.undo_operation(&work, &done.result.operation.id).unwrap();
-    assert_eq!(git(&work, &["log", "-1", "--format=%s", "main"]).trim(), "mine");
-    let _ = (Command::new("true"), BTreeMap::<u8, u8>::new());
+    assert_eq!(
+        git(&work, &["log", "-1", "--format=%s", "main"]).trim(),
+        "mine"
+    );
+}
+
+// ---- hooks (strand F's seams) -----------------------------------------------------------------
+
+#[cfg(unix)]
+mod hooks {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+
+    /// The hooks GitTailor's rebase runs; each writes its name, arguments and stdin.
+    const RUN: [&str; 3] = ["pre-rebase", "post-checkout", "post-rewrite"];
+
+    fn markers(dir: &Path, log: &Path, fail_pre_rebase: bool) {
+        let hooks = dir.join(".git/hooks");
+        std::fs::create_dir_all(&hooks).unwrap();
+        for h in RUN {
+            let mut body = format!(
+                "#!/bin/sh\n{{ echo \"== $(basename \"$0\") $*\"; [ \"$(basename \"$0\")\" = post-rewrite ] && cat; }} >> '{}'\n",
+                log.display()
+            );
+            if fail_pre_rebase && h == "pre-rebase" {
+                body.push_str("echo 'no rebasing here' >&2\nexit 1\n");
+            } else {
+                body.push_str("exit 0\n");
+            }
+            let p = hooks.join(h);
+            std::fs::write(&p, body).unwrap();
+            std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+    }
+
+    /// The protocol with ids numbered by first appearance (the committer times differ).
+    /// `git` also runs `post-rewrite amend` for each step of a squash chain, naming its
+    /// intermediate commits; the kit folds a chain in memory, those commits never exist, and
+    /// that hook does not run (left out deliberately).
+    fn protocol(log: &Path) -> String {
+        let raw = std::fs::read_to_string(log).unwrap_or_default();
+        let mut text = String::new();
+        let mut amend = false;
+        for line in raw.split_inclusive('\n') {
+            if line.starts_with("== ") {
+                amend = line.trim_end() == "== post-rewrite amend";
+            }
+            if !amend {
+                text.push_str(line);
+            }
+        }
+        let mut seen: Vec<String> = Vec::new();
+        text.split_inclusive(['\n', ' '])
+            .map(|w| {
+                let t = w.trim_end();
+                if t.len() == 40 && t.bytes().all(|b| b.is_ascii_hexdigit()) {
+                    let n = match seen.iter().position(|s| s == t) {
+                        Some(n) => n,
+                        None => {
+                            seen.push(t.to_owned());
+                            seen.len() - 1
+                        }
+                    };
+                    format!("S{n}{}", &w[t.len()..])
+                } else {
+                    w.to_owned()
+                }
+            })
+            .collect()
+    }
+
+    struct Twins {
+        _tmp: tempfile::TempDir,
+        ours: PathBuf,
+        theirs: PathBuf,
+        log_a: PathBuf,
+        log_b: PathBuf,
+    }
+
+    fn twins(conflict: bool, fail: bool) -> Twins {
+        let (tmp, ours) = scene(conflict);
+        let theirs = copy(&ours, tmp.path(), "git");
+        let (log_a, log_b) = (tmp.path().join("a.log"), tmp.path().join("b.log"));
+        markers(&ours, &log_a, fail);
+        markers(&theirs, &log_b, fail);
+        Twins {
+            _tmp: tmp,
+            ours,
+            theirs,
+            log_a,
+            log_b,
+        }
+    }
+
+    impl Twins {
+        fn same(&self, what: &str) -> String {
+            let (a, b) = (protocol(&self.log_a), protocol(&self.log_b));
+            assert_eq!(a, b, "{what}: GitTailor (left) and git (right) differ");
+            assert!(!a.is_empty(), "{what}: no hook ran");
+            a
+        }
+    }
+
+    #[test]
+    fn rebase_hooks_run_like_git_runs_them() {
+        let w = writer();
+        // A plain rebase.
+        let t = twins(false, false);
+        assert!(git_rebase(&t.theirs, &["main"], None).status.success());
+        rebase::run(&w, &t.ours, &onto_main().action()).unwrap();
+        let p = t.same("rebase");
+        assert!(p.contains("== pre-rebase main\n"), "{p}");
+        assert!(p.contains("== post-rewrite rebase\n"), "{p}");
+
+        // Squash, fixup and drop; with a branch named.
+        let t = twins(false, false);
+        let s = steps(
+            &t.ours,
+            &[
+                RebaseStepKind::Pick,
+                RebaseStepKind::Fixup,
+                RebaseStepKind::Drop,
+            ],
+        );
+        assert!(
+            git_rebase(&t.theirs, &["main", "feat"], Some(&todo_text(&s)))
+                .status
+                .success()
+        );
+        let req = RebaseRequest {
+            branch: Some("feat".into()),
+            steps: s,
+            ..onto_main()
+        };
+        rebase::run(&w, &t.ours, &req.action()).unwrap();
+        t.same("squash");
+
+        // Commits kept as they were (same parent): onto the merge base, dropping the last.
+        let t = twins(false, false);
+        let base = git(&t.ours, &["merge-base", "main", "feat"])
+            .trim()
+            .to_owned();
+        let ids: Vec<String> = git(&t.ours, &["rev-list", "--reverse", "main..feat"])
+            .lines()
+            .map(str::to_owned)
+            .collect();
+        let todo = format!("pick {}\npick {}\ndrop {}\n", ids[0], ids[1], ids[2]);
+        assert!(
+            git_rebase(&t.theirs, &[&base], Some(&todo))
+                .status
+                .success()
+        );
+        let req = RebaseRequest {
+            onto: base.clone(),
+            steps: vec![
+                RebaseStep {
+                    kind: RebaseStepKind::Pick,
+                    commit: ids[0].clone(),
+                    message: None,
+                },
+                RebaseStep {
+                    kind: RebaseStepKind::Pick,
+                    commit: ids[1].clone(),
+                    message: None,
+                },
+                RebaseStep {
+                    kind: RebaseStepKind::Drop,
+                    commit: ids[2].clone(),
+                    message: None,
+                },
+            ],
+            ..onto_main()
+        };
+        rebase::run(&w, &t.ours, &req.action()).unwrap();
+        t.same("kept commits");
+
+        // Stopped at a conflict, then continued.
+        let t = twins(true, false);
+        assert!(!git_rebase(&t.theirs, &["main"], None).status.success());
+        let r = rebase::run(&w, &t.ours, &onto_main().action()).unwrap();
+        assert!(r.stopped.is_some());
+        t.same("stop");
+        resolve(&t.theirs, RESOLVED);
+        resolve(&t.ours, RESOLVED);
+        assert!(
+            git_env(&t.theirs, &["rebase", "--continue"], &[])
+                .status
+                .success()
+        );
+        rebase::run(&w, &t.ours, &GitAction::RebaseContinue { message: None }).unwrap();
+        t.same("continue");
+
+        // A failing pre-rebase stops it; nothing changes.
+        let t = twins(false, true);
+        assert!(!git_rebase(&t.theirs, &["main"], None).status.success());
+        let before = state(&t.ours);
+        let n = log().count(&t.ours);
+        let e = rebase::run(&w, &t.ours, &onto_main().action()).unwrap_err();
+        assert!(e.to_string().contains("pre-rebase"), "{e}");
+        assert_eq!(state(&t.ours), before);
+        assert_eq!(log().count(&t.ours), n, "no operation");
+        t.same("refused");
+    }
+
+    #[test]
+    fn pull_with_rebase_runs_the_hooks_after_the_fetch() {
+        let w = writer();
+        let (tmp, work, _remote) = pull_scene();
+        let witness = copy(&work, tmp.path(), "witness");
+        let (log_a, log_b) = (tmp.path().join("a.log"), tmp.path().join("b.log"));
+        markers(&work, &log_a, false);
+        markers(&witness, &log_b, false);
+        assert!(
+            git_env(&witness, &["pull", "-q", "--rebase"], &[])
+                .status
+                .success()
+        );
+        rebase::run(&w, &work, &GitAction::PullRebase).unwrap();
+        let (a, b) = (protocol(&log_a), protocol(&log_b));
+        assert_eq!(a, b, "GitTailor (left) and git (right) differ");
+        assert!(a.contains("== pre-rebase S"), "{a}");
+    }
 }
