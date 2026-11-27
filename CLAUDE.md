@@ -150,6 +150,7 @@ npm run build -w apps/desktop                        # Release-Build ohne Bundle
 GT_UPDATE_CONTRACT=1 cargo test -p gt-app --test contract   # Vertrag neu erzeugen
 node scripts/check-license-headers.mjs
 node scripts/check-no-vendor-hosts.mjs              # keine CloudDNA-Hosts in Binärdatei und Bundle (nach dem Release-Build)
+node scripts/check-network.mjs                    # Netz-Mitschnitt G-13: Start mit leerem Profil, nur Loopback erlaubt (Release-Build vorher); --with-repo <pfad> erlaubt die Remote-Hosts des Repositorys
 node scripts/check-dco.mjs origin/main..HEAD
 node scripts/check-perf-budgets.mjs --require-all
 node scripts/perf/run.mjs --check                   # misst cold_start, idle_memory, git_status_large, git_graph_native, git_graph_large, git_graph_frame (Release-Build vorher bauen); --only status,graph,graph-view nur die Git-Teile

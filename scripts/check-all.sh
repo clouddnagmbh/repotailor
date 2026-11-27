@@ -31,5 +31,6 @@ step "unit apps/ui"; npm test -w apps/ui
 step "unit apps/desktop"; npm test -w apps/desktop
 if [[ $fast == 0 ]]; then step "playwright (mock)"; npm run e2e -w apps/dev; fi
 if command -v gitleaks >/dev/null; then step "secrets"; gitleaks git --no-banner --redact --config .gitleaks.toml --log-opts=HEAD .; fi
+# Needs a release build, so not part of the gate: node scripts/check-network.mjs [--with-repo <path>]  (G-13 network capture)
 step "canaries"; ci/canary/run.sh
 printf '\nALL CHECKS GREEN\n'
