@@ -56,12 +56,12 @@ is green when every line is ☑ and the gate demo W3-9 has shown the wave 3 line
 | **Merge, rebase, rewrite** | Merge with conflict view (3-way, pick a side per file or hunk), abort any time | wave 1, F | F-5 | ☑ |
 | | External merge tool (`merge.tool`) | wave 3, F | F-6 | ☑ |
 | | Cherry-pick, revert, reset (keep or discard changes) | kit actions (wave 1) | kit wizard tests, C-1 (w2) | ◐ |
-| | Interactive rebase: reorder, squash, fixup, reword, edit, drop | wave 3, A | A-2, A-9 | ☐ |
-| | Rebase onto a branch, continue, skip, abort (also of a rebase started on the command line) | wave 3, A | A-4 | ☐ |
-| | Autosquash of `fixup!`/`squash!` commits | wave 3, A | A-2 | ☐ |
-| | Pull with rebase (also from `pull.rebase`) | wave 3, A | A-7 | ☐ |
-| | Drag and drop in the graph: commit on branch = cherry-pick, branch on branch = merge or rebase, reorder commits | wave 3, A | A-9 | ☐ |
-| | Edit the message of an older commit | wave 3, A | A-2 (reword) | ☐ |
+| | Interactive rebase: reorder, squash, fixup, reword, edit, drop | wave 3, A | A-2, A-9 | ◐ (A-9 by hand) |
+| | Rebase onto a branch, continue, skip, abort (also of a rebase started on the command line) | wave 3, A | A-4 | ☑ |
+| | Autosquash of `fixup!`/`squash!` commits | wave 3, A | A-2 | ☑ |
+| | Pull with rebase (also from `pull.rebase`) | wave 3, A | A-7 | ☑ |
+| | Drag and drop in the graph: commit on branch = cherry-pick, branch on branch = merge or rebase, reorder commits | wave 3, A | A-9 | ◐ (A-9 by hand) |
+| | Edit the message of an older commit | wave 3, A | A-2 (reword) | ☑ |
 | **Push** | Push, publish a new branch, fast-forward only by default | wave 1, F | F-4 | ☑ |
 | | Force push, always with lease (`--force-with-lease`, `--force-if-includes`), with backup | wave 3, B | B-1 … B-3, B-5 | ☐ |
 | | Protected branches (`main`, `release/*` by default, configurable) | wave 3, B | B-4, B-6 | ☐ |
