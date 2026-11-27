@@ -14,6 +14,7 @@ import type {
   AllowedSigner,
   AppError,
   CloneRequest,
+  FetchIssue,
   GpgKey,
   HostKeyDecision,
   HostKeyPrompt,
@@ -21,6 +22,7 @@ import type {
   Profile,
   ProfileList,
   RepoSet,
+  RepoTab,
   ResolvedProfile,
   SigningCapabilities,
   SshAgentStatus,
@@ -93,6 +95,10 @@ export interface SigningApi {
 export interface WorkspaceApi {
   summary(id: string): Promise<GitRepoSummary>;
   worktrees(id: string): Promise<WorktreeInfo[]>;
+  /** Repositories opened before, newest first (the quick switcher); folders that are gone are left out. */
+  recent(): Promise<RepoTab[]>;
+  /** Open repositories whose last background fetch failed. */
+  fetchIssues(): Promise<FetchIssue[]>;
   syncSettings(): Promise<SyncSettings>;
   setSyncSettings(settings: SyncSettings): Promise<SyncSettings>;
   /** Clones and opens the result as a tab. */

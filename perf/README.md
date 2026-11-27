@@ -60,3 +60,20 @@ examples `crates/gt-app/examples/perf_{status,graph}.rs` and writes `perf/result
 
 CI runs the default parts on macOS and Windows; each OS checks its own values against the budgets,
 so the worse platform decides.
+
+## Repository switch (`repo_switch`)
+
+`node scripts/perf/run.mjs --only switch` adds two measured parts (`scripts/perf/switch.mjs`):
+
+- native: `crates/gt-app/examples/perf_switch.rs` switches between this repository and a small
+  synthetic one (300 files, a remote, a tag, a stash, 12 changes) and reads what a switch needs
+  (tab summary, worktrees, refs, remotes, stashes, working copy), each call opening the
+  repository as the app does; median of nine, after one warm-up switch to each;
+- view: the shell on the mock backend in the installed Chrome (`apps/dev`), nine switches between
+  two tabs after two warm-up switches, from the click until the frame in which the sidebar shows
+  the new repository (name, worktrees, changes). The mock answers at once, so this is the cost of
+  drawing and of the shell's own work.
+
+`repo_switch` is the sum of both medians. The IPC hop between the webview and the core is not in
+it; the shell asks for the lists of one switch in parallel, so the sum of the reads is an upper
+bound on the native part.

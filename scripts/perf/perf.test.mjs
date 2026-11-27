@@ -44,8 +44,9 @@ test("run options", () => {
   assert.match(defaultBinary("darwin"), /target[\\/]release[\\/]gt-desktop$/);
   assert.match(defaultBinary("win32"), /gt-desktop\.exe$/);
   assert.deepEqual(parseArgs(["--only", "desktop", "--runs", "5"]).only, ["desktop"]);
-  assert.deepEqual(parseArgs([]).only, ["desktop", "status", "graph", "graph-view"]);
+  assert.deepEqual(parseArgs([]).only, ["desktop", "status", "graph", "graph-view", "switch"]);
   assert.deepEqual(parseArgs(["--only", "graph,graph-view"]).only, ["graph", "graph-view"]);
+  assert.deepEqual(parseArgs(["--only", "switch"]).only, ["switch"]);
   assert.deepEqual(parseArgs(["--only", "status,graph"]).only, ["status", "graph"]);
   assert.throws(() => parseArgs(["--only", "frames"]), /unknown part/);
   assert.throws(() => parseArgs(["--runs", "1"]), /at least 2/);

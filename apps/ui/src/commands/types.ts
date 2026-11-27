@@ -165,6 +165,13 @@ export interface SyncSettings {
   interval_secs: number;
 }
 
+/** A background fetch that failed; a quiet sign at the tab, never a dialog. */
+export interface FetchIssue {
+  /** Tab id. */
+  id: string;
+  message: string;
+}
+
 export interface CloneRequest {
   url: string;
   parent?: string;

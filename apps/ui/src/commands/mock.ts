@@ -6,6 +6,7 @@
 
 import { createMockGitBackend, type MockGit, type MockRepositories } from "@tailor-kit/git-ui/mock";
 import type { ReviewApi } from "@tailor-kit/git-ui/api";
+import type { GitRepoSummary } from "@tailor-kit/git-ui/types";
 
 import { BackendError, type Backend, type RepositoryTabsApi } from "./backend";
 import { MockProfiles } from "./mock/profiles";
@@ -32,6 +33,10 @@ export interface MockOptions {
    *  `showcase`: branches, a merge, a tag and a working tree with a modified, a new and a
    *  deleted file. */
   scenario?: Parameters<MockGit["scenario"]>[0];
+  /** What the tab summaries show instead of the mock repository's own status, by tab id. */
+  summaries?: Record<string, Partial<Omit<GitRepoSummary, "id">>>;
+  /** Tab ids whose last background fetch failed. */
+  fetchIssues?: string[];
 }
 
 function clone(set: RepoSet): RepoSet {
@@ -41,10 +46,25 @@ function clone(set: RepoSet): RepoSet {
 export class MockTabs implements RepositoryTabsApi {
   #set: RepoSet;
   #picks: (string | null)[] | undefined;
+  /** The working trees this mock knows: the fixed ones plus what was cloned or created. */
+  #known: RepoTab[] = MOCK_REPOSITORIES.map((r) => ({ ...r }));
+  /** Repositories opened before, newest first (what the quick switcher lists). */
+  #history: RepoTab[] = [];
 
   constructor(options: MockOptions = {}) {
     this.#set = clone(options.initial ?? { tabs: [], active: null });
     this.#picks = options.picks ? [...options.picks] : undefined;
+  }
+
+  /** Teaches the mock a working tree that did not exist before (clone, init). */
+  addKnown(tab: RepoTab): void {
+    this.#known.push({ ...tab });
+  }
+
+  get history(): RepoTab[] {
+    const open = this.#history.map((t) => ({ ...t }));
+    const seen = new Set(open.map((t) => t.id));
+    return [...open, ...this.#known.filter((t) => !seen.has(t.id)).map((t) => ({ ...t }))];
   }
 
   #index(id: string): number {
@@ -65,18 +85,19 @@ export class MockTabs implements RepositoryTabsApi {
   async pick(): Promise<RepoSet> {
     const next = this.#picks
       ? this.#picks.shift()
-      : MOCK_REPOSITORIES.find((r) => !this.#set.tabs.some((t) => t.id === r.id))?.id;
+      : this.#known.find((r) => !this.#set.tabs.some((t) => t.id === r.id))?.id;
     if (next === null || next === undefined) return clone(this.#set);
     return this.open(next);
   }
 
   async open(path: string): Promise<RepoSet> {
-    const tab = MOCK_REPOSITORIES.find((r) => path === r.id || path.startsWith(`${r.id}/`));
+    const tab = this.#known.find((r) => path === r.id || path.startsWith(`${r.id}/`));
     if (!tab) throw new BackendError("not-found", `${path} is not inside a Git working tree`);
     const existing = this.#set.tabs.findIndex((t) => t.id === tab.id);
     if (existing >= 0) this.#set.tabs[existing] = { ...tab };
     else this.#set.tabs.push({ ...tab });
     this.#set.active = tab.id;
+    this.#history = [{ ...tab }, ...this.#history.filter((t) => t.id !== tab.id)];
     return clone(this.#set);
   }
 
@@ -122,7 +143,7 @@ export class MockBackend implements Backend {
     this.git = withMockStaging(git.git);
     this.repositories = git.repositories;
     this.review = git.review;
-    this.workspace = new MockWorkspace(git.git);
+    this.workspace = new MockWorkspace(git.git, this.tabs, options);
     this.signing = new MockSigning(git.git);
     this.profiles = new MockProfiles({ activeId: () => this.tabs.activeId, git: this.git });
   }

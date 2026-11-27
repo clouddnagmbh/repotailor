@@ -14,10 +14,10 @@ use gt_app::workspace::NoCredentials;
 use gt_desktop::repos::{self, Workspace};
 use gt_desktop::tabs::Tabs;
 use serde_json::{Value, json};
+use tauri::WebviewWindow;
 use tauri::ipc::{CallbackFn, InvokeBody};
 use tauri::test::{INVOKE_KEY, get_ipc_response, mock_builder};
 use tauri::webview::InvokeRequest;
-use tauri::WebviewWindow;
 
 fn git_cli(dir: &Path, args: &[&str]) {
     let out = Command::new("git")
@@ -274,6 +274,9 @@ fn the_background_fetch_rests_while_an_action_runs() {
         assert!(workspace.fetch_pass(&tabs, &NoCredentials).is_empty());
         assert_eq!(behind(), 0);
     }
-    assert_eq!(workspace.fetch_pass(&tabs, &NoCredentials), [id.clone()]);
+    assert_eq!(
+        workspace.fetch_pass(&tabs, &NoCredentials),
+        std::slice::from_ref(&id)
+    );
     assert_eq!(behind(), 1);
 }

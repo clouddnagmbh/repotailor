@@ -6,7 +6,7 @@
 // those of the kit (@tailor-kit/git-ui/types): the type check of apps/ui fails if they drift apart.
 
 import type { GitBlame, GitBlob, GitBranch, GitChangedFile, GitCommit, GitCommitDetails, GitDiff, GitFileCommit, GitGraphPage, GitGraphQuery, GitHistoryPage, GitHistoryQuery, GitRef, GitReflogEntry, GitRemote, GitStash, GitStatus, GitTreeEntry, GitUndoEntry, GitWorkingCopy } from "@tailor-kit/git-ui/types";
-import type { AllowedSigner, AppError, CloneRequest, GpgKey, HostKeyDecision, HostKeyPrompt, KnownHost, Profile, ProfileList, RepoSet, RepoTab, ResolvedProfile, SigningCapabilities, SshAgentStatus, SshKey, SshKeyRequest, SyncSettings, WorktreeInfo } from "./types";
+import type { AllowedSigner, AppError, CloneRequest, FetchIssue, GpgKey, HostKeyDecision, HostKeyPrompt, KnownHost, Profile, ProfileList, RepoSet, RepoTab, ResolvedProfile, SigningCapabilities, SshAgentStatus, SshKey, SshKeyRequest, SyncSettings, WorktreeInfo } from "./types";
 
 export const repoTab: RepoTab = {
   "id": "/Users/me/src/app",
@@ -803,6 +803,13 @@ export const worktrees: WorktreeInfo[] = [
     "main": false,
     "missing": false,
     "path": "/Users/me/src/app-review"
+  }
+];
+
+export const fetchIssues: FetchIssue[] = [
+  {
+    "id": "/Users/me/src/app",
+    "message": "cannot fetch from github.com: could not resolve host"
   }
 ];
 

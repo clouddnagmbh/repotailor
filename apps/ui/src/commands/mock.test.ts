@@ -153,3 +153,45 @@ describe("MockProfiles follows gt_app::profiles", () => {
     expect(await backend.git.identity()).toEqual({ name: "w name", email: "w@example.com" });
   });
 });
+
+describe("MockBackend workspace part (wave 1, strand C)", () => {
+  it("clone opens the new repository as the active tab, named after the address or the request", async () => {
+    const backend = new MockBackend();
+    const set = await backend.workspace.clone({ url: "https://github.com/acme/orders.git" });
+    expect(set.tabs.map((t) => t.name)).toEqual(["orders"]);
+    expect(set.active).toBe(set.tabs[0]!.id);
+    const named = await backend.workspace.clone({ url: "git@github.com:acme/orders.git", parent: "/Users/dev/work", name: "api" });
+    expect(named.tabs.at(-1)).toMatchObject({ id: "/Users/dev/work/api", name: "api", location: "~/work/api" });
+  });
+
+  it("clone refuses an empty address, a name with slashes and an unreachable host", async () => {
+    const backend = new MockBackend();
+    await expect(backend.workspace.clone({ url: "  " })).rejects.toMatchObject({ kind: "invalid" });
+    await expect(backend.workspace.clone({ url: "https://a/b.git", name: "x/y" })).rejects.toMatchObject({ kind: "invalid" });
+    await expect(backend.workspace.clone({ url: "https://nowhere.invalid/x.git" })).rejects.toMatchObject({ kind: "git" });
+    expect((await backend.tabs.list()).tabs).toEqual([]);
+  });
+
+  it("init creates numbered repositories", async () => {
+    const backend = new MockBackend();
+    await backend.workspace.init();
+    const set = await backend.workspace.init();
+    expect(set.tabs.map((t) => t.name)).toEqual(["new-repository", "new-repository-2"]);
+  });
+
+  it("recent lists what was opened, newest first, then the other known repositories", async () => {
+    const backend = new MockBackend();
+    await backend.tabs.open(MOCK_REPOSITORIES[1]!.id);
+    await backend.tabs.open(MOCK_REPOSITORIES[0]!.id);
+    expect((await backend.workspace.recent()).map((t) => t.name)).toEqual(["gittailor", "requesttailor", "requesttailor-review"]);
+  });
+
+  it("summaries come from the mock Git unless the scenario overrides them; sync settings keep a minimum", async () => {
+    const [a, b] = MOCK_REPOSITORIES;
+    const backend = new MockBackend({ summaries: { [b!.id]: { behind: 4 } }, fetchIssues: [a!.id] });
+    expect(await backend.workspace.summary(a!.id)).toMatchObject({ id: a!.id, branch: "main", ahead: 2, behind: 0, changes: 3 });
+    expect((await backend.workspace.summary(b!.id)).behind).toBe(4);
+    expect((await backend.workspace.fetchIssues()).map((i) => i.id)).toEqual([a!.id]);
+    expect(await backend.workspace.setSyncSettings({ background_fetch: false, interval_secs: 5 })).toEqual({ background_fetch: false, interval_secs: 60 });
+  });
+});
