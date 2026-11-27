@@ -359,8 +359,8 @@ fn c2_restack_equals_git_rebase_onto_and_is_one_operation() {
     w.undo_operation(&f.dir, &done.operation.id).unwrap();
     let back = witness(&f.dir);
     assert_eq!(back, witness_before, "{}", diff(&witness_before, &back));
-    // The metadata is not part of the undo, and heals itself: the branches need a restack
-    // again, and doing it again gives the same result.
+    // The metadata comes back with the undo: the branches need a restack again, and doing it
+    // again gives the same result.
     let list = s.list(&f.dir).unwrap();
     let flags: Vec<bool> = list.stacks[0]
         .branches

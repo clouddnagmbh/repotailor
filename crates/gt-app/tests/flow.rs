@@ -281,27 +281,13 @@ impl Both {
             .unwrap();
         let back = witness(&self.ours.dir);
         assert_eq!(back, before, "{what}: undo\n{}", diff(&before, &back));
-        // Redo brings the state back; a branch the finish deleted is left standing by the
-        // engine's redo today (reported, wave 2 contract), so it is removed here to go on.
+        // Redo brings the state after back, a branch the finish deleted included.
         let redo = gt_app::undo::state(&self.ours.dir)
             .unwrap()
             .redo
             .expect("redo")
             .id;
         self.w.redo_operation(&self.ours.dir, &redo).unwrap();
-        let heads = |d: &Path| {
-            git(
-                d,
-                &["for-each-ref", "--format=%(refname:short)", "refs/heads"],
-            )
-        };
-        let want = heads(&self.theirs.dir);
-        for b in heads(&self.ours.dir).lines() {
-            if !want.lines().any(|w| w == b) {
-                eprintln!("{what}: redo left {b} standing");
-                git(&self.ours.dir, &["branch", "-q", "-D", b]);
-            }
-        }
         let again = witness(&self.ours.dir);
         assert_eq!(again, after, "{what}: redo\n{}", diff(&after, &again));
     }
