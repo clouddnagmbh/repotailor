@@ -1,6 +1,6 @@
 # Bundled plugins
 
-`structure` (JSON, YAML, XML, CSV, TOML as a tree of changes) and `lockfile` (merges
+`sap` (SAP files as a tree of changes: CDS, UI5 XML views, i18n properties, abapGit objects; hand-written parsers for CDS, ABAP and `.properties`), `structure` (JSON, YAML, XML, CSV, TOML as a tree of changes) and `lockfile` (merges
 `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `Cargo.lock` entry by entry) are plugins of
 the GitTailor plugin API v1 (`crates/gt-plugins/API.md`). Each is a Cargo workspace of its own
 (not a member of the root workspace), pure Rust, depending only on `gt-plugin-sdk`, `serde` and
@@ -10,7 +10,7 @@ small parsers (no C code, so no C compiler for wasm32 is needed).
 
 ```sh
 rustup target add wasm32-unknown-unknown
-node scripts/build-plugins.mjs          # rebuilds plugins/dist/{structure,lockfile}.wasm
+node scripts/build-plugins.mjs          # rebuilds plugins/dist/{structure,lockfile,sap}.wasm
 node scripts/build-plugins.mjs --check  # fails if plugins/dist is not what the sources build to
 ```
 

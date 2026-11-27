@@ -23,6 +23,7 @@ const dist = join(root, "plugins", "dist");
 const PLUGINS = [
   ["structure", "gittailor_plugin_structure"],
   ["lockfile", "gittailor_plugin_lockfile"],
+  ["sap", "gittailor_plugin_sap"],
 ];
 const check = process.argv.includes("--check");
 

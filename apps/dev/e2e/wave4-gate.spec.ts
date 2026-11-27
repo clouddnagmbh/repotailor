@@ -13,5 +13,4 @@ test.describe("wave 4 gate", () => {
   test.skip("C-4 practice: first-commit and merge-conflict played through", async () => {});
   test.skip("D-7 team rules page and violations in the commit form", async () => {});
   test.skip("E-7 suggest a commit message, explain a commit, preview dialog, AI page", async () => {});
-  test.skip("G-6 SAP files show the structure diff by default", async () => {});
 });

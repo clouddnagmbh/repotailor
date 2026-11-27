@@ -12,7 +12,12 @@ fn manifest_has_the_four_sap_differs_and_no_permissions() {
         serde_json::from_str(include_str!("../manifest.json")).expect("manifest.json parses");
     assert_eq!(manifest.id, "sap");
     assert_eq!(manifest.api, 1);
-    let ids: Vec<&str> = manifest.contributes.differ.iter().map(|d| d.id.as_str()).collect();
+    let ids: Vec<&str> = manifest
+        .contributes
+        .differ
+        .iter()
+        .map(|d| d.id.as_str())
+        .collect();
     assert_eq!(ids, gittailor_plugin_sap::DIFFERS);
     assert!(manifest.contributes.merger.is_empty());
     assert!(manifest.permissions.network.is_empty());

@@ -14,7 +14,7 @@ export const EXTENSION_ID = "structure";
 
 /** Files a differ plugin could claim (the real answer is `structure.differs`, asked when the
  *  editor opens; a file no plugin claims answers with a fallback notice and the line diff). */
-const STRUCTURED = /\.(json|ya?ml|xml|csv|toml)$/i;
+const STRUCTURED = /\.(json|ya?ml|xml|csv|toml|cds|properties|abap)$/i;
 
 export function structureExtension(deps: ExtensionDeps): GitExtension | null {
   setStructureBackend(deps.app.backend);
