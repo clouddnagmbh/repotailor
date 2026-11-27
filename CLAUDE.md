@@ -148,7 +148,7 @@ Gate, Datenmodell, Undo-Invarianten und Abnahmepunkte: `docs/wellen/welle-2.md`.
 - TypeScript: `Backend` hat zusätzlich `timeMachine: TimeMachineApi`, `undo: UndoApi`, `dryRun: DryRunApi`, `radar: ConflictRadarApi`, `parking: ParkingApi`, `secrets: SecretProtectionApi`; Typen in `types.ts` (`SecretFinding` dort aus dem Kit weitergereicht). Mock: `apps/ui/src/commands/mock/{timemachine,undo,dryrun,radar,parking,rescue}.ts` (Lesen leer, Rechnen und Schreiben `unsupported`). Tauri: `apps/desktop/src/wave2/<strang>.ts`.
 - Oberfläche: `apps/ui/src/extensions/{timemachine,undo,dryrun,radar,parking,rescue}.ts` (gesammelt in `wave2Extensions`, eingehängt in `createGitHost`; ⌘/Strg+Z installiert B in seiner Erweiterung wie `commitShortcut`), Einstellungsseiten `apps/ui/src/settings/{timemachine,parking}.ts`.
 - Messung: `node scripts/perf/run.mjs --only snapshot,forecast` (`snapshot` misst seit Strang A `snapshot_write` über `crates/gt-app/examples/perf_snapshot.rs`; `forecast.mjs` meldet „pending“, bis D es baut und `pending` aus `perf/budgets.toml` nimmt). Der Teil `switch` läuft wieder (die Verzweigung fehlte seit dem Merge von Strang F).
-- Abnahme-Gerüste: `crates/gt-app/tests/wave2_gate.rs`, `apps/dev/e2e/wave2-gate.spec.ts`.
+- Abnahme-Gerüste: `crates/gt-app/tests/wave2_gate.rs` (noch die Punkte der ganzen Welle); jeder Strangpunkt steht im Test seines Strangs, das leer gewordene `apps/dev/e2e/wave2-gate.spec.ts` ist entfernt (Strang A, letzter Strang).
 
 ## Befehle
 

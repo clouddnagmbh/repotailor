@@ -2,23 +2,10 @@
 // Copyright 2026 The GitTailor Authors
 
 //! Acceptance tests of wave 2 that live in `gt-app` (docs/wellen/welle-2.md), written before the
-//! code (work rule 3). Each is ignored and named after its gate point; the strand that builds the
-//! feature moves the body into the test binary the gate document names (`timemachine`, `crash`,
-//! `undo_all`, `dryrun`, `radar`, `parking`, `rescue`) and deletes the line here in the same
-//! commit. The kit's points (B-2 and the kit parts of A, C, D) are tested in the kit.
-
-macro_rules! gate {
-    ($($name:ident: $strand:literal, $what:literal;)*) => {$(
-        #[test]
-        #[ignore = concat!("wave 2, strand ", $strand)]
-        fn $name() {
-            todo!($what);
-        }
-    )*};
-}
-
-gate! {
-}
+//! code (work rule 3). The strands moved each gate point into the test binary the gate document
+//! names (`timemachine`, `crash`, `undo_all`, `dryrun`, `radar`, `parking`, `rescue`); what is
+//! left here are the points of the whole wave. The kit's points (B-2 and the kit parts of A, C,
+//! D) are tested in the kit.
 
 // ---- W2-3 (strand B): GitTailor's own data ---------------------------------------------------
 
