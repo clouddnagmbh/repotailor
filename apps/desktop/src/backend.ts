@@ -14,6 +14,12 @@ import { signingApi, signingGit } from "./wave1/signing";
 import { sshApi } from "./wave1/ssh";
 import { stagingGit } from "./wave1/staging";
 import { syncGit, syncReview } from "./wave1/sync";
+import { dryRunApi } from "./wave2/dryrun";
+import { parkingApi } from "./wave2/parking";
+import { radarApi } from "./wave2/radar";
+import { secretsApi } from "./wave2/rescue";
+import { timeMachineApi } from "./wave2/timemachine";
+import { undoApi } from "./wave2/undo";
 
 /** The read operations of the real Git core (`gt_app::git::read`), one command each. They act on
  *  the active tab; wave 0 has no command that writes. */
@@ -116,6 +122,43 @@ export const WAVE1_COMMANDS = [
   "review_create",
 ] as const;
 
+/** Wave 2 (interface commit): the safety net, same rules as `WAVE1_COMMANDS`. */
+export const WAVE2_COMMANDS = [
+  // Strand A: time machine.
+  "tm_timeline",
+  "tm_snapshot",
+  "tm_restore_plan",
+  "tm_restore",
+  "tm_settings",
+  "tm_set_settings",
+  "tm_recovery",
+  "tm_resolve_recovery",
+  // Strand B: undo for everything.
+  "undo_state",
+  "undo_undo",
+  "undo_redo",
+  // Strand C: dry run.
+  "dryrun_run",
+  "dryrun_file_diff",
+  "dryrun_accept",
+  "dryrun_discard",
+  // Strand D: conflict radar.
+  "radar_get",
+  "radar_refresh",
+  // Strand E: switching without a stash.
+  "parking_list",
+  "parking_switch",
+  "parking_unpark",
+  "parking_drop",
+  "parking_settings",
+  "parking_set_settings",
+  // Strand F: secret protection.
+  "secrets_scan_outgoing",
+  "secrets_scan_history",
+  "secrets_rescue_plan",
+  "secrets_rescue",
+] as const;
+
 export const COMMANDS = [
   "tabs_list",
   "tabs_pick",
@@ -125,6 +168,7 @@ export const COMMANDS = [
   "tabs_reorder",
   ...GIT_COMMANDS,
   ...WAVE1_COMMANDS,
+  ...WAVE2_COMMANDS,
 ] as const;
 
 /** The commands that never change anything (undo needs none); every other command is in
@@ -156,6 +200,22 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "git_config",
   "review_repo",
   "review_has_token",
+  // Wave 2: reads, and dry runs that live in memory only.
+  "tm_timeline",
+  "tm_restore_plan",
+  "tm_settings",
+  "tm_recovery",
+  "undo_state",
+  "dryrun_run",
+  "dryrun_file_diff",
+  "dryrun_discard",
+  "radar_get",
+  "radar_refresh",
+  "parking_list",
+  "parking_settings",
+  "secrets_scan_outgoing",
+  "secrets_scan_history",
+  "secrets_rescue_plan",
 ]);
 
 export type Command = (typeof COMMANDS)[number];
@@ -213,6 +273,12 @@ export class TauriBackend implements Backend {
   readonly profiles: Backend["profiles"];
   readonly signing: Backend["signing"];
   readonly workspace: Backend["workspace"];
+  readonly timeMachine: Backend["timeMachine"];
+  readonly undo: Backend["undo"];
+  readonly dryRun: Backend["dryRun"];
+  readonly radar: Backend["radar"];
+  readonly parking: Backend["parking"];
+  readonly secrets: Backend["secrets"];
   readonly git: Backend["git"];
   readonly repositories = refusing<Backend["repositories"]>("repositories", {}, ["openPath"]);
   readonly review: Backend["review"];
@@ -229,6 +295,12 @@ export class TauriBackend implements Backend {
     this.profiles = profilesApi(call);
     this.signing = signingApi(call);
     this.workspace = workspaceApi(call);
+    this.timeMachine = timeMachineApi(call);
+    this.undo = undoApi(call);
+    this.dryRun = dryRunApi(call);
+    this.radar = radarApi(call);
+    this.parking = parkingApi(call);
+    this.secrets = secretsApi(call);
     this.tabs = {
       list: () => call("tabs_list"),
       pick: () => call("tabs_pick"),

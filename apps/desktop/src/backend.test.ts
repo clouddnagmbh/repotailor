@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import type { GitAction } from "@tailor-kit/git-ui";
 import { describe, expect, it } from "vitest";
 
-import { COMMANDS, GIT_COMMANDS, READ_ONLY, TauriBackend, WAVE1_COMMANDS, type Command } from "./backend";
+import { COMMANDS, GIT_COMMANDS, READ_ONLY, TauriBackend, WAVE1_COMMANDS, WAVE2_COMMANDS, type Command } from "./backend";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -302,6 +302,77 @@ describe("wave 1 interface (strands A, C, D, E)", () => {
   });
 });
 
+describe("wave 2 interface (strands A to F)", () => {
+  it("calls each command with the argument names of the Rust handlers", async () => {
+    const calls: [Command, Record<string, unknown> | undefined][] = [];
+    const backend = new TauriBackend(async (cmd, args) => {
+      calls.push([cmd, args]);
+      return null;
+    });
+    const point = { kind: "snapshot", id: "1700000000-1" } as const;
+    const settings = { enabled: true, interval_minutes: 5, keep_days: 14, max_file_bytes: 10485760 };
+    const action = { action: "merge", from: "main" } as const;
+    const request = { findings: [], replacement: "REDACTED" };
+    await backend.timeMachine.timeline({ limit: 50 });
+    await backend.timeMachine.snapshot();
+    await backend.timeMachine.restorePlan(point);
+    await backend.timeMachine.restore(point);
+    await backend.timeMachine.settings();
+    await backend.timeMachine.setSettings(settings);
+    await backend.timeMachine.recovery();
+    await backend.timeMachine.resolveRecovery("back");
+    await backend.undo.state();
+    await backend.undo.undo("1-1");
+    await backend.undo.redo("1-2");
+    await backend.dryRun.run(action);
+    await backend.dryRun.fileDiff("d1", "/a");
+    await backend.dryRun.accept("d1");
+    await backend.dryRun.discard("d1");
+    await backend.radar.get();
+    await backend.radar.refresh();
+    await backend.parking.list();
+    await backend.parking.switch("main");
+    await backend.parking.unpark("feature");
+    await backend.parking.drop("feature");
+    await backend.parking.settings();
+    await backend.parking.setSettings({ enabled: false });
+    await backend.secrets.scanOutgoing();
+    await backend.secrets.scanHistory();
+    await backend.secrets.rescuePlan(request);
+    await backend.secrets.rescue(request);
+    expect(calls).toEqual([
+      ["tm_timeline", { query: { limit: 50 } }],
+      ["tm_snapshot", undefined],
+      ["tm_restore_plan", { point }],
+      ["tm_restore", { point }],
+      ["tm_settings", undefined],
+      ["tm_set_settings", { settings }],
+      ["tm_recovery", undefined],
+      ["tm_resolve_recovery", { choice: "back" }],
+      ["undo_state", undefined],
+      ["undo_undo", { id: "1-1" }],
+      ["undo_redo", { id: "1-2" }],
+      ["dryrun_run", { action }],
+      ["dryrun_file_diff", { id: "d1", path: "/a" }],
+      ["dryrun_accept", { id: "d1" }],
+      ["dryrun_discard", { id: "d1" }],
+      ["radar_get", undefined],
+      ["radar_refresh", undefined],
+      ["parking_list", undefined],
+      ["parking_switch", { target: "main" }],
+      ["parking_unpark", { branch: "feature" }],
+      ["parking_drop", { branch: "feature" }],
+      ["parking_settings", undefined],
+      ["parking_set_settings", { settings: { enabled: false } }],
+      ["secrets_scan_outgoing", undefined],
+      ["secrets_scan_history", undefined],
+      ["secrets_rescue_plan", { request }],
+      ["secrets_rescue", { request }],
+    ]);
+    expect(new Set(calls.map(([c]) => c))).toEqual(new Set(WAVE2_COMMANDS));
+  });
+});
+
 describe("undo contract (product principle 3)", () => {
   it("every command is read-only or has an undo class in gt_app::undo::WRITE_COMMANDS, never both", () => {
     const table = read("../../../crates/gt-app/src/undo.rs");
@@ -310,7 +381,8 @@ describe("undo contract (product principle 3)", () => {
     expect([...classes.keys()].sort()).toEqual(writes.sort());
     expect([...READ_ONLY].filter((c) => classes.has(c))).toEqual([]);
     expect([...READ_ONLY].filter((c) => !(COMMANDS as readonly string[]).includes(c))).toEqual([]);
-    expect(new Set(classes.values())).toEqual(new Set(["Journal", "Inverse", "Trash", "Remote"]));
+    expect(new Set(classes.values())).toEqual(new Set(["Journal", "Inverse", "Trash", "Remote", "Log", "Own"]));
     expect(WAVE1_COMMANDS.length).toBeGreaterThan(0);
+    expect(WAVE2_COMMANDS.length).toBeGreaterThan(0);
   });
 });

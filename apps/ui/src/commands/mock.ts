@@ -9,10 +9,16 @@ import type { ReviewApi } from "@tailor-kit/git-ui/api";
 import type { GitRepoSummary } from "@tailor-kit/git-ui/types";
 
 import { BackendError, type Backend, type RepositoryTabsApi } from "./backend";
+import { MockDryRun } from "./mock/dryrun";
+import { MockParking } from "./mock/parking";
 import { MockProfiles } from "./mock/profiles";
+import { MockRadar } from "./mock/radar";
+import { MockSecrets } from "./mock/rescue";
 import { MockSigning } from "./mock/signing";
 import { MockSsh } from "./mock/ssh";
 import { withMockStaging, type MockGitWithStaging } from "./mock/staging";
+import { MockTimeMachine } from "./mock/timemachine";
+import { MockUndo } from "./mock/undo";
 import { MockWorkspace } from "./mock/workspace";
 import type { RepoSet, RepoTab } from "./types";
 
@@ -138,6 +144,12 @@ export class MockBackend implements Backend {
   readonly profiles: MockProfiles;
   readonly signing: MockSigning;
   readonly workspace: MockWorkspace;
+  readonly timeMachine = new MockTimeMachine();
+  readonly undo = new MockUndo();
+  readonly dryRun = new MockDryRun();
+  readonly radar = new MockRadar();
+  readonly parking = new MockParking();
+  readonly secrets = new MockSecrets();
 
   constructor(options: MockOptions = {}) {
     this.tabs = new MockTabs(options);

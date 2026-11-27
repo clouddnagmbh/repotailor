@@ -15,7 +15,7 @@ import {
 } from "@tailor-kit/git-ui";
 import { HintStore, type Command, type ShellStorage } from "@tailor-kit/shell";
 
-import { wave1Extensions } from "../extensions";
+import { wave1Extensions, wave2Extensions } from "../extensions";
 import type { AppState } from "./app.svelte";
 
 export const GT_BRAND: GitBrand = {
@@ -55,7 +55,7 @@ function coreExtension(views: GitViews): GitExtension {
 
 export function createGitHost(app: AppState, views: GitViews): GitHost {
   const storage = memoryStorage();
-  const extensions = { extensions: [coreExtension(views), ...wave1Extensions({ app, views })], ctx: null };
+  const extensions = { extensions: [coreExtension(views), ...wave1Extensions({ app, views }), ...wave2Extensions({ app, views })], ctx: null };
   const host: GitHost = {
     backend: app.backend,
     brand: GT_BRAND,
