@@ -443,10 +443,9 @@ fn undoes_of(pending: &PendingOperation) -> Option<String> {
     pending.start.undoes.clone()
 }
 
-/// Why an undo of `op` would be refused now. Strand B fills this in (`crate::undo::staleness`);
-/// until then nothing is reported.
-fn stale_of(_worktree: &Path, _op: &Operation) -> Option<String> {
-    None
+/// Why an undo of `op` would be refused now (strand B's `crate::undo::staleness`).
+fn stale_of(worktree: &Path, op: &Operation) -> Option<String> {
+    crate::undo::staleness(worktree, op).ok().flatten()
 }
 
 fn ref_moves(before: &tk_git::state::RefState, after: &tk_git::state::RefState) -> Vec<GitRefMove> {

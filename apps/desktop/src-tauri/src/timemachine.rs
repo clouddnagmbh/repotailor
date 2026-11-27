@@ -139,11 +139,12 @@ pub async fn tm_file_diff(
 }
 
 /// Hands the one process-wide operation log to every service that records operations: the
-/// dry run (Tauri managed state, strand C), parking (strand E) and the secret rescue (strand F).
-/// Strand B's `gt_app::undo::install_operation_log` joins here when it lands.
+/// dry run (Tauri managed state, strand C), every write and undo (strand B), parking (strand E)
+/// and the secret rescue (strand F).
 pub fn install_operation_log<R: Runtime>(app: &AppHandle<R>) {
     let log = timemachine::operation_log();
     app.manage(log.clone() as Arc<dyn OperationLog>);
+    gt_app::undo::install_operation_log(log.clone());
     crate::rescue::set_operation_log(Box::new(log.clone()));
     gt_app::parking::set_operation_log(Some(log));
 }

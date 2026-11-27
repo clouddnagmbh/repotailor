@@ -402,12 +402,22 @@ pub fn state(worktree: &Path) -> Result<UndoState, AppError> {
 /// index with its conflict stages, merge files, working files), expecting what `expected`
 /// holds: the way back when the kit's journal no longer has an operation's steps.
 fn restore_snapshot(worktree: &Path, target: &str, expected: Option<&str>) -> Result<(), AppError> {
-    let _ = (worktree, target, expected);
-    Err(AppError::coming(
-        2,
-        "A",
-        "taking an operation back through its snapshot",
-    ))
+    let expected = match expected {
+        Some(e) => e.to_owned(),
+        // No log installed (tests of wave 1 paths): what the repository holds now is expected.
+        None => {
+            let repo = crate::git::open(worktree)?;
+            crate::timemachine::write_snapshot(
+                &repo,
+                worktree,
+                crate::timemachine::SnapshotReason::BeforeAction,
+                None,
+                crate::timemachine::unix_now(),
+            )?
+            .reference
+        }
+    };
+    crate::timemachine::restore_state(worktree, target, &expected).map(|_| ())
 }
 
 impl Writer<'_> {
