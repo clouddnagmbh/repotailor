@@ -345,3 +345,72 @@ fn limits_are_the_hosts() {
     let _ = Limits::default();
     const { assert!(gt_plugins::LIMITS.memory >= 64 * 1024 * 1024) };
 }
+
+/// Wave 4, G-5: the bundled `sap` plugin loads without imports, claims the SAP files before
+/// `structure` does, answers the four differs and falls back to lines on broken input.
+#[test]
+fn the_bundled_sap_plugin_claims_sap_files_and_diffs_them() {
+    let (r, root) = registry("sap", gt_plugins::bundled::modules());
+    let ids: Vec<_> = r.entries().iter().map(|e| e.manifest.id.clone()).collect();
+    assert_eq!(ids, ["sap", "structure", "lockfile"]);
+    let default = |path: &str| {
+        let d = r.differs(path);
+        (d[0].plugin.clone(), d[0].differ.id.clone(), d.len())
+    };
+    // The more specific differ comes first, the general one stays available.
+    assert_eq!(
+        default("/webapp/view/Main.view.xml"),
+        ("sap".into(), "ui5-view".into(), 2)
+    );
+    assert_eq!(
+        default("/src/zcl_a.clas.xml"),
+        ("sap".into(), "abapgit".into(), 2)
+    );
+    assert_eq!(default("/db/schema.cds").1, "cds");
+    assert_eq!(default("/webapp/i18n/i18n_de.properties").1, "i18n");
+    assert_eq!(default("/src/zcl_a.clas.abap").1, "abapgit");
+    assert_eq!(default("/package.json").0, "structure");
+    assert_eq!(default("/pom.xml").0, "structure");
+    let cases = [
+        (
+            "cds",
+            "/a.cds",
+            "entity A { x : String; }",
+            "entity A { x : String; y : Integer; }",
+            "A",
+        ),
+        ("i18n", "/i18n.properties", "a=1\n", "a=2\n", "a"),
+        (
+            "ui5-view",
+            "/V.view.xml",
+            "<View xmlns=\"sap.ui.core.mvc\"/>",
+            "<View xmlns=\"sap.ui.core.mvc\" a=\"1\"/>",
+            "View",
+        ),
+        (
+            "abapgit",
+            "/z.abap",
+            "FORM f.\nENDFORM.",
+            "FORM g.\nENDFORM.",
+            "FORM",
+        ),
+    ];
+    for (differ, path, old, new, _) in cases {
+        let DiffOutcome::Nodes { nodes, .. } = r.diff("sap", differ, path, Some(old), Some(new))
+        else {
+            panic!("{differ} failed: {:?}", r.take_notices());
+        };
+        assert!(!nodes.is_empty(), "{differ}");
+    }
+    let DiffOutcome::Fallback { reason, .. } = r.diff(
+        "sap",
+        "ui5-view",
+        "/V.view.xml",
+        Some("<a><b></a>"),
+        Some("<a/>"),
+    ) else {
+        panic!("expected a fallback");
+    };
+    assert!(reason.contains("invalid XML"), "{reason}");
+    let _ = std::fs::remove_dir_all(root);
+}

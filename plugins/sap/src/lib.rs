@@ -1,13 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The GitTailor Authors
 
-//! The `sap` plugin (wave 4, strand G; interface): structure diff for SAP development files,
-//! differ ids `cds`, `ui5-view`, `i18n`, `abapgit` (see `manifest.json`). Plugin API v1, no
-//! imports. Until strand G lands every call answers an error, so the diff view falls back to the
-//! line diff with a notice; the plugin is not bundled yet (strand G adds it to
-//! `scripts/build-plugins.mjs` and `crates/gt-plugins/src/bundled.rs`).
+//! The `sap` plugin (wave 4, strand G): structure diff for SAP development files, differ ids
+//! `cds`, `ui5-view`, `i18n`, `abapgit` (see `manifest.json`). Plugin API v1, no imports. Every
+//! format is read into the neutral [`model::Item`] list and diffed by [`model::diff_files`]; a
+//! file that cannot be read answers an error and the app falls back to the line diff.
 
-use gt_plugin_sdk::{Answer, Call};
+use gt_plugin_sdk::{Answer, Call, DiffReply, StructureNode};
+
+pub mod abap;
+pub mod cds;
+pub mod model;
+pub mod props;
+pub mod ui5;
+mod xml;
+
+use model::Item;
 
 gt_plugin_sdk::export!(manifest = "manifest.json", handler = handle);
 
@@ -16,10 +24,39 @@ pub const DIFFERS: &[&str] = &["cds", "ui5-view", "i18n", "abapgit"];
 
 fn handle(call: Call) -> Result<Answer, String> {
     match call {
-        Call::Diff { differ, .. } if DIFFERS.contains(&differ.as_str()) => Err(format!(
-            "the {differ} structure is not available yet (wave 4, strand G)"
-        )),
-        Call::Diff { differ, .. } => Err(format!("this plugin has no differ {differ}")),
+        Call::Diff {
+            differ,
+            path,
+            old,
+            new,
+        } => Ok(Answer::Diff(DiffReply {
+            nodes: diff_files(&differ, &path, old.as_deref(), new.as_deref())?,
+        })),
         Call::Merge { merger, .. } => Err(format!("this plugin has no merger {merger}")),
     }
+}
+
+fn read(differ: &str, path: &str, text: Option<&str>) -> Result<Vec<Item>, String> {
+    let Some(text) = text else {
+        return Ok(Vec::new());
+    };
+    match differ {
+        "cds" => Ok(cds::parse(text)),
+        "ui5-view" => ui5::parse(text),
+        "i18n" => Ok(props::parse(text)),
+        "abapgit" if path.to_lowercase().ends_with(".abap") => Ok(abap::parse_source(text)),
+        "abapgit" => abap::parse_xml(text),
+        other => Err(format!("this plugin has no differ {other}")),
+    }
+}
+
+/// The structure diff of a file; `None` is a side where the file does not exist.
+pub fn diff_files(
+    differ: &str,
+    path: &str,
+    old: Option<&str>,
+    new: Option<&str>,
+) -> Result<Vec<StructureNode>, String> {
+    let (old, new) = (read(differ, path, old)?, read(differ, path, new)?);
+    Ok(model::diff_files(&old, &new))
 }

@@ -1,0 +1,10 @@
+<mvc:View controllerName="acme.app.controller.List"
+    xmlns="sap.m" xmlns:mvc="sap.ui.core.mvc" xmlns:core="sap.ui.core">
+  <Page id="page" title="{i18n>title}">
+    <content>
+      <Button id="save" text="Save" press=".onSave" enabled="{path:'/canSave', type:'sap.ui.model.type.Boolean'}"/>
+      <Button text="Cancel" press=".onCancel"/>
+      <core:Icon src="sap-icon://add"/>
+    </content>
+  </Page>
+</mvc:View>
