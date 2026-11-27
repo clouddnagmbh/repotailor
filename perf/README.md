@@ -116,3 +116,16 @@ to a random place per frame, one page per frame). `large_diff_frame` is the p95 
 all 720 frames; the test also checks that fewer than 200 rows are in the DOM. It measures the view,
 not Git (reading a 10 MB blob is the `blob` command, up to the kit's 16 MiB text limit).
 `GT_PERF_CPU_THROTTLE=4` slows the page's CPU for a slower machine.
+
+## Rebase (`rebase_100`)
+
+`node scripts/perf/run.mjs --only rebase` (`scripts/perf/rebase.mjs`) builds a fixture with the
+Git command line: 500 files in 10 folders, `main` one commit ahead of the fork point, `feat` (checked
+out) with 100 commits, each changing one file of its own, so no step conflicts and every commit is
+replayed. The release example `crates/gt-app/examples/perf_rebase.rs` times the shipped path
+`gt_app::rebase::run` (plan, snapshot before, the kit's replay in the repository, backup ref,
+journal, operation log, worktree update), median of 5 after one warm-up; each run is undone
+afterwards (not timed). It fails unless every run replays 100 commits onto `main` and a backup ref
+holds the old tip. First measurement (macOS, heavily loaded machine, load average about 180,
+27.11.2026): 1757 ms; the same machine at a lower load gave 1344 ms. Roughly a quarter of it is the
+plan (the replay in memory that checks for blocks and gives the hooks their data), the rest the run.

@@ -163,7 +163,7 @@ export class MockBackend implements Backend {
   readonly radar = new MockRadar();
   readonly parking = new MockParking();
   readonly secrets = new MockSecrets();
-  readonly rebase = new MockRebase();
+  readonly rebase: MockRebase;
   readonly lease = new MockForcePush();
   readonly stacks = new MockStacks();
   readonly submodules: MockSubmodules;
@@ -180,6 +180,7 @@ export class MockBackend implements Backend {
     git.git.scenario(options.scenario ?? "showcase");
     this.git = withMockStaging(git.git);
     this.undo = new MockUndo(git.git);
+    this.rebase = new MockRebase(git.git);
     this.repositories = git.repositories;
     this.review = git.review;
     this.hosts = new MockHosts(git.review);

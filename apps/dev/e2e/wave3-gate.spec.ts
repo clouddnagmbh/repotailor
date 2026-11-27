@@ -9,7 +9,6 @@
 import { test } from "@playwright/test";
 
 test.describe("wave 3 gate", () => {
-  test.skip("A-9 rebase editor, progress banner, drag and drop in the graph, then ⌘/Ctrl+Z", async () => {});
   test.skip("B-6 refused push after a rebase offers force push with lease; protected branches page", async () => {});
   test.skip("E-6 LFS view, download, track and untrack, progress in the status bar", async () => {});
 });

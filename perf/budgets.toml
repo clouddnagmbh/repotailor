@@ -73,7 +73,6 @@ max = 500
 description = "Rebase of 100 commits without conflicts, including the backup ref (release, median of 5)"
 unit = "ms"
 max = 2000
-pending = "wave 3, strand A"
 
 [metrics.large_diff_frame]
 description = "p95 frame time while scrolling the diff of a 10 MB file"

@@ -20,12 +20,6 @@ macro_rules! gate {
 }
 
 gate! {
-    a2_rebase_equals_git_rebase_interactive_on_100_random_histories: "A", "GIT_SEQUENCE_EDITOR todo, same trees, messages, authors, stops";
-    a3_unchanged_commits_keep_their_ids: "A", "no --force-rebase; backup ref holds the old tip";
-    a4_stopped_rebases_interoperate_with_git_both_ways: "A", ".git/rebase-merge; git status, git rebase --continue/--abort";
-    a5_every_rebase_command_is_one_operation_with_undo: "A", "start, continue, skip, abort; invariant 2 of wave 2";
-    a6_rebase_preview_changes_nothing_and_is_exact: "A", ".git byte for byte; dryrun_accept gives the same ids";
-    a7_pull_with_rebase_follows_pull_rebase_and_branch_rebase: "A", "git pull --rebase against a local remote";
     b3_force_push_keeps_a_backup_and_undo_resets_with_lease: "B", "refs/gittailor/backup/<unix>/remote-…; refused once someone pushed";
     b4_protected_branches_from_git_gittailor_config: "B", "default, own patterns, none; force push and rebase blocked";
     b5_no_code_path_pushes_without_a_lease: "B", "every non-fast-forward remote update carries an expected value";

@@ -142,7 +142,7 @@ fn config_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
 }
 
 /// Runs `f` on the dry-run service for the active tab, on a blocking thread.
-async fn with_service<R: Runtime, T: Send + 'static>(
+pub(crate) async fn with_service<R: Runtime, T: Send + 'static>(
     tabs: &Tabs,
     app: &AppHandle<R>,
     writes: bool,

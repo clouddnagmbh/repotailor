@@ -49,7 +49,7 @@ test("measurements at or under budget pass, over budget fails", () => {
   const status = Object.fromEntries(rows.map((r) => [r.name, r.status]));
   assert.equal(status.cold_start, "ok");
   assert.equal(status.idle_memory, "over");
-  assert.equal(status.rebase_100, "pending");
+  assert.equal(status.rebase_100, "not measured");
 });
 
 test("results for metrics without a budget are rejected", () => {
