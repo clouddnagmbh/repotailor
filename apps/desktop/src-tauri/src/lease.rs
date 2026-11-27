@@ -1,51 +1,62 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The GitTailor Authors
 
-//! Wave 3, strand B: Force push with lease and protected branches (`gt_app::lease::ForcePushService`).
-//! Interface stubs: every command answers `unsupported` ("wave 3, strand B") until the strand
-//! fills the bodies; names, argument names and types stay.
+//! Wave 3, strand B: force push with lease and protected branches (`gt_app::lease`), on the
+//! active tab. The plan reads only (what the last fetch brought, no network); the push is one
+//! operation (snapshot before, backup ref of the overwritten remote tip, undo with a lease)
+//! with the writer of the sync commands (profile, credentials from the keychain) and holds the
+//! tab's activity guard like every write. The protected branches live in
+//! `.git/gittailor/config` (`[protected]`).
+
+use std::path::Path;
 
 use gt_app::AppError;
-use gt_app::lease::{ForcePushPlan, ForcePushRequest, ProtectedBranches};
+use gt_app::lease::{self, ForcePushPlan, ForcePushRequest, ProtectedBranches};
 use gt_app::oplog::OperationResult;
-use tauri::State;
+use tauri::{AppHandle, Runtime, State};
 
+use crate::sync::write;
 use crate::tabs::Tabs;
 
-/// The interface stub's answer, after the same check the real command makes first.
-fn not_yet<T>(tabs: &Tabs) -> Result<T, AppError> {
-    tabs.active_path()?;
-    Err(AppError::coming(3, "B", "force push with lease"))
+async fn on_active<T: Send + 'static>(
+    tabs: &Tabs,
+    f: impl FnOnce(&Path) -> Result<T, AppError> + Send + 'static,
+) -> Result<T, AppError> {
+    let path = tabs.active_path()?;
+    tauri::async_runtime::spawn_blocking(move || f(&path))
+        .await
+        .map_err(|e| AppError::Git {
+            message: format!("Git failed: {e}"),
+        })?
 }
 
 #[tauri::command]
-pub fn lease_protected(tabs: State<'_, Tabs>) -> Result<ProtectedBranches, AppError> {
-    not_yet(&tabs)
+pub async fn lease_protected(tabs: State<'_, Tabs>) -> Result<ProtectedBranches, AppError> {
+    on_active(&tabs, lease::protected).await
 }
 
 #[tauri::command]
-pub fn lease_set_protected(
+pub async fn lease_set_protected(
     branches: ProtectedBranches,
     tabs: State<'_, Tabs>,
 ) -> Result<ProtectedBranches, AppError> {
-    let _ = branches;
-    not_yet(&tabs)
+    on_active(&tabs, move |p| lease::set_protected(p, &branches)).await
 }
 
 #[tauri::command]
-pub fn lease_plan(
+pub async fn lease_plan<R: Runtime>(
     request: ForcePushRequest,
     tabs: State<'_, Tabs>,
+    app: AppHandle<R>,
 ) -> Result<ForcePushPlan, AppError> {
-    let _ = request;
-    not_yet(&tabs)
+    write(&tabs, &app, move |w, p| lease::plan(w, p, &request)).await
 }
 
 #[tauri::command]
-pub fn lease_push(
+pub async fn lease_push<R: Runtime>(
     request: ForcePushRequest,
     tabs: State<'_, Tabs>,
+    app: AppHandle<R>,
 ) -> Result<OperationResult, AppError> {
-    let _ = request;
-    not_yet(&tabs)
+    write(&tabs, &app, move |w, p| lease::push(w, p, &request)).await
 }

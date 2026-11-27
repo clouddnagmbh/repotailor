@@ -63,8 +63,8 @@ is green when every line is ☑ and the gate demo W3-9 has shown the wave 3 line
 | | Drag and drop in the graph: commit on branch = cherry-pick, branch on branch = merge or rebase, reorder commits | wave 3, A | A-9 | ◐ (A-9 by hand) |
 | | Edit the message of an older commit | wave 3, A | A-2 (reword) | ☑ |
 | **Push** | Push, publish a new branch, fast-forward only by default | wave 1, F | F-4 | ☑ |
-| | Force push, always with lease (`--force-with-lease`, `--force-if-includes`), with backup | wave 3, B | B-1 … B-3, B-5 | ☐ |
-| | Protected branches (`main`, `release/*` by default, configurable) | wave 3, B | B-4, B-6 | ☐ |
+| | Force push, always with lease (`--force-with-lease`, `--force-if-includes`), with backup | wave 3, B | B-1 … B-3, B-5 | ☑ |
+| | Protected branches (`main`, `release/*` by default, configurable) | wave 3, B | B-4, B-6 | ☑ |
 | **Pull requests** | Create a pull request after pushing | wave 1, F | F-6 | ☐ |
 | | Pull requests on the new hosts (list, read, comment, review, CI state, create) | wave 3, H | H-2, H-3 | ◐ (H-4 by hand) |
 | **Safety net** | Undo of every action (⌘/Ctrl+Z), redo | wave 2, B | B-1 … B-6 | ☐ |

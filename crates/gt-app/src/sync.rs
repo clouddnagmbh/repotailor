@@ -276,7 +276,7 @@ impl Writer<'_> {
         crate::parking::adjust_plan(&repo, action, &mut plan)?;
         if matches!(action, GitAction::Push | GitAction::Publish { .. })
             && let Some(branch) = pushed_branch(&repo, action)
-            && is_protected(&branch)
+            && is_protected(&repo, &branch)
             && !protected_undo_allowed(&repo)
         {
             plan.warnings.push(format!(
@@ -590,9 +590,12 @@ fn plain(e: GitError) -> AppError {
     }
 }
 
-/// `main`, `master` and `release/*` are protected (Technische Leitplanken).
-pub fn is_protected(branch: &str) -> bool {
-    branch == "main" || branch == "master" || branch.starts_with("release/")
+/// Whether `branch` (short name) is protected in `repo` (wave 3, strand B: the repository's
+/// `[protected]` patterns of `.git/gittailor/config`, by default `main`, `master` and
+/// `release/*`; `crate::lease::ProtectedBranches`). `repo` comes from `git::open`, which hands
+/// the kit the patterns.
+pub fn is_protected(repo: &Repo, branch: &str) -> bool {
+    repo.protected_pattern(branch).is_some()
 }
 
 /// Why the undo of the journal entry `id` is refused on a protected branch (a push or publish
@@ -604,7 +607,7 @@ pub(crate) fn protected_push_refusal(repo: &Repo, id: &str) -> Result<Option<Str
     let branch = remote_ref
         .strip_prefix("refs/heads/")
         .unwrap_or(&remote_ref);
-    Ok((is_protected(branch) && !protected_undo_allowed(repo)).then(|| {
+    Ok((is_protected(repo, branch) && !protected_undo_allowed(repo)).then(|| {
         format!(
             "{branch} is a protected branch, so GitTailor does not take a push back there. Make a commit that reverts it, or allow it with `git config gittailor.undoProtectedPush true`."
         )

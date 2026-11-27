@@ -48,10 +48,13 @@ pub fn open(path: &Path) -> Result<Repo, AppError> {
     let repo = Repo::open_repository(path, &options())?.ok_or_else(|| {
         AppError::not_found(format!("{} is not in a Git working tree", path.display()))
     })?;
+    // Wave 3, strand B: the repository's protected branches (`.git/gittailor/config`).
+    let protected = crate::lease::patterns(&repo);
     Ok(repo
         .with_ssh(crate::ssh::connector_for(path))
         // Wave 3, strand G: the merger plugins (seam N1); none until one is installed.
-        .with_merger(crate::plugins::file_merger()))
+        .with_merger(crate::plugins::file_merger())
+        .with_protected(protected))
 }
 
 /// The read operations behind the Git views, one per command of the desktop app. Each opens the
