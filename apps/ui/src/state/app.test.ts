@@ -35,6 +35,28 @@ describe("AppState", () => {
     expect(app.activeTab?.id).toBe(C);
   });
 
+  it("cycles in the on-screen order of the bar: groups after ungrouped, collapsed groups skipped", async () => {
+    const app = new AppState(new MockBackend());
+    for (const id of [A, B, C]) await app.open(id);
+    let set = await app.backend.groups.create("Work", [A]);
+    app.set = set;
+    // On screen: B, C, [Work] A.
+    await app.activate(C);
+    await app.cycle(1);
+    expect(app.activeTab?.id).toBe(A);
+    await app.cycle(1);
+    expect(app.activeTab?.id).toBe(B);
+    await app.cycle(-1);
+    expect(app.activeTab?.id).toBe(A);
+    set = await app.backend.groups.collapse(set.groups![0]!.id, true);
+    app.set = set;
+    await app.activate(B);
+    await app.cycle(1);
+    expect(app.activeTab?.id).toBe(C);
+    await app.cycle(1);
+    expect(app.activeTab?.id).toBe(B);
+  });
+
   it("opens the settings on a page, also on an unknown one, and closes them", () => {
     const app = new AppState(new MockBackend());
     expect(app.settingsOpen).toBe(false);

@@ -10,6 +10,7 @@ import type { GitDialog } from "@tailor-kit/git-ui";
 import { assertUnique, type AppAddons } from "../addons";
 import { BackendError, type Backend } from "../commands/backend";
 import type { RepoSet, RepoTab } from "../commands/types";
+import { visibleTabs } from "../groups/model";
 
 /** A dialog the Git views asked for; `resolve` answers their `showDialog` call. */
 export interface OpenDialog {
@@ -89,10 +90,12 @@ export class AppState {
 
   /** Activates the tab `offset` places away from the active one, wrapping around. */
   cycle = (offset: number) => {
-    const tabs = this.set.tabs;
+    // The order on screen (groups as sections, collapsed ones skipped), not the stored order.
+    const tabs = visibleTabs(this.set);
     if (tabs.length < 2) return Promise.resolve();
     const i = tabs.findIndex((t) => t.id === this.set.active);
-    const next = tabs[(((i + offset) % tabs.length) + tabs.length) % tabs.length]!;
+    const next =
+      i < 0 ? tabs[offset < 0 ? tabs.length - 1 : 0]! : tabs[(((i + offset) % tabs.length) + tabs.length) % tabs.length]!;
     return this.activate(next.id);
   };
 

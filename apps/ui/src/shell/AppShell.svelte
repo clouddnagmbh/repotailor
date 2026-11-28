@@ -12,6 +12,7 @@
   import SettingsView from "../settings/SettingsView.svelte";
   import CloneDialog from "./CloneDialog.svelte";
   import QuickSwitcher from "./QuickSwitcher.svelte";
+  import { visibleTabs } from "../groups/model";
   import RepoTabs from "./RepoTabs.svelte";
   import Sidebar from "./Sidebar.svelte";
   import StatusBar from "./StatusBar.svelte";
@@ -82,7 +83,7 @@
       e.preventDefault();
       ws.openSettings();
     } else if (mod && /^[1-9]$/.test(e.key)) {
-      const tab = app.set.tabs[Number(e.key) - 1];
+      const tab = visibleTabs(app.set)[Number(e.key) - 1];
       if (tab) {
         e.preventDefault();
         void app.activate(tab.id);
