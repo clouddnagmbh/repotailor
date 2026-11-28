@@ -1,33 +1,106 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The GitTailor Authors
 
-// Mock of `TerminalApi` (wave 7, strand A; interface stub): no sessions; starting one rejects with
-// `unsupported` until the strand fills it in. The mock has no shell; the strand gives it a scripted
-// one so the interface can be shown and tested in the browser harness.
+// Mock of `TerminalApi` (wave 7, strand A): a scripted shell for the browser harness and
+// Playwright. It echoes what is typed, answers a few commands (`echo`, `pwd`, `ls`, `exit`,
+// `git commit …`, which also reports a `changed` event like the core does) and has no
+// relation to a real shell.
 
 import { BackendError, type TerminalApi } from "../backend";
-import type { TerminalEvent, TerminalSession } from "../types";
+import type { TerminalEvent, TerminalSession, TerminalSize } from "../types";
 
-const notYet = (): Promise<never> =>
-  Promise.reject(new BackendError("unsupported", "The terminal is not available yet (wave 7, strand A)"));
+const PROMPT = "$ ";
 
 export class MockTerminal implements TerminalApi {
-  spawn(): Promise<TerminalSession> {
-    return notYet();
+  #sessions: TerminalSession[] = [];
+  #handlers = new Set<(event: TerminalEvent) => void>();
+  #lines = new Map<string, string>();
+  #seq = 0;
+
+  constructor(private readonly worktree: () => string | null = () => "/demo/app") {}
+
+  async spawn(size: TerminalSize, shell?: string): Promise<TerminalSession> {
+    const worktree = this.worktree();
+    if (!worktree) throw new BackendError("not-found", "no repository is open");
+    const session: TerminalSession = {
+      id: `term-${++this.#seq}`,
+      worktree,
+      shell: shell ?? "/bin/zsh",
+      size,
+      started: Math.floor(Date.now() / 1000),
+    };
+    this.#sessions.push(session);
+    this.#lines.set(session.id, "");
+    setTimeout(() => this.#print(session.id, `Mock terminal in ${worktree}\r\n${PROMPT}`), 0);
+    return { ...session };
   }
-  async list(): Promise<TerminalSession[]> {
-    return [];
+
+  async list(worktree?: string): Promise<TerminalSession[]> {
+    return this.#sessions.filter((s) => !worktree || s.worktree === worktree).map((s) => ({ ...s }));
   }
-  write(): Promise<void> {
-    return notYet();
+
+  async write(session: string, data: string): Promise<void> {
+    if (!this.#lines.has(session)) throw new BackendError("not-found", `terminal session ${session}`);
+    const text = new TextDecoder().decode(Uint8Array.from(atob(data), (c) => c.charCodeAt(0)));
+    for (const ch of text) {
+      if (ch === "\r" || ch === "\n") {
+        const line = this.#lines.get(session) ?? "";
+        this.#lines.set(session, "");
+        this.#run(session, line.trim());
+      } else if (ch === "\x7f") {
+        const line = this.#lines.get(session) ?? "";
+        if (line) {
+          this.#lines.set(session, line.slice(0, -1));
+          this.#print(session, "\b \b");
+        }
+      } else if (ch >= " ") {
+        this.#lines.set(session, (this.#lines.get(session) ?? "") + ch);
+        this.#print(session, ch);
+      }
+    }
   }
-  resize(): Promise<void> {
-    return notYet();
+
+  async resize(session: string, size: TerminalSize): Promise<void> {
+    const s = this.#sessions.find((x) => x.id === session);
+    if (!s) throw new BackendError("not-found", `terminal session ${session}`);
+    s.size = size;
   }
-  close(): Promise<void> {
-    return notYet();
+
+  async close(session: string): Promise<void> {
+    if (!this.#lines.has(session)) throw new BackendError("not-found", `terminal session ${session}`);
+    this.#sessions = this.#sessions.filter((s) => s.id !== session);
+    this.#lines.delete(session);
   }
-  onEvent(_handler: (event: TerminalEvent) => void): () => void {
-    return () => {};
+
+  onEvent(handler: (event: TerminalEvent) => void): () => void {
+    this.#handlers.add(handler);
+    return () => this.#handlers.delete(handler);
+  }
+
+  #emit(event: TerminalEvent): void {
+    setTimeout(() => this.#handlers.forEach((h) => h(event)), 0);
+  }
+
+  #print(session: string, text: string): void {
+    this.#emit({ kind: "output", session, data: btoa(unescape(encodeURIComponent(text))) });
+  }
+
+  #run(session: string, line: string): void {
+    const s = this.#sessions.find((x) => x.id === session);
+    if (!s) return;
+    let out = "";
+    if (line.startsWith("echo ")) out = line.slice(5).replace(/\$GITTAILOR/g, "1");
+    else if (line === "pwd") out = s.worktree;
+    else if (line === "ls") out = "README.md  src";
+    else if (line.startsWith("git commit")) {
+      out = "[main 1a2b3c4] committed in the mock terminal";
+      this.#emit({ kind: "changed", session });
+    } else if (line === "exit") {
+      s.exited = 0;
+      this.#print(session, "\r\n");
+      this.#emit({ kind: "exit", session, code: 0 });
+      return;
+    } else if (line !== "") out = `mock: ${line.split(" ")[0]}: command not found`;
+    this.#print(session, `\r\n${out ? out + "\r\n" : ""}${PROMPT}`);
   }
 }

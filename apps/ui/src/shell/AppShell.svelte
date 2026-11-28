@@ -15,6 +15,7 @@
   import RepoTabs from "./RepoTabs.svelte";
   import Sidebar from "./Sidebar.svelte";
   import StatusBar from "./StatusBar.svelte";
+  import TerminalDock from "../terminal/TerminalDock.svelte";
   import { SUMMARY_REFRESH_MS, WorkspaceState } from "./workspace.svelte";
 
   let { app }: { app: AppState } = $props();
@@ -172,6 +173,8 @@
   {:else}
     <main class="empty" aria-busy="true"></main>
   {/if}
+  <!-- Wave 7, strand A: the built-in terminal; renders nothing while it is off. -->
+  <TerminalDock {app} hidden={ws.settingsOpen} />
   <StatusBar {app} />
 </div>
 
@@ -186,7 +189,8 @@
 <style>
   .shell {
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-auto-rows: auto;
     height: 100%;
   }
   .body {
