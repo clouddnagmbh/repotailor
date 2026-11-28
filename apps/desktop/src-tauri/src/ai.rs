@@ -68,7 +68,11 @@ fn shell() -> Result<&'static Shell, AppError> {
         .ok_or_else(|| AppError::unsupported("AI is not set up in this window"))
 }
 
-fn ai() -> Result<&'static NativeAi, AppError> {
+/// The app's AI service (built on first use: settings in the config folder, keys in the
+/// keychain, native transport). Calls through it take the whole path of the app's AI commands:
+/// masking, preview, policy and a provider override
+/// ([`gt_app::ai::install_provider_override`]). Fails with `unsupported` before [`setup`].
+pub fn service() -> Result<&'static NativeAi, AppError> {
     let shell = shell()?;
     if let Some(ai) = shell.ai.get() {
         return Ok(ai);
@@ -107,7 +111,7 @@ fn canary<R: Runtime>(app: AppHandle<R>) {
         let task = AiTask::Explain {
             target: ExplainTarget::Commit { rev: "HEAD".into() },
         };
-        let result = ai().and_then(|ai| ai.run(&path, "canary", &task, &|_| {}));
+        let result = service().and_then(|ai| ai.run(&path, "canary", &task, &|_| {}));
         if let Err(e) = result {
             eprintln!("GitTailor: AI canary: {e}");
         }
@@ -126,60 +130,60 @@ async fn blocking<T: Send + 'static>(
 
 #[tauri::command]
 pub async fn ai_settings() -> Result<Option<AiSettings>, AppError> {
-    blocking(|| ai()?.settings()).await
+    blocking(|| service()?.settings()).await
 }
 
 #[tauri::command]
 pub async fn ai_set_settings(settings: Option<AiSettings>) -> Result<(), AppError> {
-    blocking(move || ai()?.set_settings(settings.as_ref())).await
+    blocking(move || service()?.set_settings(settings.as_ref())).await
 }
 
 #[tauri::command]
 pub async fn ai_has_key(provider: AiProviderKind) -> Result<bool, AppError> {
-    blocking(move || ai()?.has_key(provider)).await
+    blocking(move || service()?.has_key(provider)).await
 }
 
 #[tauri::command]
 pub async fn ai_delete_key(provider: AiProviderKind) -> Result<(), AppError> {
-    blocking(move || ai()?.delete_key(provider)).await
+    blocking(move || service()?.delete_key(provider)).await
 }
 
 #[tauri::command]
 pub async fn ai_has_profile_key(profile: String) -> Result<bool, AppError> {
-    blocking(move || ai()?.has_profile_key(&profile)).await
+    blocking(move || service()?.has_profile_key(&profile)).await
 }
 
 #[tauri::command]
 pub async fn ai_set_profile_key(profile: String, key: String) -> Result<(), AppError> {
-    blocking(move || ai()?.set_profile_key(&profile, &key)).await
+    blocking(move || service()?.set_profile_key(&profile, &key)).await
 }
 
 #[tauri::command]
 pub async fn ai_delete_profile_key(profile: String) -> Result<(), AppError> {
-    blocking(move || ai()?.delete_profile_key(&profile)).await
+    blocking(move || service()?.delete_profile_key(&profile)).await
 }
 
 #[tauri::command]
 pub async fn ai_policy(tabs: State<'_, Tabs>) -> Result<AiPolicy, AppError> {
     let path = tabs.active_path()?;
-    blocking(move || ai()?.policy(&path)).await
+    blocking(move || service()?.policy(&path)).await
 }
 
 #[tauri::command]
 pub async fn ai_set_device_opt_out(off: bool, tabs: State<'_, Tabs>) -> Result<(), AppError> {
     let path = tabs.active_path()?;
-    blocking(move || ai()?.set_device_opt_out(&path, off)).await
+    blocking(move || service()?.set_device_opt_out(&path, off)).await
 }
 
 #[tauri::command]
 pub async fn ai_preview(task: AiTask, tabs: State<'_, Tabs>) -> Result<AiPreview, AppError> {
     let path = tabs.active_path()?;
-    blocking(move || ai()?.preview(&path, &task)).await
+    blocking(move || service()?.preview(&path, &task)).await
 }
 
 #[tauri::command]
 pub async fn ai_confirm_preview(profile: String) -> Result<(), AppError> {
-    blocking(move || ai()?.confirm_preview(&profile)).await
+    blocking(move || service()?.confirm_preview(&profile)).await
 }
 
 /// Runs `task` under the caller's `id`; the events go out as `ai://event` (`AiTaskEvent`).
@@ -192,7 +196,7 @@ pub async fn ai_run(
     let path = tabs.active_path()?;
     blocking(move || {
         let emit = &shell()?.emit;
-        ai()?.run(&path, &id, &task, &|event| {
+        service()?.run(&path, &id, &task, &|event| {
             emit(AiTaskEvent {
                 id: id.clone(),
                 event: event.clone(),
@@ -204,5 +208,5 @@ pub async fn ai_run(
 
 #[tauri::command]
 pub async fn ai_cancel(id: String) -> Result<(), AppError> {
-    blocking(move || ai()?.cancel(&id)).await
+    blocking(move || service()?.cancel(&id)).await
 }

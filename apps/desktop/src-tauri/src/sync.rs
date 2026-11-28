@@ -78,7 +78,13 @@ fn failed(e: impl std::fmt::Display) -> AppError {
 }
 
 /// Runs `f` with a [`Writer`] on the working tree of the active tab, on a blocking thread.
-pub(crate) async fn write<R: Runtime, T: Send + 'static>(
+///
+/// The writer is the one every Git command of the app uses: the profile of the repository
+/// (identity, signing), the stored credentials, and the activity guard that makes the background
+/// fetch rest while `f` runs. `tabs` is the app's tab state (`app.state::<Tabs>()`);
+/// [`Tabs::active_path`] names the working tree. Fails with `not-found` when no tab is open.
+/// An add-on that writes to the repository goes through this, not around it.
+pub async fn write<R: Runtime, T: Send + 'static>(
     tabs: &Tabs,
     app: &AppHandle<R>,
     f: impl FnOnce(&Writer<'_>, &Path) -> Result<T, AppError> + Send + 'static,
