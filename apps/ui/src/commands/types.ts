@@ -1034,6 +1034,15 @@ export interface TerminalSpawn {
   size: TerminalSize;
 }
 
+/** The terminal page's choices, stored in `<config>/settings.json` (`gt_app::workspace::TerminalSettings`). */
+export interface TerminalSettings {
+  enabled: boolean;
+  /** Empty: the user's shell. */
+  shell: string;
+  /** 9 to 28; the core clamps. */
+  font_size: number;
+}
+
 export interface TerminalSession {
   id: string;
   worktree: string;

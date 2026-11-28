@@ -82,6 +82,8 @@ pub const WRITE_COMMANDS: &[(&str, Undo)] = &[
     ("git_restore_discard", Undo::Journal),
     // Strand C: repositories.
     ("repos_set_sync_settings", Undo::Inverse),
+    // Wave 7: the terminal page, its key of the same file.
+    ("terminal_set_settings", Undo::Inverse),
     ("repos_clone", Undo::Inverse),
     ("repos_init", Undo::Inverse),
     // Strand D: signing.

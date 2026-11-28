@@ -283,6 +283,8 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             hosts::hosts_remove,
             hosts::hosts_detect,
             features::features_enabled,
+            terminal::terminal_settings,
+            terminal::terminal_set_settings,
             terminal::terminal_spawn,
             terminal::terminal_list,
             terminal::terminal_write,

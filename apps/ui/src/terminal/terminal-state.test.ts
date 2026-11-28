@@ -5,7 +5,15 @@ import { describe, expect, it } from "vitest";
 
 import { MOCK_REPOSITORIES, MockBackend } from "../commands/mock";
 import { AppState } from "../state/app.svelte";
-import { fromBase64, saveTerminalSettings, terminalSettings, terminalStore, toBase64 } from "./terminal-state.svelte";
+import {
+  fromBase64,
+  loadTerminalSettings,
+  resetTerminalSettings,
+  saveTerminalSettings,
+  terminalSettings,
+  terminalStore,
+  toBase64,
+} from "./terminal-state.svelte";
 
 async function started() {
   const [a, b] = MOCK_REPOSITORIES;
@@ -67,5 +75,37 @@ describe("terminal state", () => {
     expect(terminalSettings.fontSize).toBe(28);
     saveTerminalSettings({ fontSize: 13 });
     expect(new TextDecoder().decode(fromBase64(toBase64("ä€ \x1b[A")))).toBe("ä€ \x1b[A");
+  });
+});
+
+describe("terminal settings in the config folder", () => {
+  it("reads what the backend stored and stores every change there", async () => {
+    resetTerminalSettings();
+    const backend = new MockBackend();
+    await backend.terminal.setSettings({ enabled: true, shell: "/bin/fish", font_size: 16 });
+    await loadTerminalSettings(backend, () => null);
+    expect(terminalSettings).toEqual({ enabled: true, shell: "/bin/fish", fontSize: 16 });
+    saveTerminalSettings({ shell: "/bin/zsh", fontSize: 99 });
+    await tick();
+    expect(terminalSettings.fontSize).toBe(28);
+    expect(await backend.terminal.settings()).toEqual({ enabled: true, shell: "/bin/zsh", font_size: 28 });
+    resetTerminalSettings();
+  });
+
+  it("brings over the choices an older version kept in the window, once", async () => {
+    resetTerminalSettings();
+    const backend = new MockBackend();
+    expect(await backend.terminal.settings()).toBeNull();
+    await loadTerminalSettings(backend, () => ({ enabled: true, shell: "/bin/zsh", fontSize: 18 }));
+    expect(terminalSettings).toEqual({ enabled: true, shell: "/bin/zsh", fontSize: 18 });
+    expect(await backend.terminal.settings()).toEqual({ enabled: true, shell: "/bin/zsh", font_size: 18 });
+
+    // What is stored wins over a stale window key.
+    resetTerminalSettings();
+    const second = new MockBackend();
+    await second.terminal.setSettings({ enabled: true, shell: "/bin/zsh", font_size: 18 });
+    await loadTerminalSettings(second, () => ({ enabled: false, shell: "", fontSize: 9 }));
+    expect(terminalSettings).toEqual({ enabled: true, shell: "/bin/zsh", fontSize: 18 });
+    resetTerminalSettings();
   });
 });

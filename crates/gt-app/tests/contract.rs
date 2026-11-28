@@ -54,7 +54,7 @@ use gt_app::timemachine::{
     RestorePoint, Snapshot, TimeMachineSettings, TimelinePage, TimelineQuery,
 };
 use gt_app::undo::UndoState;
-use gt_app::workspace::{CloneRequest, FetchIssue, SyncSettings, WorktreeInfo};
+use gt_app::workspace::{CloneRequest, FetchIssue, SyncSettings, TerminalSettings, WorktreeInfo};
 use gt_app::{AppError, RepoSet, RepoTab};
 use gt_terminal::{TerminalEvent, TerminalSession, TerminalSpawn};
 use serde::Serialize;
@@ -1047,6 +1047,11 @@ fn wave7_fixtures() -> Vec<(&'static str, &'static str, Value)> {
             via::<RepoGroup>(json!({
                 "id": "g-1700003000000", "name": "Client work", "repos": ["/Users/me/src/app"], "collapsed": false
             })),
+        ),
+        (
+            "terminalSettings",
+            "TerminalSettings",
+            via::<TerminalSettings>(json!({ "enabled": true, "shell": "/bin/zsh", "font_size": 14 })),
         ),
         (
             "terminalSpawn",

@@ -211,6 +211,8 @@ const COMMANDS: &[&str] = &[
     "features_enabled",
     // Wave 7 (interface commit): stubs that answer `unsupported` until their strand lands.
     // Strand A: the built-in terminal.
+    "terminal_settings",
+    "terminal_set_settings",
     "terminal_spawn",
     "terminal_list",
     "terminal_write",

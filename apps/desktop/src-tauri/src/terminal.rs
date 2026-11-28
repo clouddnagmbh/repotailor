@@ -5,15 +5,18 @@
 //! Every command acts on the active tab; names, argument names and types are those of the interface
 //! commit.
 //!
-//! Undo classes: all five commands are in `READ_ONLY`. The terminal is the user's own shell in
+//! Undo classes: the five session commands and `terminal_settings` are in `READ_ONLY`;
+//! `terminal_set_settings` (its key of `settings.json`) is `Inverse`. The terminal is the user's own shell in
 //! the working tree; GitTailor writes nothing through it, and what the user types there is
 //! outside the operation log like any other terminal (docs/wellen/welle-7.md, decision 1). The
 //! events ([`gt_terminal::TerminalEvent`]) go out as `terminal://event`.
 
 use gt_app::AppError;
+use gt_app::workspace::TerminalSettings;
 use gt_terminal::{TerminalService as _, TerminalSession, TerminalSize, TerminalSpawn, Terminals};
 use tauri::{Emitter, Manager, State};
 
+use crate::repos::Workspace;
 use crate::tabs::Tabs;
 
 /// Called once from `builder()`'s setup: the sessions of this process are Tauri state.
@@ -22,6 +25,23 @@ pub fn setup<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     app.manage(Terminals::with_sink(move |event| {
         let _ = handle.emit(gt_terminal::EVENT, event);
     }));
+}
+
+/// The choices of the terminal page from `<config>/settings.json`; `null` while nothing was
+/// stored (the app then brings over what an older version kept in the window). Read-only.
+#[tauri::command]
+pub fn terminal_settings(ws: State<'_, Workspace>) -> Result<Option<TerminalSettings>, AppError> {
+    TerminalSettings::load(ws.config_dir())
+}
+
+/// Stores the choices of the terminal page and answers what was stored. Writes only its key of
+/// `settings.json` (undo class `Inverse`, like the other settings pages: setting it again).
+#[tauri::command]
+pub fn terminal_set_settings(
+    settings: TerminalSettings,
+    ws: State<'_, Workspace>,
+) -> Result<TerminalSettings, AppError> {
+    settings.save(ws.config_dir())
 }
 
 /// Starts the user's shell in the working tree of the active tab.

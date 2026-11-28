@@ -11,6 +11,8 @@ import type { Call } from "../backend";
 
 export function terminalApi(call: Call): TerminalApi {
   return {
+    settings: () => call("terminal_settings"),
+    setSettings: (settings) => call("terminal_set_settings", { settings }),
     spawn: (size, shell) => call("terminal_spawn", { shell: shell ?? null, size }),
     list: (worktree) => call("terminal_list", { worktree: worktree ?? null }),
     write: (session, data) => call("terminal_write", { session, data }),

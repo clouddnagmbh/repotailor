@@ -531,6 +531,8 @@ describe("wave 3 interface (strands A to H)", () => {
       return null;
     });
     const size = { rows: 24, cols: 80 };
+    await backend.terminal.settings();
+    await backend.terminal.setSettings({ enabled: true, shell: "", font_size: 13 });
     await backend.terminal.spawn(size);
     await backend.terminal.list();
     await backend.terminal.write("t-1", "bHMK");
@@ -551,6 +553,8 @@ describe("wave 3 interface (strands A to H)", () => {
     await backend.lockfile.plan("/Cargo.lock");
     await backend.lockfile.regenerate(plan);
     expect(calls).toEqual([
+      ["terminal_settings", undefined],
+      ["terminal_set_settings", { settings: { enabled: true, shell: "", font_size: 13 } }],
       ["terminal_spawn", { shell: null, size }],
       ["terminal_list", { worktree: null }],
       ["terminal_write", { session: "t-1", data: "bHMK" }],

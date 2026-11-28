@@ -8,7 +8,7 @@
 
   import type { AppState } from "../state/app.svelte";
   import TerminalPane from "./TerminalPane.svelte";
-  import { terminalSettings, terminalStore } from "./terminal-state.svelte";
+  import { loadTerminalSettings, terminalSettings, terminalStore } from "./terminal-state.svelte";
 
   let { app, hidden = false }: { app: AppState; hidden?: boolean } = $props();
 
@@ -18,6 +18,7 @@
   // Ctrl+` (also on macOS, where ⌘` belongs to the system). Capture phase: the terminal itself
   // has the focus when it is used to close the panel.
   onMount(() => {
+    void loadTerminalSettings(app.backend);
     const key = (e: KeyboardEvent) => {
       if (e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && (e.key === "`" || e.code === "Backquote")) {
         if (!terminalSettings.enabled) return;

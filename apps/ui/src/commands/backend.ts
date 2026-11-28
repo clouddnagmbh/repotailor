@@ -91,6 +91,7 @@ import type {
   SubmoduleUpdate,
   SwitchOutcome,
   SyncSettings,
+  TerminalSettings,
   TeamRules,
   TeamRulesState,
   TerminalEvent,
@@ -426,6 +427,11 @@ export interface FeaturesApi {
 /** The built-in terminal (wave 7, strand A; Rust: `gt_terminal::TerminalService`). Acts on the
  *  active tab. The terminal is the user's own shell: nothing of it is a GitTailor write. */
 export interface TerminalApi {
+  /** The stored choices of the terminal page; `null` while nothing was stored (the app then
+   *  brings over what an older version kept in the window). */
+  settings(): Promise<TerminalSettings | null>;
+  /** Stores them in `<config>/settings.json`; answers what was stored (the font size clamped). */
+  setSettings(settings: TerminalSettings): Promise<TerminalSettings>;
   /** Starts the user's shell in the working tree of the active tab. */
   spawn(size: TerminalSize, shell?: string): Promise<TerminalSession>;
   /** The sessions of a working tree, or of all without `worktree`. */
