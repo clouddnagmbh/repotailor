@@ -9,6 +9,7 @@
 
 import { BackendError } from "../commands/backend";
 import type { UndoState } from "../commands/types";
+import { feedbackText } from "../shell/feedback";
 import type { AppState } from "../state/app.svelte";
 
 /** How long the hint stays in the status bar. */
@@ -112,7 +113,7 @@ export class UndoController {
     this.state = state;
     this.#tab = tab;
     if (announce && known && state.undo && state.undo.id !== before) {
-      this.#show({ text: state.undo.summary, offer: "undo", refused: false });
+      this.#show({ text: feedbackText(state.undo), offer: "undo", refused: false });
     }
   }
 

@@ -4,10 +4,15 @@
   import { GroupsController } from "../groups/controller.svelte";
   import GroupMenu, { type Menu } from "../groups/GroupMenu.svelte";
   import { barItems } from "../groups/model";
+  import { Icon, IconButton, Kbd } from "@tailor-kit/ui";
+
   import type { AppState } from "../state/app.svelte";
   import { summaryText, summarySentence, type WorkspaceState } from "./workspace.svelte";
 
   let { app, ws, onclone }: { app: AppState; ws: WorkspaceState; onclone: () => void } = $props();
+
+  /** The command palette (strand B) when it is registered: the search field opens it. */
+  const palette = $derived(app.region("shortcut").find((e) => e.id === "palette"));
 
   /** The tab being dragged, for reordering. */
   let dragging = $state<string | null>(null);
@@ -112,10 +117,17 @@
       {/if}
     {/each}
   </div>
-  <button class="open" aria-label="Open repository" title="Open repository (⌘O / Ctrl+O)" onclick={app.pick}>+</button>
+  <IconButton icon="add" label="Open repository" shortcut="Mod+O" size="sm" class="tab-action" onclick={app.pick} />
   <span class="spacer"></span>
-  <button class="open" aria-label="Clone repository" title="Clone repository" onclick={onclone}>⇣</button>
-  <button class="open" aria-label="Settings" title="Settings (⌘, / Ctrl+,)" onclick={ws.openSettings}>⚙</button>
+  {#if palette}
+    <button class="search" data-testid="palette-open" aria-label="Search or run a command" onclick={() => palette?.run(app)}>
+      <Icon name="search" size="sm" />
+      <span>Search or run…</span>
+      <Kbd keys="Mod+K" size="sm" />
+    </button>
+  {/if}
+  <IconButton icon="pull" label="Clone repository" size="sm" class="tab-action" onclick={() => onclone()} />
+  <IconButton icon="settings" label="Settings" shortcut="Mod+," size="sm" class="tab-action" onclick={ws.openSettings} />
 </div>
 {#if menu}
   <GroupMenu {app} {ctrl} {menu} onclose={() => (menu = null)} />
@@ -207,8 +219,7 @@
     color: var(--rt-fg-muted);
     margin-right: 2px;
   }
-  .close,
-  .open {
+  .close {
     border: none;
     background: none;
     color: var(--rt-fg-muted);
@@ -217,16 +228,37 @@
     height: 22px;
     align-self: center;
     line-height: 1;
-  }
-  .close {
     margin-right: var(--rt-space-2);
   }
-  .close:hover,
-  .open:hover {
+  .close:hover {
     background: var(--rt-bg-hover);
     color: var(--rt-fg);
   }
-  .open {
-    font-size: 16px;
+  .bar :global(.tab-action) {
+    align-self: center;
+  }
+  .search {
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    gap: var(--rt-space-4);
+    min-width: 220px;
+    height: var(--rt-control-sm);
+    padding: 0 var(--rt-space-4);
+    margin: 0 var(--rt-space-3);
+    border: 1px solid var(--rt-border);
+    border-radius: var(--rt-radius-md);
+    background: var(--rt-surface-1);
+    color: var(--rt-fg-muted);
+    font: var(--rt-font-small);
+    cursor: pointer;
+  }
+  .search span {
+    flex: 1;
+    text-align: left;
+  }
+  .search:hover {
+    border-color: var(--rt-border-strong);
+    color: var(--rt-fg);
   }
 </style>

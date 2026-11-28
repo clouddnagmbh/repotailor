@@ -6,10 +6,10 @@
 // signs of failed background fetches, and which of switcher and settings view is open. Every
 // value is what the backend last answered; nothing is computed here.
 
-import type { GitRef, GitRemote, GitRepoSummary, GitStash } from "@tailor-kit/git-ui/types";
+import type { GitRef, GitRemote, GitRepoSummary, GitStash, PullRequest } from "@tailor-kit/git-ui/types";
 
 import { BackendError } from "../commands/backend";
-import type { CloneRequest, RepoSet, RepoTab, WorktreeInfo } from "../commands/types";
+import type { CloneRequest, ParkedChanges, RepoSet, RepoTab, WorktreeInfo } from "../commands/types";
 import type { AppState } from "../state/app.svelte";
 
 /** How often the summaries are read again (the core keeps "behind" current by fetching). */
@@ -45,6 +45,15 @@ export class WorkspaceState {
   refs = $state<GitRef[]>([]);
   remotes = $state<GitRemote[]>([]);
   stashes = $state<GitStash[]>([]);
+  /** Changes parked by switching branches (wave 2), per branch. */
+  parked = $state<ParkedChanges[]>([]);
+  /** The host of `origin` is one the review part knows: the sidebar lists its pull requests. */
+  hasHost = $state(false);
+  pulls = $state<PullRequest[]>([]);
+  /** Branches and files the conflict radar expects to collide (0: nothing to show). */
+  radarConflicts = $state(0);
+  /** Changed files of the working copy (what the default view and the Working copy row follow). */
+  changes = $state(0);
   recent = $state<RepoTab[]>([]);
   switcherOpen = $state(false);
   /** The settings view is open (the state lives in [`AppState`], which add-ons can reach). */
@@ -78,21 +87,38 @@ export class WorkspaceState {
       this.refs = [];
       this.remotes = [];
       this.stashes = [];
+      this.parked = [];
+      this.hasHost = false;
+      this.pulls = [];
+      this.radarConflicts = 0;
+      this.changes = 0;
       return;
     }
-    const { workspace, git } = this.app.backend;
-    const [worktrees, refs, remotes, stashes] = await Promise.allSettled([
+    const { workspace, git, parking, review, radar } = this.app.backend;
+    const [worktrees, refs, remotes, stashes, parked, host, status, forecast] = await Promise.allSettled([
       workspace.worktrees(id),
       git.refs(),
       git.remotes(),
       git.stashes(),
+      parking.list(),
+      review.repo(),
+      git.status(),
+      radar.get(),
     ]);
+    // Pull requests only where the host is known; a missing token or no network is no error here.
+    const pulls = host.status === "fulfilled" && host.value ? await review.list().catch(() => [] as PullRequest[]) : [];
     // Another tab may have been activated meanwhile.
     if (this.app.set.active !== id) return;
     this.worktrees = worktrees.status === "fulfilled" ? worktrees.value : [];
     this.refs = refs.status === "fulfilled" ? refs.value : [];
     this.remotes = remotes.status === "fulfilled" ? remotes.value : [];
     this.stashes = stashes.status === "fulfilled" ? stashes.value : [];
+    this.parked = parked.status === "fulfilled" ? parked.value : [];
+    this.hasHost = host.status === "fulfilled" && host.value !== null;
+    this.pulls = pulls.filter((p) => p.state === "open");
+    this.changes = status.status === "fulfilled" ? status.value.files.length : 0;
+    this.radarConflicts =
+      forecast.status === "fulfilled" ? forecast.value.forecasts.reduce((n, f) => n + f.conflicts, 0) : 0;
   };
 
   openSwitcher = async (): Promise<void> => {

@@ -2,8 +2,8 @@
 // Copyright 2026 The GitTailor Authors
 
 // Wave 8, strand A: the settings page "Appearance" (light, dark or system; density).
-// `null` until the strand lands.
 
+import Page from "./AppearancePage.svelte";
 import type { SettingsPage } from "./pages";
 
-export const page: SettingsPage | null = null;
+export const page: SettingsPage | null = { id: "appearance", title: "Appearance", component: Page };

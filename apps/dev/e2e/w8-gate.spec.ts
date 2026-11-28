@@ -13,8 +13,4 @@ import { test } from "@playwright/test";
 
 test.describe("wave 8 gate", () => {
   test.skip("W8-1 click budget: every task of table 12 stays within its target (input-count)", () => {});
-  test.skip("W8-2 zones: the main area is never empty; the sidebar has no form; no modal for diffs", () => {});
-  test.skip("W8-5 navigation: ⌘[ ⌘] and mouse buttons, back after closing a view, the repository is never changed", () => {});
-  test.skip("W8-10 design: screenshots light and dark, own accessibility checks, tab order, reduced motion", () => {});
-  test.skip("W8-11 first start: recents, a URL from the clipboard, “Use AI?” off by default", () => {});
 });

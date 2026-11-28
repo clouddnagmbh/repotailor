@@ -13,7 +13,8 @@ import type { RepoSet, RepoTab } from "../commands/types";
 import { visibleTabs } from "../groups/model";
 import { MemoryNavHistory } from "../nav/memory";
 import type { NavHistory } from "../nav/types";
-import { Regions, registerAddons } from "../shell/regions";
+import { LayoutState, type ShellSelection } from "../shell/layout.svelte";
+import { Regions, registerAddons, type RegionName, type RegionTypes } from "../shell/regions";
 
 /** A dialog the Git views asked for; `resolve` answers their `showDialog` call. */
 export interface OpenDialog {
@@ -44,6 +45,10 @@ export class AppState {
   readonly regions = new Regions();
   /** The history behind back and forward (wave 8); in memory, never stored. */
   readonly nav: NavHistory = new MemoryNavHistory();
+  /** Sidebar, inspector and what the inspector follows (wave 8). */
+  readonly layout = new LayoutState();
+  /** Bumped when something is registered or unregistered, so `region()` is reactive. */
+  #regionsVersion = $state(0);
   #seq = 0;
   readonly activeTab: RepoTab | null = $derived(this.set.tabs.find((t) => t.id === this.set.active) ?? null);
 
@@ -55,6 +60,14 @@ export class AppState {
     assertUnique("status item", (addons.statusItems ?? []).map((i) => i.id));
     assertUnique("conflict banner", (addons.conflictBanners ?? []).map((b) => b.id));
     registerAddons(this.regions, addons);
+    this.regions.subscribe(() => this.#regionsVersion++);
+  }
+
+  /** The entries of `region` whose condition holds, in order; reactive (a component re-reads
+   *  when something is registered and when a `when` reads changed state). */
+  region<R extends RegionName>(region: R): RegionTypes[R][] {
+    void this.#regionsVersion;
+    return this.regions.entries(region, this);
   }
 
   async init(): Promise<void> {
@@ -90,12 +103,27 @@ export class AppState {
     return draft?.text ?? null;
   };
 
+  /** What is selected now (a commit, a file, a branch or tag); the inspector follows it. The
+   *  views and the sidebar call this; it records a stop in `nav` through the shell. */
+  get selection(): ShellSelection {
+    return this.layout.selection;
+  }
+
+  select = (selection: ShellSelection): void => {
+    this.layout.select(selection);
+  };
+
   closeSettings = (): void => {
     this.settingsOpen = false;
     this.settingsPage = null;
   };
 
   pick = () => this.#run(() => this.backend.tabs.pick());
+  /** Folders the operating system dropped on the window (the desktop hull calls this): each one
+   *  opens as a tab, the last one active. A folder that is no repository shows the usual error. */
+  openDropped = async (paths: readonly string[]): Promise<void> => {
+    for (const path of paths) await this.open(path);
+  };
   open = (path: string) => this.#run(() => this.backend.tabs.open(path));
   activate = (id: string) => this.#run(() => this.backend.tabs.activate(id));
   close = (id: string) => this.#run(() => this.backend.tabs.close(id));

@@ -19,6 +19,7 @@
 //                           stops on it; `fail`: the regeneration command fails (the file stays)
 //   ?incoming=conflict  a local commit and a commit on origin change the same line of README.md
 //   ?secrets=1|published  a secret in unpublished commits (the rescue wizard) or in published ones (refused)
+//   ?token=1          (with review=github) the mock token is stored, pull requests list (wave 8)
 //   ?review=github    origin's host is a GitHub the review part knows (pull requests)
 //   ?parked=1         changes are parked on two branches, one of them deleted (strand E)
 //   ?outside=1        `window.gtCommitOutside()` commits as `git` on the command line would (no
@@ -44,7 +45,7 @@ import { BackendError, startApp, type AppAddons } from "@gittailor/ui";
 import ToolbarShim from "./ToolbarShim.svelte";
 import { installBigDiff } from "./bigdiff";
 import { demoAddon } from "./demo-addon";
-import { MOCK_GIT_CONFIG, MOCK_REMOTE_HOST, MOCK_REPOSITORIES, MockBackend, MockBranches, type MockOptions } from "@gittailor/ui/mock";
+import { MOCK_GIT_CONFIG, MOCK_REMOTE_HOST, MOCK_REPOSITORIES, MOCK_REVIEW_TOKEN, MockBackend, MockBranches, type MockOptions } from "@gittailor/ui/mock";
 import { overrideSettingsPages } from "@gittailor/ui/settings";
 
 const params = new URLSearchParams(location.search);
@@ -147,6 +148,8 @@ async function prepare(): Promise<void> {
   if (params.get("review") === "github") {
     await backend.review.setHosts([{ host: MOCK_REMOTE_HOST, kind: "github", api: `https://${MOCK_REMOTE_HOST}/api/v3` }]);
   }
+  // Wave 8: `?token=1` stores the mock token for that host, so its open pull requests list.
+  if (params.get("review") === "github" && params.get("token") === "1") await backend.review.setToken(MOCK_REMOTE_HOST, MOCK_REVIEW_TOKEN);
   if (params.get("incoming") === "conflict") {
     const readme = await backend.git.show("HEAD", "README.md");
     backend.git.localCommit({ "README.md": `${readme}Ours.\n` }, "Our line", "Ada Lovelace");
@@ -181,9 +184,11 @@ const filler: AppAddons | undefined =
       }
     : undefined;
 
+// Wave 8: `window.gtDrop(paths)` is what the desktop hull calls when folders are dropped on the window.
 void prepare().then(() => {
   const app = startApp(document.getElementById("app")!, backend, params.get("addons") === "demo" ? demoAddon : filler);
   (window as unknown as { gtApp: typeof app }).gtApp = app;
+  (window as unknown as { gtDrop: (paths: string[]) => void }).gtDrop = (paths) => void app.openDropped(paths);
   // Until the shell has its context bar (wave 8, strand A), the toolbar region is drawn here.
   setTimeout(() => {
     if (!document.querySelector('[data-testid="context-bar"]')) mount(ToolbarShim, { target: document.body, props: { app } });

@@ -1,36 +1,65 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Copyright 2026 The GitTailor Authors -->
+<!-- Wave 8, strand A: the window. Five zones (docs/wellen/welle-8.md, 3.1): tabs, the context bar,
+     the sidebar (references only), the main area (one view, never empty) and the inspector,
+     above the status bar. The shell only draws what is registered in `regions.ts`; keys resolve
+     to the entries registered for them (`dispatchShortcut`). -->
 <script lang="ts">
-  import { GitViewHost, GitViews, provideGitViews, setGitHost } from "@tailor-kit/git-ui";
-  import { DialogHost } from "@tailor-kit/shell";
-  import { Icon } from "@tailor-kit/ui";
-  import { onMount, untrack } from "svelte";
+  import { GitPanel, GitViewHost, provideGitViews, setGitHost } from "@tailor-kit/git-ui";
+  import { DialogHost, Resizer } from "@tailor-kit/shell";
+  import { onDestroy, onMount, untrack } from "svelte";
 
   import MergeFilesView from "../extensions/MergeFilesView.svelte";
+  import { visibleTabs } from "../groups/model";
   import type { AppState } from "../state/app.svelte";
   import { dispatchShortcut } from "../shortcuts";
   import { createGitHost } from "../state/git-host";
   import SettingsView from "../settings/SettingsView.svelte";
+  import { appearance } from "./appearance.svelte";
   import CloneDialog from "./CloneDialog.svelte";
+  import ContextBar from "./ContextBar.svelte";
+  import DefaultMain from "./DefaultMain.svelte";
+  import FirstRun from "./FirstRun.svelte";
+  import Inspector from "./Inspector.svelte";
+  import { NavController, ShellViews } from "./nav-controller.svelte";
   import QuickSwitcher from "./QuickSwitcher.svelte";
-  import { visibleTabs } from "../groups/model";
+  import { registerShell } from "./register";
   import RepoTabs from "./RepoTabs.svelte";
   import Sidebar from "./Sidebar.svelte";
   import StatusBar from "./StatusBar.svelte";
+  import TerminalAsk from "./TerminalAsk.svelte";
   import TerminalDock from "../terminal/TerminalDock.svelte";
   import { SUMMARY_REFRESH_MS, WorkspaceState } from "./workspace.svelte";
 
   let { app }: { app: AppState } = $props();
 
+  appearance();
+
   // The Git views talk to the host, not to `AppState` (seam N6); the app is fixed for the shell.
   // svelte-ignore state_referenced_locally
-  const views = provideGitViews(new GitViews());
+  const views = provideGitViews(new ShellViews()) as ShellViews;
   // svelte-ignore state_referenced_locally
   setGitHost(createGitHost(app, views));
 
   // svelte-ignore state_referenced_locally
   const ws = new WorkspaceState(app);
-  const openClone = () => void app.showDialog({ title: "Clone repository", width: 520, component: CloneDialog, props: { ws } });
+  // svelte-ignore state_referenced_locally
+  const nav = new NavController(app, views);
+  nav.bind();
+  // svelte-ignore state_referenced_locally
+  const openClone = (url?: string) =>
+    void app.showDialog({ title: "Clone repository", width: 520, component: CloneDialog, props: { ws, ...(url ? { url } : {}) } });
+
+  // svelte-ignore state_referenced_locally
+  const addonIds = [...(app.addons.panels ?? []).map((p) => p.id), ...(app.addons.inspectorTabs ?? []).map((t) => t.id)];
+  // svelte-ignore state_referenced_locally
+  const unregister = registerShell(app, {
+    nav,
+    ws,
+    clone: openClone,
+    addonTab: () => addonIds.find((id) => app.region("inspector").some((t) => t.id === id)) ?? null,
+  });
+  onDestroy(unregister);
 
   // Summaries and the sidebar lists follow the tabs and what the views changed; summaries also age.
   $effect(() => {
@@ -49,43 +78,28 @@
     return () => clearInterval(timer);
   });
 
-  // Another repository shows its own views: the open one belongs to the tab it was opened in.
+  // Another repository shows its own views and its own selection: the open one belongs to the tab
+  // it was opened in. (`reset`, not `close`: leaving a repository is not "back".)
   $effect(() => {
     void app.set.active;
-    untrack(() => views.close());
+    untrack(() => {
+      views.reset();
+      app.select({});
+    });
   });
 
   const dialog = $derived(app.dialog ? { seq: app.dialog.seq, title: app.dialog.dialog.title, width: app.dialog.dialog.width, open: app.dialog.dialog } : null);
 
-  // Add-on panels (wave 5): the bar and its button exist only when an add-on brought a panel.
-  // svelte-ignore state_referenced_locally
-  const panels = app.addons.panels ?? [];
-  let panelOpen = $state(false);
-  let panelId = $state<string | null>(null);
-  const panel = $derived(panels.find((p) => p.id === panelId) ?? panels[0]);
-  const togglePanel = () => (panelOpen = !panelOpen);
-
   const mac = typeof navigator !== "undefined" && /Mac/.test(navigator.platform);
 
-  // Shortcuts of the shell: ⌘O / Ctrl+O opens, ⌘P / Ctrl+P switches repository, ⌘, / Ctrl+,
-  // opens the settings, ⌘1…9 / Ctrl+1…9 picks a tab, Ctrl+Tab and Ctrl+Shift+Tab cycle.
+  // Shortcuts: the entries registered for an id of `SHORTCUTS` (back, forward, sidebar, inspector,
+  // repositories, settings, and what other strands register), then ⌘1…9 / Ctrl+1…9 for a tab and
+  // Ctrl+Tab / Ctrl+Shift+Tab to cycle.
   function keydown(e: KeyboardEvent) {
-    // Keys of the `SHORTCUTS` table that other parts registered (⌘K, ⌘B, …), through `regions.ts`.
-    if (dispatchShortcut(app, e)) return;
+    if (e.defaultPrevented) return;
+    if (dispatchShortcut(app, e, mac)) return;
     const mod = mac ? e.metaKey : e.ctrlKey;
-    if (panels.length > 0 && mod && e.shiftKey && !e.altKey && e.key.toLowerCase() === "a") {
-      e.preventDefault();
-      togglePanel();
-    } else if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "o") {
-      e.preventDefault();
-      void app.pick();
-    } else if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "p") {
-      e.preventDefault();
-      void ws.openSwitcher();
-    } else if (mod && !e.shiftKey && !e.altKey && e.key === ",") {
-      e.preventDefault();
-      ws.openSettings();
-    } else if (mod && /^[1-9]$/.test(e.key)) {
+    if (mod && !e.shiftKey && !e.altKey && /^[1-9]$/.test(e.key)) {
       const tab = visibleTabs(app.set)[Number(e.key) - 1];
       if (tab) {
         e.preventDefault();
@@ -96,9 +110,21 @@
       void app.cycle(e.shiftKey ? -1 : 1);
     }
   }
+
+  // The mouse buttons "back" and "forward" (4 and 5).
+  function mouseup(e: MouseEvent) {
+    if (e.button !== 3 && e.button !== 4) return;
+    e.preventDefault();
+    void (e.button === 3 ? nav.back() : nav.forward());
+  }
+
+  const inspectorVisible = $derived(app.activeTab !== null && app.layout.inspectorOpen);
+  // The classic panel (commit form, sync, tools) stays beside the main area until the strands that
+  // replace it (changes workspace, sync cluster) have registered their own.
+  const classicPanel = $derived(!app.regions.has("main"));
 </script>
 
-<svelte:window onkeydown={keydown} />
+<svelte:window onkeydown={keydown} onmouseup={mouseup} onauxclick={(e) => (e.button === 3 || e.button === 4) && e.preventDefault()} />
 
 <div class="shell">
   <RepoTabs {app} {ws} onclone={openClone} />
@@ -113,72 +139,59 @@
       }}
     />
   {:else if app.activeTab}
-    <div class="body" class:with-bar={panels.length > 0}>
-      <Sidebar {app} {ws} tab={app.activeTab} />
-      <main data-testid="repository-view" aria-label={app.activeTab.name} class:viewing={views.current !== null}>
-        {#if views.current}
-          <GitViewHost {views} titles={{ merge: "Resolve conflicts" }} icons={{ merge: "merge" }}>
-            <!-- The views the kit leaves to the product: "merge" lists the conflicted files (strand F). -->
-            {#snippet hostView(view)}
-              {#if view.kind === "merge"}<MergeFilesView {app} />{/if}
-            {/snippet}
-          </GitViewHost>
-        {:else}
-          <h1>{app.activeTab.name}</h1>
-          <p class="muted">Choose Graph, all changes or Browse files in the sidebar.</p>
+    <div class="work">
+      <ContextBar {app} {ws} {nav} />
+      <div class="body">
+        {#if app.layout.sidebarOpen}
+          <div class="side" style:width="{app.layout.sidebarWidth}px">
+            <Sidebar {app} {ws} tab={app.activeTab} />
+          </div>
+          <Resizer label="Resize the sidebar" orientation="vertical" value={app.layout.sidebarWidth} min={180} max={420} onresize={app.layout.setSidebarWidth} testid="sidebar-resizer" />
         {/if}
-      </main>
-      {#if panels.length > 0}
-        <aside class="bar" class:open={panelOpen} aria-label="Panels">
-          {#if panelOpen && panel}
-            <div class="panel" data-testid="assistant-panel">
-              <div class="tabs" role="tablist">
-                {#each panels as p (p.id)}
-                  <button
-                    role="tab"
-                    aria-selected={p.id === panel.id}
-                    class:current={p.id === panel.id}
-                    data-testid="assistant-tab-{p.id}"
-                    onclick={() => (panelId = p.id)}
-                  >
-                    <Icon name={p.icon} size="sm" /> {p.title}
-                  </button>
-                {/each}
-              </div>
-              {#key panel.id}
-                <div class="content"><panel.component {app} /></div>
-              {/key}
-            </div>
+        {#if classicPanel}
+          <aside class="classic" aria-label="Commit and sync">
+            {#key app.activeTab.id}
+              <GitPanel onopen={(info) => app.open(info.location)} />
+            {/key}
+          </aside>
+        {/if}
+        <main data-testid="repository-view" aria-label={app.activeTab.name} class:viewing={views.current !== null}>
+          {#if views.current}
+            <GitViewHost {views} titles={{ merge: "Resolve conflicts" }} icons={{ merge: "merge" }}>
+              <!-- The views the kit leaves to the product: "merge" lists the conflicted files (strand F). -->
+              {#snippet hostView(view)}
+                {#if view.kind === "merge"}<MergeFilesView {app} />{/if}
+              {/snippet}
+            </GitViewHost>
+          {:else}
+            <DefaultMain {app} {ws} />
           {/if}
-          <button
-            class="toggle"
-            data-testid="assistant-toggle"
-            aria-expanded={panelOpen}
-            aria-label={panelOpen ? "Hide panels" : "Show panels"}
-            title="{panelOpen ? 'Hide' : 'Show'} panels ({mac ? '⌘⇧A' : 'Ctrl+Shift+A'})"
-            onclick={togglePanel}
-          >
-            <Icon name={panel?.icon ?? "spark"} />
-          </button>
-        </aside>
-      {/if}
+        </main>
+        {#if inspectorVisible}
+          <!-- The handle sits left of the panel: dragging it left widens the panel, so the size is negated. -->
+          <Resizer
+            label="Resize the inspector"
+            orientation="vertical"
+            value={-app.layout.inspectorWidth}
+            min={-560}
+            max={-280}
+            onresize={(v) => app.layout.setInspectorWidth(-v)}
+            testid="inspector-resizer"
+          />
+          <div class="insp" style:width="{app.layout.inspectorWidth}px">
+            <Inspector {app} {ws} />
+          </div>
+        {/if}
+      </div>
     </div>
   {:else if app.ready}
-    <main class="empty" data-testid="empty-state">
-      <h1>No repository open</h1>
-      <p class="muted">Open a folder inside a Git working tree.</p>
-      <button class="primary" onclick={app.pick}>Open repository</button>
-      <div class="more">
-        <button onclick={openClone}>Clone repository…</button>
-        <button onclick={ws.init}>Create repository…</button>
-      </div>
-      <p class="muted hint">{mac ? "⌘O" : "Ctrl+O"}</p>
-    </main>
+    <FirstRun {app} {ws} onclone={openClone} />
   {:else}
     <main class="empty" aria-busy="true"></main>
   {/if}
   <!-- Wave 7, strand A: the built-in terminal; renders nothing while it is off. -->
   <TerminalDock {app} hidden={ws.settingsOpen} />
+  <TerminalAsk {app} />
   <StatusBar {app} />
 </div>
 
@@ -196,86 +209,50 @@
     grid-template-rows: auto minmax(0, 1fr);
     grid-auto-rows: auto;
     height: 100%;
+    min-width: 0;
+  }
+  .work {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+    min-width: 0;
   }
   .body {
-    display: grid;
-    grid-template-columns: 320px 1fr;
-    min-height: 0;
-  }
-  .body.with-bar {
-    grid-template-columns: 320px 1fr auto;
-  }
-  .bar {
     display: flex;
-    flex-direction: row-reverse;
-    align-items: flex-start;
     min-height: 0;
-    border-left: 1px solid var(--rt-border);
+    min-width: 0;
   }
-  .toggle {
-    margin: var(--rt-space-2);
-  }
-  .panel {
+  .side,
+  .insp {
+    flex: none;
     display: flex;
     flex-direction: column;
-    width: 340px;
-    height: 100%;
     min-height: 0;
-    border-right: 1px solid var(--rt-border);
+    min-width: 0;
   }
-  .tabs {
-    display: flex;
-    gap: var(--rt-space-2);
-    padding: var(--rt-space-2);
-    border-bottom: 1px solid var(--rt-border);
-  }
-  .tabs .current {
-    font-weight: 600;
-  }
-  .content {
+  .side > :global(*),
+  .insp > :global(*) {
     flex: 1;
-    min-height: 0;
-    overflow: auto;
+  }
+  .classic {
+    flex: none;
+    width: 340px;
+    overflow-y: auto;
+    border-right: 1px solid var(--rt-border);
+    background: var(--rt-bg-panel);
   }
   main {
-    padding: var(--rt-space-6);
-    overflow: auto;
-  }
-  main.viewing {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    padding: 0;
-    min-height: 0;
-  }
-  h1 {
-    margin: 0 0 var(--rt-space-4);
-    font-size: 16px;
-  }
-  .muted {
-    color: var(--rt-fg-muted);
-    margin: 0 0 var(--rt-space-5);
+    background: var(--rt-bg);
   }
   .empty {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-  }
-  .primary {
-    background: var(--rt-accent-solid);
-    color: var(--rt-accent-solid-fg);
-    border: none;
-    border-radius: var(--rt-radius-md);
-    padding: var(--rt-space-4) var(--rt-space-6);
-    font-weight: 600;
-  }
-  .more {
-    display: flex;
-    gap: var(--rt-space-4);
-    margin-top: var(--rt-space-4);
-  }
-  .hint {
-    margin-top: var(--rt-space-4);
-    font-size: var(--rt-text-small);
   }
 </style>

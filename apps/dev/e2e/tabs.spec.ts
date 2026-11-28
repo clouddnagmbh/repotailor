@@ -16,7 +16,7 @@ test("first start shows the empty state; opening a repository shows it as the ac
   await expect(tabs(page)).toHaveCount(1);
   await expect(tabs(page).first()).toHaveAttribute("aria-selected", "true");
   await expect(page.getByTestId("repository-view")).toHaveAccessibleName("gittailor");
-  await expect(page.getByRole("navigation", { name: "Repository" })).toContainText("~/src/gittailor");
+  await expect(tabs(page).first()).toHaveAttribute("title", /~\/src\/gittailor/);
 });
 
 test("tabs switch by click, by number and by Ctrl+Tab", async ({ page }) => {
