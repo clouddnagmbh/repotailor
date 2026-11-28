@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // What the views know about hooks (wave 3, strand F): the last runs of the active repository, the
 // live output of the one that is running, "skip hooks once", and the hint about a missing shell.

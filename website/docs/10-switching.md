@@ -1,8 +1,8 @@
 # Switching from Fork or Tower
 
-What people moving from Fork or Tower look for, and where it is in GitTailor.
+What people moving from Fork or Tower look for, and where it is in RepoTailor.
 
-| You are used to | In GitTailor |
+| You are used to | In RepoTailor |
 | --- | --- |
 | Repositories in tabs, quick switcher | Tabs, `Cmd+1` to `Cmd+9`, `Cmd+P` quick switcher |
 | Clone and init | Clone and init from the start view, over HTTPS and SSH |
@@ -29,5 +29,5 @@ What people moving from Fork or Tower look for, and where it is in GitTailor.
 
 - **No staging by default.** Select the files and commit. Turn staging on in the commit form if you want it.
 - **Undo is global.** `Cmd+Z` in the app undoes the last operation, also one the command line made.
-- **Your Git configuration stays yours.** GitTailor does not write it; the commit carries the identity of the active profile.
+- **Your Git configuration stays yours.** RepoTailor does not write it; the commit carries the identity of the active profile.
 - **The terminal still works.** `git status` agrees with the app at all times, because the repository is the single source of truth.

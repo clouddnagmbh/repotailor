@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, strand C: `StacksApi` on the Tauri commands of apps/desktop/src-tauri/src/stacks.rs.
 
-import type { StacksApi } from "@gittailor/ui/backend";
+import type { StacksApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

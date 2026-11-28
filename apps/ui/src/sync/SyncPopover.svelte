@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 8, strand D (docs/wellen/welle-8.md, 7.1 and 7.2): the popover of the sync cluster. It
      lists the commits of the side that was clicked (subject, author, age; at most 200 per side,
      the rest as "+n"), the files, and the plan of the action with the Git command it stands for.

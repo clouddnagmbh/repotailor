@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The floating parts of AI at the place of the task (wave 8, strand F), mounted once per window
      next to the document body so no shell file has to host them: the consent popover of every call,
      the short notice when AI is off or failed, and the kit's settings dialog for "Set up with your

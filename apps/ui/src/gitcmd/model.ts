@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 4, strand A: what the "Paste Git command" dialog derives from a parse (no backend calls).
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// The rules of a `.gittailor.yml` in plain words, one line each, for the settings page.
+// The rules of a `.repotailor.yml` in plain words, one line each, for the settings page.
 
 import type { RuleLevel, TeamRules } from "../commands/types";
 

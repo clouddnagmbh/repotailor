@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `LockfileApi` (wave 7, strand E): the conflicted lockfiles are the conflicted files of
 // the mock Git that are lockfiles; regenerating takes our side as the "regenerated" file (the

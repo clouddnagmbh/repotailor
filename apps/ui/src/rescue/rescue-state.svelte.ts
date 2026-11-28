@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 2, strand F: what the push hint needs to know, the secrets in the commits that a push would
 // send, as the core last said it. Read again with the active tab and after every reload.

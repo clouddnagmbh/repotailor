@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 7, gate point E-2 on the mock backend: a pull that stops on a conflicted lockfile offers
 // "Regenerate lockfile…" in the conflict view; the dialog shows the command before anything runs,
 // the output after, and a failing command leaves the file conflicted. (The real thing against npm
-// and cargo, with undo byte for byte: `cargo test -p gt-app --test lockfile`.)
+// and cargo, with undo byte for byte: `cargo test -p rpt-app --test lockfile`.)
 
 import { expect, test, type Page } from "@playwright/test";
 

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Wave 4, strand D: team rules from .gittailor.yml: violations in the commit form, hook trust.
+// Wave 4, strand D: team rules from .repotailor.yml: violations in the commit form, hook trust.
 //
 // - Commit form: while the message breaks a rule of the file, an action next to the message says
 //   how many (in the form's "More" menu when the two inline places are taken, and as a hint in
 //   the graph and changes views); it opens the list in plain words, before the commit. A `block` also refuses the
-//   commit itself (`gt_app::team::before_action`). A file that cannot be read says so there too.
+//   commit itself (`rpt_app::team::before_action`). A file that cannot be read says so there too.
 // - Hooks the file names wait for the user's trust: a hint in the Git views opens a dialog with
 //   exactly the commands; trust is tied to that list.
 
@@ -57,13 +57,13 @@ export function teamExtension({ app }: ExtensionDeps): GitExtension | null {
       return [
         {
           id: `trust-${hash}`,
-          text: `.gittailor.yml names ${hooks.map((h) => h.hook).join(", ")} to run on your computer. They wait for your trust and have not run.`,
+          text: `.repotailor.yml names ${hooks.map((h) => h.hook).join(", ")} to run on your computer. They wait for your trust and have not run.`,
           scope: "target",
           actions: [
             {
               label: "Review hooks…",
               run: async () => {
-                const done = await app.showDialog({ title: "Trust hooks from .gittailor.yml", width: 560, component: TrustDialog, props: { backend: app.backend, hash, hooks } });
+                const done = await app.showDialog({ title: "Trust hooks from .repotailor.yml", width: 560, component: TrustDialog, props: { backend: app.backend, hash, hooks } });
                 if (done === true) await app.reload();
               },
             },

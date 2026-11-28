@@ -1,0 +1,42 @@
+{
+  "provider": {
+    "provider": "openai",
+    "model": "gpt-5",
+    "base_url": null,
+    "key": "sk-proj-RPT-CANARY-recorded-key-9876543210"
+  },
+  "setup": {
+    "commits": [
+      {
+        "message": "Initial commit",
+        "files": {
+          "deploy.sh": "#!/bin/sh\necho deploy\n"
+        }
+      }
+    ],
+    "remote": "https://example.org/app.git",
+    "work": {
+      "deploy.sh": "#!/bin/sh\nexport GITHUB_TOKEN=RPT-CANARY-token-R7kX2mQ9vL4nB8tYc3Wd\necho deploy\n"
+    }
+  },
+  "task": {
+    "task": "commit-message"
+  },
+  "expect": {
+    "text": "Export a token for the deploy script",
+    "commit_message": {
+      "subject": "Export a token for the deploy script",
+      "body": null
+    }
+  },
+  "absent": [
+    "RPT-CANARY-token-R7kX2mQ9vL4nB8tYc3Wd",
+    "RPT-CANARY-pass-hunter2"
+  ],
+  "store": {
+    "git-password": {
+      "host": "example.org",
+      "value": "RPT-CANARY-pass-hunter2"
+    }
+  }
+}

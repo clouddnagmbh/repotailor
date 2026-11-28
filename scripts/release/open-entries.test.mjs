@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// D-2 (wave 7): "Open in GitTailor" is in the packaging: the macOS Info.plist declares the
-// gittailor:// scheme and folders as a document type, the Windows installer registers the URL
+// D-2 (wave 7): "Open in RepoTailor" is in the packaging: the macOS Info.plist declares the
+// repotailor:// scheme and folders as a document type, the Windows installer registers the URL
 // protocol and the folder and folder-background context menu and removes them when uninstalling,
-// and the website and README show a "Clone in GitTailor" link. The hand demonstration on a
+// and the website and README show a "Clone in RepoTailor" link. The hand demonstration on a
 // signed build stays with the owner.
 
 import assert from "node:assert/strict";
@@ -16,9 +16,9 @@ import { ROOT } from "./lib.mjs";
 
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 
-test("macOS Info.plist: URL scheme gittailor and folders as a document type", () => {
+test("macOS Info.plist: URL scheme repotailor and folders as a document type", () => {
   const plist = read("apps/desktop/src-tauri/Info.plist");
-  assert.match(plist, /<key>CFBundleURLTypes<\/key>[\s\S]*<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>gittailor<\/string>/);
+  assert.match(plist, /<key>CFBundleURLTypes<\/key>[\s\S]*<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>repotailor<\/string>/);
   assert.match(plist, /<key>CFBundleDocumentTypes<\/key>[\s\S]*<string>public\.folder<\/string>/);
 });
 
@@ -26,20 +26,20 @@ test("Windows installer hooks: protocol and both context menus on install, all r
   const hooks = read("packaging/windows/hooks.nsh");
   const [install, uninstall] = hooks.split("NSIS_HOOK_PREUNINSTALL");
   const keys = [
-    "Software\\Classes\\gittailor",
-    "Software\\Classes\\Directory\\shell\\GitTailor",
-    "Software\\Classes\\Directory\\Background\\shell\\GitTailor",
+    "Software\\Classes\\repotailor",
+    "Software\\Classes\\Directory\\shell\\RepoTailor",
+    "Software\\Classes\\Directory\\Background\\shell\\RepoTailor",
   ];
   for (const key of keys) {
     assert.ok(install.includes(`WriteRegStr HKCU "${key}`), `install writes ${key}`);
     assert.ok(uninstall.includes(`DeleteRegKey HKCU "${key}"`), `uninstall removes ${key}`);
   }
   assert.match(install, /"URL Protocol" ""/);
-  assert.match(install, /Directory\\shell\\GitTailor" "" "Open in GitTailor"/);
-  assert.match(install, /Directory\\Background\\shell\\GitTailor" "" "Open in GitTailor"/);
+  assert.match(install, /Directory\\shell\\RepoTailor" "" "Open in RepoTailor"/);
+  assert.match(install, /Directory\\Background\\shell\\RepoTailor" "" "Open in RepoTailor"/);
   // Folders pass %1, the background passes %V; the user's own hive only, no administrator.
-  assert.match(install, /Directory\\shell\\GitTailor\\command" "" '"\$INSTDIR\\\$\{MAINBINARYNAME\}\.exe" "%1"'/);
-  assert.match(install, /Background\\shell\\GitTailor\\command" "" '"\$INSTDIR\\\$\{MAINBINARYNAME\}\.exe" "%V"'/);
+  assert.match(install, /Directory\\shell\\RepoTailor\\command" "" '"\$INSTDIR\\\$\{MAINBINARYNAME\}\.exe" "%1"'/);
+  assert.match(install, /Background\\shell\\RepoTailor\\command" "" '"\$INSTDIR\\\$\{MAINBINARYNAME\}\.exe" "%V"'/);
   assert.doesNotMatch(hooks, /HKLM|HKCR/);
 });
 
@@ -50,7 +50,7 @@ test("the release configuration uses those hooks and the desktop has no plugin A
   assert.ok(caps.permissions.includes("allow-open-take-pending"));
 });
 
-test("website and README show a Clone in GitTailor link", () => {
-  assert.match(read("README.md"), /\[Clone in GitTailor\]\(gittailor:\/\/clone\?url=https%3A%2F%2F/);
-  assert.match(read("website/docs/05-cli.md"), /<a href="gittailor:\/\/clone\?url=https%3A%2F%2F[^"]+">Clone in GitTailor<\/a>/);
+test("website and README show a Clone in RepoTailor link", () => {
+  assert.match(read("README.md"), /\[Clone in RepoTailor\]\(repotailor:\/\/clone\?url=https%3A%2F%2F/);
+  assert.match(read("website/docs/05-cli.md"), /<a href="repotailor:\/\/clone\?url=https%3A%2F%2F[^"]+">Clone in RepoTailor<\/a>/);
 });

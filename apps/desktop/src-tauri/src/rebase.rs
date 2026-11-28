@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 3, strand A: interactive rebase, continue, skip, abort, pull with rebase
-//! (`gt_app::rebase`), acting on the active tab. Every command that writes runs through the
+//! (`rpt_app::rebase`), acting on the active tab. Every command that writes runs through the
 //! app's `Writer` (profile, identity, signing) as one operation, holding the activity guard;
 //! `rebase_preview` is a dry run kept for `dryrun_accept`; `rebase_todo` and `rebase_progress`
 //! read only.
 
-use gt_app::AppError;
-use gt_app::dryrun::DryRun;
-use gt_app::git::types::actions::GitAction;
-use gt_app::oplog::OperationResult;
-use gt_app::rebase::{self, RebaseOutcome, RebaseProgress, RebaseRequest, RebaseTodo};
+use rpt_app::AppError;
+use rpt_app::dryrun::DryRun;
+use rpt_app::git::types::actions::GitAction;
+use rpt_app::oplog::OperationResult;
+use rpt_app::rebase::{self, RebaseOutcome, RebaseProgress, RebaseRequest, RebaseTodo};
 use tauri::{AppHandle, Runtime, State};
 
 use crate::sync::write;

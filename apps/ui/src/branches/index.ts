@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 import type { AppState } from "../state/app.svelte";
 import { mountOverlay } from "../palette/mount";

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Strand F, commit form part (wave 8: owner strand C): the commit template (`commit.template`),
 // Conventional Commit help and "Change last commit" (the kit's amend wizard: plan, backup ref,

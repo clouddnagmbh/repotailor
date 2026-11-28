@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Strand D: the mock signing follows the rules of `gt_sign::Service` (allowed signers) and gives
+// Strand D: the mock signing follows the rules of `rpt_sign::Service` (allowed signers) and gives
 // every badge state on the demo graph; every state has a badge in plain words (D-5).
 
 import { describe, expect, it } from "vitest";

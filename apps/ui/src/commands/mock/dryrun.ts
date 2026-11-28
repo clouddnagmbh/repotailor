@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `DryRunApi` (wave 2, strand C) on the kit's in-memory Git: a dry run applies the action,
 // reads the result (graph, ref moves, files and their diffs) and takes it back with the mock's
 // own undo, so the repository is as before. Accepting applies the action for real; it is refused
-// when the branches or the working copy changed since. The real dry run (Rust, `gt_app::dryrun`)
+// when the branches or the working copy changed since. The real dry run (Rust, `rpt_app::dryrun`)
 // computes everything in memory and accepts exactly the previewed ids; the mock's ids differ.
 
 import type { GitApi } from "@tailor-kit/git-ui/api";
@@ -13,7 +13,7 @@ import type { GitAction, GitChangedFile, GitDiff } from "@tailor-kit/git-ui/type
 import { BackendError, type DryRunApi } from "../backend";
 import type { DryRun, OperationResult } from "../types";
 
-/** As `gt_app::dryrun::MAX_DRY_RUNS`. */
+/** As `rpt_app::dryrun::MAX_DRY_RUNS`. */
 export const MAX_DRY_RUNS = 8;
 
 /** The actions with a dry run (`tk_git::dry_run_supported`). */

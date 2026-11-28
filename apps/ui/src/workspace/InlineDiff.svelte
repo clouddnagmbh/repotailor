@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The diff of the file shown in the changes view, inline (no modal): hunks with a box each and a
      box per changed line. Unticking a line leaves it out of the commit (the file shows ◐ in the
      list); nothing is staged until the commit. A file with something in the index shows that part

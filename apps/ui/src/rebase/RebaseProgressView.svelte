@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 3, strand A: a rebase in progress (`rebase/progress`): which step of how many, why it
      stopped (a conflict, an `edit`, a message it waits for), and what to do: Continue (with the
      message when it asks for one), Skip this commit, Abort. A rebase `git rebase` started shows

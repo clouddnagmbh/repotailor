@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // `rebase_100` (perf/README.md): a rebase of 100 commits without conflicts, including the backup
-// ref, release example crates/gt-app/examples/perf_rebase.rs (the shipped path,
-// `gt_app::rebase`), median of 5. The fixture is made with the Git command line: `main` with
+// ref, release example crates/rpt-app/examples/perf_rebase.rs (the shipped path,
+// `rpt_app::rebase`), median of 5. The fixture is made with the Git command line: `main` with
 // 500 files in 10 folders and one more commit, `feat` from the commit before with 100 commits,
 // each changing one of its own files (so no step conflicts and no commit keeps its id).
 
@@ -58,10 +58,10 @@ export function makeRebaseRepository(dir) {
  * @returns {Promise<{ results: Record<string, number>, details: Record<string, unknown> }>}
  */
 export async function measureRebase({ root }) {
-  const dir = mkdtempSync(join(tmpdir(), "gt-perf-rebase-"));
+  const dir = mkdtempSync(join(tmpdir(), "rpt-perf-rebase-"));
   try {
     makeRebaseRepository(dir);
-    const cargo = ["run", "--release", "--locked", "-q", "-p", "gt-app", "--example", "perf_rebase", "--", dir, String(RUNS)];
+    const cargo = ["run", "--release", "--locked", "-q", "-p", "rpt-app", "--example", "perf_rebase", "--", dir, String(RUNS)];
     console.log(`$ cargo ${cargo.join(" ")}`);
     const run = spawnSync("cargo", cargo, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 20 });
     if (run.status !== 0) throw new Error(`perf_rebase failed (${run.status})`);

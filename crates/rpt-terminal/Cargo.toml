@@ -1,0 +1,22 @@
+[package]
+name = "rpt-terminal"
+description = "RepoTailor: the built-in terminal (PTY sessions in the repository's working tree)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rpt-app = { path = "../rpt-app" }
+# A pseudo-terminal for the user's own shell (MIT); the licence of its whole tree is checked by
+# `cargo deny`.
+portable-pty = "0.9"
+serde = { version = "1", features = ["derive"] }
+base64 = "0.22"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true

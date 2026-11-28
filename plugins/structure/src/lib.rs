@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! The `structure` plugin: JSON, YAML, XML, CSV and TOML as a tree of changed keys, elements
 //! and rows (differ ids `json`, `yaml`, `xml`, `csv`, `toml`). Reformatting is no change:
@@ -11,10 +11,10 @@ mod json;
 mod notebook;
 mod tree;
 
-use gt_plugin_sdk::{Answer, Call, DiffReply, StructureChange, StructureNode};
+use rpt_plugin_sdk::{Answer, Call, DiffReply, StructureChange, StructureNode};
 use tree::Tree;
 
-gt_plugin_sdk::export!(manifest = "manifest.json", handler = handle);
+rpt_plugin_sdk::export!(manifest = "manifest.json", handler = handle);
 
 fn handle(call: Call) -> Result<Answer, String> {
     match call {

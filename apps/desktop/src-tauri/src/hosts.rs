@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 3, strand H: More Git hosts: Bitbucket, Azure DevOps, Gitea/Forgejo
-//! (`gt_app::hosts::HostService`). The list of the user's own hosts is `<config>/hosts.json`,
+//! (`rpt_app::hosts::HostService`). The list of the user's own hosts is `<config>/hosts.json`,
 //! their tokens are in the keychain (`review_set_token`); the review commands pick the provider
-//! through `gt_app::hosts`.
+//! through `rpt_app::hosts`.
 
 use std::path::Path;
 use std::sync::{Arc, OnceLock};
 
-use gt_app::AppError;
-use gt_app::hosts::{DetectedHost, FileHosts, HostConfig, HostService};
+use rpt_app::AppError;
+use rpt_app::hosts::{DetectedHost, FileHosts, HostConfig, HostService};
 use tauri::State;
 
 use crate::tabs::Tabs;
@@ -19,10 +19,10 @@ static HOSTS: OnceLock<FileHosts> = OnceLock::new();
 
 /// Opens the host list in `config_dir` and tells the review seams where it is.
 pub fn setup(config_dir: &Path) {
-    gt_app::hosts::set_config_dir(Some(config_dir.to_path_buf()));
+    rpt_app::hosts::set_config_dir(Some(config_dir.to_path_buf()));
     let _ = HOSTS.set(FileHosts::new(
         config_dir,
-        Arc::new(gt_app::sync::keychain()),
+        Arc::new(rpt_app::sync::keychain()),
     ));
 }
 

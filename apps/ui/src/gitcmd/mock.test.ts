@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The mock of the "Paste Git command" API (wave 4, strand A): splitting like `sh`, the forms it
 // knows, a run as one operation of the mock's undo.

@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
-<!-- Settings "Team rules" (wave 4, strand D): the rules of `.gittailor.yml` in force, its problems
+<!-- Copyright 2026 The RepoTailor Authors -->
+<!-- Settings "Team rules" (wave 4, strand D): the rules of `.repotailor.yml` in force, its problems
      with their lines, trusting the hooks it names (exactly that section, by its hash), and creating
      the file. The file itself is edited in an editor; nothing here rewrites it. -->
 <script lang="ts">
@@ -16,7 +16,7 @@
   let error = $state<string | null>(null);
   let done = $state<string | null>(null);
 
-  // The form of "Create .gittailor.yml…".
+  // The form of "Create .repotailor.yml…".
   let creating = $state(false);
   let protectedText = $state("main, release/*");
   let direct = $state<RuleLevel>("warn");
@@ -94,7 +94,7 @@
     <p>Loading…</p>
   {:else if !file.found}
     <p>
-      This repository has no <code>.gittailor.yml</code>. With one, everyone who clones the repository gets the same rules:
+      This repository has no <code>.repotailor.yml</code>. With one, everyone who clones the repository gets the same rules:
       protected branches, a commit convention, templates and hooks. The file is a floor: personal settings add to it and
       never lift it. Nothing is sent anywhere.
     </p>
@@ -132,11 +132,11 @@
         </div>
       </form>
     {:else}
-      <div class="row"><Button data-testid="team-init" onclick={() => (creating = true)}>Create .gittailor.yml…</Button></div>
+      <div class="row"><Button data-testid="team-init" onclick={() => (creating = true)}>Create .repotailor.yml…</Button></div>
     {/if}
   {:else}
     {#if errors.length > 0}
-      <Banner tone="danger" title=".gittailor.yml does not apply" data-testid="team-broken">
+      <Banner tone="danger" title=".repotailor.yml does not apply" data-testid="team-broken">
         None of its rules are in force until this is fixed in your editor.
       </Banner>
     {/if}

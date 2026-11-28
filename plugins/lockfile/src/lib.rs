@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! The `lockfile` plugin: merges `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml` and
 //! `Cargo.lock` entry by entry (merger ids `npm`, `yarn`, `pnpm`, `cargo`). Both sides may add,
@@ -10,9 +10,9 @@ pub mod blocks;
 pub mod npm;
 pub mod text;
 
-use gt_plugin_sdk::{Answer, Call, MergeReply};
+use rpt_plugin_sdk::{Answer, Call, MergeReply};
 
-gt_plugin_sdk::export!(manifest = "manifest.json", handler = handle);
+rpt_plugin_sdk::export!(manifest = "manifest.json", handler = handle);
 
 fn handle(call: Call) -> Result<Answer, String> {
     match call {

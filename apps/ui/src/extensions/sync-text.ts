@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Strand F: the texts of the commit form helpers, without any view: the commit template as the
 // message starts, and Conventional Commits (https://www.conventionalcommits.org) read from and
 // written into a message.
 
-/** The config key whose value is the text of the file `commit.template` names (gt_app::sync). */
-export const TEMPLATE_TEXT_KEY = "gittailor.commit.templatetext";
+/** The config key whose value is the text of the file `commit.template` names (rpt_app::sync). */
+export const TEMPLATE_TEXT_KEY = "repotailor.commit.templatetext";
 
 /** The template as a message starts: without Git's comment lines (`git commit` strips them; the
  *  views commit the message as typed) and without trailing blank lines. */

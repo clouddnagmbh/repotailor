@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { scan } from "./check-no-vendor-hosts.mjs";
 
 test("finds a vendor host in text and in binary files, in nested folders", () => {
-  const dir = mkdtempSync(join(tmpdir(), "gt-hosts-"));
+  const dir = mkdtempSync(join(tmpdir(), "rpt-hosts-"));
   try {
     mkdirSync(join(dir, "assets"));
     writeFileSync(join(dir, "assets", "index.js"), 'fetch("https://license.clouddna.at/v1/activate")');

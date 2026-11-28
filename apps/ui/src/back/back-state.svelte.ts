@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8: "Back to <branch>". The previous branch of the active repository is read again after
 // every reload (a switch ends in one) and when the tab changes; going back is the core's normal

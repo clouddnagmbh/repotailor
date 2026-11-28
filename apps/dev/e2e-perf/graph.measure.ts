@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The RequestTailor Authors
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The view part of the budgets `git_graph_large` and `git_graph_frame` (perf/README.md), after
 // RequestTailor's apps/web/e2e/perf/graph*.measure.ts. The mock backend serves the kit's
@@ -33,16 +33,16 @@ function percentile(sorted: number[], p: number): number {
 }
 
 function writeResult(name: string, value: unknown): void {
-  const dir = process.env.GT_PERF_OUT;
+  const dir = process.env.RPT_PERF_OUT;
   if (!dir) return;
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, `${name}.json`), `${JSON.stringify(value, null, 2)}\n`);
 }
 
 async function openRepository(page: Page, commits: number) {
-  // Opt-in, for a slower machine than the development one: GT_PERF_CPU_THROTTLE=4 slows the page's
+  // Opt-in, for a slower machine than the development one: RPT_PERF_CPU_THROTTLE=4 slows the page's
   // CPU 4x (CDP `Emulation.setCPUThrottlingRate`). Unset, the measurement is unchanged.
-  const throttle = Number(process.env.GT_PERF_CPU_THROTTLE ?? 1);
+  const throttle = Number(process.env.RPT_PERF_CPU_THROTTLE ?? 1);
   if (throttle > 1) {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });

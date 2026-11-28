@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Mock of `GroupsApi` (wave 7, strand B): the rules of `gt_app::groups` (apps/ui/src/groups/rules.ts)
+// Mock of `GroupsApi` (wave 7, strand B): the rules of `rpt_app::groups` (apps/ui/src/groups/rules.ts)
 // on the set that `MockTabs` keeps beside the tabs. Opening a group opens its members with the tab
 // operations (a member the mock does not know is skipped; if none opens, the first error is thrown).
 

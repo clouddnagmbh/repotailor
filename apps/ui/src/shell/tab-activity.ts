@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // V15: the summary sparkline of a tab (commits per day, last 4 weeks). It is asked lazily (the
 // tooltip of a tab, the open quick switcher), at most once per tab until the app reloads, and

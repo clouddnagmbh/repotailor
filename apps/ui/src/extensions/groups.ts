@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 7, strand B: repository groups (sections in the tab bar, group actions, the quick switcher filtered by group).
 

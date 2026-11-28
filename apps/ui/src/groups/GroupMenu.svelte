@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The context menu of a group header or a tab, and the small name field for "New group" and
      "Rename" (wave 7, strand B). Escape or a click outside closes it. -->
 <script lang="ts">

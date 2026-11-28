@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // W8-3: the palette finds every action of every extension. The expected list is made the way the
 // views make theirs: each extension of the host asked for its actions on the repository.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `SyncOverviewApi` (wave 8, strand D): the numbers and commit lists come from the mock
 // Git's graph, so every state of the sync cluster the kit's scenarios make (`ahead`, `behind`,
@@ -14,7 +14,7 @@ import type { GitGraphCommit, GitRef } from "@tailor-kit/git-ui/types";
 import { BackendError, type SyncOverviewApi } from "../backend";
 import type { CommitBrief, SyncOverview } from "../types";
 
-/** The most commits listed per side (`gt_app::sync_overview::MAX_COMMITS`). */
+/** The most commits listed per side (`rpt_app::sync_overview::MAX_COMMITS`). */
 const CAP = 200;
 
 const brief = (c: GitGraphCommit): CommitBrief => ({ id: c.oid, summary: c.summary, author: c.author, unix: c.time });

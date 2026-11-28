@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // What the staging view shares between its parts. Nothing here is stored: the repository is the
 // truth (product principle 1). The extension hands over the app when it is created; the views of

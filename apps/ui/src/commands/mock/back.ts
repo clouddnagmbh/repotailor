@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `BackApi` (wave 8): the places the mock repository has been on, like the HEAD reflog
 // of the Rust side. Every switch through the mock Git (`checkout`, `apply` of a switch or of a
 // branch creation that switches) is recorded; going back is the same switch again, so the mock's
-// undo sees it as one action. Same rules as `gt_app::back`: nothing to go back to is refused, a
+// undo sees it as one action. Same rules as `rpt_app::back`: nothing to go back to is refused, a
 // deleted branch is refused with its name, and going back twice returns to where it started.
 
 import type { GitAction } from "@tailor-kit/git-ui/types";

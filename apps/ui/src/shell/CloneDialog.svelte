@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Clone dialog: address, optional folder name and branch; where to clone into is asked by the
      folder picker of the core unless a parent folder is typed. The result is a new tab. -->
 <script lang="ts">
@@ -11,7 +11,7 @@
   let { close, props }: GitDialogProps = $props();
   const ws = $derived(props.ws as WorkspaceState);
 
-  // An address from a `gittailor://clone` link fills the field; the user still confirms.
+  // An address from a `repotailor://clone` link fills the field; the user still confirms.
   // svelte-ignore state_referenced_locally
   let url = $state(typeof props.url === "string" ? props.url : "");
   let parent = $state("");

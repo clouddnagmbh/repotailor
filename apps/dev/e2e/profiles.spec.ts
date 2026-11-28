@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 1, gate points E-5 and E-6 on the mock: a missing identity is asked for, not guessed; the
 // changes view says who commits and the user can switch for one commit.

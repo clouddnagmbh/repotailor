@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { readCommits, unsigned } from "./check-dco.mjs";
 
 function repo() {
-  const dir = mkdtempSync(join(tmpdir(), "gt-dco-"));
+  const dir = mkdtempSync(join(tmpdir(), "rpt-dco-"));
   const git = (...args) => execFileSync("git", args, { cwd: dir, encoding: "utf8" }).trim();
   git("init", "-q", "-b", "main");
   git("config", "user.name", "Ada Example");

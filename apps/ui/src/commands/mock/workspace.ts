@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `WorkspaceApi` (wave 1, strand C): a summary per tab (from the mock Git unless the
 // scenario says otherwise), worktrees, recent repositories, clone and init that open a new tab.

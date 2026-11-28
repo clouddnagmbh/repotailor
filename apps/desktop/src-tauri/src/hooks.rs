@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 3, strand F: Git hooks with visible output, external diff and merge tools (`gt_app::hooks::HookService`).
+//! Wave 3, strand F: Git hooks with visible output, external diff and merge tools (`rpt_app::hooks::HookService`).
 //! Every command acts on the active tab and runs on a blocking thread. Hook output is sent live
-//! as the event `hooks://output` (`gt_app::hooks::OUTPUT_EVENT`); the merge tool is a write
+//! as the event `hooks://output` (`rpt_app::hooks::OUTPUT_EVENT`); the merge tool is a write
 //! (an operation, the background fetch rests meanwhile).
 
 use std::path::Path;
 
-use gt_app::AppError;
-use gt_app::hooks::{
+use rpt_app::AppError;
+use rpt_app::hooks::{
     ExternalTool, HookEnvironment, HookInfo, HookRun, HookService, Hooks, OUTPUT_EVENT, OpenTarget,
 };
-use gt_app::oplog::OperationResult;
+use rpt_app::oplog::OperationResult;
 use tauri::{AppHandle, Emitter as _, Manager as _, Runtime, State};
 
 use crate::repos::Workspace;
@@ -20,7 +20,7 @@ use crate::tabs::Tabs;
 
 async fn on_active<T: Send + 'static>(
     tabs: &Tabs,
-    busy: Option<gt_app::workspace::ActivityGuard>,
+    busy: Option<rpt_app::workspace::ActivityGuard>,
     f: impl FnOnce(&Path) -> Result<T, AppError> + Send + 'static,
 ) -> Result<T, AppError> {
     let path = tabs.active_path()?;
@@ -103,7 +103,7 @@ pub async fn tools_open(
 /// Called once from `builder()`'s setup: hook output lines go out as the event `hooks://output`.
 pub fn setup(app: &tauri::AppHandle) {
     let handle = app.clone();
-    gt_app::hooks::set_output_sink(move |line| {
+    rpt_app::hooks::set_output_sink(move |line| {
         let _ = handle.emit(OUTPUT_EVENT, line);
     });
 }

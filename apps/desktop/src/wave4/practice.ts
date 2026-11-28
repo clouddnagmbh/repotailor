@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 4, strand C: `PracticeApi` on the Tauri commands of apps/desktop/src-tauri/src/practice.rs.
 
-import type { PracticeApi } from "@gittailor/ui/backend";
+import type { PracticeApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

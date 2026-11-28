@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Pure helpers of the staging view: which lines of a diff can be chosen, how a choice becomes the
 // `GitPatchRequest` the backend takes, and how the keyboard moves through the choosable lines.

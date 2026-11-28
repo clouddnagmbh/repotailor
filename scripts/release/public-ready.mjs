@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // H-9: is the repository ready to become public? Runs the checks that decide it:
 //   - gitleaks over the whole history (all refs)
@@ -50,7 +50,7 @@ function main() {
   const headers = run("node", ["scripts/check-license-headers.mjs"], { allowFail: true });
   if (headers.status !== 0) problems.push("licence headers are missing");
 
-  const mentions = git("grep", "-l", "-E", "requesttailor-pro|gittailor-pro", "--", ".", ":(exclude)scripts/release/public-ready.mjs");
+  const mentions = git("grep", "-l", "-E", "requesttailor-pro|repotailor-pro", "--", ".", ":(exclude)scripts/release/public-ready.mjs");
   if (mentions !== "") console.log(`\nnote: tracked files that name a private repository (decide before going public):\n${mentions}`);
 
   if (problems.length > 0) {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand D: what the sync cluster puts into the window's regions (shell/regions.ts): the
 // cluster in the `toolbar` (left, after the branch button), the keys Pull, Push and Fetch in

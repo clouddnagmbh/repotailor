@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `SubmodulesApi` (wave 3, strand D). Without `seed` every repository has no submodule.
 // `seed()` (dev harness `?submodules=1`) gives the active repository the submodule `/kit` with
@@ -146,7 +146,7 @@ export class MockSubmodules implements SubmodulesApi {
   }
 
   async setSparse(sparse: SparseCheckout): Promise<OperationResult> {
-    if (sparse.enabled && !sparse.cone) throw new BackendError("unsupported", "GitTailor sets sparse checkouts in cone mode (folders) only.");
+    if (sparse.enabled && !sparse.cone) throw new BackendError("unsupported", "RepoTailor sets sparse checkouts in cone mode (folders) only.");
     const patterns = [...new Set(sparse.patterns.map((p) => p.replace(/^\/+|\/+$/g, "")).filter(Boolean))].sort();
     this.#sparse.set(this.#active(), { enabled: sparse.enabled, cone: true, patterns: sparse.enabled ? patterns : [] });
     return result("sparse-set", sparse.enabled ? (patterns.length ? `Check out only ${patterns.join(", ")}` : "Check out only the files at the top") : "Check out all files");

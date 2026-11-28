@@ -1,5 +1,5 @@
 {
-  "name": "@gittailor/dev",
+  "name": "@repotailor/dev",
   "version": "0.0.0",
   "private": true,
   "license": "Apache-2.0",
@@ -12,7 +12,7 @@
     "e2e:tauri": "playwright test -c playwright.tauri.config.ts"
   },
   "dependencies": {
-    "@gittailor/ui": "0.0.0"
+    "@repotailor/ui": "0.0.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

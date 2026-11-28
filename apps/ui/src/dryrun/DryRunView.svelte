@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 2, strand C: the preview of a dry run (`dryrun/preview`, props `{ action }`). It runs the
      action in memory (`DryRunApi.run`; nothing in the repository changes) and shows what would
      happen: the ref moves with the real ids, the graph as it would be (the kit's graph view on

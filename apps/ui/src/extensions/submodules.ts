@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, strand D: submodules (state, init, update, add, remove, open as a tab, commit the new
 // pointer), sparse checkout (cone folders), add and remove linked worktrees. The sidebar section

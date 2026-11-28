@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // What the rebase parts share (wave 3, strand A): the app (bound when the extension is created;
 // the kit's views get no context), the rebase in progress and the current branch of the active

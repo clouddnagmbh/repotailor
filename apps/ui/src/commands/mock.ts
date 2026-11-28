@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// The mock backend: everything in memory, same rules as the Rust side (crates/gt-app/src/repos.rs;
+// The mock backend: everything in memory, same rules as the Rust side (crates/rpt-app/src/repos.rs;
 // mock.test.ts repeats its cases). Used by apps/dev, Playwright and the unit tests; never shipped.
 
 import { createMockGitBackend, type MockGit, type MockRepositories } from "@tailor-kit/git-ui/mock";
@@ -50,7 +50,7 @@ export { MOCK_GIT_CONFIG, MOCK_REMOTE_HOST, MOCK_REVIEW_TOKEN } from "@tailor-ki
 export { MockBranches } from "./mock/branches";
 
 export const MOCK_REPOSITORIES: readonly RepoTab[] = [
-  { id: "/Users/dev/src/gittailor", name: "gittailor", location: "~/src/gittailor", linked: false },
+  { id: "/Users/dev/src/repotailor", name: "repotailor", location: "~/src/repotailor", linked: false },
   { id: "/Users/dev/src/requesttailor", name: "requesttailor", location: "~/src/requesttailor", linked: false },
   { id: "/Users/dev/src/requesttailor-review", name: "requesttailor-review", location: "~/src/requesttailor-review", linked: true },
 ];

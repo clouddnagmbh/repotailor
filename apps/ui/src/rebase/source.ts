@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Sources of rebase plans (wave 5): an add-on hands the editor a proposal for the todo. The
 // editor offers one "Suggest: <title>" button per source; a proposal replaces the rows of the

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The RequestTailor Authors
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Desktop measurements (budgets `cold_start` and `idle_memory`, perf/README.md): starts the
 // release binary N times in measurement mode and reads the marks the app writes.
 //
-// Measurement mode: `GT_PERF_DIR` (a fresh temporary folder per run) is also the config folder
-// (`GT_CONFIG_DIR`); it holds the repository tabs that make the app reopen one repository, and
-// receives `marks.log`. `GT_PERF_T0` is the Unix time in ms taken right before the process is
+// Measurement mode: `RPT_PERF_DIR` (a fresh temporary folder per run) is also the config folder
+// (`RPT_CONFIG_DIR`); it holds the repository tabs that make the app reopen one repository, and
+// receives `marks.log`. `RPT_PERF_T0` is the Unix time in ms taken right before the process is
 // spawned. Mark:
 //   first-frame   the UI asked for the tabs, which it does in the first task after its first
 //                 animation frame (`afterFirstFrame` in apps/ui): the shell is painted and its
@@ -48,7 +48,7 @@ export function isSettled(totals, window = 3, tolerance = 0.02) {
   return hi - lo <= tolerance * hi;
 }
 
-/** The stored tabs (crates/gt-app, `repositories.json`) that make the app reopen `repo`. */
+/** The stored tabs (crates/rpt-app, `repositories.json`) that make the app reopen `repo`. */
 export function tabsFile(repo) {
   const id = realpathSync.native(repo).replace(/^\\\\\?\\/, "");
   return JSON.stringify({ version: 1, tabs: [{ id, name: basename(id), location: id, linked: false }], active: id }, null, 2);
@@ -82,13 +82,13 @@ function stop(child) {
 
 /** One start of the app. With `memory`, also waits for idle and samples memory. */
 async function runOnce({ binary, repo, memory, idle }) {
-  const dir = mkdtempSync(join(tmpdir(), "gt-perf-"));
+  const dir = mkdtempSync(join(tmpdir(), "rpt-perf-"));
   writeFileSync(join(dir, "repositories.json"), tabsFile(repo));
   const marksFile = join(dir, "marks.log");
   const before = baseline();
   const t0 = performance.timeOrigin + performance.now();
   const child = spawn(binary, [], {
-    env: { ...process.env, GT_PERF_DIR: dir, GT_CONFIG_DIR: dir, GT_PERF_T0: t0.toFixed(3) },
+    env: { ...process.env, RPT_PERF_DIR: dir, RPT_CONFIG_DIR: dir, RPT_PERF_T0: t0.toFixed(3) },
     stdio: ["ignore", "ignore", "pipe"],
   });
   let stderr = "";

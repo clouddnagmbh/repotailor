@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 import { describe, expect, it } from "vitest";
 
@@ -26,7 +26,7 @@ describe("radar wording", () => {
 
   it("merges the short ref, or a pull request's review ref", () => {
     expect(mergeAction(main)).toEqual({ action: "merge", from: "origin/main" });
-    expect(mergeAction(pr)).toEqual({ action: "merge", from: "refs/gittailor/review/github/12" });
+    expect(mergeAction(pr)).toEqual({ action: "merge", from: "refs/repotailor/review/github/12" });
   });
 
   it("puts conflicts first and leaves quiet targets out", () => {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 1, strand C: the commands behind the tab bar and the sidebar (`repos_*`): per-tab
 //! summaries, worktrees, recent repositories, the settings of the background fetch, clone and
@@ -12,12 +12,12 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use gt_app::git::types::repos::GitRepoSummary;
-use gt_app::workspace::{
+use rpt_app::git::types::repos::GitRepoSummary;
+use rpt_app::workspace::{
     self, Activity, BackgroundFetch, CloneRequest, CredentialSource, FetchIssue, SyncSettings,
     WorktreeInfo,
 };
-use gt_app::{AppError, RepoSet, RepoTab};
+use rpt_app::{AppError, RepoSet, RepoTab};
 use tauri::{Manager as _, State};
 use tauri_plugin_dialog::DialogExt as _;
 
@@ -69,10 +69,10 @@ impl Workspace {
 }
 
 /// Starts the background fetch: a thread of the app that wakes up now and then. It is not a
-/// command (it needs no call from the webview) and not measured runs: with `GT_PERF_DIR` set
+/// command (it needs no call from the webview) and not measured runs: with `RPT_PERF_DIR` set
 /// (budget measurements) it stays off.
 pub fn start_background_fetch(app: tauri::AppHandle) {
-    if std::env::var_os("GT_PERF_DIR").is_some() {
+    if std::env::var_os("RPT_PERF_DIR").is_some() {
         return;
     }
     std::thread::spawn(move || {
@@ -154,7 +154,7 @@ pub async fn repos_set_sync_settings(
 
 /// Clones into the folder of the request, or into the one the picker returns (cancelled: the set
 /// is unchanged), then opens the result as a tab. The credentials of HTTPS remotes will come from
-/// the keychain with strand F; SSH comes with strand A's connector in `gt_app::git::options`.
+/// the keychain with strand F; SSH comes with strand A's connector in `rpt_app::git::options`.
 #[tauri::command]
 pub async fn repos_clone<R: tauri::Runtime>(
     request: CloneRequest,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// The rules of repository groups, the same as crates/gt-app/src/groups.rs (the mock uses them;
+// The rules of repository groups, the same as crates/rpt-app/src/groups.rs (the mock uses them;
 // `groups/rules.test.ts` repeats the Rust cases). Each function changes the set it is given and
 // throws a `BackendError` with the kind of the Rust `AppError` when the change is refused (the
 // caller works on a copy, so a refusal changes nothing).
@@ -9,7 +9,7 @@
 import { BackendError } from "../commands/backend";
 import type { RepoGroup, RepoSet } from "../commands/types";
 
-/** The longest group name, in characters (`gt_app::groups::MAX_NAME`). */
+/** The longest group name, in characters (`rpt_app::groups::MAX_NAME`). */
 export const MAX_NAME = 80;
 
 function groupsOf(set: RepoSet): RepoGroup[] {

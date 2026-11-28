@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! The three-way merge of keyed blocks, the shape of every lock file: a list of entries that
 //! are added, removed or changed independently of each other.

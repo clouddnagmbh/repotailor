@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Strand B: `staging`: the view where hunks and single lines of a file are put into the index
 // ("Stage lines…" on a file). Since wave 8 (strand C) the commit needs no staging mode: the

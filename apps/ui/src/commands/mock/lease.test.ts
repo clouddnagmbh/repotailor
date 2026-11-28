@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// The mock's force push follows the rules of `gt_app::lease` (crates/gt-app/tests/lease.rs):
+// The mock's force push follows the rules of `rpt_app::lease` (crates/rpt-app/tests/lease.rs):
 // the plan lists what the server loses and needs the lease, a protected branch is never force
 // pushed, a push is refused once the server moved, and the patterns are checked.
 

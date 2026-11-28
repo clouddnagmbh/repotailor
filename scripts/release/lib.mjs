@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Shared helpers of the release scripts (wave 4, strand H): version handling, checksums, the
 // command runner with a dry-run mode, and the argument lists of codesign, notarytool and signtool.
@@ -78,10 +78,10 @@ export function withVersion(file, text, version) {
     if (!done) throw new Error(`${file}: no [workspace.package] version`);
     return out.join("\n");
   }
-  // Workspace members depend on each other by exact version ("@gittailor/ui": "0.0.0"): they follow.
+  // Workspace members depend on each other by exact version ("@repotailor/ui": "0.0.0"): they follow.
   const replaced = text
     .replace(/^(\s*"version":\s*)"[^"]*"/m, `$1"${version}"`)
-    .replace(/^(\s*"@gittailor\/[^"]+":\s*)"[^"]*"/gm, `$1"${version}"`);
+    .replace(/^(\s*"@repotailor\/[^"]+":\s*)"[^"]*"/gm, `$1"${version}"`);
   if (replaced === text && JSON.parse(text).version !== version) throw new Error(`${file}: no version field`);
   return replaced;
 }

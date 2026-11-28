@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { aiSettingsFile, parseArgs, resolveHosts, startAiStub, hostOf, isLoopback, parseLsof, parseNetTcp, remoteHost, violations } from "./check-network.mjs";
 
-const LSOF = ["p100", "cgt-desktop", "f10", "PTCP", "n127.0.0.1:50000->127.0.0.1:1430", "f11", "PTCP", "n*:8080",
+const LSOF = ["p100", "crpt-desktop", "f10", "PTCP", "n127.0.0.1:50000->127.0.0.1:1430", "f11", "PTCP", "n*:8080",
   "p200", "ccom.apple.WebKit.Networking", "f5", "PTCP", "n192.168.1.5:50001->140.82.121.4:443 (ESTABLISHED)",
   "f6", "PUDP", "n*:5353", "f7", "PTCP", "n[::1]:50002->[::1]:1430", ""].join("\n");
 
 test("parseLsof reads peers, listeners and IPv6", () => {
   const c = parseLsof(LSOF);
   assert.equal(c.length, 5);
-  assert.deepEqual(c[0], { pid: 100, command: "gt-desktop", proto: "TCP", local: "127.0.0.1:50000", remote: "127.0.0.1:1430" });
+  assert.deepEqual(c[0], { pid: 100, command: "rpt-desktop", proto: "TCP", local: "127.0.0.1:50000", remote: "127.0.0.1:1430" });
   assert.equal(c[1].remote, null);
   assert.equal(c[2].remote, "140.82.121.4:443");
   assert.equal(c[3].proto, "UDP");

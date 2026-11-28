@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Mock of `ForcePushApi` (wave 3, strand B), with the rules of `gt_app::lease` on the kit mock's
+// Mock of `ForcePushApi` (wave 3, strand B), with the rules of `rpt_app::lease` on the kit mock's
 // Git: the plan lists the commits the server loses, the lease is the remote tip as last fetched,
 // a protected branch (in memory: the default `main`, `master`, `release/*`, own patterns, or
 // none) and a lease that was never integrated here (`--force-if-includes`) block it; the push is

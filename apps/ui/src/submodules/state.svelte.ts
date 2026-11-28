@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, strand D: what the sidebar section and the view show of the active repository's
 // submodules, sparse checkout and worktrees. Every write goes through the backend (one operation

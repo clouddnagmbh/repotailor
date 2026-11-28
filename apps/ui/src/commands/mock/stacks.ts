@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `StacksApi` (wave 3, strand C): a demo stack on `main` (`feature/api`, `feature/ui` on
 // it, `feature/docs` on that) where `feature/api` was amended, so the two above need a restack;

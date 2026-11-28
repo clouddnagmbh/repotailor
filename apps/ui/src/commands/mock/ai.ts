@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Mock of `AiApi` (wave 4, strand E): the same rules as the Rust side (`gt_app::ai`), with recorded
+// Mock of `AiApi` (wave 4, strand E): the same rules as the Rust side (`rpt_app::ai`), with recorded
 // answers instead of a provider: nothing is set up until the user does it, the first use of a
 // profile needs the preview, `off` for a repository stops everything, a running call streams its
 // words and can be cancelled. No network, no key is ever returned.

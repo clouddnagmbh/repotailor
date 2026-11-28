@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand B: the command palette (⌘K), gate point W8-3 and the click targets T-20, T-23,
 // T-24, T-25 and T-35 of docs/wellen/welle-8.md (section 12).

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 import { describe, expect, it } from "vitest";
 
@@ -7,7 +7,7 @@ import { progressText } from "../../lfs/lfs-state.svelte";
 import { MockLfs } from "./lfs";
 
 describe("MockLfs", () => {
-  it("tracks and untracks like gt_app::lfs", async () => {
+  it("tracks and untracks like rpt_app::lfs", async () => {
     const lfs = new MockLfs({ missing: false });
     await lfs.track("my file.bin");
     expect((await lfs.status()).patterns).toEqual(["*.psd", "*.mov", "my[[:space:]]file.bin"]);

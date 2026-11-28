@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand C: the history as the main view while the working tree is clean: a range of
 // commits, "Squash n commits" with Before and After, cherry-pick, the drag label and consistent

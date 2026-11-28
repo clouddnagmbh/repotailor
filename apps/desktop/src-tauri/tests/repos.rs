@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 1, strand C: the `repos_*` commands through Tauri's own IPC path (command lookup,
 //! argument names, `State`, capability) on a mock runtime, against real repositories. The
-//! logic is tested in `gt-app` (`workspace`, `background_fetch`); here it is the wiring: only
+//! logic is tested in `rpt-app` (`workspace`, `background_fetch`); here it is the wiring: only
 //! open tabs are answered for, settings and recent repositories survive a restart, a clone
 //! ends as a tab, and the activity guard stops the background fetch.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use gt_app::workspace::NoCredentials;
-use gt_desktop::repos::{self, Workspace};
-use gt_desktop::tabs::Tabs;
+use rpt_app::workspace::NoCredentials;
+use rpt_desktop::repos::{self, Workspace};
+use rpt_desktop::tabs::Tabs;
 use serde_json::{Value, json};
 use tauri::WebviewWindow;
 use tauri::ipc::{CallbackFn, InvokeBody};
@@ -265,7 +265,7 @@ fn the_background_fetch_rests_while_an_action_runs() {
     let id = tabs.open(&work).unwrap().active.unwrap();
     let workspace = Workspace::new(config);
     let behind = || {
-        gt_app::workspace::summary(&id, Path::new(&id))
+        rpt_app::workspace::summary(&id, Path::new(&id))
             .unwrap()
             .behind
     };

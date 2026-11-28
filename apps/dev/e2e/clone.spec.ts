@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 1, strand C, gate point C-5 on the mock backend: cloning and creating a repository from
-// the dialogs; the result is a tab. (The real clone is tested in `cargo test -p gt-app --test
+// the dialogs; the result is a tab. (The real clone is tested in `cargo test -p rpt-app --test
 // workspace`; HTTPS and SSH against real hosts are shown by hand.)
 
 import { expect, test, type Page } from "@playwright/test";

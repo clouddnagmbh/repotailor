@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Where the palette's commands come from (docs/wellen/welle-8.md, decision 1): every Git action
 // every extension offers on the repository (and on the commit and file that are selected, if

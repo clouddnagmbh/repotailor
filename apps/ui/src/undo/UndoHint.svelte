@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 2, strand B: the "Undo" hint in the status bar for a few seconds after each operation,
      and the reason when an undo is refused (the shortcuts are installed by the extension). -->
 <script lang="ts">

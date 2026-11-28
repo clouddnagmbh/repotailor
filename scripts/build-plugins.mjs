@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 //
 // Builds the bundled plugins (plugins/<name>, each its own Cargo workspace) for
 // wasm32-unknown-unknown and writes them to plugins/dist/<name>.wasm, the files the desktop
@@ -21,17 +21,17 @@ import { fileURLToPath } from "node:url";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "plugins", "dist");
 const PLUGINS = [
-  ["structure", "gittailor_plugin_structure"],
-  ["lockfile", "gittailor_plugin_lockfile"],
-  ["sap", "gittailor_plugin_sap"],
+  ["structure", "repotailor_plugin_structure"],
+  ["lockfile", "repotailor_plugin_lockfile"],
+  ["sap", "repotailor_plugin_sap"],
 ];
 const check = process.argv.includes("--check");
 
-// Cargo hashes the absolute location of the path dependency (crates/gt-plugin-sdk) into symbol
+// Cargo hashes the absolute location of the path dependency (crates/rpt-plugin-sdk) into symbol
 // names, and they decide the order of functions in the module. So the sources are built from a
 // copy at one fixed path, the same in every worktree and checkout; a lock folder keeps two
 // builds on one machine apart.
-const src = process.platform === "win32" ? join(tmpdir(), "gittailor-plugins") : "/tmp/gittailor-plugins";
+const src = process.platform === "win32" ? join(tmpdir(), "repotailor-plugins") : "/tmp/repotailor-plugins";
 const lock = `${src}.lock`;
 const until = Date.now() + 15 * 60_000;
 for (;;) {
@@ -56,23 +56,23 @@ const remap = [
   [homedir(), "/home"],
   [sysroot, "/rustc"],
   [cargoHome, "/cargo"],
-  [src, "/gittailor"],
+  [src, "/repotailor"],
 ]
   .map(([from, to]) => `--remap-path-prefix=${from}=${to}`)
   // Symbol names carry hashes of the path dependencies' location; the plugin needs no names.
   .concat(["-C", "strip=symbols"])
   .join(" ");
 
-const target = mkdtempSync(join(tmpdir(), "gt-plugins-"));
+const target = mkdtempSync(join(tmpdir(), "rpt-plugins-"));
 let failed = false;
 try {
   rmSync(src, { recursive: true, force: true });
-  for (const dir of ["crates/gt-plugin-sdk", ...PLUGINS.map(([dir]) => `plugins/${dir}`)]) {
+  for (const dir of ["crates/rpt-plugin-sdk", ...PLUGINS.map(([dir]) => `plugins/${dir}`)]) {
     cpSync(join(root, dir), join(src, dir), { recursive: true, filter: noTarget });
   }
   // The SDK inherits package fields and lints from the root workspace: a root that holds only it.
   const inherited = readFileSync(join(root, "Cargo.toml"), "utf8").split(/^(?=\[)/m).filter((s) => s.startsWith("[workspace."));
-  writeFileSync(join(src, "Cargo.toml"), `[workspace]\nmembers = ["crates/gt-plugin-sdk"]\nresolver = "2"\n\n${inherited.join("")}`);
+  writeFileSync(join(src, "Cargo.toml"), `[workspace]\nmembers = ["crates/rpt-plugin-sdk"]\nresolver = "2"\n\n${inherited.join("")}`);
   for (const [dir, lib] of PLUGINS) {
     const run = spawnSync(
       "cargo",

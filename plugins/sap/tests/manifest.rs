@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! The manifest names exactly the four differs of wave 4, strand G (docs/wellen/welle-4.md,
 //! decision 12), and asks for no permission (plugin API v1).
 
-use gt_plugin_sdk::Manifest;
+use rpt_plugin_sdk::Manifest;
 
 #[test]
 fn manifest_has_the_four_sap_differs_and_no_permissions() {
@@ -18,7 +18,7 @@ fn manifest_has_the_four_sap_differs_and_no_permissions() {
         .iter()
         .map(|d| d.id.as_str())
         .collect();
-    assert_eq!(ids, gittailor_plugin_sap::DIFFERS);
+    assert_eq!(ids, repotailor_plugin_sap::DIFFERS);
     assert!(manifest.contributes.merger.is_empty());
     assert!(manifest.permissions.network.is_empty());
     for d in &manifest.contributes.differ {

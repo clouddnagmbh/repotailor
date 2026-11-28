@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 2, strand C: "Try first…" on every rewriting action, and the dry-run view (`dryrun/preview`,
 // props `{ action }`) with the result graph and diff. Merge, delete on a branch; cherry-pick,

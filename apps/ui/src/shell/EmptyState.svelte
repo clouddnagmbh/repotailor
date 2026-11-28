@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 8, strand A: an empty place says one sentence and offers the one next action (no blank
      panel, no paragraph). `compact` is the one-line form for lists in the sidebar. -->
 <script lang="ts">

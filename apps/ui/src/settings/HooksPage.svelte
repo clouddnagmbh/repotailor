@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Settings "Hooks and tools" (wave 3, strand F): where the hooks of the active repository come
      from, which exist and can run, why some cannot (no shell on Windows), and the external diff
      and merge tools Git is set up with. Nothing is stored here: it all lives in the Git

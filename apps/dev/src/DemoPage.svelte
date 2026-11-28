@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The settings page of the demo add-on (harness only). -->
 <script lang="ts">
-  import type { Backend } from "@gittailor/ui/backend";
+  import type { Backend } from "@repotailor/ui/backend";
 
   let { backend }: { backend: Backend } = $props();
 </script>

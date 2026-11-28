@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, strand H: Pull requests on Bitbucket, Azure DevOps and Gitea/Forgejo next to GitHub and
 // GitLab. The pull-request actions themselves are the sync extension's (they work for every host

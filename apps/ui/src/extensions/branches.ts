@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand B: the branch switcher (⌘B). It registers the key, a palette entry and nothing
 // else: the sidebar and the graph (strand A and C) open it with `openBranchSwitcher`, and

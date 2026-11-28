@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, strand B: `ForcePushApi` on the Tauri commands of apps/desktop/src-tauri/src/lease.rs.
 
-import type { ForcePushApi } from "@gittailor/ui/backend";
+import type { ForcePushApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

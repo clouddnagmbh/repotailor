@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 8, strand A: one section of the sidebar: a header that folds it (with a count) and the
      rows below it. The section is a labelled region so tests and screen readers find it by name. -->
 <script lang="ts">

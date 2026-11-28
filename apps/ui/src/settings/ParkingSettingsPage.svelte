@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
-<!-- Switching branches without a stash: on or off, per repository (`.git/gittailor/config`). -->
+<!-- Copyright 2026 The RepoTailor Authors -->
+<!-- Switching branches without a stash: on or off, per repository (`.git/repotailor/config`). -->
 <script lang="ts">
   import { BackendError, type Backend } from "../commands/backend";
   import type { ParkingSettings } from "../commands/types";
@@ -38,7 +38,7 @@
       Park open changes when I switch branches
     </label>
     <p class="hint">
-      GitTailor keeps your open changes safe under <code>refs/gittailor/parked</code>, checks the other branch out clean and
+      RepoTailor keeps your open changes safe under <code>refs/repotailor/parked</code>, checks the other branch out clean and
       brings the changes back when you return. Git can read them (<code>git stash show -p</code>). Off: a switch that
       would overwrite open changes is refused, as in plain Git. This is stored for the current repository.
     </p>

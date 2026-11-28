@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The built-in terminal (wave 7, strand A): a panel at the bottom with a tab per session of the
      active repository. Off by default: nothing is rendered and Ctrl+` does nothing. -->
 <script lang="ts">

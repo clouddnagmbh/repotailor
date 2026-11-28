@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The changed files, grouped Conflicts / Staged / Changes. Each row has a box (all, some of the
      lines ◐, none), the name with its folder, a +/- bar and, on hover or focus, the actions
      "Discard", "Stage" and "Open". The arrow keys walk the list, Space ticks the file. -->

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // "Squash n commits" (wave 8, strand C) as a rebase request: everything since `parent` is picked in
 // order; the selected commits are one pick (the oldest) followed by squashes.

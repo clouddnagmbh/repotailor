@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 8, strand A: the status bar says, in plain words, what the last action did and offers
      "Undo" (⌘Z); errors are one line with the cause. In the middle the clock of the time
      machine; on the right the small items of the LFS and terminal strands and of add-ons. The

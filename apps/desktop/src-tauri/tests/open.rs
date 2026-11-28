@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! D-1: calls reach the window through the queue and the event; the commands run through Tauri's
 //! IPC path and the app's capability on a mock runtime. The queue is process-global, so one test
@@ -7,8 +7,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use gt_app::open::{DeepLink, EVENT};
-use gt_desktop::open;
+use rpt_app::open::{DeepLink, EVENT};
+use rpt_desktop::open;
 use serde_json::{Value, json};
 use tauri::ipc::{CallbackFn, InvokeBody};
 use tauri::test::{INVOKE_KEY, get_ipc_response, mock_builder};
@@ -53,8 +53,8 @@ fn calls_wait_for_the_window_then_arrive_as_events() {
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(dir.path().join("f.txt"), "x").unwrap();
     let args: Vec<String> = [
-        "gittailor://clone?url=https://github.com/acme/app.git",
-        "gittailor://clone?url=file:///etc",
+        "repotailor://clone?url=https://github.com/acme/app.git",
+        "repotailor://clone?url=file:///etc",
         dir.path().to_str().unwrap(),
         "f.txt",
     ]
@@ -99,7 +99,7 @@ fn calls_wait_for_the_window_then_arrive_as_events() {
     let err = call(
         &window,
         "open_parse_link",
-        json!({ "link": "gittailor://clone?url=file:///x" }),
+        json!({ "link": "repotailor://clone?url=file:///x" }),
     )
     .unwrap_err();
     assert_eq!(err["kind"], "invalid");

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 7, strand B, gate point B-2: repository groups in the tab bar and the quick switcher, on
 // the mock backend.
@@ -64,7 +64,7 @@ test("tabs move between groups; a repository is in one group only", async ({ pag
 test("a name that exists is refused and shown", async ({ page }) => {
   await page.goto("/?open=3");
   await newGroup(page, "requesttailor-review", "Work");
-  await newGroup(page, "gittailor", "work");
+  await newGroup(page, "repotailor", "work");
   await expect(headers(page)).toHaveCount(1);
   await expect(page.getByRole("alert")).toContainText("exists");
 });
@@ -116,22 +116,22 @@ test("the quick switcher filters by group, with a prefix or a chip, closed repos
 test("dragging a tab onto a group header puts it into the group", async ({ page }) => {
   await page.goto("/?open=3");
   await newGroup(page, "requesttailor-review", "Work");
-  await tabs(page).filter({ hasText: "gittailor" }).dragTo(headers(page).first());
+  await tabs(page).filter({ hasText: "repotailor" }).dragTo(headers(page).first());
   await expect(headers(page).first()).toContainText("2/2");
 });
 
 test("the number shortcuts and Ctrl+Tab follow the order of the tab bar", async ({ page }) => {
   await page.goto("/?open=3");
-  await newGroup(page, "gittailor", "Work");
+  await newGroup(page, "repotailor", "Work");
   await tabs(page).filter({ hasText: "requesttailor-review" }).click({ button: "right" });
   await page.getByRole("menuitem", { name: "Move to Work" }).click();
-  // On screen: requesttailor, then the group Work with gittailor and requesttailor-review.
+  // On screen: requesttailor, then the group Work with repotailor and requesttailor-review.
   await expect(tabs(page).nth(0)).toContainText("requesttailor");
   const view = page.getByTestId("repository-view");
   await page.keyboard.press(`${mod}+1`);
   await expect(view).toHaveAccessibleName("requesttailor");
   await page.keyboard.press(`${mod}+2`);
-  await expect(view).toHaveAccessibleName("gittailor");
+  await expect(view).toHaveAccessibleName("repotailor");
   await page.keyboard.press("Control+Tab");
   await expect(view).toHaveAccessibleName("requesttailor-review");
   await page.keyboard.press("Control+Tab");

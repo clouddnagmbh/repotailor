@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// The mock keeps the rules of gt_app::back (crates/gt-app/tests/back.rs).
+// The mock keeps the rules of rpt_app::back (crates/rpt-app/tests/back.rs).
 
 import { describe, expect, it } from "vitest";
 
@@ -15,7 +15,7 @@ async function started() {
   return { backend, here, other: "side" };
 }
 
-describe("MockBack follows gt_app::back", () => {
+describe("MockBack follows rpt_app::back", () => {
   it("has nothing to go back to before the first switch", async () => {
     const { backend } = await started();
     expect(await backend.back.previous()).toBeNull();

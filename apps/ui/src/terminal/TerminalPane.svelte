@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- One terminal session: an xterm.js grid wired to the store. The pane stays mounted while its
      tab is hidden, so its scrollback is kept. -->
 <script lang="ts">

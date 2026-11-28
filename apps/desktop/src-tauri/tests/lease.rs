@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 3, strand B: the force-push commands through Tauri's IPC and capability on a mock
-//! runtime, against a real repository and a local bare remote. The rules are tested in `gt-app`
+//! runtime, against a real repository and a local bare remote. The rules are tested in `rpt-app`
 //! and the kit; here it is the wiring: the plan reads only, the push replaces the remote branch
 //! under the lease and keeps a backup, its undo (an operation) puts the remote back, the
-//! protected branches are read and written in `.git/gittailor/config`.
+//! protected branches are read and written in `.git/repotailor/config`.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Mutex;
 
-use gt_app::sync::{SecretError, SecretSlot, SecretStore};
-use gt_desktop::tabs::Tabs;
-use gt_desktop::{lease, sync, undo};
+use rpt_app::sync::{SecretError, SecretSlot, SecretStore};
+use rpt_desktop::tabs::Tabs;
+use rpt_desktop::{lease, sync, undo};
 use serde_json::{Value, json};
 use tauri::WebviewWindow;
 use tauri::ipc::{CallbackFn, InvokeBody};
@@ -155,7 +155,7 @@ fn without_an_open_tab_the_commands_say_not_found() {
 #[test]
 fn plan_push_and_undo_through_ipc() {
     sync::set_secret_store(Box::new(Memory::default()));
-    gt_app::undo::install_operation_log(gt_app::timemachine::operation_log());
+    rpt_app::undo::install_operation_log(rpt_app::timemachine::operation_log());
     let tmp = tempfile::tempdir().unwrap();
     let (dir, remote) = rewritten(tmp.path());
     let (tabs, _) = Tabs::load(&tmp.path().join("config"), None);
@@ -186,7 +186,7 @@ fn plan_push_and_undo_through_ipc() {
         &[
             "for-each-ref",
             "--format=%(objectname)",
-            "refs/gittailor/backup/",
+            "refs/repotailor/backup/",
         ],
     );
     assert!(backups.lines().any(|l| l == pushed), "{backups}");
@@ -221,7 +221,7 @@ fn protected_branches_through_ipc() {
             &[
                 "config",
                 "-f",
-                ".git/gittailor/config",
+                ".git/repotailor/config",
                 "--get-all",
                 "protected.branch"
             ]

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The installed plugins: what each one contributes, on or off, install a `.wasm`, remove.
      Plugins run in a sandbox without network, files or storage; a failing plugin never breaks a
      diff or a merge (the line diff and Git's own merge take over). -->

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 4, strand E: `AiApi` on the Tauri commands of apps/desktop/src-tauri/src/ai.rs. Events of
 // a running task come as the Tauri event `ai://event` (`AiTaskEvent`); `run` passes on those of
 // its own id.
 
 import { listen } from "@tauri-apps/api/event";
-import type { AiApi } from "@gittailor/ui/backend";
-import type { AiTaskEvent } from "@gittailor/ui/types";
+import type { AiApi } from "@repotailor/ui/backend";
+import type { AiTaskEvent } from "@repotailor/ui/types";
 
 import type { Call } from "../backend";
 

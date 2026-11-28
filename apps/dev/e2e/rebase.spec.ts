@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, gate point A-9 on the mock backend: the interactive rebase editor (reorder by mouse and
 // keyboard, reword, edit, squash, fixup, drop, autosquash, preview before the start), the progress

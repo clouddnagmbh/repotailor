@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 2, gate point E-5: parked changes are listed (also those of a deleted branch), brought back
 // and dropped (after a second click). E-4: the setting turns parking off and on. On the mock.

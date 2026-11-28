@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 3, strand E: a running LFS transfer in the status bar ("Downloading 2 of 5 LFS files
      (3.1 MB of 12 MB)"), also one a checkout started. Nothing while none runs. -->
 <script lang="ts">

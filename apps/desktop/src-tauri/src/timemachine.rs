@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 2, strand A: the time machine (operation log, snapshots, timeline, restore, recovery) on
-//! `gt_app::{oplog, timemachine}`, acting on the active tab, on blocking threads. [`setup`]
+//! `rpt_app::{oplog, timemachine}`, acting on the active tab, on blocking threads. [`setup`]
 //! hands the process-wide operation log to the services that record operations (the secret
 //! rescue) and starts the snapshot timer: every open tab whose time machine is on gets a
 //! snapshot when its interval is over and something changed; once an hour old points are
@@ -12,11 +12,11 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use gt_app::AppError;
-use gt_app::dryrun::DryRun;
-use gt_app::git::types::GitDiff;
-use gt_app::oplog::{OperationLog, OperationResult, Recovery, RecoveryChoice};
-use gt_app::timemachine::{
+use rpt_app::AppError;
+use rpt_app::dryrun::DryRun;
+use rpt_app::git::types::GitDiff;
+use rpt_app::oplog::{OperationLog, OperationResult, Recovery, RecoveryChoice};
+use rpt_app::timemachine::{
     self, GitTimeMachine, RestorePoint, Snapshot, TimeMachineService, TimeMachineSettings,
     TimelinePage, TimelineQuery,
 };
@@ -144,16 +144,16 @@ pub async fn tm_file_diff(
 pub fn install_operation_log<R: Runtime>(app: &AppHandle<R>) {
     let log = timemachine::operation_log();
     app.manage(log.clone() as Arc<dyn OperationLog>);
-    gt_app::undo::install_operation_log(log.clone());
+    rpt_app::undo::install_operation_log(log.clone());
     crate::rescue::set_operation_log(Box::new(log.clone()));
-    gt_app::parking::set_operation_log(Some(log));
+    rpt_app::parking::set_operation_log(Some(log));
 }
 
 /// Called once from `builder()`'s setup: installs the operation log
 /// ([`install_operation_log`]) and starts the snapshot timer (off while measuring budgets).
 pub fn setup<R: Runtime>(app: &AppHandle<R>) {
     install_operation_log(app);
-    if std::env::var_os("GT_PERF_DIR").is_some() {
+    if std::env::var_os("RPT_PERF_DIR").is_some() {
         return;
     }
     let app = app.clone();

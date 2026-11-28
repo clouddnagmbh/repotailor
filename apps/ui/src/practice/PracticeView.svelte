@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The view "Practice" (wave 4, strand C): six short lessons in a repository of their own that
      lives in the app's folder next to a remote folder, so nothing can go wrong and nothing leaves
      the computer. The current lesson shows its tasks; a task is ticked as soon as the repository
@@ -56,7 +56,7 @@
           <Button size="sm" icon="delete" disabled={store.busy} onclick={() => store.remove()} data-testid="practice-remove">Remove</Button>
         </header>
         <p class="muted">
-          This is a practice repository. It lives in GitTailor's own folder with a remote next to it, so nothing leaves your computer.
+          This is a practice repository. It lives in RepoTailor's own folder with a remote next to it, so nothing leaves your computer.
           You can use the app or the command line: the tasks only look at the result.
         </p>
         {#if session.finished}

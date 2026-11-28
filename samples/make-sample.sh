@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 The GitTailor Authors
+# Copyright 2026 The RepoTailor Authors
 #
-# Builds the two GitTailor sample repositories from scratch, deterministically:
-#   <out>/gittailor-sample-lib   small library, used as the submodule vendor/lib
-#   <out>/gittailor-sample       the showcase
+# Builds the two RepoTailor sample repositories from scratch, deterministically:
+#   <out>/repotailor-sample-lib   small library, used as the submodule vendor/lib
+#   <out>/repotailor-sample       the showcase
 # Usage: samples/make-sample.sh <empty-output-dir>
 # Every commit uses fictional @example.org identities and fixed dates; the
 # global and system git configuration is ignored, so no local identity leaks.
@@ -17,7 +17,7 @@ OUT="$(cd "$OUT" && pwd)"
 
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null GIT_CONFIG_NOSYSTEM=1
 export GIT_TERMINAL_PROMPT=0
-SUBMODULE_URL="https://github.com/clouddnagmbh/gittailor-sample-lib.git"
+SUBMODULE_URL="https://github.com/clouddnagmbh/repotailor-sample-lib.git"
 
 # ---- helpers ---------------------------------------------------------------
 N=0
@@ -61,13 +61,13 @@ sw() { git switch -q "$1"; }
 npm_lock() { # version cds express
   w package-lock.json <<EOF
 {
-  "name": "gittailor-sample",
+  "name": "repotailor-sample",
   "version": "$1",
   "lockfileVersion": 3,
   "requires": true,
   "packages": {
     "": {
-      "name": "gittailor-sample",
+      "name": "repotailor-sample",
       "version": "$1",
       "dependencies": {
         "@sap/cds": "^${2%%.*}.0.0",
@@ -130,17 +130,17 @@ EOF
 }
 
 # ============================================================================
-# 1. gittailor-sample-lib
+# 1. repotailor-sample-lib
 # ============================================================================
-LIB="$OUT/gittailor-sample-lib"
+LIB="$OUT/repotailor-sample-lib"
 mkdir -p "$LIB"; cd "$LIB"
 git init -q -b main
 git config core.hooksPath /dev/null; git config commit.gpgsign false
 w README.md <<'EOF'
-# gittailor-sample-lib
+# repotailor-sample-lib
 
 Tiny helper library used as the `vendor/lib` submodule of
-[gittailor-sample](https://github.com/clouddnagmbh/gittailor-sample).
+[repotailor-sample](https://github.com/clouddnagmbh/repotailor-sample).
 Dedicated to the public domain (CC0-1.0).
 EOF
 w package.json <<'EOF'
@@ -185,9 +185,9 @@ EOF
 ci 2026-09-14 clara "docs: add changelog"
 
 # ============================================================================
-# 2. gittailor-sample (showcase)
+# 2. repotailor-sample (showcase)
 # ============================================================================
-SAMPLE="$OUT/gittailor-sample"
+SAMPLE="$OUT/repotailor-sample"
 mkdir -p "$SAMPLE"; cd "$SAMPLE"
 git init -q -b main
 git config core.hooksPath /dev/null; git config commit.gpgsign false
@@ -200,16 +200,16 @@ target/
 .DS_Store
 EOF
 w README.md <<'EOF'
-# gittailor-sample
+# repotailor-sample
 
 A small bookshop (Node.js, SAP CAP, UI5). Placeholder; see the final README on main.
 EOF
 w package.json <<'EOF'
 {
-  "name": "gittailor-sample",
+  "name": "repotailor-sample",
   "version": "0.1.0",
   "private": true,
-  "description": "A small bookshop used to explore GitTailor",
+  "description": "A small bookshop used to explore RepoTailor",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
@@ -558,7 +558,7 @@ open("assets/cover-atlas.bin", "wb").write(random.Random(2026).randbytes(6 * 102
 PY
 w assets/README.md <<'EOF'
 `cover-atlas.bin` is a 6 MiB pseudo-random blob standing in for a sprite atlas.
-It is committed as a normal file on purpose: it shows up in GitTailor's
+It is committed as a normal file on purpose: it shows up in RepoTailor's
 "large files" maintenance report.
 EOF
 ci 2026-04-30 ada "feat(assets): add cover atlas"
@@ -645,9 +645,9 @@ ci 2026-07-01 eli "docs: fix dash in README"
 sw main
 
 # ---- team rules ------------------------------------------------------------
-w .gittailor.yml <<'EOF'
-# GitTailor team rules (schema version 1), a floor that applies to everybody.
-# Open the "Team rules" settings page in GitTailor to see how they are applied.
+w .repotailor.yml <<'EOF'
+# RepoTailor team rules (schema version 1), a floor that applies to everybody.
+# Open the "Team rules" settings page in RepoTailor to see how they are applied.
 version: 1
 protected:
   branches: [main, develop, "release/*"]
@@ -665,8 +665,8 @@ templates:
   commit: .gitmessage
   pull_request: .github/pull_request_template.md
 hooks:
-  # Harmless on purpose; runs only after you approve this section in GitTailor.
-  pre-commit: ["echo gittailor-sample pre-commit hook: all good"]
+  # Harmless on purpose; runs only after you approve this section in RepoTailor.
+  pre-commit: ["echo repotailor-sample pre-commit hook: all good"]
 ai:
   enabled: true
 EOF
@@ -686,7 +686,7 @@ w .github/pull_request_template.md <<'EOF'
 - [ ] Conventional Commit title
 - [ ] Docs updated
 EOF
-ci 2026-06-30 ada "chore: add GitTailor team rules and commit template"
+ci 2026-06-30 ada "chore: add RepoTailor team rules and commit template"
 
 w docs/architecture.md <<'EOF'
 # Architecture
@@ -960,16 +960,16 @@ sw develop
 # ---- main: final README (direct commit on a protected branch) --------------
 sw main
 w README.md <<'EOF'
-# gittailor-sample
+# repotailor-sample
 
 A small bookshop (Node.js, SAP CAP, UI5, ABAP, a Rust tool) with a deliberately
-rich Git history. Open it in [GitTailor](https://github.com/clouddnagmbh/gittailor)
+rich Git history. Open it in [RepoTailor](https://github.com/clouddnagmbh/repotailor)
 and try the features below. All content is fictional; authors use `@example.org`.
 Dedicated to the public domain (CC0-1.0).
 
 ```sh
-git clone --recurse-submodules https://github.com/clouddnagmbh/gittailor-sample.git
-cd gittailor-sample
+git clone --recurse-submodules https://github.com/clouddnagmbh/repotailor-sample.git
+cd repotailor-sample
 scripts/local-states.sh            # adds the states that cannot be pushed
 scripts/local-states.sh --conflict # ... and stops a merge in a conflict
 ```
@@ -987,13 +987,13 @@ scripts/local-states.sh --conflict # ... and stops a merge in a conflict
 | Dry run of merge or rebase | Rebase `feature/rename-fields` onto `main`, or merge `develop` into `main` |
 | Interactive rebase, autosquash | `feature/autosquash-demo` has `fixup!`, `squash!` and `amend!` commits; rebase it onto `develop` with autosquash |
 | Stacked branches | `stack/inventory-model` -> `stack/inventory-service` -> `stack/inventory-ui` (`local-states.sh` records the stack metadata); change the first and restack |
-| Force-with-lease, protected branches | Rebase a stack branch and push with lease; `main`, `develop`, `release/*` are protected by `.gittailor.yml` |
-| Team rules | `.gittailor.yml` (conventional commits, branch naming, templates, harmless `pre-commit` hook that needs your approval) |
+| Force-with-lease, protected branches | Rebase a stack branch and push with lease; `main`, `develop`, `release/*` are protected by `.repotailor.yml` |
+| Team rules | `.repotailor.yml` (conventional commits, branch naming, templates, harmless `pre-commit` hook that needs your approval) |
 | Commit template | `.gitmessage`, applied through the team rules |
 | Structure diff: JSON, YAML, TOML | `config/app.json`, `config/app.yaml`, `config/app.toml`, `app/webapp/manifest.json`; compare `v1.0.0` and `v1.2.0` |
 | Lockfile diff | `package-lock.json`, `tools/price-sync/Cargo.lock`; compare `release/1.3.0` with `develop` |
 | SAP diffs | `db/schema.cds`, `srv/service.cds`, `app/webapp/view/Main.view.xml`, `app/webapp/i18n/*.properties`, abapGit `src/zcl_bookshop.clas.xml` |
-| Submodule | `vendor/lib` -> `gittailor-sample-lib` (initialise, update, "Commit pointer") |
+| Submodule | `vendor/lib` -> `repotailor-sample-lib` (initialise, update, "Commit pointer") |
 | Sparse checkout | Cone folders `docs/`, `app/`, `db/`, `srv/`, `tools/` |
 | Worktrees | `local-states.sh` adds a linked worktree for `hotfix/1.2.1` under `.worktrees/` |
 | Staging by hunk and line | `local-states.sh` leaves several hunks in `src/catalog.js`, one of them staged |
@@ -1001,9 +1001,9 @@ scripts/local-states.sh --conflict # ... and stops a merge in a conflict
 | Time machine, undo | Do anything above, then undo it; the time machine shows the snapshots |
 | Pull requests | Open a PR from a branch of your own fork of this sample |
 
-The history is generated by `samples/make-sample.sh` in the GitTailor repository.
+The history is generated by `samples/make-sample.sh` in the RepoTailor repository.
 EOF
-ci 2026-11-20 ben "docs: describe what to try in GitTailor"
+ci 2026-11-20 ben "docs: describe what to try in RepoTailor"
 
 # ---- scripts/local-states.sh ----------------------------------------------
 w scripts/local-states.sh <<'LOCALSTATES'
@@ -1019,10 +1019,10 @@ CONFLICT=0
 
 git rev-parse --git-dir >/dev/null 2>&1 || { echo "not inside a git clone" >&2; exit 1; }
 cd "$(git rev-parse --show-toplevel)"
-[ -f .gittailor.yml ] || { echo "run this inside the gittailor-sample clone" >&2; exit 1; }
+[ -f .repotailor.yml ] || { echo "run this inside the repotailor-sample clone" >&2; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "working tree is not clean, aborting" >&2; exit 1; }
 git remote get-url origin >/dev/null 2>&1 || { echo "no origin remote" >&2; exit 1; }
-[ ! -e "$(git rev-parse --git-dir)/gittailor/sample-done" ] || { echo "already applied" >&2; exit 1; }
+[ ! -e "$(git rev-parse --git-dir)/repotailor/sample-done" ] || { echo "already applied" >&2; exit 1; }
 
 # A commit identity only for this script, if the machine has none.
 if [ -z "$(git config user.email || true)" ]; then
@@ -1042,12 +1042,12 @@ git config gitflow.prefix.release release/
 git config gitflow.prefix.hotfix hotfix/
 git config gitflow.prefix.support support/
 git config gitflow.prefix.versiontag v
-mkdir -p .git/gittailor
+mkdir -p .git/repotailor
 prev=develop
 for b in stack/inventory-model stack/inventory-service stack/inventory-ui; do
   git branch -q --track "$b" "origin/$b" 2>/dev/null || true
-  git config -f .git/gittailor/config "stack.$b.parent" "$prev"
-  git config -f .git/gittailor/config "stack.$b.base" "$(git rev-parse -q --verify "$prev^{commit}" || git rev-parse "origin/$prev")"
+  git config -f .git/repotailor/config "stack.$b.parent" "$prev"
+  git config -f .git/repotailor/config "stack.$b.base" "$(git rev-parse -q --verify "$prev^{commit}" || git rev-parse "origin/$prev")"
   prev="$b"
 done
 
@@ -1094,7 +1094,7 @@ mkdir -p drafts
 printf 'ideas:\n- gift cards\n- audio books\n' > drafts/ideas.txt
 printf 'scratch\n' > notes.local.md
 
-date -u +%Y-%m-%dT%H:%M:%SZ > "$(git rev-parse --git-dir)/gittailor/sample-done"
+date -u +%Y-%m-%dT%H:%M:%SZ > "$(git rev-parse --git-dir)/repotailor/sample-done"
 echo
 echo "Done. Try: git status, git stash list, git worktree list, git branch -vv"
 LOCALSTATES

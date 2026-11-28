@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The sparkle in the commit box (region `commit-box`, slot `assist`, wave 8 strand F): one click
      or ⌘⇧G suggests a commit message for what the commit would contain; the answer streams into the
      field. The button is there only when AI is set up. -->

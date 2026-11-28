@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 2, strand F: the secret scan before a push and the rescue wizard
-//! (`gt_app::rescue::SecretProtectionService`), acting on the active tab. Every command runs on a
+//! (`rpt_app::rescue::SecretProtectionService`), acting on the active tab. Every command runs on a
 //! blocking thread. Scanning and previewing only read. The rescue writes: it holds the activity
 //! guard of the tab (the background fetch rests meanwhile) and is recorded in the operation log;
 //! until strand A hands the app its log (`set_operation_log`) the rescue answers `unsupported`
@@ -11,10 +11,10 @@
 use std::path::Path;
 use std::sync::OnceLock;
 
-use gt_app::AppError;
-use gt_app::dryrun::DryRun;
-use gt_app::oplog::{OperationLog, OperationResult, OperationSource};
-use gt_app::rescue::{
+use rpt_app::AppError;
+use rpt_app::dryrun::DryRun;
+use rpt_app::oplog::{OperationLog, OperationResult, OperationSource};
+use rpt_app::rescue::{
     CommitFinding, OutgoingScan, RescueRequest, SecretProtection, SecretProtectionService,
 };
 use tauri::{AppHandle, Manager as _, Runtime, State};
@@ -45,7 +45,7 @@ fn failed(e: impl std::fmt::Display) -> AppError {
 /// Runs `f` on the working tree of the active tab, on a blocking thread.
 async fn on_active<T: Send + 'static>(
     tabs: &Tabs,
-    busy: Option<gt_app::workspace::ActivityGuard>,
+    busy: Option<rpt_app::workspace::ActivityGuard>,
     f: impl FnOnce(&Path) -> Result<T, AppError> + Send + 'static,
 ) -> Result<T, AppError> {
     let path = tabs.active_path()?;

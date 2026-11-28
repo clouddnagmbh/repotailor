@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, strand B: whether the current branch was rewritten after it was pushed (it and its
 // upstream went apart, and what the server has was in the branch once: `--force-if-includes`),

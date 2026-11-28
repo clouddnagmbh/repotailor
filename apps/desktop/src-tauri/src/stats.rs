@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 8, strand E: local statistics (`gt_app::stats::StatsService`). All of them only read
+//! Wave 8, strand E: local statistics (`rpt_app::stats::StatsService`). All of them only read
 //! (`READ_ONLY`). A call runs on a blocking thread with a cancel flag: a newer call of the same
 //! kind stops the older one (the path filter changed), and `stats_cancel` stops every run (the
 //! view closed). A stopped call rejects with "cancelled", which the view ignores.
@@ -10,8 +10,8 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 
-use gt_app::AppError;
-use gt_app::stats::{
+use rpt_app::AppError;
+use rpt_app::stats::{
     ActivityStats, AuthorStats, ChurnStats, Stats, StatsQuery, StatsService as _, TabActivity,
 };
 use tauri::State;
@@ -104,7 +104,7 @@ pub async fn stats_tab_activity(
     blocking(
         "tab-activity",
         std::path::PathBuf::from(tab),
-        move |p, c| gt_app::stats::tab_activity(p, now, c),
+        move |p, c| rpt_app::stats::tab_activity(p, now, c),
     )
     .await
 }

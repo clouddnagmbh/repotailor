@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 The GitTailor Authors
+# Copyright 2026 The RepoTailor Authors
 #
 # The local gate: every check of .github/workflows/ci.yml that runs on this machine, in order,
-# stopping at the first failure. GitTailor runs no hosted CI (decided 27.11.2026); a commit is
+# stopping at the first failure. RepoTailor runs no hosted CI (decided 27.11.2026); a commit is
 # green when this script passes. Windows-only checks (e2e:tauri) and the release perf run are
 # separate (see CLAUDE.md). Usage: scripts/check-all.sh [--fast]  (--fast skips Playwright).
 set -euo pipefail

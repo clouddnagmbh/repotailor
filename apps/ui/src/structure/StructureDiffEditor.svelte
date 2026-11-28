@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The "Structure" editor of a file's diff (`ExtensionFileEditor` of kind `diff`): the file as
      a tree of what was added, removed, changed or moved, from the differ plugin that claims the
      path. "Ignore formatting" hides layout-only changes. When the plugin cannot answer, the

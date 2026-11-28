@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand A: what the status bar says about an operation. The core writes a summary for
 // each operation ("Committed “Fix login” on main."); when it has only a generic one, the action

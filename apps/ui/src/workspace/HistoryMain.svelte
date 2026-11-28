@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The history, the default of the main area while the working tree is clean: the commit graph is the
      middle. Shift+click selects a range ("Squash 3 commits", "Cherry-pick 3", "Compare" in the
      context menu), a drag shows what the drop would do. -->

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Desktop shell entry: the shared UI on the TauriBackend.
 
 import { invoke } from "@tauri-apps/api/core";
-import { startApp } from "@gittailor/ui";
+import { startApp } from "@repotailor/ui";
 
 import { TauriBackend, type Invoke } from "./backend";
 

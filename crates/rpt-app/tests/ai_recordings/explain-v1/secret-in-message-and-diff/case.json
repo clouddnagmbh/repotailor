@@ -1,0 +1,45 @@
+{
+  "provider": {
+    "provider": "openai",
+    "model": "gpt-5",
+    "base_url": null,
+    "key": "sk-proj-RPT-CANARY-recorded-key-9876543210"
+  },
+  "setup": {
+    "commits": [
+      {
+        "message": "Initial commit",
+        "files": {
+          "calc.py": "def add(a, b):\n    return a + b\n"
+        }
+      },
+      {
+        "message": "Add client\n\nuses token RPT-CANARY-token-R7kX2mQ9vL4nB8tYc3Wd for the API",
+        "files": {
+          "client.py": "TOKEN = \"RPT-CANARY-token-R7kX2mQ9vL4nB8tYc3Wd\"\n"
+        }
+      }
+    ],
+    "remote": "https://example.org/app.git"
+  },
+  "task": {
+    "task": "explain",
+    "target": {
+      "what": "commit",
+      "rev": "HEAD"
+    }
+  },
+  "expect": {
+    "text": "The commit adds an API client that keeps its token in the source.\n\nLook twice: a token in the source is a leak."
+  },
+  "absent": [
+    "RPT-CANARY-token-R7kX2mQ9vL4nB8tYc3Wd",
+    "RPT-CANARY-pass-hunter2"
+  ],
+  "store": {
+    "git-password": {
+      "host": "example.org",
+      "value": "RPT-CANARY-pass-hunter2"
+    }
+  }
+}

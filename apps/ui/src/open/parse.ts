@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// The same check as `gt_app::open::parse_link` (Rust), for the mock backend of the browser harness.
+// The same check as `rpt_app::open::parse_link` (Rust), for the mock backend of the browser harness.
 // The real app never uses this: its links are parsed in the core before they reach the window.
 
 import { BackendError } from "../commands/backend";
 import type { DeepLink } from "../commands/types";
 
-const SCHEME = "gittailor";
+const SCHEME = "repotailor";
 const MAX_LINK = 4096;
 const MAX_URL = 2048;
 
@@ -67,7 +67,7 @@ function decode(text: string): string {
   }
 }
 
-/** Parses `gittailor://open?path=…` and `gittailor://clone?url=…`; throws `BackendError("invalid", …)`. */
+/** Parses `repotailor://open?path=…` and `repotailor://clone?url=…`; throws `BackendError("invalid", …)`. */
 export function parseLink(link: string): DeepLink {
   if (link.length > MAX_LINK) throw invalid("the link is too long");
   if (CONTROL.test(link)) throw invalid("the link contains control characters");

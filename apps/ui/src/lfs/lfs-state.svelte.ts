@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Git LFS for the views (wave 3, strand E): the status of the active repository (tracked
 // patterns, LFS files, which objects are missing), "Download", track and untrack, and the

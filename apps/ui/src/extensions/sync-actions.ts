@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Strand F, sync part (wave 8: owner strand D): "Create pull request…" on the repository and on a
 // published branch (GitHub, GitLab and the hosts of wave 3; the token lives in the keychain), its
@@ -28,7 +28,7 @@ export function syncActionsExtension(deps: ExtensionDeps): GitExtension | null {
     try {
       const review = state.review ?? (await app.backend.review.repo());
       if (!review) {
-        app.error = "The origin of this repository is on no Git host GitTailor knows. Add it under Settings, Hosts, to open pull requests there.";
+        app.error = "The origin of this repository is on no Git host RepoTailor knows. Add it under Settings, Hosts, to open pull requests there.";
         return;
       }
       if (!(await app.backend.review.hasToken(review.host))) {

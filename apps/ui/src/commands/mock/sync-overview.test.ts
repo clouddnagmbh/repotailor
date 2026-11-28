@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// The mock's overview follows the rules of `gt_app::sync_overview` (crates/gt-app/tests/
+// The mock's overview follows the rules of `rpt_app::sync_overview` (crates/rpt-app/tests/
 // sync_overview.rs): set differences of the two tips, the newest common commit as the base, the
 // files both sides changed, no upstream means no numbers, `against` compares any two refs.
 

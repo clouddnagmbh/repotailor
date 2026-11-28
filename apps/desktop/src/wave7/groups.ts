@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 7, strand B: `GroupsApi` on the Tauri commands of apps/desktop/src-tauri/src/groups.rs.
 
-import type { GroupsApi } from "@gittailor/ui/backend";
+import type { GroupsApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

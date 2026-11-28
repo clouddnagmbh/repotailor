@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 2, strand C: dry runs in memory (`gt_app::dryrun`), acting on the active tab. Only
+//! Wave 2, strand C: dry runs in memory (`rpt_app::dryrun`), acting on the active tab. Only
 //! `dryrun_accept` writes; running and discarding touch memory only. The dry runs live in the
 //! managed [`DryRuns`] (managed on first use); every command first drops those of other repositories (a tab switch
 //! drops them). A dry run opens the repository as a write does (secret scanner, the profile's
@@ -11,17 +11,17 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use gt_app::AppError;
-use gt_app::dryrun::{DryRun, DryRunService, DryRuns, GitDryRun, Repo, WriteRepos};
-use gt_app::git::types::actions::{GitAction, GitUndoEntry};
-use gt_app::git::types::{GitDiff, GitIdentity};
-use gt_app::oplog::{
+use rpt_app::AppError;
+use rpt_app::dryrun::{DryRun, DryRunService, DryRuns, GitDryRun, Repo, WriteRepos};
+use rpt_app::git::types::actions::{GitAction, GitUndoEntry};
+use rpt_app::git::types::{GitDiff, GitIdentity};
+use rpt_app::oplog::{
     Operation, OperationLog, OperationResult, OperationStart, PendingOperation, Recovery,
     RecoveryChoice,
 };
-use gt_app::profiles::{Profile, ProfileLookup, Profiles};
-use gt_app::sync::{self, SignerSource, Writer};
-use gt_sign::SignEnv;
+use rpt_app::profiles::{Profile, ProfileLookup, Profiles};
+use rpt_app::sync::{self, SignerSource, Writer};
+use rpt_sign::SignEnv;
 use tauri::{AppHandle, Manager as _, Runtime, State};
 
 use crate::repos::Workspace;
@@ -33,8 +33,8 @@ struct Sign {
 }
 
 impl SignerSource for Sign {
-    fn signing(&self, _: &Path, _: Option<&Profile>) -> Result<gt_app::sync::Signing, AppError> {
-        Ok(gt_sign::signing(
+    fn signing(&self, _: &Path, _: Option<&Profile>) -> Result<rpt_app::sync::Signing, AppError> {
+        Ok(rpt_sign::signing(
             SignEnv::from_process(),
             self.profiles.clone(),
         ))
@@ -60,7 +60,7 @@ impl WriteRepos for AppRepos {
             committed: None,
             signer: Some(&sign),
             // Nothing a dry run does goes to the network.
-            credentials: &gt_app::workspace::NoCredentials,
+            credentials: &rpt_app::workspace::NoCredentials,
             identity: self.identity.clone(),
             unsaved: false,
         }
@@ -89,7 +89,7 @@ impl OperationLog for JournalOnly {
                 .duration_since(std::time::UNIX_EPOCH)
                 .map(|d| d.as_secs() as i64)
                 .unwrap_or(0),
-            worktree: gt_app::oplog::MAIN_WORKTREE.into(),
+            worktree: rpt_app::oplog::MAIN_WORKTREE.into(),
             snapshot: None,
             kit_undo: Vec::new(),
         })
@@ -137,7 +137,7 @@ impl OperationLog for JournalOnly {
 
 /// The config folder, as `builder()` uses it.
 fn config_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
-    std::env::var_os("GT_CONFIG_DIR")
+    std::env::var_os("RPT_CONFIG_DIR")
         .map(PathBuf::from)
         .or_else(|| app.path().app_config_dir().ok())
 }

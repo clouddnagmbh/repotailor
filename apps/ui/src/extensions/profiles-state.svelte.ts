@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Strand E: who commits in the active repository, as the backend last said it. Reactive, so the
 // hint and the commit form action follow the active tab and every reload (a commit, a switch).

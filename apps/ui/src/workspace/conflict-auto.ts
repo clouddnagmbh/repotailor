@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand C: the conflict view opens by itself. After every reload the status is looked at;
 // when files are conflicted and no merge view is open, it opens, once per conflict episode (an

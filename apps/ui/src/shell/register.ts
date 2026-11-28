@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand A: what the shell itself registers into the regions (`regions.ts`): its palette and
 // shortcut entries. The shortcuts of the shell (back, forward, sidebar, inspector, repositories,

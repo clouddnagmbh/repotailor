@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The branch switcher (⌘B), docs/wellen/welle-8.md section 5. One controller per app window; the
 // view (`BranchSwitcher.svelte`) only draws what is in here. Everything that changes the

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The quick switcher (Mod+P): open and recently opened repositories, filtered as you type
      (the kit's fuzzy filter). Up/Down choose, Enter switches or opens, Escape closes. -->
 <script lang="ts">
@@ -116,9 +116,9 @@
     <input
       role="combobox"
       aria-expanded="true"
-      aria-controls="gt-switcher-list"
+      aria-controls="rpt-switcher-list"
       aria-autocomplete="list"
-      aria-activedescendant={current ? `gt-switcher-${shown.indexOf(current)}` : undefined}
+      aria-activedescendant={current ? `rpt-switcher-${shown.indexOf(current)}` : undefined}
       aria-label="Repository"
       placeholder="Switch to a repository"
       data-testid="switcher-input"
@@ -143,12 +143,12 @@
         {/each}
       </div>
     {/if}
-    <ul id="gt-switcher-list" role="listbox" aria-label="Repositories" bind:this={listEl}>
+    <ul id="rpt-switcher-list" role="listbox" aria-label="Repositories" bind:this={listEl}>
       {#each shown as entry, i (entry.id)}
         <!-- Options are chosen with the arrow keys in the input (aria-activedescendant). -->
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <li
-          id="gt-switcher-{i}"
+          id="rpt-switcher-{i}"
           role="option"
           aria-selected={entry === current}
           class:current={entry === current}

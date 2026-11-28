@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 3, strand E: the LFS commands through Tauri's IPC and capability on a mock runtime,
 //! against a real repository. LFS itself (pointers, transfers, smudge and clean, undo) is tested
-//! in `gt-app` (`tests/lfs.rs`); here it is the wiring: status, track and untrack as operations,
+//! in `rpt-app` (`tests/lfs.rs`); here it is the wiring: status, track and untrack as operations,
 //! progress, and the refusals in plain words.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use gt_desktop::lfs;
-use gt_desktop::tabs::Tabs;
+use rpt_desktop::lfs;
+use rpt_desktop::tabs::Tabs;
 use serde_json::{Value, json};
 use tauri::WebviewWindow;
 use tauri::ipc::{CallbackFn, InvokeBody};
@@ -45,8 +45,8 @@ fn repo(parent: &Path) -> PathBuf {
         "*.bin filter=lfs diff=lfs merge=lfs -text\n",
     )
     .unwrap();
-    let p = gt_app::lfs::pointer::of(b"big content\n");
-    std::fs::write(dir.join("a.bin"), gt_app::lfs::pointer::encode(&p)).unwrap();
+    let p = rpt_app::lfs::pointer::of(b"big content\n");
+    std::fs::write(dir.join("a.bin"), rpt_app::lfs::pointer::encode(&p)).unwrap();
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-q", "-m", "init"]);
     dir
@@ -114,7 +114,7 @@ fn without_an_open_tab_the_commands_say_not_found() {
 
 #[test]
 fn status_track_untrack_and_progress_on_the_active_tab() {
-    gt_app::undo::install_operation_log(gt_app::timemachine::operation_log());
+    rpt_app::undo::install_operation_log(rpt_app::timemachine::operation_log());
     let tmp = tempfile::tempdir().unwrap();
     let root = repo(tmp.path());
     let (tabs, _) = Tabs::load(&tmp.path().join("config"), None);

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The Backend on Tauri commands. Every command is registered three times on the Rust side
 // (src-tauri/build.rs, `generate_handler!` in src-tauri/src/lib.rs, capabilities/default.json);
 // backend.test.ts checks that those three and COMMANDS below are the same list.
 
 import type { GitApi } from "@tailor-kit/git-ui/api";
-import { BackendError, type Backend, type RepositoryTabsApi } from "@gittailor/ui/backend";
+import { BackendError, type Backend, type RepositoryTabsApi } from "@repotailor/ui/backend";
 
 import { profilesApi } from "./wave1/profiles";
 import { workspaceApi } from "./wave1/repos";
@@ -43,7 +43,7 @@ import { branchesApi } from "./wave8/branches";
 import { statsApi } from "./wave8/stats";
 import { syncOverviewApi } from "./wave8/sync";
 
-/** The read operations of the real Git core (`gt_app::git::read`), one command each. They act on
+/** The read operations of the real Git core (`rpt_app::git::read`), one command each. They act on
  *  the active tab; wave 0 has no command that writes. */
 export const GIT_COMMANDS = [
   "git_status",
@@ -71,7 +71,7 @@ export const GIT_COMMANDS = [
 
 /** Wave 1 (interface commit): registered on the Rust side with a body that answers `unsupported`
  *  until the strand named in the comment lands. Read-only ones are also in `READ_ONLY`; every other
- *  one has an undo class in `gt_app::undo::WRITE_COMMANDS` (`backend.test.ts` checks both). */
+ *  one has an undo class in `rpt_app::undo::WRITE_COMMANDS` (`backend.test.ts` checks both). */
 export const WAVE1_COMMANDS = [
   // Strand A: SSH.
   "ssh_keys",
@@ -275,7 +275,7 @@ export const WAVE4_COMMANDS = [
   "practice_progress",
   "practice_reset",
   "practice_remove",
-  // Strand D: team rules (.gittailor.yml).
+  // Strand D: team rules (.repotailor.yml).
   "team_rules",
   "team_check_commit",
   "team_trust_hooks",
@@ -318,7 +318,7 @@ export const WAVE7_COMMANDS = [
   "tabs_groups_remove",
   "tabs_groups_open",
   "tabs_groups_close",
-  // Strand D: "Open in GitTailor" and links.
+  // Strand D: "Open in RepoTailor" and links.
   "open_parse_link",
   "open_take_pending",
   // Strand E: regenerate lockfiles.
@@ -363,7 +363,7 @@ export const COMMANDS = [
 ] as const;
 
 /** The commands that never change anything (undo needs none); every other command is in
- *  `gt_app::undo::WRITE_COMMANDS`. */
+ *  `rpt_app::undo::WRITE_COMMANDS`. */
 export const READ_ONLY: ReadonlySet<string> = new Set([
   "tabs_list",
   ...GIT_COMMANDS,
@@ -459,11 +459,11 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "ai_cancel",
   // Wave 5: the feature switch only answers.
   "features_enabled",
-  // Wave 7: the terminal is the user's own shell and GitTailor writes nothing through it (its
+  // Wave 7: the terminal is the user's own shell and RepoTailor writes nothing through it (its
   // input, size and end are not repository operations, and its settings are read here and written
   // as `Inverse`); the group list, link parsing, the
   // pending-link queue and the lockfile plans only answer. The group writes, `tabs_groups_*`, and
-  // `lockfile_regenerate` are in `WRITE_COMMANDS` (gt-app, undo.rs).
+  // `lockfile_regenerate` are in `WRITE_COMMANDS` (rpt-app, undo.rs).
   "terminal_settings",
   "terminal_spawn",
   "terminal_list",
@@ -475,7 +475,7 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "open_take_pending",
   "lockfile_conflicted",
   "lockfile_plan",
-  // Wave 8: the previous branch only answers; `git_switch_back` is in `WRITE_COMMANDS` (gt-app).
+  // Wave 8: the previous branch only answers; `git_switch_back` is in `WRITE_COMMANDS` (rpt-app).
   "git_previous_branch",
   // Wave 8: the overviews and statistics read refs, the reflog and the log, nothing else.
   "branches_list",
@@ -528,7 +528,7 @@ function refusing<T extends object>(part: string, implemented: Partial<T>, optio
       if (typeof name !== "string" || name === "then" || optional.includes(name)) return undefined;
       if (name in target) return Reflect.get(target, name, receiver);
       const message = WRITES.has(name)
-        ? `GitTailor does not change repositories yet (${part}.${name}): writing comes with plan, backup point and undo in a later wave.`
+        ? `RepoTailor does not change repositories yet (${part}.${name}): writing comes with plan, backup point and undo in a later wave.`
         : `Not available yet (${part}.${name}).`;
       return () => Promise.reject(new BackendError("shell", message));
     },

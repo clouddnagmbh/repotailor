@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 2, strand E: parked changes per branch through the kit's extension points: the view
 // "Parked changes" (list, bring back, drop), an action on the repository that opens it and a hint

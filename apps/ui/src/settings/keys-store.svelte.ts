@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 7, strand C: the keyboard settings of this device ("Vim keys", off by default). A per-device
 // preference of the window, not repository data, so it lives in the webview's own storage; the Git
 // host reads it on every key press (`GitHost.keyboard`), so a change takes effect at once.
 
-const KEY = "gittailor.keyboard.vim";
+const KEY = "repotailor.keyboard.vim";
 
 function read(): boolean {
   try {

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Strand E: the profiles page in a dialog (the settings view of strand C shows the same page). -->
 <script lang="ts">
   import type { GitDialogProps } from "@tailor-kit/git-ui";

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The RequestTailor Authors
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // `git_status_large` and `git_graph_native` (perf/README.md): synthetic repositories made in a
 // temporary folder with the Git command line (the only place the real `git` is allowed besides
-// tests), measured by the release builds of `crates/gt-app/examples/perf_{status,graph}.rs`,
-// which go through GitTailor's own read path (`gt_app::git::read`). Folders are deleted afterwards.
+// tests), measured by the release builds of `crates/rpt-app/examples/perf_{status,graph}.rs`,
+// which go through RepoTailor's own read path (`rpt_app::git::read`). Folders are deleted afterwards.
 //
 // - Status: 50 000 tracked files in nested folders (25 per folder), then 100 changes: 40
 //   modified, 30 new, 30 deleted. The example checks that exactly those 100 files are listed.
@@ -169,9 +169,9 @@ export function makeGraphRepository(dir, count = COMMITS) {
 }
 
 
-/** Runs the release example `name` of gt-app; returns its last stdout line, parsed. */
+/** Runs the release example `name` of rpt-app; returns its last stdout line, parsed. */
 function runExample(root, name, args) {
-  const cargo = ["run", "--release", "--locked", "-q", "-p", "gt-app", "--example", name, "--", ...args];
+  const cargo = ["run", "--release", "--locked", "-q", "-p", "rpt-app", "--example", name, "--", ...args];
   console.log(`$ cargo ${cargo.join(" ")}`);
   const run = spawnSync("cargo", cargo, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 20 });
   if (run.status !== 0) throw new Error(`${name} failed`);
@@ -182,7 +182,7 @@ const round = (v) => Math.round(v * 10) / 10;
 
 /** @returns {Promise<{ results: Record<string, number>, details: Record<string, unknown> }>} */
 export async function measureStatus({ root }) {
-  const dir = mkdtempSync(join(tmpdir(), "gt-perf-status-"));
+  const dir = mkdtempSync(join(tmpdir(), "rpt-perf-status-"));
   try {
     const changed = makeStatusRepository(dir);
     const r = runExample(root, "perf_status", [dir, "9", String(changed)]);
@@ -197,7 +197,7 @@ export async function measureStatus({ root }) {
 
 /** The native part of `git_graph_large`: reported as `git_graph_native`. */
 export async function measureGraph({ root }) {
-  const dir = mkdtempSync(join(tmpdir(), "gt-perf-graph-"));
+  const dir = mkdtempSync(join(tmpdir(), "rpt-perf-graph-"));
   try {
     const repo = join(dir, "repo");
     const made = Date.now();

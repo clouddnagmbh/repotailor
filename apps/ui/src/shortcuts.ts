@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8 (interface): the shortcut table of docs/wellen/welle-8.md, section 11, as data. Strand B
 // owns this file and the dispatch; strands register what a shortcut does under its `id` through

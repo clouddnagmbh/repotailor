@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `PracticeApi` (wave 4, strand C) on the kit's in-memory Git. Starting a lesson replaces
 // the mock repository with the lesson's start state (the same data as the real lessons), and a
-// task is done when the mock repository's state says so: the same checks as `gt_app::practice`,
+// task is done when the mock repository's state says so: the same checks as `rpt_app::practice`,
 // looking at the commits, branches, the working files and the staged changes, never at the way
 // there. The mock has no scanner for secrets in history that it could rewrite (the secret rescue
 // is not available in it), so "rescue-a-secret" cannot be finished here.
@@ -21,7 +21,7 @@ import type { MockTabs } from "../mock";
 import type { LessonInfo, OperationResult, PracticeSession, PracticeStarted, RepoSet } from "../types";
 
 const LEARNER = { name: "Practice Learner", email: "learner@practice.invalid" };
-const HOME = "/Users/dev/.config/gittailor/practice";
+const HOME = "/Users/dev/.config/repotailor/practice";
 
 /** A made-up access token (not a real credential). */
 const fakeToken = () => ["ghp", "_", "a1B2c3D4e".repeat(4)].join("");
@@ -68,7 +68,7 @@ export class MockPractice implements PracticeApi {
     const started = Math.floor(Date.now() / 1000) + this.#count;
     const id = `${HOME}/${lesson.id}-${started}/repository`;
     this.#count++;
-    this.#tabs.addKnown({ id, name: "repository", location: `~/.config/gittailor/practice/${lesson.id}-${started}/repository`, linked: false });
+    this.#tabs.addKnown({ id, name: "repository", location: `~/.config/repotailor/practice/${lesson.id}-${started}/repository`, linked: false });
     const session = await this.#build(lesson, id, started);
     this.#sessions.set(id, session);
     const tabs = await this.#tabs.open(id);

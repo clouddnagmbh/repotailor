@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The rows of the branch switcher (⌘B) and how typing filters them (docs/wellen/welle-8.md,
 // section 5). Pure functions, no DOM: the list is filtered in the window on every key press

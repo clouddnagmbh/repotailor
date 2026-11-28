@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Strand C: `WorkspaceApi` on the Tauri commands `repos_*` (crates/gt-app/src/workspace.rs).
+// Strand C: `WorkspaceApi` on the Tauri commands `repos_*` (crates/rpt-app/src/workspace.rs).
 
-import type { WorkspaceApi } from "@gittailor/ui/backend";
+import type { WorkspaceApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

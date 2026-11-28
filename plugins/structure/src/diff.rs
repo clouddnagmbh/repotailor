@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! The structure diff of two [`Tree`]s: keys, elements and rows added, removed, changed and
 //! moved. Unchanged nodes are left out.
 
-use gt_plugin_sdk::{LineRange, StructureChange as C, StructureNode};
+use rpt_plugin_sdk::{LineRange, StructureChange as C, StructureNode};
 
 use crate::tree::{Kind, Tree};
 

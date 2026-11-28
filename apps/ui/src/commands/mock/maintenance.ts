@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `MaintenanceApi` (wave 4, strand B) on the kit's in-memory Git: the branch candidates
 // are worked out from its graph the way the core does (merged into `main`, tip older than the
 // threshold; `main` and the current branch are kept), cleaning up deletes the branches through the
 // kit's `delete-branch` (so the mock's undo takes them back), large files and the health report
-// are a fixed demo. The real service is `gt_app::maintenance`.
+// are a fixed demo. The real service is `rpt_app::maintenance`.
 
 import type { GitApi } from "@tailor-kit/git-ui/api";
 import type { GitGraphPage } from "@tailor-kit/git-ui/types";
@@ -23,7 +23,7 @@ import type {
   OperationResult,
 } from "../types";
 
-/** As `gt_app::maintenance::DEFAULT_STALE_DAYS`. */
+/** As `rpt_app::maintenance::DEFAULT_STALE_DAYS`. */
 const DEFAULT_STALE_DAYS = 90;
 const DEFAULT_LARGE_BYTES = 5 * 1024 * 1024;
 const DAY = 86_400;
@@ -64,7 +64,7 @@ const DEMO_HEALTH: HealthReport = {
     {
       id: "snapshots-size",
       severity: "info",
-      title: "GitTailor's own history takes 312.0 MiB",
+      title: "RepoTailor's own history takes 312.0 MiB",
       detail:
         "Snapshots and the operation log make Undo and the time machine possible. Applying the retention now removes what is older than the time machine keeps.",
       fix: { fix: "prune-snapshots" },

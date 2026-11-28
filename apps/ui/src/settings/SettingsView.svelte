@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The settings view: a list of the pages of `pages.ts` and the chosen page. The page is in the
      URL hash (`#settings/<id>`). Without any page it says so instead of showing nothing. -->
 <script lang="ts">

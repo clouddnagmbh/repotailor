@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// The mock keeps the rules of gt_app::RepoSet: these are the cases of crates/gt-app/src/repos.rs.
+// The mock keeps the rules of rpt_app::RepoSet: these are the cases of crates/rpt-app/src/repos.rs.
 
 import { describe, expect, it } from "vitest";
 
@@ -19,18 +19,18 @@ async function abc(): Promise<MockTabs> {
   return tabs;
 }
 
-describe("MockTabs follows gt_app::RepoSet", () => {
+describe("MockTabs follows rpt_app::RepoSet", () => {
   it("opens in order and activates", async () => {
     const s = await (await abc()).list();
-    expect(names(s)).toEqual(["gittailor", "requesttailor", "requesttailor-review"]);
+    expect(names(s)).toEqual(["repotailor", "requesttailor", "requesttailor-review"]);
     expect(active(s)).toBe("requesttailor-review");
   });
 
   it("opening an open repository, also from a subfolder, activates it without a second tab", async () => {
     const tabs = await abc();
-    const s = await tabs.open(`${A}/crates/gt-app`);
+    const s = await tabs.open(`${A}/crates/rpt-app`);
     expect(s.tabs).toHaveLength(3);
-    expect(active(s)).toBe("gittailor");
+    expect(active(s)).toBe("repotailor");
   });
 
   it("refuses a folder outside every working tree", async () => {
@@ -48,7 +48,7 @@ describe("MockTabs follows gt_app::RepoSet", () => {
     const tabs = await abc();
     await tabs.activate(B);
     expect(active(await tabs.close(B))).toBe("requesttailor-review");
-    expect(active(await tabs.close(C))).toBe("gittailor");
+    expect(active(await tabs.close(C))).toBe("repotailor");
     expect(await tabs.close(A)).toEqual({ tabs: [], active: null });
   });
 
@@ -62,9 +62,9 @@ describe("MockTabs follows gt_app::RepoSet", () => {
 
   it("reorder moves and clamps", async () => {
     const tabs = await abc();
-    expect(names(await tabs.reorder(C, 0))).toEqual(["requesttailor-review", "gittailor", "requesttailor"]);
+    expect(names(await tabs.reorder(C, 0))).toEqual(["requesttailor-review", "repotailor", "requesttailor"]);
     const s = await tabs.reorder(C, 99);
-    expect(names(s)).toEqual(["gittailor", "requesttailor", "requesttailor-review"]);
+    expect(names(s)).toEqual(["repotailor", "requesttailor", "requesttailor-review"]);
     expect(active(s)).toBe("requesttailor-review");
   });
 
@@ -74,7 +74,7 @@ describe("MockTabs follows gt_app::RepoSet", () => {
     expect(names(await tabs.pick())).toEqual(["requesttailor"]);
     const auto = new MockTabs();
     await auto.pick();
-    expect(names(await auto.pick())).toEqual(["gittailor", "requesttailor"]);
+    expect(names(await auto.pick())).toEqual(["repotailor", "requesttailor"]);
   });
 
   it("returns copies: changing an answer does not change the set", async () => {
@@ -108,7 +108,7 @@ describe("MockBackend Git part", () => {
   });
 });
 
-describe("MockProfiles follows gt_app::profiles", () => {
+describe("MockProfiles follows rpt_app::profiles", () => {
   const profile = (id: string, rules: Profile["rules"] = []): Profile => ({
     id,
     name: id,
@@ -139,7 +139,7 @@ describe("MockProfiles follows gt_app::profiles", () => {
     const backend = new MockBackend({ initial: { tabs: [MOCK_REPOSITORIES[0]!], active: A } });
     const p = backend.profiles;
     await p.save(profile("short", [{ kind: "folder", path: "/Users/dev" }]));
-    await p.save(profile("long", [{ kind: "folder", path: "~/src/gittailor" }]));
+    await p.save(profile("long", [{ kind: "folder", path: "~/src/repotailor" }]));
     expect(await p.resolve()).toMatchObject({ profile: { id: "long" } });
     await p.setDefault("short");
     expect((await p.delete("short")).default_id).toBeUndefined();
@@ -183,7 +183,7 @@ describe("MockBackend workspace part (wave 1, strand C)", () => {
     const backend = new MockBackend();
     await backend.tabs.open(MOCK_REPOSITORIES[1]!.id);
     await backend.tabs.open(MOCK_REPOSITORIES[0]!.id);
-    expect((await backend.workspace.recent()).map((t) => t.name)).toEqual(["gittailor", "requesttailor", "requesttailor-review"]);
+    expect((await backend.workspace.recent()).map((t) => t.name)).toEqual(["repotailor", "requesttailor", "requesttailor-review"]);
   });
 
   it("summaries come from the mock Git unless the scenario overrides them; sync settings keep a minimum", async () => {

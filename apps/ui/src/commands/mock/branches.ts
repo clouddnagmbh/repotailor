@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `BranchesApi` (wave 8, strand B): the rows of the branch switcher computed from the
-// kit's mock Git, in the order and with the rules of `gt_app::branches_overview` (the Rust tests
+// kit's mock Git, in the order and with the rules of `rpt_app::branches_overview` (the Rust tests
 // compare that with real `git`): every local branch, every remote branch without a local
 // counterpart, ahead/behind from the refs, author and time from the commits, the parked count
 // from the mock parking, and the order previous / ten most recently used / local by last commit

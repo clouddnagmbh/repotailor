@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 3, strand G: WASM plugins: structure diff and mergers (`gt_app::plugins::PluginService`).
+//! Wave 3, strand G: WASM plugins: structure diff and mergers (`rpt_app::plugins::PluginService`).
 //! The commands run on blocking threads; the file picker is on the Rust side.
 
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use gt_app::AppError;
-use gt_app::plugins::{
+use rpt_app::AppError;
+use rpt_app::plugins::{
     DifferChoice, PluginInfo, PluginService as _, Plugins, StructureDiff, StructureDiffRequest,
 };
 use tauri::{AppHandle, Manager as _, Runtime, State};
@@ -121,7 +121,7 @@ pub async fn structure_diff(
 /// plugins the file merger of every repository opened from now on. A damaged state file is
 /// reported once and the app runs without plugins (the file is never overwritten).
 pub fn setup<R: Runtime>(app: &AppHandle<R>) {
-    let dir = std::env::var_os("GT_CONFIG_DIR")
+    let dir = std::env::var_os("RPT_CONFIG_DIR")
         .map(PathBuf::from)
         .or_else(|| app.path().app_config_dir().ok())
         .unwrap_or_else(|| PathBuf::from("."));
@@ -130,6 +130,6 @@ pub fn setup<R: Runtime>(app: &AppHandle<R>) {
             plugins.install_merger();
             app.manage(PluginState(Arc::new(plugins)));
         }
-        Err(e) => eprintln!("GitTailor: plugins are off: {e}"),
+        Err(e) => eprintln!("RepoTailor: plugins are off: {e}"),
     }
 }

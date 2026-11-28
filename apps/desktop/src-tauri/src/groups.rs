@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 7, strand B: repository groups (`gt_app::groups::GroupsService`) in `repositories.json`.
-//! Interface stubs: every command answers `unsupported` ("wave 7, strand B") from `gt-app` until
+//! Wave 7, strand B: repository groups (`rpt_app::groups::GroupsService`) in `repositories.json`.
+//! Interface stubs: every command answers `unsupported` ("wave 7, strand B") from `rpt-app` until
 //! the strand fills the bodies; names, argument names and types stay. Each command applies its
 //! change through `Tabs::change` (a copy, written, then kept) and answers the whole `RepoSet`,
 //! like the tab commands; undo class `Inverse` for all writes.
 
-use gt_app::groups::{Groups, GroupsService as _};
-use gt_app::{AppError, RepoSet};
+use rpt_app::groups::{Groups, GroupsService as _};
+use rpt_app::{AppError, RepoSet};
 use std::path::Path;
 
 use tauri::State;

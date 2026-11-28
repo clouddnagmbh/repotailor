@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // `sync_popover` (perf/README.md): click until the sync popover is drawn with 1 000 commits on
 // each side (capped to 200 each; Playwright, Chrome, mock backend,
@@ -16,11 +16,11 @@ import { join } from "node:path";
  * @returns {Promise<{ results: Record<string, number>, details: Record<string, unknown> }>}
  */
 export async function measureSyncPopover({ root }) {
-  const out = mkdtempSync(join(tmpdir(), "gt-perf-sync-popover-"));
+  const out = mkdtempSync(join(tmpdir(), "rpt-perf-sync-popover-"));
   try {
     const args = ["playwright", "test", "-c", "e2e-perf/sync-popover.perf.config.ts"];
     console.log(`$ npx ${args.join(" ")}`);
-    const run = spawnSync("npx", args, { cwd: join(root, "apps/dev"), stdio: "inherit", env: { ...process.env, GT_PERF_OUT: out } });
+    const run = spawnSync("npx", args, { cwd: join(root, "apps/dev"), stdio: "inherit", env: { ...process.env, RPT_PERF_OUT: out } });
     if (run.status !== 0) throw new Error("the sync popover measurement failed");
     const r = JSON.parse(readFileSync(join(out, "sync-popover.json"), "utf8"));
     const { sync_popover, ...details } = r;

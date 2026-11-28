@@ -53,10 +53,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
-name = "gittailor-plugin-lockfile"
+name = "repotailor-plugin-lockfile"
 version = "0.1.0"
 dependencies = [
- "gt-plugin-sdk",
+ "rpt-plugin-sdk",
  "saphyr",
  "serde",
  "serde_json",
@@ -64,7 +64,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "gt-plugin-sdk"
+name = "rpt-plugin-sdk"
 version = "0.1.0"
 dependencies = [
  "serde",

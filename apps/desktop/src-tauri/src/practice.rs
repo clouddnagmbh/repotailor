@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 4, strand C: the practice ground (`gt_app::practice::PracticeService`).
-//! Interface stubs: every command answers `unsupported` ("wave 4, strand C") from `gt-app` until
+//! Wave 4, strand C: the practice ground (`rpt_app::practice::PracticeService`).
+//! Interface stubs: every command answers `unsupported` ("wave 4, strand C") from `rpt-app` until
 //! the strand fills the bodies; names, argument names and types stay. Practice repositories
 //! live below the app's config folder (`Workspace::config_dir`).
 
 use std::path::PathBuf;
 
-use gt_app::oplog::OperationResult;
-use gt_app::practice::{
+use rpt_app::oplog::OperationResult;
+use rpt_app::practice::{
     LessonInfo, Practice, PracticeService as _, PracticeSession, PracticeStarted,
 };
-use gt_app::{AppError, RepoSet};
+use rpt_app::{AppError, RepoSet};
 use tauri::State;
 
 use crate::repos::Workspace;

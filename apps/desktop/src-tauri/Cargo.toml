@@ -1,29 +1,29 @@
 [package]
-name = "gt-desktop"
-description = "GitTailor: the desktop app (Tauri 2 shell over gt-app)."
+name = "rpt-desktop"
+description = "RepoTailor: the desktop app (Tauri 2 shell over rpt-app)."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
-# Lets build scripts of crates that depend on this one (the gittailor-pro distribution) read the
-# command list and the capabilities folder (`DEP_GT_DESKTOP_COMMANDS`, `DEP_GT_DESKTOP_CAPABILITIES`).
-links = "gt-desktop"
+# Lets build scripts of crates that depend on this one (the repotailor-pro distribution) read the
+# command list and the capabilities folder (`DEP_RPT_DESKTOP_COMMANDS`, `DEP_RPT_DESKTOP_CAPABILITIES`).
+links = "rpt-desktop"
 
 [lib]
-name = "gt_desktop"
+name = "rpt_desktop"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-gt-app = { path = "../../../crates/gt-app" }
+rpt-app = { path = "../../../crates/rpt-app" }
 # Signing and checking signatures (wave 1, strand D).
-gt-sign = { path = "../../../crates/gt-sign" }
+rpt-sign = { path = "../../../crates/rpt-sign" }
 # SSH remotes and the SSH settings (wave 1, strand A).
-gt-ssh = { path = "../../../crates/gt-ssh" }
+rpt-ssh = { path = "../../../crates/rpt-ssh" }
 # The built-in terminal (wave 7, strand A).
-gt-terminal = { path = "../../../crates/gt-terminal" }
+rpt-terminal = { path = "../../../crates/rpt-terminal" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri = { version = "2", features = [] }

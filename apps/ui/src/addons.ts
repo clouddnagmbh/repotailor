@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // What another distribution hands `startApp` (wave 5): more Git extensions, settings pages,
 // sources of rebase plans and panels for the right-hand side. Without add-ons nothing of this is

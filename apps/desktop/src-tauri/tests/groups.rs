@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 7, strand B: the `tabs_groups_*` commands through Tauri's own IPC path (command lookup,
 //! argument names, `State`, capability) against real repositories: groups survive a restart,
@@ -9,8 +9,8 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use gt_desktop::groups;
-use gt_desktop::tabs::{FILE, Tabs};
+use rpt_desktop::groups;
+use rpt_desktop::tabs::{FILE, Tabs};
 use serde_json::{Value, json};
 use tauri::WebviewWindow;
 use tauri::ipc::{CallbackFn, InvokeBody};

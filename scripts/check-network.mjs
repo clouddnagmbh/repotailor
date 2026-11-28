@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Product principle 2 and "Datenschutz" (CLAUDE.md): the app talks to nobody but the user's Git
 // host and AI provider. This is the network capture of gate point G-13: start the release build
@@ -8,10 +8,10 @@
 // if one reaches a remote endpoint that is not loopback.
 //
 // Usage: node scripts/check-network.mjs [--binary PATH] [--seconds N] [--with-repo PATH] [--allow-host HOST]... [--allow-unpainted]
-//   default binary: target/release/gt-desktop(.exe), default duration: 20 s after the first frame
+//   default binary: target/release/rpt-desktop(.exe), default duration: 20 s after the first frame
 //   --with-repo PATH   second scenario: the app reopens that repository; connections to the IPs
 //                      of its remotes' hosts (git config remote.*.url, resolved with
-//                      dns.lookup) are allowed, everything else still fails. GT_PERF_DIR stays
+//                      dns.lookup) are allowed, everything else still fails. RPT_PERF_DIR stays
 //                      unset here (measurement mode switches the background fetch off), so there
 //                      is no first-frame mark: sampling starts at launch and runs `seconds`
 //                      after the fetch's first pass (8 s) too.
@@ -20,7 +20,7 @@
 //                      and without --with-repo.
 //   --with-ai [URL]    third scenario (E-6): the app reopens a repository (--with-repo, default this
 //                      one) with an AI provider set up on a loopback OpenAI-compatible endpoint, and
-//                      is made to explain HEAD once (GT_AI_CANARY=1, 3 s after the start). Without URL
+//                      is made to explain HEAD once (RPT_AI_CANARY=1, 3 s after the start). Without URL
 //                      the script starts its own stub; with URL (http://127.0.0.1:<port>/v1) that
 //                      endpoint is used and must be loopback. Fails unless the provider got at
 //                      least one request (own stub only) and nothing else is contacted.
@@ -207,7 +207,7 @@ export async function capture({ binary, repo, ai = null, seconds = 20, intervalM
   if (!existsSync(binary)) throw new Error(`desktop binary not found: ${binary} (build it: npm run build -w apps/desktop)`);
   const sampleOnce = process.platform === "darwin" ? sampleMac : process.platform === "win32" ? (pid) => sampleWindows(pid) : null;
   if (!sampleOnce) throw new Error(`network capture is not implemented for ${process.platform}`);
-  const dir = mkdtempSync(join(tmpdir(), "gt-net-"));
+  const dir = mkdtempSync(join(tmpdir(), "rpt-net-"));
   if (repo) writeFileSync(join(dir, "repositories.json"), tabsFile(repo));
   if (ai) writeFileSync(join(dir, "ai.json"), aiSettingsFile(ai));
   const marksFile = join(dir, "marks.log");
@@ -215,11 +215,11 @@ export async function capture({ binary, repo, ai = null, seconds = 20, intervalM
   const child = spawn(binary, [], {
     env: {
       ...process.env,
-      GT_CONFIG_DIR: dir,
+      RPT_CONFIG_DIR: dir,
       // Measurement mode (first-frame mark) also switches the background fetch off, so only the
       // empty-profile scenario uses it.
-      ...(ai ? { GT_AI_CANARY: "1" } : {}),
-      ...(repo ? {} : { GT_PERF_DIR: dir, GT_PERF_T0: String(Date.now()) }),
+      ...(ai ? { RPT_AI_CANARY: "1" } : {}),
+      ...(repo ? {} : { RPT_PERF_DIR: dir, RPT_PERF_T0: String(Date.now()) }),
     },
     stdio: ["ignore", "ignore", "pipe"],
   });
@@ -293,7 +293,7 @@ export async function resolveHosts(hosts) {
 
 export function parseArgs(argv) {
   const opts = {
-    binary: resolve(ROOT, "target", "release", process.platform === "win32" ? "gt-desktop.exe" : "gt-desktop"),
+    binary: resolve(ROOT, "target", "release", process.platform === "win32" ? "rpt-desktop.exe" : "rpt-desktop"),
     seconds: 20,
     repo: null,
     allowUnpainted: false,

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, gate point G-6 on the mock backend: the diff of a data file has a "Standard / Structure"
 // switch (the plugin's tree of added, removed, changed and moved nodes, with "ignore formatting"),

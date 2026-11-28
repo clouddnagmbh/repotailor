@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! UI5 XML views and fragments (`*.view.xml`, `*.fragment.xml`): the tree of controls. A control
 //! is addressed by its `id` (`#saveButton`), else by its path (`Button[2]` among the controls of

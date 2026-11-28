@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 4, strand E: the AI commands through Tauri's own IPC path (command lookup, argument names,
 //! `State`, the capability, serialization) on a mock runtime, against a real repository and a
 //! provider stub on loopback (the native transport, no other network). The behaviour is tested in
-//! `gt-app`; here it is the wiring: the first use of a profile needs the preview, the call runs on
+//! `rpt-app`; here it is the wiring: the first use of a profile needs the preview, the call runs on
 //! the active tab and streams `ai://event`, and no command changes the repository or hands a key
 //! back.
 
@@ -15,10 +15,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Arc, Mutex};
 
-use gt_app::ai::AiTaskEvent;
-use gt_app::sync::{SecretError, SecretSlot, SecretStore};
-use gt_desktop::tabs::Tabs;
-use gt_desktop::{ai, sync};
+use rpt_app::ai::AiTaskEvent;
+use rpt_app::sync::{SecretError, SecretSlot, SecretStore};
+use rpt_desktop::tabs::Tabs;
+use rpt_desktop::{ai, sync};
 use serde_json::{Value, json};
 use tauri::WebviewWindow;
 use tauri::ipc::{CallbackFn, InvokeBody};
@@ -266,11 +266,11 @@ fn ai_commands_through_ipc() {
     assert!(
         events
             .iter()
-            .any(|e| matches!(e.event, gt_app::ai::AiEvent::Delta { .. }))
+            .any(|e| matches!(e.event, rpt_app::ai::AiEvent::Delta { .. }))
     );
     assert!(matches!(
         events.last().map(|e| &e.event),
-        Some(gt_app::ai::AiEvent::Done { .. })
+        Some(rpt_app::ai::AiEvent::Done { .. })
     ));
 
     // Off for this repository on this device.

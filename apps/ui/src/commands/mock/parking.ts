@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `ParkingApi` (wave 2, strand E): the parked changes live in memory, with the same rules
-// as `gt_app::parking`: one parked state per branch, bringing back removes it, dropping keeps
+// as `rpt_app::parking`: one parked state per branch, bringing back removes it, dropping keeps
 // nothing in the list. The mock Git of the kit does the switching itself and knows nothing of
 // parking, so `switch` only answers what a switch with nothing to park and nothing to bring back
 // answers; the browser harness seeds parked changes with `seed` (`?parked=1`).

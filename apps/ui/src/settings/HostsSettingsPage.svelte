@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Git hosts for pull requests: the public ones (GitHub, GitLab, Bitbucket Cloud, Azure DevOps
      Services, Codeberg) need no entry; self-hosted ones (GitHub Enterprise, GitLab, Bitbucket Data
      Center, Azure DevOps Server, Gitea, Forgejo) are listed here, per device. Tokens go straight

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Jupyter notebooks (`.ipynb`, nbformat 4) as a tree of cells. A cell is a node; its source is
 //! compared line by line (children), its outputs and execution count are summarised in one
 //! hidden node ("outputs changed"), the metadata is ignored except the kernel and the language.
 
-use gt_plugin_sdk::{StructureChange as C, StructureNode};
+use rpt_plugin_sdk::{StructureChange as C, StructureNode};
 use serde_json::Value;
 
 /// Above this many comparisons lines and cells are paired by position.

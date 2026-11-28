@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! The GitTailor desktop app: a Tauri 2 shell over `gt-app`.
+//! The RepoTailor desktop app: a Tauri 2 shell over `rpt-app`.
 //!
-//! [`builder`] is the whole app without `run`, so a distribution (gittailor-pro) can build its
+//! [`builder`] is the whole app without `run`, so a distribution (repotailor-pro) can build its
 //! own binary from it: it adds its Tauri plugins with `.plugin(…)` and its state with
-//! `.manage(…)`, and reads the command list and capabilities from `DEP_GT_DESKTOP_*`.
+//! `.manage(…)`, and reads the command list and capabilities from `DEP_RPT_DESKTOP_*`.
 
 pub mod ai;
 pub mod back;
@@ -46,15 +46,15 @@ pub mod undo;
 
 use std::path::PathBuf;
 
-use gt_app::{AppError, RepoSet};
+use rpt_app::{AppError, RepoSet};
 use tauri::{Manager as _, State};
 use tauri_plugin_dialog::DialogExt as _;
 
 use crate::tabs::Tabs;
 
-/// The config folder: `$GT_CONFIG_DIR` (tests, measurements), else the app's own.
+/// The config folder: `$RPT_CONFIG_DIR` (tests, measurements), else the app's own.
 fn config_dir(app: &tauri::App) -> PathBuf {
-    std::env::var_os("GT_CONFIG_DIR")
+    std::env::var_os("RPT_CONFIG_DIR")
         .map(PathBuf::from)
         .or_else(|| app.path().app_config_dir().ok())
         .unwrap_or_else(|| PathBuf::from("."))
@@ -77,17 +77,17 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             }
             let (tabs, error) = Tabs::load(&config_dir(app), home.clone());
             if let Some(e) = error {
-                eprintln!("GitTailor: {e}");
+                eprintln!("RepoTailor: {e}");
             }
             app.manage(tabs);
-            let profiles = gt_app::profiles::Profiles::load(&config_dir(app), home);
+            let profiles = rpt_app::profiles::Profiles::load(&config_dir(app), home);
             if let Some(e) = profiles.problem() {
-                eprintln!("GitTailor: {e}");
+                eprintln!("RepoTailor: {e}");
             }
             let profiles = std::sync::Arc::new(profiles);
             ssh::use_profiles(profiles.clone());
             // Team rule `commits.signed`: does the profile of a working tree sign?
-            gt_app::team::set_signing_probe(Some(gt_app::team::profile_probe(profiles.clone())));
+            rpt_app::team::set_signing_probe(Some(rpt_app::team::profile_probe(profiles.clone())));
             app.manage(profiles);
             app.manage(repos::Workspace::new(config_dir(app)));
             repos::start_background_fetch(app.handle().clone());

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Strand E: `ProfilesApi` on the Tauri commands `profiles_*` (crates/gt-app/src/profiles.rs).
+// Strand E: `ProfilesApi` on the Tauri commands `profiles_*` (crates/rpt-app/src/profiles.rs).
 
-import type { ProfilesApi } from "@gittailor/ui/backend";
+import type { ProfilesApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

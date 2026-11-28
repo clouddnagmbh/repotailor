@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
-<!-- Trusting the hooks of `.gittailor.yml` (wave 4, strand D): shows exactly the commands that would
+<!-- Copyright 2026 The RepoTailor Authors -->
+<!-- Trusting the hooks of `.repotailor.yml` (wave 4, strand D): shows exactly the commands that would
      run on this computer; trust is tied to this list by its hash. -->
 <script lang="ts">
   import type { GitDialogProps } from "@tailor-kit/git-ui";
@@ -27,7 +27,7 @@
 
 <div class="body" data-testid="team-trust-dialog">
   <p>
-    <code>.gittailor.yml</code> wants to run these commands on your computer, like Git hooks. Read them first: they run with
+    <code>.repotailor.yml</code> wants to run these commands on your computer, like Git hooks. Read them first: they run with
     your permissions.
   </p>
   <ul>

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Product principle 2 (no account, ever): the Free build knows no CloudDNA service. Fails if the
 // shipped files (the desktop binary and the embedded frontend) contain a CloudDNA host or the
@@ -7,7 +7,7 @@
 // with the first network code (tk-net, strand K4).
 //
 // Usage: node scripts/check-no-vendor-hosts.mjs [file-or-folder...]
-//   default: target/release/gt-desktop(.exe) and apps/desktop/dist
+//   default: target/release/rpt-desktop(.exe) and apps/desktop/dist
 
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -43,7 +43,7 @@ export function scan(paths) {
 
 function main() {
   const args = process.argv.slice(2);
-  const exe = process.platform === "win32" ? "gt-desktop.exe" : "gt-desktop";
+  const exe = process.platform === "win32" ? "rpt-desktop.exe" : "rpt-desktop";
   const paths = (args.length > 0 ? args : [join("target", "release", exe), join("apps", "desktop", "dist")]).map((p) => resolve(ROOT, p));
   const missing = paths.filter((p) => !existsSync(p));
   if (missing.length > 0) {

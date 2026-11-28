@@ -1,12 +1,12 @@
 <h1>Privacy</h1>
-<p class="lead">Short version: there is nothing to collect. GitTailor has no account, no telemetry, no update check and no server of ours to talk to.</p>
+<p class="lead">Short version: there is nothing to collect. RepoTailor has no account, no telemetry, no update check and no server of ours to talk to.</p>
 
 <h2>The app</h2>
 <ul>
 <li>It connects to your Git host (for fetch, push, clone and pull requests) and nowhere else.</li>
 <li>AI features are off until you set up a provider yourself. Then it connects to that provider and sends only what you were shown in the preview, with secrets masked. Local models (Ollama, LM Studio) never leave your machine.</li>
 <li>Passwords, tokens, SSH passphrases and API keys live in the system keychain, never in files or logs.</li>
-<li>It keeps no database of its own next to your repositories. What it stores (snapshots, the operation log, parked changes) is inside the repository, under <code>refs/gittailor/</code> and <code>.git/gittailor/</code>, where <code>git</code> can read it.</li>
+<li>It keeps no database of its own next to your repositories. What it stores (snapshots, the operation log, parked changes) is inside the repository, under <code>refs/repotailor/</code> and <code>.git/repotailor/</code>, where <code>git</code> can read it.</li>
 <li>Settings sit in the app configuration folder of your user account. They contain no secrets.</li>
 </ul>
 <p>This is tested: a start with an empty profile is recorded on the network, and only the loopback interface may appear. Release files are scanned for any address of ours.</p>
@@ -15,4 +15,4 @@
 <p>It is static. It has no cookies, no analytics, no trackers, no external fonts, scripts or images, and makes no request to a third party. The only links off the site go to github.com, and nothing is loaded from there. The site is hosted on GitHub Pages; GitHub receives the usual server logs of a page view under its own privacy statement.</p>
 
 <h2>Downloads</h2>
-<p>The files come from GitHub releases. GitTailor itself does not know where it was downloaded from.</p>
+<p>The files come from GitHub releases. RepoTailor itself does not know where it was downloaded from.</p>

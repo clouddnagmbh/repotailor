@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 7, strand A: the built-in terminal (`gt_terminal::TerminalService`).
+//! Wave 7, strand A: the built-in terminal (`rpt_terminal::TerminalService`).
 //! Every command acts on the active tab; names, argument names and types are those of the interface
 //! commit.
 //!
 //! Undo classes: the five session commands and `terminal_settings` are in `READ_ONLY`;
 //! `terminal_set_settings` (its key of `settings.json`) is `Inverse`. The terminal is the user's own shell in
-//! the working tree; GitTailor writes nothing through it, and what the user types there is
+//! the working tree; RepoTailor writes nothing through it, and what the user types there is
 //! outside the operation log like any other terminal (docs/wellen/welle-7.md, decision 1). The
-//! events ([`gt_terminal::TerminalEvent`]) go out as `terminal://event`.
+//! events ([`rpt_terminal::TerminalEvent`]) go out as `terminal://event`.
 
-use gt_app::AppError;
-use gt_app::workspace::TerminalSettings;
-use gt_terminal::{TerminalService as _, TerminalSession, TerminalSize, TerminalSpawn, Terminals};
+use rpt_app::AppError;
+use rpt_app::workspace::TerminalSettings;
+use rpt_terminal::{TerminalService as _, TerminalSession, TerminalSize, TerminalSpawn, Terminals};
 use tauri::{Emitter, Manager, State};
 
 use crate::repos::Workspace;
@@ -23,7 +23,7 @@ use crate::tabs::Tabs;
 pub fn setup<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     let handle = app.clone();
     app.manage(Terminals::with_sink(move |event| {
-        let _ = handle.emit(gt_terminal::EVENT, event);
+        let _ = handle.emit(rpt_terminal::EVENT, event);
     }));
 }
 

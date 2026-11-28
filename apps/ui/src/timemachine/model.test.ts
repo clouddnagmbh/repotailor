@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 import { describe, expect, it } from "vitest";
 
@@ -9,7 +9,7 @@ import { entryActor, entryDetail, entryTitle, pointOf, shortRef } from "./model"
 const snap: TimelineEntry = {
   kind: "snapshot",
   id: "100-1",
-  reference: "refs/gittailor/snapshots/main/100-1",
+  reference: "refs/repotailor/snapshots/main/100-1",
   time: 100,
   reason: "timer",
   worktree: "main",

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The details behind a signature badge (wave 1, strand D): the state in plain words, who signed
      and with which key, and what the user can do. Opened from the badge in the commit details or
      the signatures view; reads the store, so it fills in when the check arrives. -->

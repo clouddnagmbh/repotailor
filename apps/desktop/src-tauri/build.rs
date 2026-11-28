@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Generates one `allow-<command>` permission per app command, so the capability in
 //! `capabilities/default.json` lists exactly what the webview may call. Keep this list in sync
@@ -232,7 +232,7 @@ const COMMANDS: &[&str] = &[
     "tabs_groups_remove",
     "tabs_groups_open",
     "tabs_groups_close",
-    // Strand D: "Open in GitTailor" and links.
+    // Strand D: "Open in RepoTailor" and links.
     "open_parse_link",
     "open_take_pending",
     // Strand E: regenerate lockfiles.
@@ -299,7 +299,7 @@ fn main() {
     )
     .expect("tauri-build");
     // For a distribution that builds its own binary from this crate: its build script gets the
-    // command list and the capabilities folder as `DEP_GT_DESKTOP_*` (see `links`).
+    // command list and the capabilities folder as `DEP_RPT_DESKTOP_*` (see `links`).
     println!("cargo::metadata=commands={}", COMMANDS.join(","));
     // Read at run time, not with `env!`: a build-script binary reused from another checkout
     // (shared target dir) would otherwise hand out that checkout's path.

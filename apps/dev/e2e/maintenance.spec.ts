@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 4, gate point B-5 on the mock backend: "Repository maintenance" shows the branches that
 // can go (the demo's `feature/auth` is merged into `main`; `main` is kept), the large files and

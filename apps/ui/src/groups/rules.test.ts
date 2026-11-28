@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// The mock keeps the rules of gt_app::groups: these are the cases of crates/gt-app/src/groups.rs
+// The mock keeps the rules of rpt_app::groups: these are the cases of crates/rpt-app/src/groups.rs
 // (and tests/groups.rs), plus the mock's open and close of a group.
 
 import { describe, expect, it } from "vitest";
@@ -15,7 +15,7 @@ const [A, B, C] = MOCK_REPOSITORIES.map((r) => r.id) as [string, string, string]
 const tab = (id: string) => MOCK_REPOSITORIES.find((r) => r.id === id)!;
 const set = (): RepoSet => ({ tabs: [tab(A), tab(B)], active: B });
 
-describe("group rules follow gt_app::groups", () => {
+describe("group rules follow rpt_app::groups", () => {
   it("a repository is in at most one group", () => {
     const s = set();
     const one = createGroup(s, "One", [A, "/r/x"]);
@@ -98,7 +98,7 @@ describe("tab bar layout and switcher scope", () => {
   it("shows ungrouped tabs first, then each group with its open members", () => {
     const items = barItems(s());
     expect(items.map((i) => (i.kind === "group" ? `[${i.group.name} ${i.open}/${i.total}]` : i.tab.name))).toEqual([
-      "gittailor",
+      "repotailor",
       "[Work 1/2]",
       "requesttailor",
       "[My Stuff 1/1]",

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <script lang="ts">
   import { GroupsController } from "../groups/controller.svelte";
   import GroupMenu, { type Menu } from "../groups/GroupMenu.svelte";

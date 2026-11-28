@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of the feature switch: `MockOptions.features` (harness `?features=a,b`) lists the ids that are on.
 

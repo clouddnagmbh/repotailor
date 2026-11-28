@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// The editors the kit renders get only `ctx` (null in GitTailor), so the backend they call is
+// The editors the kit renders get only `ctx` (null in RepoTailor), so the backend they call is
 // handed over once by the extension.
 
 import type { Backend } from "../commands/backend";

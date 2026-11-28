@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 4, strand A: paste a Git command (`gt_app::gitcmd`), acting on the active tab. Parsing
+//! Wave 4, strand A: paste a Git command (`rpt_app::gitcmd`), acting on the active tab. Parsing
 //! and planning read only (a rewriting step is planned as a dry run kept for the preview);
 //! `gitcmd_run` runs the step through the app's `Writer` (profile, identity, signing,
 //! credentials) as one operation, holding the activity guard.
 
-use gt_app::AppError;
-use gt_app::git::types::actions::GitAction;
-use gt_app::gitcmd::{self, CommandParse, CommandPlan, CommandStep};
-use gt_app::oplog::OperationResult;
+use rpt_app::AppError;
+use rpt_app::git::types::actions::GitAction;
+use rpt_app::gitcmd::{self, CommandParse, CommandPlan, CommandStep};
+use rpt_app::oplog::OperationResult;
 use tauri::{AppHandle, Runtime, State};
 
 use crate::sync::write;

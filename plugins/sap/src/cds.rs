@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! CDS models (`*.cds`, SAP CAP): `namespace`, `using`, `entity`, `type`, `aspect`, `service`,
 //! `context`, `extend`, `annotate`, `action`, `function`, `event` and `view` as items, with their

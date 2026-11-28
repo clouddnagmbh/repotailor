@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The consent and streaming rules of AI at the place of the task, on the mock AI: every call asks, no
 // call without Send, the old message comes back, and the controller never touches a key.

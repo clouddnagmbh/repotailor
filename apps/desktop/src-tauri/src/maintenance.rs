@@ -1,21 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 4, strand B: repository maintenance (`gt_app::maintenance`). Every command acts on the
+//! Wave 4, strand B: repository maintenance (`rpt_app::maintenance`). Every command acts on the
 //! active tab and runs on a blocking thread (the scans read objects). Only `maintenance_cleanup`
 //! writes: it deletes local branches as one operation of the operation log with the same writer
 //! as the other write commands, so the shared undo takes it back.
 
 use std::path::Path;
 
-use gt_app::AppError;
-use gt_app::dryrun::DryRun;
-use gt_app::maintenance::{
+use rpt_app::AppError;
+use rpt_app::dryrun::DryRun;
+use rpt_app::maintenance::{
     BranchReport, CleanupRequest, GitMaintenance, HealthReport, LargeFileQuery, LargeFiles,
     Maintenance, MaintenanceService as _,
 };
-use gt_app::oplog::OperationResult;
-use gt_app::sync::Writer;
+use rpt_app::oplog::OperationResult;
+use rpt_app::sync::Writer;
 use tauri::{AppHandle, Runtime, State};
 
 use crate::sync::write;

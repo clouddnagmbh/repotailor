@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Strand B: `UndoApi` on the Tauri commands `undo_*` (crates/gt-app/src/undo.rs).
+// Strand B: `UndoApi` on the Tauri commands `undo_*` (crates/rpt-app/src/undo.rs).
 
-import type { UndoApi } from "@gittailor/ui/backend";
+import type { UndoApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

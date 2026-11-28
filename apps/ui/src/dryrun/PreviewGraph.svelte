@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 2, strand C: the kit's graph view on the result of a dry run (`DryRun.graph`), with a
      Git host of its own (`preview-host.ts`): nothing it offers writes, the views it opens stay
      here. -->

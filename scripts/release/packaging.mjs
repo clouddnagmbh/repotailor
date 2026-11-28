@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Renders the Homebrew cask and the winget manifests of a release from packaging/ and SHA256SUMS
 // (wave 4, strand H-4, H-5). The tap repository and the winget submission are the owner's steps.
 //
 // Usage: node scripts/release/packaging.mjs <version> [--dir <folder with SHA256SUMS>] [--out <folder>] [--date <YYYY-MM-DD>]
 //   default dir: target/release-dist; default out: <dir>/packaging
-//   writes <out>/homebrew/Casks/gittailor.rb and <out>/winget/CloudDNA.GitTailor[.installer|.locale.en-US].yaml
+//   writes <out>/homebrew/Casks/repotailor.rb and <out>/winget/CloudDNA.RepoTailor[.installer|.locale.en-US].yaml
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -27,7 +27,7 @@ export function render(template, values) {
   return { text, unused };
 }
 
-/** All rendered files of release `version`: { "homebrew/Casks/gittailor.rb": text, … }. */
+/** All rendered files of release `version`: { "homebrew/Casks/repotailor.rb": text, … }. */
 export function renderAll(version, sums, date, root = ROOT) {
   const [dmg, x64, arm64] = artifacts(version);
   for (const f of [dmg, x64, arm64]) if (!sums[f]) throw new Error(`SHA256SUMS has no entry for ${f}`);
@@ -39,8 +39,8 @@ export function renderAll(version, sums, date, root = ROOT) {
     void unused;
     out[dest] = text;
   };
-  put("homebrew/Casks/gittailor.rb", "homebrew/gittailor.rb.tmpl", { version, sha256: sums[dmg] });
-  const w = "winget/CloudDNA.GitTailor";
+  put("homebrew/Casks/repotailor.rb", "homebrew/repotailor.rb.tmpl", { version, sha256: sums[dmg] });
+  const w = "winget/CloudDNA.RepoTailor";
   put(`${w}.yaml`, `${w}.yaml.tmpl`, { version });
   put(`${w}.installer.yaml`, `${w}.installer.yaml.tmpl`, {
     version,

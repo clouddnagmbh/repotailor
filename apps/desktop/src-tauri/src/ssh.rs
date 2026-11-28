@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 1, strand A: SSH in the desktop app. [`setup`] (called once from the builder's setup)
-//! installs `gt-ssh`'s connector for every repository the app opens (`gt_app::ssh`), with the
+//! installs `rpt-ssh`'s connector for every repository the app opens (`rpt_app::ssh`), with the
 //! user's `~/.ssh`, agent and keychain; host-key questions wait in [`PendingHostKeys`] for the
 //! dialog (event `ssh:host-key`, commands `ssh_pending_host_keys` and `ssh_answer_host_key`;
 //! unanswered for two minutes means rejected). The commands `ssh_*` are the settings page.
@@ -15,12 +15,12 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
-use gt_app::AppError;
-use gt_app::profiles::ProfileLookup;
-use gt_app::ssh::{
+use rpt_app::AppError;
+use rpt_app::profiles::ProfileLookup;
+use rpt_app::ssh::{
     HostKeyDecision, HostKeyPrompt, KnownHost, SshAgentStatus, SshKey, SshKeyRequest, SshService,
 };
-use gt_ssh::{LocalSsh, PendingHostKeys, SshClient, SshEnv};
+use rpt_ssh::{LocalSsh, PendingHostKeys, SshClient, SshEnv};
 use tauri::Emitter as _;
 use tauri_plugin_dialog::DialogExt as _;
 
@@ -48,12 +48,12 @@ pub fn setup(app: &tauri::AppHandle, home: PathBuf, config_dir: PathBuf) {
     });
     let env = SshEnv::user(home, config_dir, Arc::new(pending.clone()));
     let client = SshClient::new(env.clone());
-    gt_app::ssh::install_connector(move |worktree: &Path| {
+    rpt_app::ssh::install_connector(move |worktree: &Path| {
         let client = match PROFILES.get() {
             Some(profiles) => client.for_worktree(profiles.as_ref(), worktree),
             None => client.clone(),
         };
-        Some(Arc::new(client) as Arc<dyn gt_app::git::types::ssh::SshConnector>)
+        Some(Arc::new(client) as Arc<dyn rpt_app::git::types::ssh::SshConnector>)
     });
     let _ = SSH.set(Ssh {
         service: LocalSsh::new(env),

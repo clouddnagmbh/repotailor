@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! G-1 to G-4: the four SAP differs on fixtures of our own (`tests/fixtures`).
 
-use gittailor_plugin_sap::diff_files;
-use gt_plugin_sdk::{StructureChange as C, StructureNode};
+use repotailor_plugin_sap::diff_files;
+use rpt_plugin_sdk::{StructureChange as C, StructureNode};
 
 macro_rules! fixture {
     ($name:literal) => {

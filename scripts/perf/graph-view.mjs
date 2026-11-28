@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The view part of `git_graph_large` and `git_graph_frame` (perf/README.md), the way RequestTailor
 // measures it: a Playwright test in apps/dev (e2e-perf/graph.measure.ts) against the mock backend
@@ -26,11 +26,11 @@ export function combineGraphLarge(nativeMs, viewMs) {
  * @returns {Promise<{ results: Record<string, number>, details: Record<string, unknown> }>}
  */
 export async function measureGraphView({ root, nativeMs }) {
-  const out = mkdtempSync(join(tmpdir(), "gt-perf-graph-view-"));
+  const out = mkdtempSync(join(tmpdir(), "rpt-perf-graph-view-"));
   try {
     const args = ["playwright", "test", "-c", "e2e-perf/graph.perf.config.ts"];
     console.log(`$ npx ${args.join(" ")}`);
-    const run = spawnSync("npx", args, { cwd: join(root, "apps/dev"), stdio: "inherit", env: { ...process.env, GT_PERF_OUT: out } });
+    const run = spawnSync("npx", args, { cwd: join(root, "apps/dev"), stdio: "inherit", env: { ...process.env, RPT_PERF_OUT: out } });
     if (run.status !== 0) throw new Error("the graph view measurement failed");
     const large = JSON.parse(readFileSync(join(out, "graph-large.json"), "utf8"));
     const frame = JSON.parse(readFileSync(join(out, "graph-frame.json"), "utf8"));

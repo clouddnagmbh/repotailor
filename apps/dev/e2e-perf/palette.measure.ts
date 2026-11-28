@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // `palette_open` (key press ⌘K until the first result is drawn, 500 commands, median of 9) and
 // `branch_switcher` (time per key press while filtering 5 000 refs, p95), perf/README.md. Both are
@@ -18,7 +18,7 @@ const round = (n: number) => Math.round(n * 100) / 100;
 const percentile = (sorted: number[], p: number) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1))] ?? Number.NaN;
 
 test("palette_open and branch_switcher", async ({ page }) => {
-  const throttle = Number(process.env.GT_PERF_CPU_THROTTLE ?? 1);
+  const throttle = Number(process.env.RPT_PERF_CPU_THROTTLE ?? 1);
   if (throttle > 1) {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
@@ -112,7 +112,7 @@ test("palette_open and branch_switcher", async ({ page }) => {
   }
   const sorted = [...samples].sort((a, b) => a - b);
   const switcherP95 = round(percentile(sorted, 95));
-  const dir = process.env.GT_PERF_OUT;
+  const dir = process.env.RPT_PERF_OUT;
   if (dir) {
     mkdirSync(dir, { recursive: true });
     writeFileSync(

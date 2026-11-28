@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // What a drop in the commit graph offers (wave 3, strand A; the kit's `GitExtension.graphDrops`).
 // The graph asks while the drag moves, so `dropActions` is synchronous and only looks at the

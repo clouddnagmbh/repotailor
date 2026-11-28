@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Signature states for the badges (wave 1, strand D): asked from `GitApi.verify` in batches,
 // cached per repository until the views reload (`AppState.reloadCount`). Reads are cheap and

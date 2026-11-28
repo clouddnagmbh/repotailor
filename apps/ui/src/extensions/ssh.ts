@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Strand A: SSH in the Git views. The host-key question is mounted once next to the app (it
 // polls `backend.ssh.pendingHostKeys`, so a fetch, clone or push waiting for an answer is asked

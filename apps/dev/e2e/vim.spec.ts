@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 7, gate point C-1 on the mock backend: Vim keys in the lists. Off by default and then
 // without effect; on, j/k/gg/G/Ctrl+d move the selection in the graph and the changes list, and

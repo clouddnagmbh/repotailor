@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 import { describe, expect, it } from "vitest";
 
@@ -14,7 +14,7 @@ describe("AppState", () => {
     expect(app.ready).toBe(false);
     await app.init();
     expect(app.ready).toBe(true);
-    expect(app.activeTab?.name).toBe("gittailor");
+    expect(app.activeTab?.name).toBe("repotailor");
   });
 
   it("shows a failed action and clears it with the next successful one", async () => {

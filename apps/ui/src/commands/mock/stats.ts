@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `StatsApi` (wave 8, strand E) on the kit's in-memory Git: the numbers are worked out from
-// its graph the way `gt_app::stats` does from the repository (commits of the history of `HEAD`,
+// its graph the way `rpt_app::stats` does from the repository (commits of the history of `HEAD`,
 // author time in UTC, author counts and churn per file sorted by name or path, never by number).
 // The mock has no line diffs for every commit, so the line counts come from the kit's file diffs
 // of the newest commits only (as many as `CHURN_COMMITS`), and `?graph=<n>` (a synthetic history)

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand A: back and forward. The controller turns what the user opens (a view of the
 // main area, a selection) into stops of `app.nav` and turns a stop back into the view. It never

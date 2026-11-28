@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `HooksApi` (wave 3, strand F): three hooks in `.git/hooks`, the tools the Git
 // configuration of the demo names, runs that can be seeded (`seed("demo")`: two finished runs,

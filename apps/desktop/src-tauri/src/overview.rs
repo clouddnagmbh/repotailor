@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 8 (interface): the two overviews of the context bar and the branch switcher. Both only
 //! read (`READ_ONLY`) and act on the active tab. Names, argument names and types are the
 //! interface's. `branches_list` is strand B's, `sync_overview` strand D's (one function each, so
 //! the strands touch separate lines).
 
-use gt_app::AppError;
-use gt_app::branches_overview::{BranchOverview, Branches, BranchesService as _};
-use gt_app::sync_overview::{SyncOverview, SyncOverviewService as _, SyncOverviews};
+use rpt_app::AppError;
+use rpt_app::branches_overview::{BranchOverview, Branches, BranchesService as _};
+use rpt_app::sync_overview::{SyncOverview, SyncOverviewService as _, SyncOverviews};
 use tauri::State;
 
 use crate::tabs::Tabs;

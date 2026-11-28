@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// The mock's undo follows the rules of `gt_app::undo` (crates/gt-app/tests/undo_all.rs): the
+// The mock's undo follows the rules of `rpt_app::undo` (crates/rpt-app/tests/undo_all.rs): the
 // newest operation is offered, its undo is an operation whose undo is the redo, a new operation
 // ends the redo, and a stale one is refused without any change.
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, click target T-03 (table 12): switching to another open repository. The quick switcher
 // takes two counted actions (⌘/Ctrl+P, Enter; typing the name does not count), the tab one click.
@@ -14,9 +14,9 @@ test("T-03 the quick switcher changes the repository in two actions", async ({ p
   await expect(page.getByTestId("repository-view")).toHaveAccessibleName("requesttailor");
   await inputs.reset();
   await page.keyboard.press("ControlOrMeta+p");
-  await page.getByTestId("switcher-input").fill("gittailor");
+  await page.getByTestId("switcher-input").fill("repotailor");
   await page.keyboard.press("Enter");
-  await expect(page.getByTestId("repository-view")).toHaveAccessibleName("gittailor");
+  await expect(page.getByTestId("repository-view")).toHaveAccessibleName("repotailor");
   await inputs.expectAtMost(TARGETS["T-03"]!);
 });
 
@@ -25,7 +25,7 @@ test("T-03 a click on the tab changes the repository in one action", async ({ pa
   await page.goto("/?open=2&identity=1");
   await expect(page.getByTestId("repository-view")).toHaveAccessibleName("requesttailor");
   await inputs.reset();
-  await page.getByRole("tab", { name: /^gittailor/ }).click();
-  await expect(page.getByTestId("repository-view")).toHaveAccessibleName("gittailor");
+  await page.getByRole("tab", { name: /^repotailor/ }).click();
+  await expect(page.getByTestId("repository-view")).toHaveAccessibleName("repotailor");
   await inputs.expectAtMost({ actions: 1 });
 });

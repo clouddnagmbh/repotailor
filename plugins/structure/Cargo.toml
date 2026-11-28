@@ -1,6 +1,6 @@
 [package]
-name = "gittailor-plugin-structure"
-description = "GitTailor plugin: structure diff for JSON, YAML, XML, CSV and TOML"
+name = "repotailor-plugin-structure"
+description = "RepoTailor plugin: structure diff for JSON, YAML, XML, CSV and TOML"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.96"
@@ -15,7 +15,7 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-gt-plugin-sdk = { path = "../../crates/gt-plugin-sdk" }
+rpt-plugin-sdk = { path = "../../crates/rpt-plugin-sdk" }
 serde_json = "1"
 quick-xml = "0.42"
 csv = "1.4"

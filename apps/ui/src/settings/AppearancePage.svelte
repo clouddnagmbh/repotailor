@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Settings "Appearance" (wave 8, strand A): light, dark or follow the system, and how dense
      the lists are. Both are remembered in this window's storage and applied at once. -->
 <script lang="ts">

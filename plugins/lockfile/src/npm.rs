@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! `package-lock.json` (and `npm-shrinkwrap.json`): a three-way merge of the JSON where the
 //! entries of `packages` and `dependencies` are the units.

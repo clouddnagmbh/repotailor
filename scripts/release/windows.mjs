@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Windows release (wave 4, strand H-2): builds the NSIS installer for x64 and arm64 and signs the
-// installer, the app and `gittailor.exe` with the certificate in the Windows certificate store
-// (signtool, SHA-256, RFC 3161 timestamp). The installer puts `gittailor.exe` on the user's PATH
+// installer, the app and `repotailor.exe` with the certificate in the Windows certificate store
+// (signtool, SHA-256, RFC 3161 timestamp). The installer puts `repotailor.exe` on the user's PATH
 // (packaging/windows/hooks.nsh). Runs on a Windows build machine by hand (the owner's step,
 // RELEASING.md); nothing is uploaded.
 //
 // Usage: node scripts/release/windows.mjs [--dry-run] [--targets <triple,...>] [--out <dir>] [--version <x.y.z>] [--unsigned]
-//   Environment: GT_WINDOWS_CERT_THUMBPRINT (SHA-1 thumbprint of the certificate in the store),
-//                GT_WINDOWS_TIMESTAMP_URL (optional).
+//   Environment: RPT_WINDOWS_CERT_THUMBPRINT (SHA-1 thumbprint of the certificate in the store),
+//                RPT_WINDOWS_TIMESTAMP_URL (optional).
 //   --unsigned       builds without signing (test build, not distributable).
 // No updater is built or configured; there is no update server (decided 27.11.2026).
 
@@ -23,9 +23,9 @@ import { ROOT, TARGET_DIR, TAURI_DIR, agreedVersion, parseArgs, runner, signtool
 const OPTIONS = { "dry-run": "flag", targets: "value", out: "value", version: "value", unsigned: "flag" };
 const ARCH = { "x86_64-pc-windows-msvc": "x64", "aarch64-pc-windows-msvc": "arm64" };
 
-/** The Tauri configuration of one build: signs through signtool and ships `gittailor.exe` next to the app. */
+/** The Tauri configuration of one build: signs through signtool and ships `repotailor.exe` next to the app. */
 export function tauriConfig({ thumbprint, timestampUrl, cliPath }) {
-  const config = { bundle: { active: true, targets: ["nsis"], resources: { [cliPath]: "gittailor.exe" } } };
+  const config = { bundle: { active: true, targets: ["nsis"], resources: { [cliPath]: "repotailor.exe" } } };
   if (thumbprint) {
     // Tauri calls this for the app executable and the installer; %1 is the file.
     config.bundle.windows = { signCommand: { cmd: "signtool", args: signtoolArgs(thumbprint, "%1", timestampUrl) } };
@@ -52,18 +52,18 @@ function main() {
   const out = resolve(ROOT, args.out ?? "target/release-dist");
   const run = runner({ dryRun });
   if (!dryRun) mkdirSync(out, { recursive: true });
-  console.log(`GitTailor ${version} for Windows (${targets.join(", ")}), signed: ${signed}`);
+  console.log(`RepoTailor ${version} for Windows (${targets.join(", ")}), signed: ${signed}`);
 
   for (const target of targets) {
     const arch = ARCH[target];
     if (!arch) throw new Error(`unknown Windows target: ${target}`);
     const work = join(out, `work-windows-${arch}`);
-    const cli = join(TARGET_DIR, target, "release/gittailor.exe");
-    const staged = join(work, "gittailor.exe");
+    const cli = join(TARGET_DIR, target, "release/repotailor.exe");
+    const staged = join(work, "repotailor.exe");
     const configPath = join(work, "tauri.windows.json");
 
-    step(`gittailor.exe (${arch})`);
-    run("cargo", ["build", "-p", "gt-cli", "--release", "--locked", "--target", target]);
+    step(`repotailor.exe (${arch})`);
+    run("cargo", ["build", "-p", "rpt-cli", "--release", "--locked", "--target", target]);
     if (!dryRun) {
       rmSync(work, { recursive: true, force: true });
       mkdirSync(work, { recursive: true });
@@ -82,7 +82,7 @@ function main() {
     ]);
 
     const nsisDir = join(TARGET_DIR, target, "release/bundle/nsis");
-    const dest = join(out, `GitTailor_${version}_windows_${arch}-setup.exe`);
+    const dest = join(out, `RepoTailor_${version}_windows_${arch}-setup.exe`);
     if (!dryRun) {
       const found = readdirSync(nsisDir).filter((f) => f.endsWith("-setup.exe") && f.includes(`_${arch}-`));
       if (found.length !== 1) throw new Error(`expected one ${arch} installer in ${nsisDir}, found: ${found.join(", ") || "none"}`);

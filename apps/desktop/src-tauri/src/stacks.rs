@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 3, strand C: stacked branches and git-flow (`gt_app::stacks::StackService`,
-//! `gt_app::flow::FlowService`). Every command acts on the active tab and runs on a blocking
+//! Wave 3, strand C: stacked branches and git-flow (`rpt_app::stacks::StackService`,
+//! `rpt_app::flow::FlowService`). Every command acts on the active tab and runs on a blocking
 //! thread with the same writer as the commit and sync commands (profile, signing, credentials);
 //! writes are operations of the operation log, so the shared undo takes them back. The pull
 //! request chain is the only command that talks to the Git host, with the token of the keychain.
 
 use std::path::Path;
 
-use gt_app::AppError;
-use gt_app::dryrun::DryRun;
-use gt_app::flow::{FlowConfig, FlowRequest, FlowService, GitFlow};
-use gt_app::oplog::OperationResult;
-use gt_app::stacks::{GitStacks, StackList, StackPullRequest, StackService};
-use gt_app::sync::Writer;
+use rpt_app::AppError;
+use rpt_app::dryrun::DryRun;
+use rpt_app::flow::{FlowConfig, FlowRequest, FlowService, GitFlow};
+use rpt_app::oplog::OperationResult;
+use rpt_app::stacks::{GitStacks, StackList, StackPullRequest, StackService};
+use rpt_app::sync::Writer;
 use tauri::{AppHandle, Runtime, State};
 
 use crate::sync::{store, write};

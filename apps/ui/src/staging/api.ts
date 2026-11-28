@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// What GitTailor adds to `GitApi` for the staging view (wave 1, strand B): bringing back what a
+// What RepoTailor adds to `GitApi` for the staging view (wave 1, strand B): bringing back what a
 // discard removed. Both backends carry it on `git` as an extra method; the view feature-detects it
 // with `restoreDiscardOf` so a backend without it simply offers no "Restore" button.
 

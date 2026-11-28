@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 8, strand A: the clock in the status bar: the last point of the time machine ("Time
      machine, last point 2 min ago"); one click opens the timeline. Reads only. -->
 <script lang="ts">

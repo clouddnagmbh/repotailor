@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Measures the budgets that have a measurement on this machine and writes perf/results.json
 // (and perf/report.json with the details). Then check with scripts/check-perf-budgets.mjs.
 //
 // Usage: node scripts/perf/run.mjs [--only desktop,status,graph,graph-view,switch,keystrokes,snapshot,forecast,rebase,large-diff,stats,viz-map,sync-popover,palette] [--runs N] [--binary PATH] [--check]
 //   desktop   cold_start, idle_memory: the release build of apps/desktop (wave 0, strand G2)
-//   status    git_status_large: 50 000 files, 100 changed, gt_app::git::read (./git.mjs)
-//   graph     git_graph_native: first page of 100 000 commits, gt_app::git::read (./git.mjs)
+//   status    git_status_large: 50 000 files, 100 changed, rpt_app::git::read (./git.mjs)
+//   graph     git_graph_native: first page of 100 000 commits, rpt_app::git::read (./git.mjs)
 //   graph-view  git_graph_large (= git_graph_native + first rows on screen) and git_graph_frame:
 //             Playwright in apps/dev on the mock with the kit's synthetic history (./graph-view.mjs);
 //             needs git_graph_native from `graph` in the same run or in perf/results.json
@@ -47,7 +47,7 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 export const PARTS = ["desktop", "status", "graph", "graph-view", "switch", "keystrokes", "snapshot", "forecast", "rebase", "large-diff", "stats", "viz-map", "sync-popover", "palette"];
 
 export function defaultBinary(platform = process.platform) {
-  return resolve(ROOT, "target", "release", platform === "win32" ? "gt-desktop.exe" : "gt-desktop");
+  return resolve(ROOT, "target", "release", platform === "win32" ? "rpt-desktop.exe" : "rpt-desktop");
 }
 
 export function parseArgs(argv) {

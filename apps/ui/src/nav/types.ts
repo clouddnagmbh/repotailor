@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8 (interface): the history behind "back" and "forward" (docs/wellen/welle-8.md, section 6).
 // One list of stops per window, in memory only, never on disk. A stop names a view of the main

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 8, strand A: the context bar, the same in every view: back and forward, the branch you
      are on (⌘B), whatever the sync strand registers next to it (left), and on the right what
      strands and add-ons register (the sparkle of the AI strand, for one), the terminal when it

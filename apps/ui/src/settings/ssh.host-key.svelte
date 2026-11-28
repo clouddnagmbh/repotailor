@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The host-key question (wave 1, strand A, gate point A-4): while a fetch, clone or push waits
      for an answer about a new or changed server key, this asks with the fingerprint. A changed
      key offers no "always" (remove the old entry in the SSH settings first). Mounted once on its
@@ -60,7 +60,7 @@
         intercepting the connection. Only continue if the server's owner told you the key changed.
       </Banner>
     {:else}
-      <p>GitTailor has not connected to <strong>{prompt.host}</strong> before. Compare the fingerprint with the one your Git host publishes.</p>
+      <p>RepoTailor has not connected to <strong>{prompt.host}</strong> before. Compare the fingerprint with the one your Git host publishes.</p>
     {/if}
     <dl>
       <dt>Host</dt>

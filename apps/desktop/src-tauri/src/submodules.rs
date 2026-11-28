@@ -1,23 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 3, strand D: submodules, sparse checkout, linked worktrees
-//! (`gt_app::submodules::SubmoduleService`), acting on the active tab on a blocking thread
+//! (`rpt_app::submodules::SubmoduleService`), acting on the active tab on a blocking thread
 //! (`crate::sync::write`: profile, signing, the keychain's credentials, the activity guard of
 //! the tab so the background work rests meanwhile). Every write is one operation in the log
 //! (snapshot before, undo); clones and fetches use the keychain's HTTPS credentials and the
-//! profile's SSH key (`gt_app::ssh`).
+//! profile's SSH key (`rpt_app::ssh`).
 
 use std::path::Path;
 
-use gt_app::AppError;
-use gt_app::oplog::OperationResult;
-use gt_app::submodules::{
+use rpt_app::AppError;
+use rpt_app::oplog::OperationResult;
+use rpt_app::submodules::{
     GitSubmodules, SparseCheckout, SubmoduleAdd, SubmoduleInfo, SubmoduleService, SubmoduleUpdate,
     WorktreeAdd,
 };
-use gt_app::sync::Writer;
-use gt_app::workspace::WorktreeInfo;
+use rpt_app::sync::Writer;
+use rpt_app::workspace::WorktreeInfo;
 use tauri::{AppHandle, Runtime, State};
 
 use crate::tabs::Tabs;
@@ -80,7 +80,7 @@ pub async fn submodules_commit<R: Runtime>(
     app: AppHandle<R>,
 ) -> Result<OperationResult, AppError> {
     run(&tabs, &app, move |_, w, p| {
-        gt_app::submodules::commit_pointer(w, p, &paths, &message)
+        rpt_app::submodules::commit_pointer(w, p, &paths, &message)
     })
     .await
 }

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// What links and "Open in GitTailor" ask the window for (wave 7, strand D). `gittailor://open`
-// opens or activates the tab of the folder; `gittailor://clone` opens the clone dialog with the
+// What links and "Open in RepoTailor" ask the window for (wave 7, strand D). `repotailor://open`
+// opens or activates the tab of the folder; `repotailor://clone` opens the clone dialog with the
 // address filled in and stops there: the user confirms with the button, and the target folder is
 // asked as always. A link never starts a clone and never changes anything else by itself.
 

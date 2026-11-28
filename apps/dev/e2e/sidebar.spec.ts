@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 1, strand C, gate points C-1 and C-2 on the mock backend: the summary at each tab and the
 // sidebar with branches, remotes, tags, stashes and worktrees. (That the numbers equal `git status`
-// and `git worktree list` is decided by `cargo test -p gt-app --test workspace`.)
+// and `git worktree list` is decided by `cargo test -p rpt-app --test workspace`.)
 
 import { expect, test, type Page } from "@playwright/test";
 

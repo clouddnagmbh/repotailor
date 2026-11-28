@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, strand G: The "Lines / Structure" switch of the diff view (structure diff plugins). The
 // kit's diff views offer every `fileEditors` entry of kind `diff` next to their own line view.

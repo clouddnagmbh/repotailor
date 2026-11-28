@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 import { readFileSync } from "node:fs";
 
@@ -558,7 +558,7 @@ describe("wave 3 interface (strands A to H)", () => {
     await backend.groups.remove("g-1");
     await backend.groups.open("g-1");
     await backend.groups.close("g-1");
-    await backend.open.parseLink("gittailor://open?path=/r/a");
+    await backend.open.parseLink("repotailor://open?path=/r/a");
     await backend.open.takePending();
     const plan = { path: "/Cargo.lock", kind: "cargo" as const, command: ["cargo", "generate-lockfile"], cwd: "/r/a" };
     await backend.lockfile.conflicted();
@@ -580,7 +580,7 @@ describe("wave 3 interface (strands A to H)", () => {
       ["tabs_groups_remove", { id: "g-1" }],
       ["tabs_groups_open", { id: "g-1" }],
       ["tabs_groups_close", { id: "g-1" }],
-      ["open_parse_link", { link: "gittailor://open?path=/r/a" }],
+      ["open_parse_link", { link: "repotailor://open?path=/r/a" }],
       ["open_take_pending", undefined],
       ["lockfile_conflicted", undefined],
       ["lockfile_plan", { path: "/Cargo.lock" }],
@@ -730,8 +730,8 @@ describe("wave 4 interface (strands A to E)", () => {
 });
 
 describe("undo contract (product principle 3)", () => {
-  it("every command is read-only or has an undo class in gt_app::undo::WRITE_COMMANDS, never both", () => {
-    const table = read("../../../crates/gt-app/src/undo.rs");
+  it("every command is read-only or has an undo class in rpt_app::undo::WRITE_COMMANDS, never both", () => {
+    const table = read("../../../crates/rpt-app/src/undo.rs");
     const classes = new Map([...table.matchAll(/^\s*\("([a-z_]+)", Undo::(\w+)\),/gm)].map((m) => [m[1]!, m[2]!]));
     const writes = [...COMMANDS].filter((c) => !READ_ONLY.has(c));
     expect([...classes.keys()].sort()).toEqual(writes.sort());

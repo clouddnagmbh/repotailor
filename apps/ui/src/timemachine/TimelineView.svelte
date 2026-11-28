@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The time machine (wave 2, strand A): operations and snapshots of the active repository in one
      timeline. The slider (oldest left, newest right) or the list picks a point; the preview names
      every ref that would move and every file that would change, with the commits around the

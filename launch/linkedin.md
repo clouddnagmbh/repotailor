@@ -1,6 +1,6 @@
 # LinkedIn
 
-GitTailor 1.0 is out: a fast, open Git client for macOS and Windows in which nothing gets lost.
+RepoTailor 1.0 is out: a fast, open Git client for macOS and Windows in which nothing gets lost.
 
 What I wanted from a Git client, and built:
 - Undo for every action, including rebase and force push, restoring branches and files exactly
@@ -13,8 +13,8 @@ It comes with a command line and a read-only MCP server so your AI tools can loo
 
 Free and open source under Apache 2.0, private repositories included.
 
-Download and docs: https://gittailor.dev
-Source: https://github.com/clouddnagmbh/gittailor
+Download and docs: https://repotailor.com
+Source: https://github.com/clouddnagmbh/repotailor
 
 I would love to hear which Git moment annoys you most.
 

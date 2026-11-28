@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, gate point W8-10: screenshots of the main views of the new window, light and dark, for
-// the appendix of docs/wellen/welle-8.md. Runs only when GT_SHOTS_DIR names the folder to write
+// the appendix of docs/wellen/welle-8.md. Runs only when RPT_SHOTS_DIR names the folder to write
 // to (the gate run skips it):
-//   GT_SHOTS_DIR=$PWD/docs/wellen/welle-8/nachher npm run e2e -w apps/dev -- w8-shots.spec.ts
+//   RPT_SHOTS_DIR=$PWD/docs/wellen/welle-8/nachher npm run e2e -w apps/dev -- w8-shots.spec.ts
 
 import { expect, test, type Page } from "@playwright/test";
 
 import { pullByKey } from "./support/sync";
 
-const dir = process.env.GT_SHOTS_DIR;
+const dir = process.env.RPT_SHOTS_DIR;
 
-test.skip(!dir, "set GT_SHOTS_DIR to write the screenshots of the appendix");
+test.skip(!dir, "set RPT_SHOTS_DIR to write the screenshots of the appendix");
 test.use({ viewport: { width: 1600, height: 1000 } });
 
 async function shoot(page: Page, name: string) {

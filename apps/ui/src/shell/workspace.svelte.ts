@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // What the shell shows beyond the tabs themselves (wave 1, strand C): a summary per tab, the
 // worktrees of the active repository, recent repositories for the quick switcher, the quiet

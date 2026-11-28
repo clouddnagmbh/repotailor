@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8 (interface): the counter of real inputs behind the click table of
 // docs/wellen/welle-8.md, section 12. A task is "N actions": one mouse press (any button, so a
@@ -48,16 +48,16 @@ export interface InputCounter {
 }
 
 interface CounterWindow {
-  __gtInputs?: { clicks: number; keys: number };
+  __rptInputs?: { clicks: number; keys: number };
 }
 
 /** Installs the counter in every page of `page` (call it before `goto`). */
 export async function trackInputs(page: Page): Promise<InputCounter> {
   await page.addInitScript(() => {
     const w = window as unknown as CounterWindow;
-    if (w.__gtInputs) return;
+    if (w.__rptInputs) return;
     const totals = { clicks: 0, keys: 0 };
-    w.__gtInputs = totals;
+    w.__rptInputs = totals;
     const MODIFIERS = new Set(["Shift", "Control", "Alt", "Meta", "AltGraph", "CapsLock", "Fn", "OS"]);
     const inField = (t: EventTarget | null) => {
       const el = t instanceof HTMLElement ? t : null;
@@ -87,14 +87,14 @@ export async function trackInputs(page: Page): Promise<InputCounter> {
   });
 
   const read = async (): Promise<InputTotals> => {
-    const t = await page.evaluate(() => (window as unknown as CounterWindow).__gtInputs ?? { clicks: 0, keys: 0 });
+    const t = await page.evaluate(() => (window as unknown as CounterWindow).__rptInputs ?? { clicks: 0, keys: 0 });
     return { clicks: t.clicks, keys: t.keys, actions: t.clicks + t.keys };
   };
   return {
     read,
     reset: async () => {
       await page.evaluate(() => {
-        const t = (window as unknown as CounterWindow).__gtInputs;
+        const t = (window as unknown as CounterWindow).__rptInputs;
         if (t) {
           t.clicks = 0;
           t.keys = 0;

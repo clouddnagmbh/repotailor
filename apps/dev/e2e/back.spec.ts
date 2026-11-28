@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, "Back": after a branch switch the status bar, the repository's actions and the quick
 // switcher offer "Back to <branch>", one click back (B-5); the views of a tab have a history
 // with back and forward buttons, keys and mouse buttons (B-6). On the mock; the real switch and
-// its undo against real `git`: `cargo test -p gt-app --test back`.
+// its undo against real `git`: `cargo test -p rpt-app --test back`.
 
 import { expect, test, type Page } from "@playwright/test";
 

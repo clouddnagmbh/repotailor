@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 0, gate point G-11: the Git commands of the desktop app through Tauri's own IPC path
 //! (command lookup, argument names, `State`, serialization of results and errors) on a mock
-//! runtime, against a real repository. The reads themselves are tested in `gt-app`; here it is
+//! runtime, against a real repository. The reads themselves are tested in `rpt-app`; here it is
 //! the wiring: every command answers for the active tab, errors keep their kind, and none of
 //! them changes the repository.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use gt_desktop::git;
-use gt_desktop::tabs::Tabs;
+use rpt_desktop::git;
+use rpt_desktop::tabs::Tabs;
 use serde_json::{Value, json};
 use tauri::ipc::{CallbackFn, InvokeBody};
 use tauri::test::{INVOKE_KEY, get_ipc_response, mock_builder};
@@ -299,5 +299,5 @@ fn a_git_error_keeps_its_kind_and_no_command_changes_the_repository() {
         .stdout;
     assert_eq!(after, refs);
     assert_eq!(std::fs::read(root.join(".git/index")).unwrap(), index);
-    assert!(!root.join(".git/gittailor").exists());
+    assert!(!root.join(".git/repotailor").exists());
 }

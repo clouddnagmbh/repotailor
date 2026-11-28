@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The radar as a picture (wave 8, strand E; V5): the forecasts of the radar as a matrix of files
 // (rows) against the other sides of a merge (columns). Plain functions, tested without a browser.

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 8, strand D (V2, V3): the picture of two sides that went apart. The common base on the
      left, the server's arm (↓, above) and the local arm (↑, below); "merge" joins them with a
      merge commit, "rebase" replays the local commits on top of the server's. A click on an arm

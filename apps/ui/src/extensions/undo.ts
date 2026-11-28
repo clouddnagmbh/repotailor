@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 2, strand B: ⌘/Ctrl+Z and ⇧⌘Z/Ctrl+Shift+Z on Git operations (not inside text fields), the
 // "Undo" hint after each operation (`undo/UndoHint.svelte`, in the status bar), and the same two

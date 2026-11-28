@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // A small Markdown renderer for the user documentation of the website (wave 4, strand H): headings,
 // paragraphs, bullet and numbered lists, fenced code, tables, block quotes, inline code, bold,

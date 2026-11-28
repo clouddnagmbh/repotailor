@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 1, strand D: the signing commands through Tauri's IPC path and the app's capability on
-//! a mock runtime. The signing itself is tested in `gt-sign` against real `git`; here it is the
+//! a mock runtime. The signing itself is tested in `rpt-sign` against real `git`; here it is the
 //! wiring: `git_verify` answers for the active tab with the kit's wire type, the settings
-//! commands answer with `gt_app::signing` types. Nothing here writes (the allowed signers file
+//! commands answer with `rpt_app::signing` types. Nothing here writes (the allowed signers file
 //! of the user is not touched).
 
 use std::path::Path;
 use std::process::Command;
 
-use gt_desktop::signing;
-use gt_desktop::tabs::Tabs;
+use rpt_desktop::signing;
+use rpt_desktop::tabs::Tabs;
 use serde_json::{Value, json};
 use tauri::Manager as _;
 use tauri::ipc::{CallbackFn, InvokeBody};

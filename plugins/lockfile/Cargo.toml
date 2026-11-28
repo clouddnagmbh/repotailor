@@ -1,6 +1,6 @@
 [package]
-name = "gittailor-plugin-lockfile"
-description = "GitTailor plugin: merges package-lock.json, yarn.lock, pnpm-lock.yaml and Cargo.lock entry by entry"
+name = "repotailor-plugin-lockfile"
+description = "RepoTailor plugin: merges package-lock.json, yarn.lock, pnpm-lock.yaml and Cargo.lock entry by entry"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.96"
@@ -15,7 +15,7 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-gt-plugin-sdk = { path = "../../crates/gt-plugin-sdk" }
+rpt-plugin-sdk = { path = "../../crates/rpt-plugin-sdk" }
 serde = "1"
 serde_json = { version = "1", features = ["preserve_order"] }
 toml = "1"

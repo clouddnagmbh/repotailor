@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `HostsApi` (wave 3, strand H): the list lives in memory, like `<config>/hosts.json`, and
 // is handed to the kit's review mock, so the pull-request flow works with every kind of host.

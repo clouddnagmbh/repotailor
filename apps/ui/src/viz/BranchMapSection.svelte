@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The small branch map of the sidebar (wave 8, strand E; V1): the same map without labels, with
      its count in words; a click opens the full map. -->
 <script lang="ts">

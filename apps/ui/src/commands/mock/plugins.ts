@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `PluginsApi` (wave 3, strand G; `sap` wave 4, strand G): the bundled plugins, switchable; the structure
 // diff of a data file is a fixed tree (an added key, a changed value, moved and reformatted

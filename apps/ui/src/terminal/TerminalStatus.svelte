@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The status bar entry of the built-in terminal; nothing while it is switched off. -->
 <script lang="ts">
   import type { AppState } from "../state/app.svelte";

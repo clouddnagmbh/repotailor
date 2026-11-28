@@ -1,27 +1,27 @@
 ; SPDX-License-Identifier: Apache-2.0
-; Copyright 2026 The GitTailor Authors
+; Copyright 2026 The RepoTailor Authors
 ;
-; NSIS hooks of the GitTailor installer (wave 4, strand H): put the install folder, which holds
-; `gittailor.exe`, on the PATH of the current user (HKCU\Environment, no administrator needed) and
+; NSIS hooks of the RepoTailor installer (wave 4, strand H): put the install folder, which holds
+; `repotailor.exe`, on the PATH of the current user (HKCU\Environment, no administrator needed) and
 ; take it off again when uninstalling. Plain NSIS, no plugin: ";<dir>;" is searched in ";<PATH>;".
-; Wave 7, strand D: the same hooks register the `gittailor://` URL protocol and the entries
-; "Open in GitTailor" on folders and on the background of a folder (HKCU\Software\Classes, no
+; Wave 7, strand D: the same hooks register the `repotailor://` URL protocol and the entries
+; "Open in RepoTailor" on folders and on the background of a folder (HKCU\Software\Classes, no
 ; administrator needed) and remove them again when uninstalling. The app gets the folder or the
 ; link as its first argument and hands it to the running instance.
 ; Referenced by apps/desktop/src-tauri/tauri.release.conf.json (bundle.windows.nsis.installerHooks).
 
 !macro NSIS_HOOK_POSTINSTALL
-  ; Open in GitTailor (D-2): URL protocol, folder and folder-background context menu.
-  WriteRegStr HKCU "Software\Classes\gittailor" "" "URL:GitTailor"
-  WriteRegStr HKCU "Software\Classes\gittailor" "URL Protocol" ""
-  WriteRegStr HKCU "Software\Classes\gittailor\DefaultIcon" "" "$INSTDIR\${MAINBINARYNAME}.exe,0"
-  WriteRegStr HKCU "Software\Classes\gittailor\shell\open\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" "%1"'
-  WriteRegStr HKCU "Software\Classes\Directory\shell\GitTailor" "" "Open in GitTailor"
-  WriteRegStr HKCU "Software\Classes\Directory\shell\GitTailor" "Icon" "$INSTDIR\${MAINBINARYNAME}.exe,0"
-  WriteRegStr HKCU "Software\Classes\Directory\shell\GitTailor\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" "%1"'
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\GitTailor" "" "Open in GitTailor"
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\GitTailor" "Icon" "$INSTDIR\${MAINBINARYNAME}.exe,0"
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\GitTailor\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" "%V"'
+  ; Open in RepoTailor (D-2): URL protocol, folder and folder-background context menu.
+  WriteRegStr HKCU "Software\Classes\repotailor" "" "URL:RepoTailor"
+  WriteRegStr HKCU "Software\Classes\repotailor" "URL Protocol" ""
+  WriteRegStr HKCU "Software\Classes\repotailor\DefaultIcon" "" "$INSTDIR\${MAINBINARYNAME}.exe,0"
+  WriteRegStr HKCU "Software\Classes\repotailor\shell\open\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" "%1"'
+  WriteRegStr HKCU "Software\Classes\Directory\shell\RepoTailor" "" "Open in RepoTailor"
+  WriteRegStr HKCU "Software\Classes\Directory\shell\RepoTailor" "Icon" "$INSTDIR\${MAINBINARYNAME}.exe,0"
+  WriteRegStr HKCU "Software\Classes\Directory\shell\RepoTailor\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" "%1"'
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\RepoTailor" "" "Open in RepoTailor"
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\RepoTailor" "Icon" "$INSTDIR\${MAINBINARYNAME}.exe,0"
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\RepoTailor\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" "%V"'
   Push $0
   Push $1
   Push $2
@@ -35,21 +35,21 @@
   StrLen $3 $2
   StrLen $4 $1
   StrCpy $5 0
-  gt_path_add_loop:
+  rpt_path_add_loop:
     IntOp $6 $5 + $3
-    IntCmp $6 $4 +1 +1 gt_path_add_append
+    IntCmp $6 $4 +1 +1 rpt_path_add_append
     StrCpy $6 $1 $3 $5
-    StrCmp $6 $2 gt_path_add_done
+    StrCmp $6 $2 rpt_path_add_done
     IntOp $5 $5 + 1
-    Goto gt_path_add_loop
-  gt_path_add_append:
+    Goto rpt_path_add_loop
+  rpt_path_add_append:
     StrCmp $0 "" 0 +3
       StrCpy $0 "$INSTDIR"
       Goto +2
     StrCpy $0 "$0;$INSTDIR"
     WriteRegExpandStr HKCU "Environment" "Path" "$0"
     SendMessage 0xFFFF 0x1A 0 "STR:Environment" /TIMEOUT=5000
-  gt_path_add_done:
+  rpt_path_add_done:
   Pop $6
   Pop $5
   Pop $4
@@ -60,9 +60,9 @@
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
-  DeleteRegKey HKCU "Software\Classes\gittailor"
-  DeleteRegKey HKCU "Software\Classes\Directory\shell\GitTailor"
-  DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\GitTailor"
+  DeleteRegKey HKCU "Software\Classes\repotailor"
+  DeleteRegKey HKCU "Software\Classes\Directory\shell\RepoTailor"
+  DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\RepoTailor"
   Push $0
   Push $1
   Push $2
@@ -77,14 +77,14 @@
   StrLen $3 $2
   StrLen $4 $1
   StrCpy $5 0
-  gt_path_rm_loop:
+  rpt_path_rm_loop:
     IntOp $6 $5 + $3
-    IntCmp $6 $4 +1 +1 gt_path_rm_done
+    IntCmp $6 $4 +1 +1 rpt_path_rm_done
     StrCpy $6 $1 $3 $5
-    StrCmp $6 $2 gt_path_rm_found
+    StrCmp $6 $2 rpt_path_rm_found
     IntOp $5 $5 + 1
-    Goto gt_path_rm_loop
-  gt_path_rm_found:
+    Goto rpt_path_rm_loop
+  rpt_path_rm_found:
     ; before the match + one ";" + after the match, then strip the wrapping ";" on both ends
     StrCpy $6 $1 $5
     IntOp $7 $5 + $3
@@ -94,7 +94,7 @@
     StrCpy $0 $0 -1
     WriteRegExpandStr HKCU "Environment" "Path" "$0"
     SendMessage 0xFFFF 0x1A 0 "STR:Environment" /TIMEOUT=5000
-  gt_path_rm_done:
+  rpt_path_rm_done:
   Pop $7
   Pop $6
   Pop $5

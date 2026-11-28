@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, gate point B-6 on the mock backend: a branch rewritten after its push is refused by the
 // normal push; the changes view offers "Force push with lease…" with its plan (the commits the
@@ -40,7 +40,7 @@ test("B-6 a refused push of a rewritten branch offers force push with lease, wit
   await expect(dialog.getByTestId("lease-overwritten")).toContainText("Add login");
   await expect(dialog.getByTestId("lease-overwritten")).not.toContainText("reviewed");
   await expect(dialog.getByTestId("lease-expect")).toContainText("the push is refused if origin/feature/login is anything else");
-  await expect(dialog.getByTestId("lease-backup")).toContainText("refs/gittailor/backup/");
+  await expect(dialog.getByTestId("lease-backup")).toContainText("refs/repotailor/backup/");
   await expect(dialog.getByTestId("lease-backup")).toContainText("remote-origin-feature/login");
   await dialog.getByTestId("lease-push").click();
   await expect(dialog.getByTestId("lease-done")).toContainText("Replaced origin/feature/login");

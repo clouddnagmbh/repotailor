@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 3, strand B: "Force push with lease…". Shows the plan first: the commits that go away on the server, the
      lease (the tip of the remote branch as last fetched: the push only goes through while the server still has it),
      the backup ref that keeps them, and why it is blocked (protected, someone pushed in the meantime). Then pushes;
@@ -72,7 +72,7 @@
       {#if plan.plan.backup}
         <dt>Backup</dt>
         <dd data-testid="lease-backup">
-          <code>refs/gittailor/backup/…/remote-{plan.remote}-{plan.remote_ref.replace(/^refs\/heads\//, "")}</code> keeps what is there now
+          <code>refs/repotailor/backup/…/remote-{plan.remote}-{plan.remote_ref.replace(/^refs\/heads\//, "")}</code> keeps what is there now
         </dd>
       {/if}
     </dl>

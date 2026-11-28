@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The state of the stack view (wave 3, strand C): the stacks of the active repository as the
 // core lists them (local reads only), the pull requests the host knows joined in by branch name

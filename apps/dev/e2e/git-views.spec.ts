@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 0, gate point G-10: the Git views on the mock backend (the kit's in-memory repository, the
 // `showcase` scenario): graph, changes with a diff, file tree with a file, blame. Read-only.
@@ -14,7 +14,7 @@ test("opening a repository shows its Git panel in the sidebar", async ({ page })
   await page.goto("/");
   await page.getByRole("button", { name: "Open repository" }).first().click();
   const sidebar = page.getByRole("navigation", { name: "Repository" });
-  await expect(page.getByRole("tab", { name: /gittailor/ })).toBeVisible();
+  await expect(page.getByRole("tab", { name: /repotailor/ })).toBeVisible();
   await expect(sidebar.getByTestId("place-changes")).toBeVisible();
   await expect(sidebar.getByTestId("place-history")).toBeVisible();
 });
@@ -80,7 +80,7 @@ test("switching tabs closes the open Git view", async ({ page }) => {
   await page.goto("/?open=2");
   await page.getByTestId("place-history").click();
   await expect(view(page, "graph")).toBeVisible();
-  await page.getByRole("tab", { name: "gittailor" }).click();
+  await page.getByRole("tab", { name: "repotailor" }).click();
   // The opened view belongs to its tab; the other repository shows its default view.
   await expect(page.getByTestId("default-view")).toBeVisible();
 });

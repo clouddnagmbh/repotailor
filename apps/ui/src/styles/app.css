@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Copyright 2026 The GitTailor Authors */
+/* Copyright 2026 The RepoTailor Authors */
 
 /* The shell's global rules on top of the shared tokens and base styles of tailor-kit
-   (`@tailor-kit/ui/styles`, imported in index.ts). Only what is GitTailor's own lives here:
+   (`@tailor-kit/ui/styles`, imported in index.ts). Only what is RepoTailor's own lives here:
    the document frame and the brand accent on filled controls. */
 
 :root,

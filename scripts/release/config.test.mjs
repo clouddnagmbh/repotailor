@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -10,15 +10,15 @@ import { artifacts, downloadUrl, ENV, MACOS_SIGNING_IDENTITY, missingEnv, TARGET
 
 test("release files are named once, per platform and architecture", () => {
   assert.deepEqual(artifacts("1.0.0"), [
-    "GitTailor_1.0.0_macos_universal.dmg",
-    "GitTailor_1.0.0_windows_x64-setup.exe",
-    "GitTailor_1.0.0_windows_arm64-setup.exe",
+    "RepoTailor_1.0.0_macos_universal.dmg",
+    "RepoTailor_1.0.0_windows_x64-setup.exe",
+    "RepoTailor_1.0.0_windows_arm64-setup.exe",
     "SHA256SUMS",
   ]);
   assert.throws(() => artifacts("v1.0"));
   assert.equal(
     downloadUrl("1.0.0", "SHA256SUMS"),
-    "https://github.com/clouddnagmbh/gittailor/releases/download/v1.0.0/SHA256SUMS",
+    "https://github.com/clouddnagmbh/repotailor/releases/download/v1.0.0/SHA256SUMS",
   );
   assert.deepEqual(TARGETS.windows.length, 2);
 });

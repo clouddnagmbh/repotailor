@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 import { describe, expect, it } from "vitest";
 
@@ -49,7 +49,7 @@ describe("terminal state", () => {
     const id = store.current!.id;
     store.attach(id, (bytes) => (text += new TextDecoder().decode(bytes)));
     await tick();
-    store.write(id, "echo hi $GITTAILOR\r");
+    store.write(id, "echo hi $REPOTAILOR\r");
     await tick();
     expect(text).toContain("hi 1");
 

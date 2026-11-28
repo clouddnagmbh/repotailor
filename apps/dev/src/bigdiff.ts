@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // `?bigdiff=<MB>`: README.md becomes a text file of about that many megabytes in the repository
 // and in the working tree, with an edit every few hundred lines, so the diff view has a 10 MB
 // diff to show (the `large_diff_frame` measurement, and looking at it by hand).
 
-import type { MockBackend } from "@gittailor/ui/mock";
+import type { MockBackend } from "@repotailor/ui/mock";
 
 const LINE = "row 000000: the quick brown fox jumps over the lazy dog 0123456789";
 

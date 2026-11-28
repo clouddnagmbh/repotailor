@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // `conflict_forecast` (perf/README.md): the in-memory merge forecast of a branch with 1000 changed
-// files against its upstream, release example crates/gt-app/examples/perf_forecast.rs (the
-// radar's shipped path, `gt_app::radar::compute`), median of 9.
+// files against its upstream, release example crates/rpt-app/examples/perf_forecast.rs (the
+// radar's shipped path, `rpt_app::radar::compute`), median of 9.
 //
 // The fixture is made with `git fast-import` in a temporary folder (the only place the real
 // `git` runs besides tests) and deleted afterwards: 5000 files of 12 lines in nested folders on
@@ -109,7 +109,7 @@ export async function makeForecastRepository(dir) {
 
 /** Runs the release example; returns its last stdout line, parsed. */
 function runExample(root, args) {
-  const cargo = ["run", "--release", "--locked", "-q", "-p", "gt-app", "--example", "perf_forecast", "--", ...args];
+  const cargo = ["run", "--release", "--locked", "-q", "-p", "rpt-app", "--example", "perf_forecast", "--", ...args];
   console.log(`$ cargo ${cargo.join(" ")}`);
   const run = spawnSync("cargo", cargo, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 20 });
   if (run.status !== 0) throw new Error("perf_forecast failed");
@@ -122,7 +122,7 @@ function runExample(root, args) {
  */
 export async function measureForecast({ root }) {
   console.log(`forecast: ${FILES} files, a branch with ${OURS[1] - OURS[0]} changed files against its upstream`);
-  const dir = mkdtempSync(join(tmpdir(), "gt-perf-forecast-"));
+  const dir = mkdtempSync(join(tmpdir(), "rpt-perf-forecast-"));
   try {
     const repo = join(dir, "repo");
     const made = Date.now();

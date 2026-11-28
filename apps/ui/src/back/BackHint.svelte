@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 8: "Back to <branch>" in the status bar, next to the Undo hint. Nothing is rendered
      while there is no other branch to go back to. -->
 <script lang="ts">

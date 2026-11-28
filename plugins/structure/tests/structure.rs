@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! G-4: the structure differs on fixtures.
 
-use gittailor_plugin_structure::diff_files;
-use gt_plugin_sdk::{StructureChange as C, StructureNode};
+use repotailor_plugin_structure::diff_files;
+use rpt_plugin_sdk::{StructureChange as C, StructureNode};
 
 fn find<'a>(nodes: &'a [StructureNode], label: &str) -> &'a StructureNode {
     nodes.iter().find(|n| n.label == label).unwrap_or_else(|| {

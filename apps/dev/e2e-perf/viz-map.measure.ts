@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // `viz_branch_map` (perf/README.md): the kit's branch map with 500 branches from the call until it
 // is on screen (layout, SVG, one painted frame), median of 9 mounts after one warm-up (Chrome,
@@ -16,7 +16,7 @@ const RUNS = 9;
 const round = (n: number) => Math.round(n * 10) / 10;
 
 test("viz_branch_map: 500 branches until drawn", async ({ page }) => {
-  const throttle = Number(process.env.GT_PERF_CPU_THROTTLE ?? 1);
+  const throttle = Number(process.env.RPT_PERF_CPU_THROTTLE ?? 1);
   if (throttle > 1) {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
@@ -33,7 +33,7 @@ test("viz_branch_map: 500 branches until drawn", async ({ page }) => {
   expect(lines).toBeGreaterThanOrEqual(BRANCHES);
   const sorted = [...runs].sort((a, b) => a - b);
   const median = round(sorted[Math.floor(sorted.length / 2)]!);
-  const dir = process.env.GT_PERF_OUT;
+  const dir = process.env.RPT_PERF_OUT;
   if (dir) {
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "viz-map.json"), `${JSON.stringify({ viz_branch_map: median, runs: runs.map(round), branches: BRANCHES, lines }, null, 2)}\n`);

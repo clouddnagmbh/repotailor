@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Strand F: the access token for pull requests on a Git host. It goes straight into the OS
      keychain (`ReviewApi.setToken`) and is never read back; "Forget" deletes it again. -->
 <script lang="ts">
@@ -33,7 +33,7 @@
 
 <form class="token" data-testid="pull-token" onsubmit={(e) => run(e, "save")}>
   <p>
-    Creating a pull request on {cfg.host} needs an access token that may write pull requests. GitTailor
+    Creating a pull request on {cfg.host} needs an access token that may write pull requests. RepoTailor
     keeps it in the system keychain only.
   </p>
   <TextField label="Access token" type="password" autocomplete="off" data-testid="pull-token-input" bind:value={token} />

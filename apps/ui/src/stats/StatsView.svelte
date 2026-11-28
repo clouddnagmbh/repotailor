@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Statistics (wave 8, strand E; V10): the commit calendar, the weekdays and hours, the weeks and
      the authors of the repository or of one path. Everything is read from the history on this
      machine and nothing is ranked: lists are sorted by name, the numbers stand as they are. -->

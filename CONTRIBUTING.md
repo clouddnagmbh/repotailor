@@ -9,7 +9,7 @@ Thanks for helping. Before you open a pull request:
 2. **Start every source file with the license header:**
    ```
    // SPDX-License-Identifier: Apache-2.0
-   // Copyright 2026 The GitTailor Authors
+   // Copyright 2026 The RepoTailor Authors
    ```
    Files taken over from RequestTailor or tailor-kit keep their original copyright line.
 3. **No copyleft dependencies.** CI rejects any dependency whose license is not on the

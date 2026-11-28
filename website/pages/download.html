@@ -1,28 +1,28 @@
-<h1>Download GitTailor {{version}}</h1>
-<p class="lead">For macOS (Apple silicon and Intel, macOS 11 or later) and Windows 10 or 11 (x64 and ARM64). The app contains the <code>gittailor</code> command.</p>
+<h1>Download RepoTailor {{version}}</h1>
+<p class="lead">For macOS (Apple silicon and Intel, macOS 11 or later) and Windows 10 or 11 (x64 and ARM64). The app contains the <code>repotailor</code> command.</p>
 
 <div class="grid">
 <div class="card">
 <h3>macOS</h3>
-<p><a class="button" href="{{url_dmg}}">GitTailor_{{version}}_macos_universal.dmg</a></p>
+<p><a class="button" href="{{url_dmg}}">RepoTailor_{{version}}_macos_universal.dmg</a></p>
 <p>Signed with a Developer ID and notarized by Apple.</p>
 <p>With Homebrew:</p>
-<pre><code>brew install --cask clouddnagmbh/tap/gittailor</code></pre>
+<pre><code>brew install --cask clouddnagmbh/tap/repotailor</code></pre>
 </div>
 <div class="card">
 <h3>Windows</h3>
 <p><a class="button" href="{{url_x64}}">x64 installer</a> <a class="button secondary" href="{{url_arm64}}">ARM64 installer</a></p>
-<p>Signed. Installs for the current user, no administrator rights needed, and puts <code>gittailor</code> on your PATH. At first, SmartScreen may show a warning until the certificate has built up a reputation.</p>
+<p>Signed. Installs for the current user, no administrator rights needed, and puts <code>repotailor</code> on your PATH. At first, SmartScreen may show a warning until the certificate has built up a reputation.</p>
 <p>With winget:</p>
-<pre><code>winget install CloudDNA.GitTailor</code></pre>
+<pre><code>winget install CloudDNA.RepoTailor</code></pre>
 </div>
 </div>
 
 <h2>Check the download</h2>
-<p><a href="{{url_sums}}">SHA256SUMS</a> lists the SHA-256 of every file. On macOS: <code>shasum -a 256 GitTailor_{{version}}_macos_universal.dmg</code>. On Windows: <code>Get-FileHash .\GitTailor_{{version}}_windows_x64-setup.exe</code>.</p>
+<p><a href="{{url_sums}}">SHA256SUMS</a> lists the SHA-256 of every file. On macOS: <code>shasum -a 256 RepoTailor_{{version}}_macos_universal.dmg</code>. On Windows: <code>Get-FileHash .\RepoTailor_{{version}}_windows_x64-setup.exe</code>.</p>
 
 <h2>Updates</h2>
-<p>GitTailor never checks for updates by itself, because it makes no connection to any server of ours. To update, run <code>brew upgrade --cask gittailor</code> or <code>winget upgrade CloudDNA.GitTailor</code>, or download the new version from this page. Release notes are on the <a href="https://github.com/clouddnagmbh/gittailor/releases">releases page</a>.</p>
+<p>RepoTailor never checks for updates by itself, because it makes no connection to any server of ours. To update, run <code>brew upgrade --cask repotailor</code> or <code>winget upgrade CloudDNA.RepoTailor</code>, or download the new version from this page. Release notes are on the <a href="https://github.com/clouddnagmbh/repotailor/releases">releases page</a>.</p>
 
 <h2>Build it yourself</h2>
-<p>The source is on <a href="https://github.com/clouddnagmbh/gittailor">GitHub</a>. A build from the source is the complete Free edition. The name and logo are not covered by the Apache license; a fork needs its own name (see <code>TRADEMARKS.md</code>).</p>
+<p>The source is on <a href="https://github.com/clouddnagmbh/repotailor">GitHub</a>. A build from the source is the complete Free edition. The name and logo are not covered by the Apache license; a fork needs its own name (see <code>TRADEMARKS.md</code>).</p>

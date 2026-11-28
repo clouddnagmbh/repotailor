@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `RebaseApi` (wave 3, strand A) on the kit's in-memory Git. It really rewrites the mock's
 // history: new commit ids, the branch moves once at the end, the commits nothing refers to any
 // more leave the graph (the real thing keeps them behind the backup ref), and the app's undo
 // (`MockUndo`, which sees the changed fields) takes it back as one operation.
 //
-// How it differs from the real thing (`gt_app::rebase`, `tk_git::rebase`):
+// How it differs from the real thing (`rpt_app::rebase`, `tk_git::rebase`):
 // - A step replays a commit with a three-way merge of whole files (`mergeTrees` of the kit's mock,
 //   plain text files: one side changed = taken, both sides changed = conflict). So the demo's
 //   conflict is natural: reorder two commits that change the same file. There is no line merge.

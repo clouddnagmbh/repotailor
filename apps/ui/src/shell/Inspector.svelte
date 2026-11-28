@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 8, strand A: the inspector on the right (⌘I). It follows the selection and hosts the
      tabs registered in the `inspector` region (the AI strand's "Explain", the panels of add-ons)
      after its own "Details". Shown only while something is selected or the user opened it. -->

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand B: the branch switcher (⌘B), gate point W8-4 and the click targets T-09 to T-12
 // of docs/wellen/welle-8.md (section 12). The previous-branch operation comes from the `back`

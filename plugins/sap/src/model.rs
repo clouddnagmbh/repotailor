@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! The neutral model of the four SAP formats and the one diff over it.
 //!
@@ -10,7 +10,7 @@
 
 use std::collections::HashMap;
 
-use gt_plugin_sdk::{LineRange, StructureChange as C, StructureNode};
+use rpt_plugin_sdk::{LineRange, StructureChange as C, StructureNode};
 
 /// Added and removed containers show this many children.
 const EXPAND: usize = 50;

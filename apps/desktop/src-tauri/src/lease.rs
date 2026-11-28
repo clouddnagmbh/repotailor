@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 3, strand B: force push with lease and protected branches (`gt_app::lease`), on the
+//! Wave 3, strand B: force push with lease and protected branches (`rpt_app::lease`), on the
 //! active tab. The plan reads only (what the last fetch brought, no network); the push is one
 //! operation (snapshot before, backup ref of the overwritten remote tip, undo with a lease)
 //! with the writer of the sync commands (profile, credentials from the keychain) and holds the
 //! tab's activity guard like every write. The protected branches live in
-//! `.git/gittailor/config` (`[protected]`).
+//! `.git/repotailor/config` (`[protected]`).
 
 use std::path::Path;
 
-use gt_app::AppError;
-use gt_app::lease::{self, ForcePushPlan, ForcePushRequest, ProtectedBranches};
-use gt_app::oplog::OperationResult;
+use rpt_app::AppError;
+use rpt_app::lease::{self, ForcePushPlan, ForcePushRequest, ProtectedBranches};
+use rpt_app::oplog::OperationResult;
 use tauri::{AppHandle, Runtime, State};
 
 use crate::sync::write;

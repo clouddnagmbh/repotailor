@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 1, strand B: the index commands. Each acts on the active tab and runs on a blocking
-//! thread (like the reads in `git.rs`); the work is `gt_app::staging`. Undo classes are in
-//! `gt_app::undo::WRITE_COMMANDS`: stage/unstage are undone by the opposite command, a discard
+//! thread (like the reads in `git.rs`); the work is `rpt_app::staging`. Undo classes are in
+//! `rpt_app::undo::WRITE_COMMANDS`: stage/unstage are undone by the opposite command, a discard
 //! keeps a backup ref and `git_restore_discard` brings the lines back.
 
 use std::path::Path;
 
-use gt_app::AppError;
-use gt_app::git::types::index::{GitIndexDiff, GitPatch, GitPatchSide};
-use gt_app::staging;
+use rpt_app::AppError;
+use rpt_app::git::types::index::{GitIndexDiff, GitPatch, GitPatchSide};
+use rpt_app::staging;
 use tauri::State;
 
 use crate::tabs::Tabs;

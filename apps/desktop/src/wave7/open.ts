@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 7, strand D: `OpenApi` on the Tauri commands of apps/desktop/src-tauri/src/open.rs.
 
 import { listen } from "@tauri-apps/api/event";
-import type { OpenApi } from "@gittailor/ui/backend";
-import type { DeepLink } from "@gittailor/ui/types";
+import type { OpenApi } from "@repotailor/ui/backend";
+import type { DeepLink } from "@repotailor/ui/types";
 
 import type { Call } from "../backend";
 

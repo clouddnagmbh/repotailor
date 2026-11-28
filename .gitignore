@@ -7,7 +7,7 @@ node_modules/
 .env.*
 
 # Internal planning docs (pricing, competitors, Pro roadmap). This repo becomes public; they
-# belong in gittailor-pro and must never enter its history. Wave gate docs (docs/wellen/) are public.
+# belong in repotailor-pro and must never enter its history. Wave gate docs (docs/wellen/) are public.
 /docs/KONZEPT.md
 /docs/IMPLEMENTIERUNG.md
 

@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
-<!-- Protected branches of the current repository (`.git/gittailor/config`, `[protected]`): never force pushed, their
+<!-- Copyright 2026 The RepoTailor Authors -->
+<!-- Protected branches of the current repository (`.git/repotailor/config`, `[protected]`): never force pushed, their
      published commits never rewritten. The default set, own patterns, or none. -->
 <script lang="ts">
   import { Button, TextArea } from "@tailor-kit/ui";
@@ -48,9 +48,9 @@
   <h2 id="protected-title">Protected branches</h2>
   {#if current}
     <p class="hint">
-      GitTailor never force pushes a protected branch and never rewrites its published commits. One pattern per line;
+      RepoTailor never force pushes a protected branch and never rewrites its published commits. One pattern per line;
       <code>*</code> stands for any part of a name without <code>/</code> (<code>release/*</code>). Stored for the
-      current repository in <code>.git/gittailor/config</code>.
+      current repository in <code>.git/repotailor/config</code>.
     </p>
     <p class="state" data-testid="protected-source">
       {#if current.source === "default"}

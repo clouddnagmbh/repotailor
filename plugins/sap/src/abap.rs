@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! abapGit objects. Two shapes live in a repository: the object metadata `*.<type>.xml`
 //! (`asx:abap` / `asx:values`, read as a structure with speaking names) and ABAP source `*.abap`

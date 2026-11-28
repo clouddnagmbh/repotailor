@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 2, strand F: the secret rescue wizard. Lists what the scanner found (the value is masked,
      it never reaches this window), previews what the rescue would rewrite, and runs it. Only
      unpublished history is rewritten; for a secret a server already has, the advice is to
@@ -65,7 +65,7 @@
     </div>
   {:else}
     <p>
-      These places hold a password, key or token. GitTailor replaces it in the commits you have not published yet; the
+      These places hold a password, key or token. RepoTailor replaces it in the commits you have not published yet; the
       commits keep their messages and authors. It never shows the value.
     </p>
     <ul class="findings" data-testid="rescue-findings">

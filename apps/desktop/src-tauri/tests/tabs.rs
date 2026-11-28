@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! The tabs of the desktop app survive a restart, and a failed or refused change never shows.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use gt_app::AppError;
-use gt_desktop::tabs::{FILE, Tabs};
+use rpt_app::AppError;
+use rpt_desktop::tabs::{FILE, Tabs};
 
 fn git_repo(parent: &Path, name: &str) -> PathBuf {
     let dir = parent.join(name);
@@ -54,7 +54,7 @@ fn a_refused_change_leaves_the_tabs_and_the_file_as_they_were() {
     let before = std::fs::read_to_string(config.join(FILE)).unwrap();
     let plain = tmp.path().join("plain");
     std::fs::create_dir(&plain).unwrap();
-    if gt_app::find_worktree(&plain, None).is_err() {
+    if rpt_app::find_worktree(&plain, None).is_err() {
         assert!(matches!(tabs.open(&plain), Err(AppError::NotFound { .. })));
     }
     assert!(matches!(

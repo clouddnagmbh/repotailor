@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! The `sap` plugin (wave 4, strand G): structure diff for SAP development files, differ ids
 //! `cds`, `ui5-view`, `i18n`, `abapgit` (see `manifest.json`). Plugin API v1, no imports. Every
 //! format is read into the neutral [`model::Item`] list and diffed by [`model::diff_files`]; a
 //! file that cannot be read answers an error and the app falls back to the line diff.
 
-use gt_plugin_sdk::{Answer, Call, DiffReply, StructureNode};
+use rpt_plugin_sdk::{Answer, Call, DiffReply, StructureNode};
 
 pub mod abap;
 pub mod cds;
@@ -17,7 +17,7 @@ mod xml;
 
 use model::Item;
 
-gt_plugin_sdk::export!(manifest = "manifest.json", handler = handle);
+rpt_plugin_sdk::export!(manifest = "manifest.json", handler = handle);
 
 /// The differ ids of this plugin, as in `manifest.json`.
 pub const DIFFERS: &[&str] = &["cds", "ui5-view", "i18n", "abapgit"];

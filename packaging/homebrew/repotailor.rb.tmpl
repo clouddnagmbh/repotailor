@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 The RepoTailor Authors
+#
+# Template of the Homebrew cask (tap clouddnagmbh/homebrew-tap, file Casks/repotailor.rb), rendered
+# by scripts/release/packaging.mjs; the version and the SHA-256 come from the release.
+cask "repotailor" do
+  version "{{version}}"
+  sha256 "{{sha256}}"
+
+  url "https://github.com/clouddnagmbh/repotailor/releases/download/v#{version}/RepoTailor_#{version}_macos_universal.dmg"
+  name "RepoTailor"
+  desc "Fast, open Git client in which nothing gets lost"
+  homepage "https://repotailor.com/"
+
+  depends_on :macos
+
+  app "RepoTailor.app"
+  binary "#{appdir}/RepoTailor.app/Contents/MacOS/repotailor"
+
+  zap trash: [
+    "~/Library/Application Support/com.repotailor.desktop",
+    "~/Library/Caches/com.repotailor.desktop",
+    "~/Library/Preferences/com.repotailor.desktop.plist",
+    "~/Library/Saved Application State/com.repotailor.desktop.savedState",
+    "~/Library/WebKit/com.repotailor.desktop",
+  ]
+end

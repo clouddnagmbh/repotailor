@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The interactive rebase editor's logic (wave 3, strand A), without any view: the rows, moving
 // them, setting what each does, the request the editor sends, and the order `git rebase

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, strand H: the settings page for self-hosted Git hosts (`<config>/hosts.json`) and their tokens (keychain).
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// The mock of `AiApi` keeps the rules of `gt_app::ai` (tests/ai.rs repeats them in Rust): off until
+// The mock of `AiApi` keeps the rules of `rpt_app::ai` (tests/ai.rs repeats them in Rust): off until
 // set up, the first use of a profile needs the preview, off per repository stops everything, a
 // call can be cancelled, a key never comes back.
 

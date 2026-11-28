@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // W5-2: what an add-on can hook in, and that nothing changes without one.
 
@@ -16,7 +16,7 @@ const ids = (addons?: AppAddons) => createGitHost(new AppState(new MockBackend()
 describe("add-ons", () => {
   it("without add-ons the extensions are the app's own", () => {
     const own = ids();
-    expect(own).toContain("gittailor");
+    expect(own).toContain("repotailor");
     expect(ids({})).toEqual(own);
     expect(ids({ extensions: () => [] })).toEqual(own);
     expect(new AppState(new MockBackend()).addons).toEqual({});
@@ -36,7 +36,7 @@ describe("add-ons", () => {
   });
 
   it("an id used twice is an error at start, never a silent override", () => {
-    expect(() => ids({ extensions: () => [{ id: "gittailor" }] })).toThrow(/“gittailor” is used twice/);
+    expect(() => ids({ extensions: () => [{ id: "repotailor" }] })).toThrow(/“repotailor” is used twice/);
     expect(() => ids({ extensions: () => [{ id: "x" }, { id: "x" }] })).toThrow(/“x” is used twice/);
   });
 

@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand F: AI at the place of the task (docs/wellen/welle-8.md, 9 and 13; gate point W8-8; click
 // targets T-07 and T-33) on the mock AI (recorded answers, no provider, no network). The mock counts the
-// calls it really received (`window.gtAiCalls`), so "nothing is sent without Send" is a number.
+// calls it really received (`window.rptAiCalls`), so "nothing is sent without Send" is a number.
 
 import { expect, test, type Page } from "@playwright/test";
 
 import { TARGETS, trackInputs } from "./support/input-count";
 
 const mod = process.platform === "darwin" ? "Meta" : "Control";
-const calls = (page: Page) => page.evaluate(() => (window as unknown as { gtAiCalls: () => number }).gtAiCalls());
+const calls = (page: Page) => page.evaluate(() => (window as unknown as { rptAiCalls: () => number }).rptAiCalls());
 // The sparkle of the commit box (slot `assist` of the region `commit-box`, drawn by strand C's box).
 const box = (page: Page) => page.getByTestId("ai-suggest");
 async function sparkle(page: Page): Promise<void> {

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // `snapshot_write` (perf/README.md): a time machine snapshot of a working copy with 100 changed
-// files, release example crates/gt-app/examples/perf_snapshot.rs, median of 9. The fixture is
+// files, release example crates/rpt-app/examples/perf_snapshot.rs, median of 9. The fixture is
 // made with the Git command line (2 000 tracked files in 20 folders; 90 changed in `c/`, 10 new
 // in `n/`); the example gives the changed files new contents before every run, so each
 // snapshot writes 100 new blobs, a tree and a commit and sets its ref.
@@ -55,11 +55,11 @@ export function makeSnapshotRepository(dir) {
  * @returns {Promise<{ results: Record<string, number>, details: Record<string, unknown> }>}
  */
 export async function measureSnapshot({ root }) {
-  const dir = mkdtempSync(join(tmpdir(), "gt-perf-snapshot-"));
+  const dir = mkdtempSync(join(tmpdir(), "rpt-perf-snapshot-"));
   try {
     makeSnapshotRepository(dir);
     const expected = String(MODIFIED + NEW);
-    const cargo = ["run", "--release", "--locked", "-q", "-p", "gt-app", "--example", "perf_snapshot", "--", dir, String(RUNS), expected];
+    const cargo = ["run", "--release", "--locked", "-q", "-p", "rpt-app", "--example", "perf_snapshot", "--", dir, String(RUNS), expected];
     console.log(`$ cargo ${cargo.join(" ")}`);
     const run = spawnSync("cargo", cargo, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 20 });
     if (run.status !== 0) throw new Error(`perf_snapshot failed (${run.status})`);

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Background fetch: keeps "behind" current by asking the remote now and then. Per device. -->
 <script lang="ts">
   import { BackendError, type Backend } from "../commands/backend";
@@ -47,7 +47,7 @@
       Fetch in the background
     </label>
     <p class="hint">
-      GitTailor asks each open repository's remote what is new, so the number of commits to pull stays current. It only
+      RepoTailor asks each open repository's remote what is new, so the number of commits to pull stays current. It only
       updates remote-tracking branches; your branches and files stay as they are. It talks to no one but the remote.
     </p>
     <label class="field">

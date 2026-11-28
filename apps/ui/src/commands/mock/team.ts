@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Mock of `TeamRulesApi` (wave 4, strand D): `.gittailor.yml` of the mock repository. The harness
+// Mock of `TeamRulesApi` (wave 4, strand D): `.repotailor.yml` of the mock repository. The harness
 // picks the file with `?team=` (`demo`: rules with a warning and hooks waiting for trust, `broken`:
-// a file with an error, default: no file). The checks repeat the ones of `gt_app::team` for the
+// a file with an error, default: no file). The checks repeat the ones of `rpt_app::team` for the
 // commit rules (type, subject length, issue, sign-off), so the commit form shows the same words.
 
 import { BackendError, type TeamRulesApi } from "../backend";
@@ -43,7 +43,7 @@ export function violationsOf(rules: TeamRules, message: string): RuleViolation[]
   const c = rules.commits;
   if (c.level === "off") return [];
   const out: RuleViolation[] = [];
-  const add = (rule: string, text: string) => out.push({ rule, level: c.level, message: `${text} (.gittailor.yml, ${rule})` });
+  const add = (rule: string, text: string) => out.push({ rule, level: c.level, message: `${text} (.repotailor.yml, ${rule})` });
   const subject = (message.split("\n")[0] ?? "").trimEnd();
   if (c.convention === "conventional" && !/^(Merge |Revert "|fixup! |squash! |amend! )/.test(subject)) {
     const parsed = conventional(subject);
@@ -90,7 +90,7 @@ export class MockTeam implements TeamRulesApi {
     if (s.found && !s.rules) {
       return (s.problems ?? [])
         .filter((p) => p.severity === "error")
-        .map((p) => ({ rule: ".gittailor.yml", level: "warn" as const, message: `.gittailor.yml line ${p.line}: ${p.message}; its rules do not apply` }));
+        .map((p) => ({ rule: ".repotailor.yml", level: "warn" as const, message: `.repotailor.yml line ${p.line}: ${p.message}; its rules do not apply` }));
     }
     return s.rules ? violationsOf(s.rules, message) : [];
   }
@@ -98,28 +98,28 @@ export class MockTeam implements TeamRulesApi {
   async trustHooks(hash: string): Promise<TeamRulesState> {
     if (hash === "") this.#trusted = null;
     else if (hash === this.#state.hooks_hash) this.#trusted = hash;
-    else throw new BackendError("invalid", ".gittailor.yml changed since you looked at its hooks; read them again before trusting them");
+    else throw new BackendError("invalid", ".repotailor.yml changed since you looked at its hooks; read them again before trusting them");
     return this.#now();
   }
 
   async init(rules: TeamRules): Promise<OperationResult> {
-    if (this.#state.found) throw new BackendError("invalid", ".gittailor.yml exists; edit it in your editor (GitTailor never rewrites it)");
+    if (this.#state.found) throw new BackendError("invalid", ".repotailor.yml exists; edit it in your editor (RepoTailor never rewrites it)");
     this.#state = { found: true, rules, problems: [], hooks_hash: hashOf(rules), hooks_trusted: false };
     const n = ++this.#seq;
     const time = Math.floor(Date.now() / 1000);
     const operation: Operation = {
       id: `${time}-team-${n}`,
       action: "team-init",
-      summary: "Create .gittailor.yml",
+      summary: "Create .repotailor.yml",
       time,
       source: "app",
       worktree: "main",
       refs: [],
-      files: ["/.gittailor.yml"],
-      snapshot: `refs/gittailor/snapshots/main/${time}-${n}`,
+      files: ["/.repotailor.yml"],
+      snapshot: `refs/repotailor/snapshots/main/${time}-${n}`,
       undoable: true,
       interrupted: false,
     };
-    return { message: "Created .gittailor.yml", operation, reload: true };
+    return { message: "Created .repotailor.yml", operation, reload: true };
   }
 }

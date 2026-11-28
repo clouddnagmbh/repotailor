@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 2, strand D: the conflict radar (`gt_app::radar::Radar`), acting on the active tab;
+//! Wave 2, strand D: the conflict radar (`rpt_app::radar::Radar`), acting on the active tab;
 //! read-only, in memory, no network of its own.
 //!
 //! [`setup`] keeps one `Radar` for the app (it shares the record of running actions with the
@@ -15,8 +15,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use gt_app::AppError;
-use gt_app::radar::{ConflictRadar, ConflictRadarService as _, Radar};
+use rpt_app::AppError;
+use rpt_app::radar::{ConflictRadar, ConflictRadarService as _, Radar};
 use tauri::{AppHandle, Manager as _, Runtime, State};
 
 use crate::repos::Workspace;
@@ -61,7 +61,7 @@ pub async fn radar_refresh(
 }
 
 /// Called once from `builder()`'s setup, after the `Workspace` is managed: the app's radar and
-/// its background thread (not during budget measurements, `GT_PERF_DIR`).
+/// its background thread (not during budget measurements, `RPT_PERF_DIR`).
 pub fn setup<R: Runtime>(app: &AppHandle<R>) {
     let Some(activity) = app
         .try_state::<Workspace>()
@@ -71,7 +71,7 @@ pub fn setup<R: Runtime>(app: &AppHandle<R>) {
     };
     let radar = Arc::new(Radar::new(activity));
     app.manage(RadarState(Arc::clone(&radar)));
-    if std::env::var_os("GT_PERF_DIR").is_some() {
+    if std::env::var_os("RPT_PERF_DIR").is_some() {
         return;
     }
     let app = app.clone();

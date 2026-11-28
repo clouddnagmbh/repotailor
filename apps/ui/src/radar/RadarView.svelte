@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The view "Conflict radar" (wave 2, strand D): for each target of the current branch (its
      upstream, the default branch, open pull requests whose head is here) what a merge would do:
      the files that collide with their lines, the files that merge cleanly, local changes in the

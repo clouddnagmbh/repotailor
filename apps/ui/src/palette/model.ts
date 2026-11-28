@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The command palette (⌘K), docs/wellen/welle-8.md decision 1: one list of everything that can
 // be done, found by typing; the first character picks a mode. Pure functions: parsing the input,
@@ -130,7 +130,7 @@ export function remember(recent: readonly string[], id: string): string[] {
   return [id, ...recent.filter((x) => x !== id)].slice(0, MAX_RECENT);
 }
 
-const KEY = "gittailor.palette.recent";
+const KEY = "repotailor.palette.recent";
 
 /** The history of this device (a convenience of the window, not repository data). */
 export function loadRecent(): string[] {

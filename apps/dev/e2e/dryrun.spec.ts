@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 2, gate point C-5: "Try first…" on the rewriting actions opens the dry run's preview with
 // the result graph and the diff of a file; "Discard" leaves the repository as it was, "Accept"

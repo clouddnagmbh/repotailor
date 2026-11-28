@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `TimeMachineApi` (wave 2, strand A): an in-memory timeline with a few operations and
 // snapshots, restore previews with ref moves, files and line diffs, restoring as an operation
-// of its own, the settings with the same rules as `.git/gittailor/config`, and an interrupted
+// of its own, the settings with the same rules as `.git/repotailor/config`, and an interrupted
 // operation on request (`seedRecovery`, the dev harness's `?recovery=1`).
 
 import type { GitDiff, GitGraphCommit, GitGraphPage } from "@tailor-kit/git-ui/types";
@@ -66,7 +66,7 @@ export class MockTimeMachine implements TimeMachineApi {
     const id = this.#id();
     const snap: Snapshot = {
       id,
-      reference: `refs/gittailor/snapshots/main/${id}`,
+      reference: `refs/repotailor/snapshots/main/${id}`,
       time: this.#now,
       reason,
       worktree: "main",

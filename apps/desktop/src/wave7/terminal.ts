@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 7, strand A: `TerminalApi` on the Tauri commands of apps/desktop/src-tauri/src/terminal.rs.
 
 import { listen } from "@tauri-apps/api/event";
-import type { TerminalApi } from "@gittailor/ui/backend";
-import type { TerminalEvent } from "@gittailor/ui/types";
+import type { TerminalApi } from "@repotailor/ui/backend";
+import type { TerminalEvent } from "@repotailor/ui/types";
 
 import type { Call } from "../backend";
 

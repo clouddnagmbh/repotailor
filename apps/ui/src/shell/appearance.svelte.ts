@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand A: light, dark or system, and the density of lists. Both are per-viewer
 // conveniences (`localStorage`, guarded), applied as `data-theme` and `data-density` on <html>

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The conflict view (wave 8, strand C), the "merge" view of the Git views. It opens by itself when a
      pull, merge, cherry-pick or rebase stops with conflicts. Left: the conflicted files; right: the
      file's blocks with "Mine", "Theirs" and "Both" per block (the kit's `text-merge`). ⌘/Ctrl+Enter

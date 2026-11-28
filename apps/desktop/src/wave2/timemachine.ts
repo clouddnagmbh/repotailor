@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Strand A: `TimeMachineApi` on the Tauri commands `tm_*` (crates/gt-app/src/timemachine.rs).
+// Strand A: `TimeMachineApi` on the Tauri commands `tm_*` (crates/rpt-app/src/timemachine.rs).
 
-import type { TimeMachineApi } from "@gittailor/ui/backend";
+import type { TimeMachineApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

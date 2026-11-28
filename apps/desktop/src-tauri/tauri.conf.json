@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "GitTailor",
+  "productName": "RepoTailor",
   "version": "0.1.0",
-  "identifier": "dev.gittailor.desktop",
+  "identifier": "com.repotailor.desktop",
   "build": {
     "beforeDevCommand": "npm run dev:frontend",
     "devUrl": "http://127.0.0.1:1430",
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "GitTailor",
+        "title": "RepoTailor",
         "width": 1280,
         "height": 800,
         "minWidth": 720,

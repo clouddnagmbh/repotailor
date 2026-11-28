@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Strand E: choose the profile for the next commit only. Nothing is written (the choice lives in
      memory until the commit is made), so there is nothing to undo. -->
 <script lang="ts">

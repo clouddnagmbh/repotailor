@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand D: what the sync cluster and its popover know about the active repository, as
 // the core last said it (`SyncOverviewApi`), plus the conflict radar's collisions with the

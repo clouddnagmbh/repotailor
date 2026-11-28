@@ -4,7 +4,7 @@
 
 Actions that rewrite history (rebase, squash, reset, cherry-pick of many commits, cleanup of branches) can be tried first. The plan dialog shows the commands that would run and *Try it* shows the resulting graph and the diff, computed in memory. Your repository is not touched: its `.git` folder is byte-identical afterwards. If you accept, the result is created with exactly the same commit ids you saw (where the result is exact; the dialog says when it is not).
 
-Every plan also shows the equivalent command line, so you can see what GitTailor is about to do in Git terms.
+Every plan also shows the equivalent command line, so you can see what RepoTailor is about to do in Git terms.
 
 ## Conflict radar
 

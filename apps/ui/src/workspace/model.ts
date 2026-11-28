@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The logic of the changes view (wave 8, strand C) without any view: how the files are grouped,
 // what is chosen for the commit (whole files and single lines, in memory until the commit), what

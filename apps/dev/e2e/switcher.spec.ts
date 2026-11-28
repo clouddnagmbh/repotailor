@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 1, strand C, gate point C-3: the quick switcher (Cmd/Ctrl+P) lists open and recently
 // opened repositories, the input filters, Enter switches or opens.
@@ -17,18 +17,18 @@ test("lists open and recent repositories; typing filters; Enter switches", async
   await expect(page.getByRole("dialog", { name: "Switch repository" })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Repository" })).toBeFocused();
   // Open ones first (marked), then the recent one that is not open, then the commands.
-  await expect(options(page).nth(0)).toContainText("gittailor");
+  await expect(options(page).nth(0)).toContainText("repotailor");
   await expect(options(page).nth(0)).toContainText("open");
   await expect(options(page).nth(1)).toContainText("requesttailor");
   await expect(options(page).filter({ hasText: "requesttailor-review" })).toContainText("~/src/requesttailor-review");
   await expect(options(page).filter({ hasText: "requesttailor-review" })).not.toContainText("open");
 
-  await page.keyboard.type("gt");
+  await page.keyboard.type("rpotl");
   await expect(options(page)).toHaveCount(1);
-  await expect(options(page).first()).toContainText("gittailor");
+  await expect(options(page).first()).toContainText("repotailor");
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("switcher")).toHaveCount(0);
-  await expect(view(page)).toHaveAccessibleName("gittailor");
+  await expect(view(page)).toHaveAccessibleName("repotailor");
 });
 
 test("a recent repository that is not open opens as a tab; arrows choose; Escape closes", async ({ page }) => {

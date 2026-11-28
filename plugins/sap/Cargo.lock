@@ -3,16 +3,16 @@
 version = 4
 
 [[package]]
-name = "gittailor-plugin-sap"
+name = "repotailor-plugin-sap"
 version = "0.1.0"
 dependencies = [
- "gt-plugin-sdk",
+ "rpt-plugin-sdk",
  "quick-xml",
  "serde_json",
 ]
 
 [[package]]
-name = "gt-plugin-sdk"
+name = "rpt-plugin-sdk"
 version = "0.1.0"
 dependencies = [
  "serde",

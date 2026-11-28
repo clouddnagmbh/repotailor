@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 0, gate point G-11: the Git views on the REAL core, in the real Tauri shell (the release
 // build of apps/desktop), on a real fixture repository: graph, changes with a diff, file tree,
@@ -10,7 +10,7 @@
 // debugging port, and Playwright attaches to it with `connectOverCDP`. macOS (WKWebView) and Linux
 // (WebKitGTK) have no such port, and `tauri-driver` speaks WebDriver, which Playwright does not.
 // So this spec runs on Windows only (CI job `desktop (windows)`); elsewhere it is skipped, and the
-// macOS evidence for G-11 is `cargo test -p gt-desktop --test git` (every command through Tauri's
+// macOS evidence for G-11 is `cargo test -p rpt-desktop --test git` (every command through Tauri's
 // IPC and capability check, against a real repository) plus the demo by hand.
 //
 // Run (Windows, after `npm run build -w apps/desktop`): `npm run e2e:tauri -w apps/dev`.
@@ -24,7 +24,7 @@ import { chromium, expect, test, type Browser, type Page } from "@playwright/tes
 
 const PORT = 9223;
 const ROOT = resolve(import.meta.dirname, "../../..");
-const BINARY = process.env.GT_DESKTOP_BIN ?? join(ROOT, "target", "release", "gt-desktop.exe");
+const BINARY = process.env.RPT_DESKTOP_BIN ?? join(ROOT, "target", "release", "rpt-desktop.exe");
 
 test.skip(process.platform !== "win32", "WebView2 is the only Tauri webview Playwright can attach to (remote debugging port)");
 
@@ -72,7 +72,7 @@ let page: Page;
 let before: { status: string; refs: string };
 
 test.beforeAll(async () => {
-  work = mkdtempSync(join(tmpdir(), "gt-tauri-e2e-"));
+  work = mkdtempSync(join(tmpdir(), "rpt-tauri-e2e-"));
   repo = join(realpathSync.native(work), "app");
   mkdirSync(repo);
   fixture(repo);
@@ -85,7 +85,7 @@ test.beforeAll(async () => {
     JSON.stringify({ version: 1, tabs: [{ id: repo, name: basename(repo), location: repo, linked: false }], active: repo }),
   );
   app = spawn(BINARY, [], {
-    env: { ...process.env, GT_CONFIG_DIR: config, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` },
+    env: { ...process.env, RPT_CONFIG_DIR: config, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` },
     stdio: "ignore",
   });
   const until = Date.now() + 30_000;
@@ -143,7 +143,7 @@ test("the changes view lists the working tree changes and shows the diff of one"
 });
 
 test("the file tree lists the files and opens one", async () => {
-  await page.getByTestId("git-tool-gt-files").click();
+  await page.getByTestId("git-tool-rpt-files").click();
   await expect(view(page, "file")).toBeVisible();
   await expect(entry(page, "/docs")).toHaveAttribute("data-kind", "dir");
   await expect(entry(page, "/src")).toHaveAttribute("data-kind", "dir");
@@ -154,7 +154,7 @@ test("the file tree lists the files and opens one", async () => {
 });
 
 test("blame of a file shows its lines with the commits that changed them", async () => {
-  await page.getByTestId("git-tool-gt-files").click();
+  await page.getByTestId("git-tool-rpt-files").click();
   await entry(page, "/README.md").click();
   await page.getByRole("button", { name: "Blame" }).click();
   await expect(page.getByTestId("blame-view")).toHaveAttribute("data-path", "/README.md");

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Strand A: `SshApi` on the Tauri commands `ssh_*` (crates/gt-app/src/ssh.rs).
+// Strand A: `SshApi` on the Tauri commands `ssh_*` (crates/rpt-app/src/ssh.rs).
 
-import type { SshApi } from "@gittailor/ui/backend";
+import type { SshApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

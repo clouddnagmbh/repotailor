@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 1, gate point F-5 on the mock backend: a pull whose changes meet a local commit on the
 // same line stops with a conflict, leads into the kit's conflict view, and the commit after
 // choosing a side ends the merge. (Fast-forward and merge commit against a real remote:
-// `cargo test -p gt-app --test sync`.)
+// `cargo test -p rpt-app --test sync`.)
 
 import { expect, test } from "@playwright/test";
 

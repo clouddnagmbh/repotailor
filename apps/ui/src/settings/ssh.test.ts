@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// The mock's SSH rules repeat the Rust cases of crates/gt-ssh/tests/{keys,known_hosts}.rs.
+// The mock's SSH rules repeat the Rust cases of crates/rpt-ssh/tests/{keys,known_hosts}.rs.
 
 import { describe, expect, it } from "vitest";
 

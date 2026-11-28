@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Writes SHA256SUMS for the three installers of a release (wave 4, strand H) and fails if one is
 // missing. The sums are not signed with GPG (decided: left out for 1.0); the macOS file carries its

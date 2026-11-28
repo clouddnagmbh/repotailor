@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- "Explain" in a dialog: only while the window has no inspector to show the tab in. Closing it
      stops a running call. -->
 <script lang="ts">

@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
-<!-- The rules of `.gittailor.yml` the commit message breaks (wave 4, strand D), before the commit. -->
+<!-- Copyright 2026 The RepoTailor Authors -->
+<!-- The rules of `.repotailor.yml` the commit message breaks (wave 4, strand D), before the commit. -->
 <script lang="ts">
   import type { GitDialogProps } from "@tailor-kit/git-ui";
   import { Badge, Button } from "@tailor-kit/ui";
@@ -12,7 +12,7 @@
 </script>
 
 <div class="body" data-testid="team-violations">
-  <p>The team rules of this repository (<code>.gittailor.yml</code>) ask for changes to this message.</p>
+  <p>The team rules of this repository (<code>.repotailor.yml</code>) ask for changes to this message.</p>
   <ul>
     {#each list as v (v.rule + v.message)}
       <li data-rule={v.rule} data-level={v.level}>

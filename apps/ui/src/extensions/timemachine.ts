@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 2, strand A: the time machine through the kit's extension points: the timeline view
 // (operations and snapshots, preview, restore), an action on the repository that opens it, and a

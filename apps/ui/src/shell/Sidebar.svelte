@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 8, strand A: the sidebar is navigation and references only: a filter, the rows Working
      copy / History / Files, and the references as a tree (local and remote branches, tags,
      parked changes, stashes, pull requests, worktrees, submodules). No form, no tiles, no mini

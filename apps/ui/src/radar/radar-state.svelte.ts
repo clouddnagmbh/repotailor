@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The conflict radar's result for the views (wave 2, strand D): asked from `ConflictRadarApi.get`
 // for the active repository, again after every reload of the views (`AppState.reloadCount`) and

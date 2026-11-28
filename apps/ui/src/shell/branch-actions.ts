@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand A: the one place where the shell asks for "switch to this branch" (sidebar rows,
 // the branch button of the context bar when the quick switcher is not registered). It uses the

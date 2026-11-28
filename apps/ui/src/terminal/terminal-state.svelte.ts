@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The built-in terminal for the views (wave 7, strand A): the settings (off by default), the
 // sessions of every open repository and the output the panes show. One store per app, shared by
@@ -13,7 +13,7 @@ import type { AppState } from "../state/app.svelte";
 
 /** Where an older version kept the choices: this window's `localStorage`. Read once to bring them
  *  over into `<config>/settings.json`, then removed. */
-export const LEGACY_KEY = "gittailor.terminal";
+export const LEGACY_KEY = "repotailor.terminal";
 export const DEFAULT_FONT_SIZE = 13;
 export const MIN_FONT_SIZE = 9;
 export const MAX_FONT_SIZE = 28;

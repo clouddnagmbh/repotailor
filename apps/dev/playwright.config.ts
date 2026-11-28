@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 import { defineConfig } from "@playwright/test";
 
-// Several worktrees may run the suite at once: GT_DEV_PORT moves the dev server.
-const port = Number(process.env.GT_DEV_PORT ?? 5180);
+// Several worktrees may run the suite at once: RPT_DEV_PORT moves the dev server.
+const port = Number(process.env.RPT_DEV_PORT ?? 5180);
 
 export default defineConfig({
   testDir: "e2e",

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The branch map (wave 8, strand E; V1): every local branch as a line from where it forked to
      its tip, merges as links, the default branch in the middle. Click selects a branch, double
      click (or Shift+Enter) switches to it through the usual "Switch branch" plan. -->

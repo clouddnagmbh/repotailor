@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// GitTailor's `GitHost` (seam N6): the Git views of `@tailor-kit/git-ui` talk to this, not to
-// `AppState`. Reads are getters so they stay reactive. GitTailor has no files of its own, so there
+// RepoTailor's `GitHost` (seam N6): the Git views of `@tailor-kit/git-ui` talk to this, not to
+// `AppState`. Reads are getters so they stay reactive. RepoTailor has no files of its own, so there
 // is no `content` part: the views work as plain Git. Nothing here is persisted (the repository is
 // the truth): the per-device storage the views ask for lives in memory only.
 
@@ -21,10 +21,10 @@ import { VizState } from "../viz/state.svelte";
 import { keyboardSettings } from "../settings/keys-store.svelte";
 import type { AppState } from "./app.svelte";
 
-export const GT_BRAND: GitBrand = {
-  productName: "GitTailor",
-  commitMime: "application/x-gittailor-commit",
-  refNamespace: "gittailor",
+export const RPT_BRAND: GitBrand = {
+  productName: "RepoTailor",
+  commitMime: "application/x-repotailor-commit",
+  refNamespace: "repotailor",
   scopeNoun: "repository",
   webRepositoryHint: null,
 };
@@ -44,11 +44,11 @@ export function memoryStorage(): ShellStorage {
   };
 }
 
-/** GitTailor's own Git actions, offered through the views' extension point: its "Blame" (id `blame`,
+/** RepoTailor's own Git actions, offered through the views' extension point: its "Blame" (id `blame`,
  *  inline) replaces the kit's built-in one on files; folders get none. "File history" is the kit's. */
 function coreExtension(views: GitViews): GitExtension {
   return {
-    id: "gittailor",
+    id: "repotailor",
     gitActions: (_ctx, target) =>
       target.kind === "file" && !target.directory
         ? [{ id: "blame", label: "Blame", icon: "user", inline: true, run: () => views.open({ kind: "blame", path: target.path, rev: target.rev }) }]
@@ -74,7 +74,7 @@ export function createGitHost(app: AppState, views: GitViews): GitHost {
   const extensions = { extensions: all, ctx: null };
   const host: GitHost = {
     backend: app.backend,
-    brand: GT_BRAND,
+    brand: RPT_BRAND,
     get activeRepository() {
       return app.activeTab?.id ?? null;
     },
@@ -100,7 +100,7 @@ export function createGitHost(app: AppState, views: GitViews): GitHost {
     notifyError: (message) => {
       app.error = message;
     },
-    commands: (v): Command[] => [{ id: "gt-files", label: "Git: Browse files", run: () => v.open({ kind: "file", path: "/" }) }],
+    commands: (v): Command[] => [{ id: "rpt-files", label: "Git: Browse files", run: () => v.open({ kind: "file", path: "/" }) }],
     get keyboard() {
       return { vim: keyboardSettings.vim };
     },

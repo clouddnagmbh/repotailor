@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 3, strand E: Git LFS (`gt_app::lfs`) on the active tab, on blocking threads. [`setup`]
+//! Wave 3, strand E: Git LFS (`rpt_app::lfs`) on the active tab, on blocking threads. [`setup`]
 //! gives LFS transfers the stored HTTPS credentials of the keychain (the same as Git's); smudge
 //! and clean themselves run inside every checkout and commit through the kit's content filter.
 
 use std::path::Path;
 use std::sync::Arc;
 
-use gt_app::AppError;
-use gt_app::git::types::GitError;
-use gt_app::lfs::{self, CredentialSource, Credentials, LfsProgress, LfsStatus};
-use gt_app::oplog::OperationResult;
+use rpt_app::AppError;
+use rpt_app::git::types::GitError;
+use rpt_app::lfs::{self, CredentialSource, Credentials, LfsProgress, LfsStatus};
+use rpt_app::oplog::OperationResult;
 use tauri::{AppHandle, Manager as _, Runtime, State};
 
 use crate::repos::Workspace;

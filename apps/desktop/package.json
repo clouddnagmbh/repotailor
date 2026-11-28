@@ -1,5 +1,5 @@
 {
-  "name": "@gittailor/desktop",
+  "name": "@repotailor/desktop",
   "version": "0.0.0",
   "private": true,
   "license": "Apache-2.0",
@@ -18,7 +18,7 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@gittailor/ui": "0.0.0",
+    "@repotailor/ui": "0.0.0",
     "@tauri-apps/api": "^2.12.5"
   },
   "devDependencies": {

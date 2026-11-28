@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand D (docs/wellen/welle-8.md, 7 and the table of section 12): the sync cluster and
 // the compare view on the mock. Every click target of the strand is counted with
@@ -143,13 +143,13 @@ test("T-17 after a push the cluster offers the pull request, prefilled", async (
   // A branch with a commit that is not on the server yet (set up, not counted).
   await page.evaluate(async () => {
     const w = window as unknown as {
-      gtMock: import("@gittailor/ui/mock").MockBackend;
-      gtApp: import("@gittailor/ui").AppState;
+      rptMock: import("@repotailor/ui/mock").MockBackend;
+      rptApp: import("@repotailor/ui").AppState;
     };
-    await w.gtMock.review.setToken("git.example.com", "token");
-    await w.gtMock.git.createBranch("feature/add-login", true);
-    w.gtMock.git.localCommit({ "login.txt": "login\n" }, "Add the login page", "Ada Lovelace");
-    await w.gtApp.reload();
+    await w.rptMock.review.setToken("git.example.com", "token");
+    await w.rptMock.git.createBranch("feature/add-login", true);
+    w.rptMock.git.localCommit({ "login.txt": "login\n" }, "Add the login page", "Ada Lovelace");
+    await w.rptApp.reload();
   });
   await expect(primary(page)).toHaveText("Publish branch");
   await inputs.reset();

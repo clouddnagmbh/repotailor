@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, gate point F-4 on the mock: the output of a running hook arrives line by line while the
 // interface stays usable, a hanging hook can be stopped, the last runs are kept with their

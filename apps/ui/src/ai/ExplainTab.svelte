@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The inspector tab "Explain" (region `inspector`, wave 8 strand F). -->
 <script lang="ts">
   import type { RegionProps } from "../shell/regions";

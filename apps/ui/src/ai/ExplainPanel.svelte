@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The answer of "Explain" (wave 8, strand F): streams while the call runs, can be stopped and
      copied. The inspector tab "Explain" and, in a window without an inspector, a dialog show it. -->
 <script lang="ts">

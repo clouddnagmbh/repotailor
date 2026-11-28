@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The statistics view's state (wave 8, strand E; V10): the numbers of the active repository, for
 // the whole history or one path. Reads only, and a run that is still going is cancelled when the

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Sets the product version everywhere in one go (the release commit, RELEASING.md) or checks that
 // all places agree. Does not commit and does not tag.

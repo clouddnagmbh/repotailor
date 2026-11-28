@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `ConflictRadarApi` (wave 2, strand D): a fixed demo radar for the browser harness and
 // Playwright. The branch `feature/login` collides with `main` in two files (one of them with a
@@ -50,7 +50,7 @@ export function demoRadar(computed = Math.floor(Date.now() / 1000)): ConflictRad
       },
       {
         target: { kind: "pull-request", number: 12, title: "Rework the session store" },
-        reference: "refs/gittailor/review/github/12",
+        reference: "refs/repotailor/review/github/12",
         ours: OURS,
         theirs: PR,
         base: BASE,

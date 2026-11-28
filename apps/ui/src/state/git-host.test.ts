@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 import { GitViews } from "@tailor-kit/git-ui";
 import { describe, expect, it } from "vitest";
 
 import { MOCK_REPOSITORIES, MockBackend } from "../commands/mock";
 import { AppState } from "./app.svelte";
-import { createGitHost, GT_BRAND } from "./git-host";
+import { createGitHost, RPT_BRAND } from "./git-host";
 
 const [A, B] = MOCK_REPOSITORIES.map((r) => r.id) as [string, string];
 
@@ -16,14 +16,14 @@ function setup() {
   return { app, views, host: createGitHost(app, views) };
 }
 
-describe("GitTailor's GitHost", () => {
+describe("RepoTailor's GitHost", () => {
   it("names the product and its namespace", () => {
     const { host } = setup();
-    expect(host.brand).toBe(GT_BRAND);
-    expect(GT_BRAND).toEqual({
-      productName: "GitTailor",
-      commitMime: "application/x-gittailor-commit",
-      refNamespace: "gittailor",
+    expect(host.brand).toBe(RPT_BRAND);
+    expect(RPT_BRAND).toEqual({
+      productName: "RepoTailor",
+      commitMime: "application/x-repotailor-commit",
+      refNamespace: "repotailor",
       scopeNoun: "repository",
       webRepositoryHint: null,
     });

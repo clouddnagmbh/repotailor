@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 8, strand D (docs/wellen/welle-8.md, 7.3): "Compare", the view `sync-actions/compare`
      (props `{ left?, right? }`). Two pickers (swap with ⇄; the first choice is the branch against
      its upstream), the commits only on the left and only on the right in two columns (the

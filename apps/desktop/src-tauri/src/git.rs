@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! The Git reads of the desktop app (wave 0, gate point G-11): one command per operation of
-//! `gt_app::git::read`, acting on the active tab. Wave 0 is read-only, so there is no command
+//! `rpt_app::git::read`, acting on the active tab. Wave 0 is read-only, so there is no command
 //! here that writes; the TypeScript backend refuses the writes of the views itself.
 //!
 //! Each command runs on a blocking thread (gitoxide reads files and objects synchronously) and
@@ -10,14 +10,14 @@
 
 use std::path::Path;
 
-use gt_app::AppError;
-use gt_app::git::read;
-use gt_app::git::types::actions::{GitRemote, GitStash, GitUndoEntry};
-use gt_app::git::types::files::{GitBlob, GitTreeEntry, GitWorkingCopy};
-use gt_app::git::types::graph::{GitChangedFile, GitGraphPage, GitGraphQuery, GitRef};
-use gt_app::git::types::history::{GitBlame, GitHistoryPage, GitHistoryQuery, GitReflogEntry};
-use gt_app::git::types::plumbing::GitCommitDetails;
-use gt_app::git::types::{GitBranch, GitCommit, GitDiff, GitFileCommit, GitStatus};
+use rpt_app::AppError;
+use rpt_app::git::read;
+use rpt_app::git::types::actions::{GitRemote, GitStash, GitUndoEntry};
+use rpt_app::git::types::files::{GitBlob, GitTreeEntry, GitWorkingCopy};
+use rpt_app::git::types::graph::{GitChangedFile, GitGraphPage, GitGraphQuery, GitRef};
+use rpt_app::git::types::history::{GitBlame, GitHistoryPage, GitHistoryQuery, GitReflogEntry};
+use rpt_app::git::types::plumbing::GitCommitDetails;
+use rpt_app::git::types::{GitBranch, GitCommit, GitDiff, GitFileCommit, GitStatus};
 use tauri::State;
 
 use crate::tabs::Tabs;

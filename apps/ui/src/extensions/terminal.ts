@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 7, strand A: the built-in terminal (the bottom area, Ctrl+` and the entry in the status bar
 // once it is switched on in the settings). The panel and the status bar entry are mounted by the

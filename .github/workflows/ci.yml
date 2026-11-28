@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# GitTailor ships for macOS and Windows only. Every commit builds and tests on both and runs the
+# RepoTailor ships for macOS and Windows only. Every commit builds and tests on both and runs the
 # license, header, DCO, secret-scan and performance gates.
 name: CI
 

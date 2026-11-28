@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand A: the window. Click targets T-01, T-02, T-18, T-28, T-29, T-32 and T-34 counted
 // with `support/input-count.ts`, and the gate points W8-2 (zones), W8-5 (navigation), W8-10
@@ -272,7 +272,7 @@ test.describe("W8-11 first start", () => {
 
   test("a dropped folder opens as a tab", async ({ page }) => {
     await page.goto("/");
-    await page.evaluate(() => (window as unknown as { gtDrop: (p: string[]) => void }).gtDrop(["/Users/dev/src/requesttailor"]));
+    await page.evaluate(() => (window as unknown as { rptDrop: (p: string[]) => void }).rptDrop(["/Users/dev/src/requesttailor"]));
     await expect(page.getByTestId("repository-view")).toHaveAccessibleName("requesttailor");
   });
 });

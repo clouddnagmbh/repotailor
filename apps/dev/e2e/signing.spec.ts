@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 1, gate point D-5: signature badges in the graph and the commit details, on the mock (its
 // `verify` gives the demo states in graph order: valid, not trusted, invalid, unknown key, not

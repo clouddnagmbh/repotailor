@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, gate point C-6 on the mock backend: the stack view (bottom to top, "needs a restack"),
 // restack with a preview first, a branch on top of the stack, push the stack, the PR chain, and

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The lesson texts are plain words with `code` in backticks. This cuts a text into runs so the
 // view can show the code in a code style without any HTML from the text.

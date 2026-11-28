@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Mock of `SigningApi` (wave 1, strand D), same rules as `gt_sign::Service`: no `gpg` (GPG off,
+// Mock of `SigningApi` (wave 1, strand D), same rules as `rpt_sign::Service`: no `gpg` (GPG off,
 // SSH works), allowed signers in memory (one line per principal and key, adding twice changes
 // nothing, removing what is not there is `not-found`, a public key must look like one). With a
 // mock Git, its `verify` answers demo states so every badge can be seen: the commits of the

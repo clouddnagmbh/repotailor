@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand D: the numbers of the compare view (docs/wellen/welle-8.md, 7.3) that are not the
 // core's: the +/− of a file from its line diff, and the widths of the bars drawn from them.

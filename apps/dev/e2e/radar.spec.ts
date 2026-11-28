@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 2, gate point D-5: the conflict radar on the mock (its demo: `feature/login` collides with
 // `main` in two files, one of them with a local change in the way, merges cleanly with pull

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 8, strand A: the window. Five zones (docs/wellen/welle-8.md, 3.1): tabs, the context bar,
      the sidebar (references only), the main area (one view, never empty) and the inspector,
      above the status bar. The shell only draws what is registered in `regions.ts`; keys resolve

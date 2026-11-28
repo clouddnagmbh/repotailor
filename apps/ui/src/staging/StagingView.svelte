@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The staging view: one file's two sides, "Staged" (HEAD to index) and "Not staged" (index to
      working tree), each with its hunks and single changed lines. Choose with the mouse (click a line,
      or the box of a hunk) or the keyboard (arrows move, Space chooses); then stage, unstage or

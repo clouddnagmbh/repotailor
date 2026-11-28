@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
-<!-- The settings page "AI" (wave 4, strand E): which providers GitTailor may talk to, with the user's
+<!-- Copyright 2026 The RepoTailor Authors -->
+<!-- The settings page "AI" (wave 4, strand E): which providers RepoTailor may talk to, with the user's
      own key (kept in the system keychain) or a local model. The dialog itself is the kit's. -->
 <script lang="ts">
   import { SettingsDialog, providerInfo, setAiHost } from "@tailor-kit/ai-ui";

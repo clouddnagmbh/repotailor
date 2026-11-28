@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Strand E: identities with rules. A profile is who commits, which SSH key it connects with and
      how it signs; rules choose it per folder or remote. The file is the app's own
      (`profiles.json`); the Git configuration is never written. -->

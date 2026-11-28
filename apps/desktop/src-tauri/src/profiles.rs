@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 1, strand E: the profile commands. `profiles_list`, `_save`, `_delete` and
 //! `_set_default` act on `<config dir>/profiles.json`; `profiles_assign` and `profiles_resolve`
 //! act on the active tab. Nothing here writes the user's Git configuration.
 
-use gt_app::AppError;
-use gt_app::profiles::{
+use rpt_app::AppError;
+use rpt_app::profiles::{
     Profile, ProfileList, ProfileLookup as _, Profiles, ProfilesService as _, ResolvedProfile,
 };
 use std::sync::Arc;

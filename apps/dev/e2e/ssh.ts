@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 1, gate point A-8 on the mock: the steps of SSH key management on the SSH page of the
 // settings view, shared by `ssh.spec.ts` and the gate list (`wave1-gate.spec.ts`).

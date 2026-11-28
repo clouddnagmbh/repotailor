@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Plain functions of the statistics view (wave 8, strand E; V10): the numbers as the graphics take
 // them. No ranking anywhere: lists are sorted by name, never by count.

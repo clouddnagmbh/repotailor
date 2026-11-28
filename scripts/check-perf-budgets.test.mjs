@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The RequestTailor Authors
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -27,7 +27,7 @@ test("budgets.toml carries the product budgets", () => {
   assert.equal(budgets.git_graph_large.pending, undefined);
   assert.equal(budgets.git_graph_frame.pending, undefined);
   assert.equal(budgets.git_graph_frame.max, 20);
-  // New in GitTailor (IMPLEMENTIERUNG.md, section 7).
+  // New in RepoTailor (IMPLEMENTIERUNG.md, section 7).
   assert.equal(budgets.commit_keystrokes.max, 3);
   assert.equal(budgets.repo_switch.max, 150);
   assert.equal(budgets.snapshot_write.max, 200);
@@ -70,7 +70,7 @@ const MEASURED = readFileSync(new URL("../perf/budgets.toml", import.meta.url), 
  * gate runs in a temporary root whose perf/budgets.toml is that text.
  */
 function gate(results, args = [], budgetsText = null) {
-  const dir = mkdtempSync(join(tmpdir(), "gt-perf-gate-"));
+  const dir = mkdtempSync(join(tmpdir(), "rpt-perf-gate-"));
   try {
     const file = join(dir, "results.json");
     writeFileSync(file, JSON.stringify(results));
@@ -134,14 +134,14 @@ test("gate: a missing measurement fails with --require-all only", () => {
 });
 
 test("gate: no results file at all fails with --require-all once a budget is measured", () => {
-  const r = spawnSync(process.execPath, [SCRIPT, join(tmpdir(), "gt-perf-none", "results.json"), "--require-all"], {
+  const r = spawnSync(process.execPath, [SCRIPT, join(tmpdir(), "rpt-perf-none", "results.json"), "--require-all"], {
     cwd: ROOT,
     encoding: "utf8",
   });
   // Wave 0 starts with every budget pending, so today the real budgets pass without results.
   const anyMeasured = Object.values(budgets).some((b) => typeof b.pending !== "string" && b.gate !== "release");
   assert.equal(r.status, anyMeasured ? 1 : 0);
-  const dir = mkdtempSync(join(tmpdir(), "gt-perf-none-"));
+  const dir = mkdtempSync(join(tmpdir(), "rpt-perf-none-"));
   try {
     mkdirSync(join(dir, "perf"));
     writeFileSync(join(dir, "perf", "budgets.toml"), MEASURED);

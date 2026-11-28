@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // What the time machine's parts share: the app (bound when the extension is created; the kit's
 // views get no context) and the interrupted operation of the active repository, if any. It is
 // asked for whenever the active tab changes or the views reload; when one is found and no view
 // is open, the timeline opens with the question "back or keep". Nothing is stored here: the
-// timeline lives in the repository (`refs/gittailor/…`, product principle 1).
+// timeline lives in the repository (`refs/repotailor/…`, product principle 1).
 
 import type { ExtensionDeps } from "../extensions";
 import type { Recovery, RecoveryChoice } from "../commands/types";

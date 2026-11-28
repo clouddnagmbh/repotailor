@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 3, strand D: the view "Submodules and worktrees". Submodules: update all (recursive,
      initializing new ones), add one, remove one (its checkout is kept in a snapshot). Sparse
      checkout in cone mode: the folders to check out, or all files again. Linked worktrees: add
@@ -133,7 +133,7 @@
     <section aria-label="Sparse checkout">
       <h2>Sparse checkout</h2>
       {#if sparse && sparse.enabled && !sparse.cone}
-        <p class="muted">This working tree uses patterns that are no cone; GitTailor shows them but does not change them.</p>
+        <p class="muted">This working tree uses patterns that are no cone; RepoTailor shows them but does not change them.</p>
         <pre>{sparse.patterns.join("\n")}</pre>
       {:else}
         <p class="muted">{sparse?.enabled ? "Only these folders (and the files at the top) are checked out." : "All files are checked out."}</p>

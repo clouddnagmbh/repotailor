@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! `i18n*.properties`: Java properties, one item per key. Logical lines (a trailing odd number
 //! of backslashes continues the line), `#` and `!` comments, `\uXXXX` and the other escapes are

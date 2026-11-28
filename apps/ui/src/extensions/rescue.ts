@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 2, strand F: the push hint with findings and the secret rescue wizard. A push with a secret
 // in an unpublished commit is stopped by the core; this hint tells before, and the wizard removes

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Strand F: Conventional Commit help. Reads the message of the commit form, lets the user pick
      type, scope and breaking change, and writes the message back. Nothing is committed here. -->
 <script lang="ts">

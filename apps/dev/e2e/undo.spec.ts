@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 2, gate point B-6 on the mock backend: ⌘/Ctrl+Z takes the last operation of the active
 // repository back, ⇧⌘Z/Ctrl+Shift+Z does it again; inside a text field the keys belong to the
@@ -81,7 +81,7 @@ test("B-6 inside a text field the keys belong to the field", async ({ page }) =>
 test("B-6 a stale operation shows why it is not taken back", async ({ page }) => {
   await page.goto("/?open=1&identity=1&outside=1");
   await commitOne(page, "Then someone else");
-  await page.evaluate(() => (window as unknown as { gtCommitOutside: () => Promise<void> }).gtCommitOutside());
+  await page.evaluate(() => (window as unknown as { rptCommitOutside: () => Promise<void> }).rptCommitOutside());
   await leaveFields(page);
   await page.keyboard.press("ControlOrMeta+z");
   await expect(page.getByTestId("undo-hint")).toHaveClass(/refused/);

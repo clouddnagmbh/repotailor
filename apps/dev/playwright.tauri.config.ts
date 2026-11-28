@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Playwright against the real Tauri shell (gate point G-11). Separate from `playwright.config.ts`,
 // which runs the browser harness on the mock. See `e2e-tauri/git-views.tauri.spec.ts` for how the

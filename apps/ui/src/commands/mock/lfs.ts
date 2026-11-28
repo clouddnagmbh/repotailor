@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Mock of `LfsApi` (wave 3, strand E), with the rules of `gt_app::lfs`: the patterns are the LFS
+// Mock of `LfsApi` (wave 3, strand E), with the rules of `rpt_app::lfs`: the patterns are the LFS
 // lines of the mock's `.gitattributes` (track appends `<pattern> filter=lfs diff=lfs merge=lfs
 // -text` with spaces as `[[:space:]]`, untrack removes them; tracking twice or untracking an
 // unknown pattern is refused), each change is an operation; "Download" takes a moment and shows
@@ -72,7 +72,7 @@ export class MockLfs implements LfsApi {
       worktree: "main",
       refs: [],
       files,
-      snapshot: `refs/gittailor/snapshots/main/${time}-${n}`,
+      snapshot: `refs/repotailor/snapshots/main/${time}-${n}`,
       undoable: true,
       interrupted: false,
     };

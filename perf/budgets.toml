@@ -22,8 +22,8 @@ unit = "MB"
 max = 150
 gate = "release"
 
-# Taken over from RequestTailor (wave 15); measured through GitTailor's own read path
-# (gt_app::git::read) by scripts/perf/git.mjs. `git_graph_large` is native part (git_graph_native, scripts/perf/git.mjs) plus view part (scripts/perf/graph-view.mjs).
+# Taken over from RequestTailor (wave 15); measured through RepoTailor's own read path
+# (rpt_app::git::read) by scripts/perf/git.mjs. `git_graph_large` is native part (git_graph_native, scripts/perf/git.mjs) plus view part (scripts/perf/graph-view.mjs).
 [metrics.git_status_large]
 description = "Working copy of a repository with 50 000 tracked files, 100 changed, natively (release, warm, median of 9)"
 unit = "ms"
@@ -45,7 +45,7 @@ unit = "ms"
 # 20 ms separates on-time frames (16.7 ms +- jitter) from dropped ones (>= 33.3 ms).
 max = 20
 
-# New in GitTailor, wave 1. Start values, kept by the interface commit: there is nothing to measure
+# New in RepoTailor, wave 1. Start values, kept by the interface commit: there is nothing to measure
 # before strands C and F land, so the first measurement confirms or corrects them.
 [metrics.commit_keystrokes]
 description = "Keystrokes from app start to a commit (the last repository reopens; typing the message is not counted)"

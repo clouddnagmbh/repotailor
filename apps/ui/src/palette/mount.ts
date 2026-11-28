@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The palette and the branch switcher are overlays of the whole window. They mount themselves
 // once into the document (Svelte's `mount`), so the shell needs no line for them and nobody has

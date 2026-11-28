@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, strand E: `LfsApi` on the Tauri commands of apps/desktop/src-tauri/src/lfs.rs.
 
-import type { LfsApi } from "@gittailor/ui/backend";
+import type { LfsApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

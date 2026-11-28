@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 1, strand D: signing settings and signature checks (`gt-sign`).
+//! Wave 1, strand D: signing settings and signature checks (`rpt-sign`).
 //!
 //! The settings commands read the user's global Git configuration and the files it names (the
 //! allowed signers, `gpg`'s keys); `git_verify` checks commits of the active tab as `git
 //! verify-commit` does. Each runs on a blocking thread (`gpg` is a program, files are read).
-//! Signing itself happens inside the commit writers (`gt_sign::open`), not here.
+//! Signing itself happens inside the commit writers (`rpt_sign::open`), not here.
 
-use gt_app::AppError;
-use gt_app::git::types::signing::GitSignatureCheck;
-use gt_app::signing::{AllowedSigner, GpgKey, SigningCapabilities, SigningService as _};
-use gt_sign::{Service, SignEnv};
+use rpt_app::AppError;
+use rpt_app::git::types::signing::GitSignatureCheck;
+use rpt_app::signing::{AllowedSigner, GpgKey, SigningCapabilities, SigningService as _};
+use rpt_sign::{Service, SignEnv};
 use tauri::State;
 
 use crate::tabs::Tabs;
@@ -65,5 +65,5 @@ pub async fn git_verify(
     tabs: State<'_, Tabs>,
 ) -> Result<Vec<GitSignatureCheck>, AppError> {
     let path = tabs.active_path()?;
-    blocking(move || gt_sign::verify(&path, SignEnv::from_process(), &oids)).await
+    blocking(move || rpt_sign::verify(&path, SignEnv::from_process(), &oids)).await
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Acceptance tests of wave 1 for the user interface (docs/wellen/welle-1.md), written before the
 // code (work rule 3). Each is skipped and named after its gate point; the strand that builds the

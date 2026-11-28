@@ -6,11 +6,11 @@ Order matters; tick as you go. The release itself is in `RELEASING.md`.
 
 - [ ] `node scripts/release/public-ready.mjs` is clean (history, headers, public files).
 - [ ] Benchmarks measured on macOS and Windows, `node scripts/release/website.mjs --require-measured` passes.
-- [ ] DMG installed and opened on a second macOS user; Windows installer on a clean VM; `gittailor --version` works.
+- [ ] DMG installed and opened on a second macOS user; Windows installer on a clean VM; `repotailor --version` works.
 - [ ] `brew install --cask` and `winget install --manifest` tried.
 - [ ] Release notes read against the real behaviour of the build (no claim that the build does not keep).
 - [ ] Screenshots and a short screen recording (undo, time machine, dry run) made from the release build. Check them for private repository names and paths.
-- [ ] `https://gittailor.dev` loads over HTTPS and `/privacy.html` is reachable.
+- [ ] `https://repotailor.com` loads over HTTPS and `/privacy.html` is reachable.
 - [ ] Issue templates and a pinned "start here" issue are in place; someone is free to answer for the first day.
 
 ## Launch day (a weekday morning, Central European time)

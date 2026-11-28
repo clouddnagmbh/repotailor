@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand E: `StatsApi` on the Tauri commands of apps/desktop/src-tauri/src/stats.rs.
 
-import type { StatsApi } from "@gittailor/ui/backend";
+import type { StatsApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The view "Stacked branches" (wave 3, strand C): every stack from the bottom up with how far
      each branch is ahead of its parent and the server, "needs a restack" and the pull request
      state; a branch on top of the stack, restack with a preview first, push the stack, open the

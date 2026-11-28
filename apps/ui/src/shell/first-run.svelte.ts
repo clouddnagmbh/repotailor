@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand A: the first start. One screen asks, once, for the things that are worth asking
 // (who you are, whether you want AI, how dense, light or dark); "done" is remembered in this

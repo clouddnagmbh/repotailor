@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The view "Hooks" (wave 3, strand F): the output of the hook that is running right now, live and
      in the order it was printed, with a button to stop it, and the output of the last runs. The
      interface stays usable while a hook runs: this view only watches. -->

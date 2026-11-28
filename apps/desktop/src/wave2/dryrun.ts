@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Strand C: `DryRunApi` on the Tauri commands `dryrun_*` (crates/gt-app/src/dryrun.rs).
+// Strand C: `DryRunApi` on the Tauri commands `dryrun_*` (crates/rpt-app/src/dryrun.rs).
 
-import type { DryRunApi } from "@gittailor/ui/backend";
+import type { DryRunApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, strand F: `HooksApi` on the Tauri commands of apps/desktop/src-tauri/src/hooks.rs.
 
 import { listen } from "@tauri-apps/api/event";
-import type { HooksApi } from "@gittailor/ui/backend";
-import type { HookOutput } from "@gittailor/ui/types";
+import type { HooksApi } from "@repotailor/ui/backend";
+import type { HookOutput } from "@repotailor/ui/types";
 
 import type { Call } from "../backend";
 

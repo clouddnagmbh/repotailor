@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Strand F: `SecretProtectionApi` on the Tauri commands `secrets_*` (crates/gt-app/src/rescue.rs).
+// Strand F: `SecretProtectionApi` on the Tauri commands `secrets_*` (crates/rpt-app/src/rescue.rs).
 
-import type { SecretProtectionApi } from "@gittailor/ui/backend";
+import type { SecretProtectionApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

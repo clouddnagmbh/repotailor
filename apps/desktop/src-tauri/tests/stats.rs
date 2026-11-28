@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 8 (V15): `stats_tab_activity` through Tauri's own IPC path and capability: it answers
 //! 28 numbers for an open tab that is not the active one, and `not-found` for anything else.
@@ -7,8 +7,8 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use gt_desktop::stats;
-use gt_desktop::tabs::Tabs;
+use rpt_desktop::stats;
+use rpt_desktop::tabs::Tabs;
 use serde_json::{Value, json};
 use tauri::WebviewWindow;
 use tauri::ipc::{CallbackFn, InvokeBody};

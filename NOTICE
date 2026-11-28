@@ -1,12 +1,12 @@
-GitTailor
-Copyright 2026 The GitTailor Authors
+RepoTailor
+Copyright 2026 The RepoTailor Authors
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
-The name "GitTailor" and its logos are trademarks and are not licensed under
+The name "RepoTailor" and its logos are trademarks and are not licensed under
 the Apache License. Forks must use a different name.
 
 Parts of this product are derived from RequestTailor
 (Copyright 2026 The RequestTailor Authors, Apache License 2.0).
 
-"Git" is a trademark of the Software Freedom Conservancy. GitTailor is not
+"Git" is a trademark of the Software Freedom Conservancy. RepoTailor is not
 affiliated with or endorsed by the Git project.

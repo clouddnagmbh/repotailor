@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 4, strand B: repository maintenance: branches to tidy up, large files, health, cleanup with undo.
 // "Repository maintenance…" in the Git panel opens the view `maintenance/overview`.

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Strand D: `SigningApi` on the Tauri commands `signing_*` (crates/gt-app/src/signing.rs), and the
+// Strand D: `SigningApi` on the Tauri commands `signing_*` (crates/rpt-app/src/signing.rs), and the
 // kit's `GitApi.verify` on `git_verify`.
 
 import type { GitApi } from "@tailor-kit/git-ui/api";
-import type { SigningApi } from "@gittailor/ui/backend";
+import type { SigningApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

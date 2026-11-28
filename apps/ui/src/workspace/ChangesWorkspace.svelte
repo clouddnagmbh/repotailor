@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The changes view, the default of the main area while the working tree has changes: on the left the
      files (Conflicts / Staged / Changes) with the commit box below, on the right the diff of the
      selected file, inline, with a box per hunk and per line. A click or the arrow keys pick a file;

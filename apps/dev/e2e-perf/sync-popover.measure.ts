@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // `sync_popover` (perf/README.md): the time from the click on "Resolve ↓1000 ↑1000…" until the
 // popover is drawn with both lists (1 000 commits on each side, capped to 200 each, "+800"),
@@ -17,7 +17,7 @@ const RUNS = 9;
 const round = (n: number) => Math.round(n * 100) / 100;
 
 test("sync_popover: click until drawn with 1 000 commits per side", async ({ page }) => {
-  const throttle = Number(process.env.GT_PERF_CPU_THROTTLE ?? 1);
+  const throttle = Number(process.env.RPT_PERF_CPU_THROTTLE ?? 1);
   if (throttle > 1) {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
@@ -44,7 +44,7 @@ test("sync_popover: click until drawn with 1 000 commits per side", async ({ pag
   }
   const sorted = [...samples].sort((a, b) => a - b);
   const median = round(sorted[Math.floor(sorted.length / 2)]!);
-  const dir = process.env.GT_PERF_OUT;
+  const dir = process.env.RPT_PERF_OUT;
   if (dir) {
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "sync-popover.json"), `${JSON.stringify({ sync_popover: median, samples: samples.map(round), runs: RUNS }, null, 2)}\n`);

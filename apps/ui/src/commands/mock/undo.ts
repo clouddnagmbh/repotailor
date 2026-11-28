@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Mock of `UndoApi` (wave 2, strand B), with the rules of `gt_app::undo`: every change of the
+// Mock of `UndoApi` (wave 2, strand B), with the rules of `rpt_app::undo`: every change of the
 // mock's Git is one operation with the state before it (the snapshot); `state` offers the newest
 // operation in effect and the newest undo for redo; undo and redo are operations themselves; a
 // stale one (the repository changed since) is refused in plain words and changes nothing.
@@ -74,7 +74,7 @@ export class MockUndo implements UndoApi {
     this.#core = git as unknown as Record<string, unknown>;
   }
 
-  /** A change made outside GitTailor (`git` on the command line): no operation, so what was
+  /** A change made outside RepoTailor (`git` on the command line): no operation, so what was
    *  done before it is stale now. */
   async outside(change: () => void): Promise<void> {
     await this.#observe();
@@ -111,7 +111,7 @@ export class MockUndo implements UndoApi {
       source: "app",
       worktree: "main",
       refs: [],
-      snapshot: `refs/gittailor/snapshots/main/${time}-${n}`,
+      snapshot: `refs/repotailor/snapshots/main/${time}-${n}`,
       undoable: true,
       interrupted: false,
     };

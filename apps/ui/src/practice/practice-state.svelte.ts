@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The state of the practice ground for the views: the lessons the core offers, and the session of
 // the active repository when it is a practice repository, with every task checked by the core

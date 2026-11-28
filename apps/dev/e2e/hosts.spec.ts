@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, gate point H-3: the "Git hosts" settings page and a pull request on every kind of host,
 // on the mock. The mock's origin is on a host the app does not know; listing it as a Bitbucket,

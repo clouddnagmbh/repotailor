@@ -1,10 +1,10 @@
-# cargo-deny policy for GitTailor (Apache-2.0).
+# cargo-deny policy for RepoTailor (Apache-2.0).
 # The [licenses].allow list is also the allowlist for npm (scripts/check-npm-licenses.mjs reads it).
 # Adding a license here is a deliberate decision: copyleft (GPL, AGPL, LGPL, SSPL, EUPL) never goes in.
 # Exceptions are decided by the project owner, never by an agent.
 
 [graph]
-# GitTailor ships for macOS and Windows only (decided 2026-11-24). No wasm32, no iOS.
+# RepoTailor ships for macOS and Windows only (decided 2026-11-24). No wasm32, no iOS.
 targets = [
   "aarch64-apple-darwin",
   "x86_64-apple-darwin",
@@ -33,7 +33,7 @@ confidence-threshold = 0.93
 unused-allowed-license = "allow"
 
 # Tauri 2 (desktop shell): approved for RequestTailor by the project owner on 2026-11-21 and taken
-# over for GitTailor on 2026-11-26. MPL-2.0 is file-level copyleft; these crates are used
+# over for RepoTailor on 2026-11-26. MPL-2.0 is file-level copyleft; these crates are used
 # unmodified and the obligation does not extend to our code.
 # Build-time only (tauri-codegen / tauri-build, via dom_query):
 [[licenses.exceptions]]

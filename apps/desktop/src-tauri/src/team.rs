@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 4, strand D: team rules from `.gittailor.yml` (`gt_app::team::TeamRulesService`).
-//! Interface stubs: every command answers `unsupported` ("wave 4, strand D") from `gt-app` until
+//! Wave 4, strand D: team rules from `.repotailor.yml` (`rpt_app::team::TeamRulesService`).
+//! Interface stubs: every command answers `unsupported` ("wave 4, strand D") from `rpt-app` until
 //! the strand fills the bodies; names, argument names and types stay.
 
-use gt_app::AppError;
-use gt_app::oplog::OperationResult;
-use gt_app::team::{RuleViolation, Team, TeamRules, TeamRulesService as _, TeamRulesState};
+use rpt_app::AppError;
+use rpt_app::oplog::OperationResult;
+use rpt_app::team::{RuleViolation, Team, TeamRules, TeamRulesService as _, TeamRulesState};
 use tauri::State;
 
 use crate::tabs::Tabs;

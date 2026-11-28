@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 7, strand D: "Open in GitTailor" and `gittailor://` links (`gt_app::open::OpenService`).
+//! Wave 7, strand D: "Open in RepoTailor" and `repotailor://` links (`rpt_app::open::OpenService`).
 //!
 //! Calls reach the app three ways: a second start (the single-instance plugin hands its command
 //! line to the running app), the system's URL handler (macOS `RunEvent::Opened`, Windows and
@@ -14,12 +14,12 @@
 //! Both commands are in `READ_ONLY`: a pending call is a queue of the app, not state of a
 //! repository.
 
-use gt_app::AppError;
-use gt_app::open::{DeepLink, EVENT, OpenService as _, Opener, links_from_args, pending};
+use rpt_app::AppError;
+use rpt_app::open::{DeepLink, EVENT, OpenService as _, Opener, links_from_args, pending};
 use tauri::plugin::TauriPlugin;
 use tauri::{AppHandle, Emitter as _, Manager as _, Runtime};
 
-/// Reads a `gittailor://` link without acting on it.
+/// Reads a `repotailor://` link without acting on it.
 #[tauri::command]
 pub fn open_parse_link(link: String) -> Result<DeepLink, AppError> {
     Opener.parse(&link)
@@ -54,7 +54,7 @@ pub fn handle_args<R: Runtime>(app: &AppHandle<R>, args: &[String], cwd: Option<
 /// dropped on the icon or sent by the Finder service). It has no commands, so the window can call
 /// nothing through it.
 pub fn plugin<R: Runtime>() -> TauriPlugin<R> {
-    tauri::plugin::Builder::<R>::new("gt-open")
+    tauri::plugin::Builder::<R>::new("rpt-open")
         .on_event(|app, event| {
             if let tauri::RunEvent::Opened { urls } = event {
                 let args: Vec<String> = urls.iter().map(|u| u.to_string()).collect();

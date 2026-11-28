@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The commit box under the file list: the message (with the place of the ✨ button, the `assist` slot
      of the `commit-box` region), "Amend", who commits as a small grey line, and one main button
      "Commit 3 files" with "& Push" next to it. ⌘/Ctrl+Enter in the message commits; outside it the

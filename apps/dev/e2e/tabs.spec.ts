@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 0, strand G2: the shell on the mock backend. Repository tabs: open, switch, close,
 // reorder, keyboard, errors.
@@ -15,8 +15,8 @@ test("first start shows the empty state; opening a repository shows it as the ac
   await page.getByRole("button", { name: "Open repository" }).first().click();
   await expect(tabs(page)).toHaveCount(1);
   await expect(tabs(page).first()).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByTestId("repository-view")).toHaveAccessibleName("gittailor");
-  await expect(tabs(page).first()).toHaveAttribute("title", /~\/src\/gittailor/);
+  await expect(page.getByTestId("repository-view")).toHaveAccessibleName("repotailor");
+  await expect(tabs(page).first()).toHaveAttribute("title", /~\/src\/repotailor/);
 });
 
 test("tabs switch by click, by number and by Ctrl+Tab", async ({ page }) => {
@@ -24,7 +24,7 @@ test("tabs switch by click, by number and by Ctrl+Tab", async ({ page }) => {
   await expect(tabs(page)).toHaveCount(3);
   await expect(tabs(page).nth(2)).toHaveAttribute("aria-selected", "true");
   await tabs(page).nth(0).click();
-  await expect(page.getByTestId("repository-view")).toHaveAccessibleName("gittailor");
+  await expect(page.getByTestId("repository-view")).toHaveAccessibleName("repotailor");
   await page.keyboard.press(`${mod}+2`);
   await expect(page.getByTestId("repository-view")).toHaveAccessibleName("requesttailor");
   await page.keyboard.press("Control+Tab");
@@ -40,7 +40,7 @@ test("closing the active tab activates its right neighbour; closing the last sho
   await expect(tabs(page)).toHaveCount(2);
   await expect(page.getByTestId("repository-view")).toHaveAccessibleName("requesttailor-review");
   await page.getByRole("button", { name: "Close requesttailor-review" }).click();
-  await page.getByRole("button", { name: "Close gittailor" }).click();
+  await page.getByRole("button", { name: "Close repotailor" }).click();
   await expect(page.getByTestId("empty-state")).toBeVisible();
 });
 
@@ -54,18 +54,18 @@ test("the keyboard opens a repository; a cancelled picker changes nothing", asyn
 });
 
 test("a folder outside Git is refused with a message, and the next success clears it", async ({ page }) => {
-  await page.goto("/?picks=/tmp/plain,/Users/dev/src/gittailor");
+  await page.goto("/?picks=/tmp/plain,/Users/dev/src/repotailor");
   await page.keyboard.press(`${mod}+o`);
   await expect(page.getByRole("alert")).toContainText("not inside a Git working tree");
   await expect(tabs(page)).toHaveCount(0);
   await page.keyboard.press(`${mod}+o`);
   await expect(page.getByRole("alert")).toHaveCount(0);
-  await expect(tabs(page)).toHaveText(["gittailor"]);
+  await expect(tabs(page)).toHaveText(["repotailor"]);
 });
 
 test("dragging a tab reorders it", async ({ page }) => {
   await page.goto("/?open=3");
   await tabs(page).nth(2).dragTo(tabs(page).nth(0));
-  await expect(tabs(page)).toHaveText([/requesttailor-review/, "gittailor", "requesttailor"]);
+  await expect(tabs(page)).toHaveText([/requesttailor-review/, "repotailor", "requesttailor"]);
   await expect(tabs(page).nth(0)).toHaveAttribute("aria-selected", "true");
 });

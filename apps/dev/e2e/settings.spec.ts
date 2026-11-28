@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 1, strand C, gate point C-6: the settings view shows the pages of `pages.ts`; without
 // pages it says so and is not broken. Strands A, D and E add their pages to the same list.

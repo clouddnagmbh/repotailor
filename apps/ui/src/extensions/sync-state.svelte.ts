@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Strand F: what the commit form helpers and the pull request offer need to know about the active
 // repository, as the backend last said it: the commit template, the Git host of `origin`, the

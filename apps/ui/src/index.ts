@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Entry of the shared UI. A shell (apps/desktop, apps/dev) builds its backend and calls startApp.
 
@@ -34,7 +34,7 @@ export type { RebasePlanProposal, RebasePlanSource } from "./rebase/source";
 export type { SettingsPage } from "./settings/pages";
 export type { AppError, RepoSet, RepoTab } from "./commands/types";
 export { AppState } from "./state/app.svelte";
-export { createGitHost, GT_BRAND } from "./state/git-host";
+export { createGitHost, RPT_BRAND } from "./state/git-host";
 
 /** Resolves in the first task after the next animation frame: the shell is painted and its main
  *  thread accepts input. Deliberately no timeout: a hidden window renders no frames, so the

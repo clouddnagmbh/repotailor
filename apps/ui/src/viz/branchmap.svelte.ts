@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The input of the branch map (wave 8, strand E; V1): the graph of the repository, its local
 // branches and the stacks, read again after every reload. Reads only.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand C: what the main area shows when nothing else is open, registered in the `main`
 // region (`shell/regions.ts`): the changes while the working tree has changes (or a merge is

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The group actions of the tab bar (wave 7, strand B): every call answers the whole `RepoSet`,
 // which becomes the app's set; a refusal shows as the app's error and changes nothing.

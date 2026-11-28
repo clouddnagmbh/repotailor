@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand C: the changes view, the commit box and the conflict view on the mock backend,
 // with the inputs counted (docs/wellen/welle-8.md, section 12: T-04, T-06, T-08, T-19, T-27,

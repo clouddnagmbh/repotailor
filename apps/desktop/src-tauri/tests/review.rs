@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 7 follow-up F2: the review commands (`review_list`, `review_open`, `review_comments`,
 //! `review_ci`, `review_comment`) through Tauri's IPC path and the app's capability on a mock
 //! runtime. The Git host is a loopback stub that the user "configured" as a self-hosted GitHub
 //! (`<config>/hosts.json`); the token comes from the secret store. The behaviour itself is tested
-//! in `gt-app` (`tests/review.rs`); here it is the wiring and the sad paths.
+//! in `rpt-app` (`tests/review.rs`); here it is the wiring and the sad paths.
 
 use std::collections::HashMap;
 use std::io::{BufRead as _, BufReader, Read as _, Write as _};
@@ -14,10 +14,10 @@ use std::path::Path;
 use std::process::Command;
 use std::sync::{Arc, Mutex};
 
-use gt_app::hosts::{HostConfig, HostKind, save_file, set_config_dir};
-use gt_app::sync::{SecretError, SecretSlot, SecretStore};
-use gt_desktop::sync;
-use gt_desktop::tabs::Tabs;
+use rpt_app::hosts::{HostConfig, HostKind, save_file, set_config_dir};
+use rpt_app::sync::{SecretError, SecretSlot, SecretStore};
+use rpt_desktop::sync;
+use rpt_desktop::tabs::Tabs;
 use serde_json::{Value, json};
 use tauri::WebviewWindow;
 use tauri::ipc::{CallbackFn, InvokeBody};

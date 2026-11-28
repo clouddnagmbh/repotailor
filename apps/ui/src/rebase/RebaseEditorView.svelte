@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 3, strand A: the interactive rebase editor (`rebase/editor`, props `{ request, order? }`).
      The todo of the request, oldest commit first, as `git rebase -i` shows it: each commit is
      picked, reworded, edited, squashed, fixed up or dropped, and the list is reordered by mouse

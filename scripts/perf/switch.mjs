@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // `repo_switch` (perf/README.md): the time from clicking another repository tab until the new
 // repository's sidebar and changes view are on screen and accept input. Two parts, added up:
 //
 // - native: what the core reads for a switch (summary, worktrees, branches, remotes, stashes,
 //   working copy) on two real repositories (this one and a small synthetic one made with the
-//   Git command line), release example `crates/gt-app/examples/perf_switch.rs`, median of 9;
+//   Git command line), release example `crates/rpt-app/examples/perf_switch.rs`, median of 9;
 // - view: the shell on the mock backend in the installed Chrome, 9 switches between two tabs,
 //   from the click to the frame in which the sidebar shows the new repository (name, worktrees,
 //   changes). The mock answers at once, so this is the cost of drawing and of the shell's own
@@ -53,10 +53,10 @@ export function makeSmallRepository(dir) {
 }
 
 export function measureNative({ root }) {
-  const dir = mkdtempSync(join(tmpdir(), "gt-perf-switch-"));
+  const dir = mkdtempSync(join(tmpdir(), "rpt-perf-switch-"));
   try {
     makeSmallRepository(dir);
-    const cargo = ["run", "--release", "--locked", "-q", "-p", "gt-app", "--example", "perf_switch", "--", root, dir, String(RUNS)];
+    const cargo = ["run", "--release", "--locked", "-q", "-p", "rpt-app", "--example", "perf_switch", "--", root, dir, String(RUNS)];
     console.log(`$ cargo ${cargo.join(" ")}`);
     const run = spawnSync("cargo", cargo, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 20 });
     if (run.status !== 0) throw new Error("perf_switch failed");
@@ -80,7 +80,7 @@ async function waitFor(url, ms = 30_000) {
 }
 
 /** The click-to-ready times of `RUNS` switches (after `WARMUP`), in the shell on the mock. */
-export async function measureView({ root, port = Number(process.env.GT_DEV_PORT ?? 5180) + 1 }) {
+export async function measureView({ root, port = Number(process.env.RPT_DEV_PORT ?? 5180) + 1 }) {
   const { chromium } = await import("@playwright/test");
   const server = spawn("npx", ["vite", "--host", "127.0.0.1", "--port", String(port), "--strictPort"], {
     cwd: resolve(root, "apps/dev"),
@@ -96,7 +96,7 @@ export async function measureView({ root, port = Number(process.env.GT_DEV_PORT 
       await page.waitForSelector('[data-testid="worktrees"] [data-testid="sidebar-item"]');
       const times = [];
       for (let i = 0; i < WARMUP + RUNS; i++) {
-        const target = i % 2 === 0 ? "gittailor" : "requesttailor";
+        const target = i % 2 === 0 ? "repotailor" : "requesttailor";
         const ms = await page.evaluate(
           (name) =>
             new Promise((done, fail) => {

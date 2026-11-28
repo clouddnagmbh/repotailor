@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // File activity for the file tree (wave 8, strand E; V9): from the churn of the last days, one
 // entry per file and one per folder above it. Plain functions, tested without a browser.

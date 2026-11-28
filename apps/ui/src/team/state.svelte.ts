@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The violations of the commit message in the form, for the extension's action and hint: asked
 // once per message and per `AppState.reloadCount`, cached, never inside a derivation (reads are

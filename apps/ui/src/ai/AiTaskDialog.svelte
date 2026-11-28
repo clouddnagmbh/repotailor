@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- One AI task in a dialog (wave 4, strand E): check that AI is set up and allowed here, show exactly
      what will be sent (masked) when the settings ask for it, stream the answer, let the user stop it.
      Nothing is applied: a commit message goes into the commit form only when the user presses "Use
@@ -130,14 +130,14 @@
   {#if step.kind === "checking"}
     <p class="hint" role="status">Checking…</p>
   {:else if step.kind === "setup"}
-    <p data-testid="ai-not-set-up">AI is off until you set up a provider with your own key (or a local model). GitTailor has no AI of its own and no account.</p>
+    <p data-testid="ai-not-set-up">AI is off until you set up a provider with your own key (or a local model). RepoTailor has no AI of its own and no account.</p>
     <div class="buttons">
       <Button variant="ghost" onclick={() => dialog.close()}>Close</Button>
       <Button variant="primary" data-testid="ai-setup" onclick={() => (configuring = true)}>Set up AI…</Button>
     </div>
   {:else if step.kind === "off"}
     {#if step.policy.file_off}
-      <p data-testid="ai-off">The team turned AI off for this repository in <code>.gittailor.yml</code>.</p>
+      <p data-testid="ai-off">The team turned AI off for this repository in <code>.repotailor.yml</code>.</p>
       <div class="buttons"><Button variant="primary" onclick={() => dialog.close()}>Close</Button></div>
     {:else}
       <p data-testid="ai-off">AI is turned off for this repository on this device.</p>

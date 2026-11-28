@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand A: the reference tree of the sidebar. Names fold at `/` (`feature/login/ui`
 // becomes `feature` › `login` › `ui`), folders first, then by name; a filter keeps the matching

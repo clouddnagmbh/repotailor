@@ -1,6 +1,6 @@
 # AI and privacy
 
-AI is optional and off until you set up a provider. GitTailor has no AI service of its own and no account; your key goes to your provider and nowhere else.
+AI is optional and off until you set up a provider. RepoTailor has no AI service of its own and no account; your key goes to your provider and nowhere else.
 
 ## Providers
 
@@ -21,13 +21,13 @@ Before anything leaves your machine, a preview shows exactly what would be sent,
 
 ## Switching it off
 
-Per device and repository in the settings, or for everybody on a repository with `ai.enabled: false` in `.gittailor.yml` (see [Team rules](team-rules.md)).
+Per device and repository in the settings, or for everybody on a repository with `ai.enabled: false` in `.repotailor.yml` (see [Team rules](team-rules.md)).
 
-## What GitTailor never does
+## What RepoTailor never does
 
 - No account, no login, no telemetry, no crash reports.
 - No update check and no contact with any server of ours.
 - Network traffic only to your Git host and, if configured, your AI provider. This is tested by recording the network from a clean start.
-- No data of its own next to your repository: what GitTailor saves lives in the repository, in `refs/gittailor/` and `.git/gittailor/`.
+- No data of its own next to your repository: what RepoTailor saves lives in the repository, in `refs/repotailor/` and `.git/repotailor/`.
 
 See also the [privacy page](../privacy.html).

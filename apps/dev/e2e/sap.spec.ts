@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 4, gate point G-6 on the mock backend: the bundled `sap` plugin is listed first with its
 // four differs and can be switched off. The kit's mock history has no SAP files, so which differ

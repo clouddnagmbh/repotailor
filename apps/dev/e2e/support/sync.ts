@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8 (integration): the way into a conflicting pull on the mock now that the sync cluster
 // in the context bar replaced the panel's menu. The mock learns about the incoming commit with

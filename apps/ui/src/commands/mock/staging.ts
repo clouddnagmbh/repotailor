@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The mock's staging (wave 1, strand B). The kit's mock Git already stages, unstages and commits
 // the index in memory; what it cannot do is bring discarded lines back, because its discard keeps
 // the result outside the working tree. So the mock replaces `discardPatch` with one that really
 // writes the working file and keeps the file as it was (the backup point of the Rust side), and
-// adds `restoreDiscard`. Same rules as `gt_app::staging`: a stale choice is refused, a discard of a
+// adds `restoreDiscard`. Same rules as `rpt_app::staging`: a stale choice is refused, a discard of a
 // file that is not tracked is refused, nothing else changes.
 
 import type { MockGit } from "@tailor-kit/git-ui/mock";

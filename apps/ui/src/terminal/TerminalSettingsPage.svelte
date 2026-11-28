@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Settings "Terminal" (wave 7, strand A): the built-in terminal is off by default. The choices
      are stored in `<config>/settings.json` like the other pages, not in the repository. -->
 <script lang="ts">
@@ -29,7 +29,7 @@
   </label>
   <p class="hint">
     Your own shell in the working tree of the repository, in a panel at the bottom (Ctrl+`).
-    GitTailor sends nothing anywhere because of it. What you type there is not part of the undo list, like in any other terminal.
+    RepoTailor sends nothing anywhere because of it. What you type there is not part of the undo list, like in any other terminal.
   </p>
   <label class="field">
     <span>Shell (empty: your login shell)</span>

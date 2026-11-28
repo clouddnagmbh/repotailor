@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 8, strand A: the screen without a repository, and the first start. Recent repositories
      (one click), drop a folder, clone (an address on the clipboard is recognised), and, until it
      was answered once, the few questions worth asking: identity, AI (off unless asked for),

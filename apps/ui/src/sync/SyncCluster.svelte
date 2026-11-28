@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 8, strand D: the sync cluster of the context bar (docs/wellen/welle-8.md, 7.1):
      `↓3 ↑2 ⟳` and the one action the state asks for. The yellow button is Pull, Push, Resolve or
      Publish; when nothing is to do it is the grey Fetch. A ⚠ appears when the radar sees a

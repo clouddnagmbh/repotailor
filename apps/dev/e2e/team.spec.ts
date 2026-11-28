@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 4, gate point D-7 on the mock: the page "Team rules" (rules, problems with their lines,
-// trusting the hooks, "Create .gittailor.yml…") and the violations in the commit form before the
+// trusting the hooks, "Create .repotailor.yml…") and the violations in the commit form before the
 // commit. The mock reads `?team=demo|broken` (default: no file).
 
 import { expect, test, type Page } from "@playwright/test";
@@ -92,13 +92,13 @@ test("D-7 a broken file is an error shown to the user, not skipped", async ({ pa
   await expect(page.getByTestId("team-violations")).toContainText("line 7");
 });
 
-test("D-7 Create .gittailor.yml… makes the file once", async ({ page }) => {
+test("D-7 Create .repotailor.yml… makes the file once", async ({ page }) => {
   await page.goto("/?open=1#settings/team");
   await page.getByTestId("team-init").click();
   await page.getByTestId("team-f-protected").fill("main, develop");
   await page.getByTestId("team-f-direct").selectOption("block");
   await page.getByTestId("team-create").click();
-  await expect(page.getByTestId("team-done")).toHaveText("Created .gittailor.yml");
+  await expect(page.getByTestId("team-done")).toHaveText("Created .repotailor.yml");
   await expect(page.getByTestId("team-rules")).toContainText("main, develop");
   await expect(page.getByTestId("team-rules")).toContainText("a direct commit blocks");
   await expect(page.getByTestId("team-init")).toHaveCount(0);

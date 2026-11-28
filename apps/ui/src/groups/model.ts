@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Repository groups in the tab bar and in the quick switcher (wave 7, strand B): pure functions on
 // the `RepoSet`, so the layout and the filter are tested without a browser.

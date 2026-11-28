@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `GitCommandApi` (wave 4, strand A) on the kit's in-memory Git. It splits like `sh`
 // (quotes, backslash, comments, lines, `&&`, `;`; pipes, redirections, `$(…)`, backticks and
-// variables refused) and knows a part of the forms of `gt_app::gitcmd` (the table lives in
+// variables refused) and knows a part of the forms of `rpt_app::gitcmd` (the table lives in
 // Rust; the mock covers what the dev harness and the Playwright run show): switch, checkout,
 // branch, merge, tag, commit -m, reset, revert, cherry-pick, stash, push, pull, fetch, log,
 // status, diff, show. Plans come from the mock Git (with `command`), rewriting steps are dry
@@ -17,7 +17,7 @@ import type { CommandParse, CommandPlan, CommandStep, FlagNote, OperationResult,
 import type { MockDryRun } from "./dryrun";
 import type { MockUndo } from "./undo";
 
-/** As `gt_app::gitcmd::MAX_INPUT`. */
+/** As `rpt_app::gitcmd::MAX_INPUT`. */
 export const MAX_INPUT = 8 * 1024;
 
 interface Segment {
@@ -25,13 +25,13 @@ interface Segment {
   problem?: string;
 }
 
-const PIPE = "Pipes (|) are not run: GitTailor runs no shell. Run this in a terminal.";
-const REDIRECT = "Redirections (>, <) are not run: GitTailor writes no files for a pasted command. Run this in a terminal.";
-const SUBST = "Command substitution ($(…) or backticks) is not run: GitTailor runs no shell. Run this in a terminal.";
+const PIPE = "Pipes (|) are not run: RepoTailor runs no shell. Run this in a terminal.";
+const REDIRECT = "Redirections (>, <) are not run: RepoTailor writes no files for a pasted command. Run this in a terminal.";
+const SUBST = "Command substitution ($(…) or backticks) is not run: RepoTailor runs no shell. Run this in a terminal.";
 const VARIABLE = "Shell variables ($NAME) are not expanded: write the value instead.";
 const QUOTE = "A quote is not closed: the text ends inside it.";
 
-/** Splits like `sh` (the rules of `gt_app::gitcmd::shell`, without globs and groups). */
+/** Splits like `sh` (the rules of `rpt_app::gitcmd::shell`, without globs and groups). */
 export function split(text: string): Segment[] {
   const out: Segment[] = [];
   let words: string[] = [];
@@ -82,7 +82,7 @@ export function split(text: string): Segment[] {
       i += 2;
     } else if (c === "|" || c === "&") {
       endWord();
-      fail(c === "|" ? PIPE : "\"&\" (run in the background) is not run: GitTailor runs no shell. Run this in a terminal.");
+      fail(c === "|" ? PIPE : "\"&\" (run in the background) is not run: RepoTailor runs no shell. Run this in a terminal.");
       i += n === c ? 2 : 1;
     } else if (c === ">" || c === "<") {
       if (/^\d+$/.test(word)) {
@@ -158,7 +158,7 @@ export function quote(w: string): string {
   return /^[A-Za-z0-9_./:=@%+,^~{}-]+$/.test(w) && !w.startsWith("~") && !w.startsWith("#") ? w : `'${w.replace(/'/g, "'\\''")}'`;
 }
 
-/** The Git command of an action (the mock's part of `gt_app::gitcmd::command_for`). */
+/** The Git command of an action (the mock's part of `rpt_app::gitcmd::command_for`). */
 export function commandFor(a: GitAction): string[] {
   const line = (...ws: string[]) => [ws.map(quote).join(" ")];
   switch (a.action) {
@@ -214,7 +214,7 @@ const FORMS: Record<string, Form> = {
   switch: { opts: { "-c": "Creates a new branch with this name first, then switches to it.", "--create": "Creates a new branch with this name first, then switches to it.", "-d": "Switches to a commit without being on a branch (detached HEAD).", "--detach": "Switches to a commit without being on a branch (detached HEAD)." }, values: ["-c", "--create"] },
   checkout: { opts: { "-b": "Creates a new branch with this name first, then switches to it." }, values: ["-b"] },
   branch: { opts: { "-d": "Deletes the branch; Git refuses when its commits are not merged.", "-D": "Deletes the branch even when its commits are on no other branch (a backup keeps them).", "-a": "Lists local and remote branches." } },
-  merge: { opts: { "--abort": "Stops the merge in progress and goes back to where it started." }, refuse: { "--no-ff": "GitTailor moves the branch forward when it can; use git merge without --no-ff." } },
+  merge: { opts: { "--abort": "Stops the merge in progress and goes back to where it started." }, refuse: { "--no-ff": "RepoTailor moves the branch forward when it can; use git merge without --no-ff." } },
   pull: { opts: { "--no-rebase": "Merges the fetched commits into your branch." } },
   push: {
     opts: { "-u": "Links the branch to the remote branch, so later pushes and pulls know where to go." },
@@ -257,14 +257,14 @@ export class MockGitCommand implements GitCommandApi {
   #one(words: string[], problem: string | undefined): ParsedCommand {
     const base = { argv: words, exact: false };
     if (words[0] !== "git") {
-      return { ...base, kind: "not-git", summary: "Not a Git command.", reason: problem ?? "Only git commands are understood; GitTailor runs no other programs. Run this in a terminal." };
+      return { ...base, kind: "not-git", summary: "Not a Git command.", reason: problem ?? "Only git commands are understood; RepoTailor runs no other programs. Run this in a terminal." };
     }
     const sub = words[1] ?? "";
     if (problem) return { ...base, kind: "unsupported", summary: `git ${sub}, with shell syntax around it.`, reason: problem };
-    if (sub === "-C") return { ...base, kind: "unsupported", summary: "git with the option -C before the command.", reason: "-C: git -C runs the command in another folder; GitTailor runs it in the open repository. Leave out -C and open that repository." };
-    if (sub === "-c") return { ...base, kind: "unsupported", summary: "git with the option -c before the command.", reason: "-c: git -c changes a setting for this one command; GitTailor does not. Leave out -c, or run this in a terminal." };
+    if (sub === "-C") return { ...base, kind: "unsupported", summary: "git with the option -C before the command.", reason: "-C: git -C runs the command in another folder; RepoTailor runs it in the open repository. Leave out -C and open that repository." };
+    if (sub === "-c") return { ...base, kind: "unsupported", summary: "git with the option -c before the command.", reason: "-c: git -c changes a setting for this one command; RepoTailor does not. Leave out -c, or run this in a terminal." };
     const form = FORMS[sub];
-    if (!form) return { ...base, kind: "unsupported", summary: `git ${sub}.`, reason: `git ${sub} is not one of the commands GitTailor runs here. ${TERMINAL}` };
+    if (!form) return { ...base, kind: "unsupported", summary: `git ${sub}.`, reason: `git ${sub} is not one of the commands RepoTailor runs here. ${TERMINAL}` };
     const flags: FlagNote[] = [];
     const given = new Map<string, string>();
     const pos: string[] = [];
@@ -276,7 +276,7 @@ export class MockGitCommand implements GitCommandApi {
         const why = form.refuse?.[name];
         if (why) return { ...base, kind: "unsupported", summary: `git ${sub}.`, reason: `${name}: ${why}` };
         const meaning = form.opts[name];
-        if (!meaning) return { ...base, kind: "unsupported", summary: `git ${sub}.`, reason: `GitTailor does not know the option ${name} of git ${sub}. ${TERMINAL}` };
+        if (!meaning) return { ...base, kind: "unsupported", summary: `git ${sub}.`, reason: `RepoTailor does not know the option ${name} of git ${sub}. ${TERMINAL}` };
         let value = inline ?? "";
         if (form.values?.includes(name) && inline === undefined) value = rest[++i] ?? "";
         given.set(name, value);
@@ -315,7 +315,7 @@ export class MockGitCommand implements GitCommandApi {
       case "merge":
         if (has("--abort")) return write({ action: "abort" }, "Stops the merge in progress and goes back to where it started.");
         if (!pos[0]) return refuse("Name the branch to merge.");
-        return write({ action: "merge", from: pos[0] }, `Merges ${pos[0]} into the current branch (moves forward when it can).`, "When Git makes a merge commit, its message reads \"Merge branch '<name>'\"; GitTailor's reads \"Merge <name> into <branch>\".");
+        return write({ action: "merge", from: pos[0] }, `Merges ${pos[0]} into the current branch (moves forward when it can).`, "When Git makes a merge commit, its message reads \"Merge branch '<name>'\"; RepoTailor's reads \"Merge <name> into <branch>\".");
       case "pull":
         return write({ action: "pull" }, "Fetches the upstream and merges it into the current branch (moves forward when it can).");
       case "push":
@@ -326,7 +326,7 @@ export class MockGitCommand implements GitCommandApi {
       case "stash":
         if (pos[0] === "pop" || pos[0] === "apply") return write({ action: "unstash", index: 0, keep: pos[0] === "apply" }, "Brings back the parked change stash@{0}.");
         if (pos[0] === "drop") return write({ action: "drop-stash", index: 0 }, "Deletes the parked change stash@{0} (a backup keeps it).");
-        return write({ action: "stash", ...(val("-m") ? { message: val("-m")! } : {}) }, "Parks your uncommitted changes (git stash), so the files match the last commit.", has("-u") ? undefined : "GitTailor also parks new files that are not tracked yet (as git stash -u does); Git leaves them in place.");
+        return write({ action: "stash", ...(val("-m") ? { message: val("-m")! } : {}) }, "Parks your uncommitted changes (git stash), so the files match the last commit.", has("-u") ? undefined : "RepoTailor also parks new files that are not tracked yet (as git stash -u does); Git leaves them in place.");
       case "revert":
         if (!pos[0]) return refuse("Name the commit.");
         return write({ action: "revert", commit: pos[0] }, `Makes a new commit that undoes ${pos[0]}.`);

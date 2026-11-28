@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // A demo add-on that exists only in this harness (`?addons=demo`): it shows that every extension
 // point of `startApp` works, and is never shipped. It names no product feature.
 
-import type { AppAddons, RebasePlanSource } from "@gittailor/ui";
+import type { AppAddons, RebasePlanSource } from "@repotailor/ui";
 
 import DemoPage from "./DemoPage.svelte";
 import DemoPanel from "./DemoPanel.svelte";

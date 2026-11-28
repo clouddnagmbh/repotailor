@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Strand D: `ConflictRadarApi` on the Tauri commands `radar_*` (crates/gt-app/src/radar.rs).
+// Strand D: `ConflictRadarApi` on the Tauri commands `radar_*` (crates/rpt-app/src/radar.rs).
 
-import type { ConflictRadarApi } from "@gittailor/ui/backend";
+import type { ConflictRadarApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

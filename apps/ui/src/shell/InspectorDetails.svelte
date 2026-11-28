@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 8, strand A: the "Details" tab of the inspector. It follows what is selected: a commit
      (message, who and when, parents, signature), a file (where it is, history and blame in one
      click) or a branch or tag (where it points, how far it is from its upstream). What the

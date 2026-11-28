@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // `stats_activity` (perf/README.md): the activity statistics of a repository with 100 000
-// commits through the shipped service, release example crates/gt-app/examples/perf_stats.rs,
+// commits through the shipped service, release example crates/rpt-app/examples/perf_stats.rs,
 // median of 5. The fixture is the 100 000-commit repository of `git_graph_large`
 // (`makeGraphRepository`, real `git fast-import`, only here and deleted afterwards).
 
@@ -22,13 +22,13 @@ const round = (v) => Math.round(v * 10) / 10;
  */
 export async function measureStats({ root, commits = COMMITS, profile = ["--release"] }) {
   console.log(`stats: activity of a repository with ${commits} commits`);
-  const dir = mkdtempSync(join(tmpdir(), "gt-perf-stats-"));
+  const dir = mkdtempSync(join(tmpdir(), "rpt-perf-stats-"));
   try {
     const repo = join(dir, "repo");
     const made = Date.now();
     await makeGraphRepository(repo, commits);
     const fixtureMs = Date.now() - made;
-    const cargo = ["run", ...profile, "--locked", "-q", "-p", "gt-app", "--example", "perf_stats", "--", repo, "5"];
+    const cargo = ["run", ...profile, "--locked", "-q", "-p", "rpt-app", "--example", "perf_stats", "--", repo, "5"];
     console.log(`$ cargo ${cargo.join(" ")}`);
     const run = spawnSync("cargo", cargo, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 20 });
     if (run.status !== 0) throw new Error("perf_stats failed");

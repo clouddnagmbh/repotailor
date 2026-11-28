@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The Git host the kit's graph view sees inside a dry-run preview (wave 2, strand C): its graph
 // and refs are the dry run's result (`DryRun.graph`), the commits that exist only in the dry run

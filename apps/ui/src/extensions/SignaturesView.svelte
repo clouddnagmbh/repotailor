@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The view "Signatures" (wave 1, strand D): the newest commits of the repository in graph order,
      each with its signature badge (valid, not trusted, invalid, unknown key, not signed). A row
      opens the details. The kit's graph rows have no badge slot yet; this view is the graph's

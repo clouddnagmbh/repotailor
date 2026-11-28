@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The state of "Repository maintenance" (wave 4, strand B): the branch candidates, the large
 // files and the health report of the active repository (reads only), the cleanup preview and the

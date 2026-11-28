@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 8, strand A: the first Ctrl+` asks once, in one line, whether to turn the built-in
      terminal on (it stays off unless you say yes). Enter turns it on and opens it, Escape or
      "Not now" leaves it off. -->

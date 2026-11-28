@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 1, gate point F-8 and the budget `commit_keystrokes` (perf/budgets.toml, perf/README.md):
 // keystrokes from app start to a commit. The last repository reopens (its tab was open), its
 // changes are visible without a key, typing the message does not count, and nothing but the
-// keyboard is used. A chord (⌘/Ctrl+Enter) is one keystroke. With GT_PERF_OUT set
+// keyboard is used. A chord (⌘/Ctrl+Enter) is one keystroke. With RPT_PERF_OUT set
 // (`node scripts/perf/run.mjs --only keystrokes`) the count is written to
-// `<GT_PERF_OUT>/commit-keystrokes.json`.
+// `<RPT_PERF_OUT>/commit-keystrokes.json`.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -39,7 +39,7 @@ test("F-8 commit_keystrokes: at most three keys from app start to a commit", asy
   await expect(page.getByTestId("git-file")).toHaveCount(0);
   expect(keys).toBeLessThanOrEqual(BUDGET);
 
-  const out = process.env.GT_PERF_OUT;
+  const out = process.env.RPT_PERF_OUT;
   if (out) {
     mkdirSync(out, { recursive: true });
     writeFileSync(join(out, "commit-keystrokes.json"), `${JSON.stringify({ commit_keystrokes: keys }, null, 2)}\n`);

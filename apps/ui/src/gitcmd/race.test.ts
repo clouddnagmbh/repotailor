@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Overlapping looks at the mock's undo state (the undo controller and a run of a pasted command
 // ask at the same time) see one change as one operation.

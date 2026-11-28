@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 4, gate point C-4 on the mock backend: pick a lesson, see the task with its hint and "How to
 // do it on the command line", watch the tick appear without reloading, and play `first-commit`
 // and `merge-conflict` through to the end. (The real repositories and every solving path:
-// `cargo test -p gt-app --test practice`.)
+// `cargo test -p rpt-app --test practice`.)
 
 import { expect, test, type Page } from "@playwright/test";
 

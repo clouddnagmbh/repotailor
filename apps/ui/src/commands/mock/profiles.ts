@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Mock of `ProfilesApi` (wave 1, strand E): same rules as `gt_app::profiles` (the cases of
-// crates/gt-app/tests/profiles.rs are repeated in mock.test.ts), all in memory. It also makes the
+// Mock of `ProfilesApi` (wave 1, strand E): same rules as `rpt_app::profiles` (the cases of
+// crates/rpt-app/tests/profiles.rs are repeated in mock.test.ts), all in memory. It also makes the
 // mock Git's `identity()` what the commit form asks: the profile's identity, else the Git
 // configuration's, else nothing (the form then asks, it never guesses).
 
@@ -62,7 +62,7 @@ export interface ResolveContext {
   chosen?: string;
 }
 
-/** `gt_app::profiles::choose`. */
+/** `rpt_app::profiles::choose`. */
 export function choose(list: ProfileList, ctx: ResolveContext): ResolvedProfile {
   const byId = (id: string | undefined) => list.profiles.find((p) => p.id === id);
   const chosen = byId(ctx.chosen);

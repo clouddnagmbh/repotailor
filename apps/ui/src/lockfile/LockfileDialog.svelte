@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 7, strand E: "Regenerate lockfile…". A conflicted lockfile is not merged line by line:
      the tool that writes it produces it again from the manifest the merge already settled. This
      dialog shows exactly which command runs, where, and from which file it starts (our side of the
@@ -67,7 +67,7 @@
         <dd><code data-testid="lockfile-cwd">{plan.cwd}</code></dd>
         {#if plan.overridden}
           <dt>From</dt>
-          <dd data-testid="lockfile-overridden">.gittailor.yml (not GitTailor's own command)</dd>
+          <dd data-testid="lockfile-overridden">.repotailor.yml (not RepoTailor's own command)</dd>
         {/if}
       </dl>
       <p class="hint">Nothing runs until you press the button. The command may download package information, as it does in a terminal. If it fails, the file stays as it is.</p>

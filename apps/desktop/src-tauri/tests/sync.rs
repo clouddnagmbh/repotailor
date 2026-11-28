@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 1, strand F: the commit and sync commands through Tauri's own IPC path (command lookup,
 //! argument names, `State`, the capability, serialization of results and errors) on a mock
-//! runtime, against a real repository. The behaviour itself is tested in `gt-app`; here it is the
+//! runtime, against a real repository. The behaviour itself is tested in `rpt-app`; here it is the
 //! wiring: a commit runs as an action with an undo, the profile of the managed `Profiles` is the
 //! author, credentials go into the secret store and never come back.
 
@@ -12,11 +12,11 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Arc, Mutex};
 
-use gt_app::git::types::GitIdentity;
-use gt_app::profiles::{Profile, Profiles, ProfilesService as _};
-use gt_app::sync::{SecretError, SecretSlot, SecretStore};
-use gt_desktop::sync;
-use gt_desktop::tabs::Tabs;
+use rpt_app::git::types::GitIdentity;
+use rpt_app::profiles::{Profile, Profiles, ProfilesService as _};
+use rpt_app::sync::{SecretError, SecretSlot, SecretStore};
+use rpt_desktop::sync;
+use rpt_desktop::tabs::Tabs;
 use serde_json::{Value, json};
 use tauri::WebviewWindow;
 use tauri::ipc::{CallbackFn, InvokeBody};

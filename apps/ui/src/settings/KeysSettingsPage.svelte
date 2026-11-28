@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Keyboard: Vim keys in the lists, off by default. Per device. -->
 <script lang="ts">
   import type { Backend } from "../commands/backend";

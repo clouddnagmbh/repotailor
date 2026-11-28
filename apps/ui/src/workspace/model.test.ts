@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 import type { GitDiff, GitWorkingFile } from "@tailor-kit/git-ui/types";
 import { describe, expect, it } from "vitest";

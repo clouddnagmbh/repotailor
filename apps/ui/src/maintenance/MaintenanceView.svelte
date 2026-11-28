@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The view "Repository maintenance" (wave 4, strand B): branches that can go (merged, upstream
      gone, old) with a preview of what a cleanup does, the large files in the history, and the
      health of the repository with the way out of every finding. Cleaning up is one operation:
@@ -118,7 +118,7 @@
     <h2>Large files</h2>
     {#if store.large}
       {@const large = store.large}
-      <p class="muted">Files over {store.minMiB} MiB anywhere in the history of the branches and tags ({large.scanned_commits} commits looked at). Reading only: GitTailor does not rewrite history. LFS keeps new large files out of it.</p>
+      <p class="muted">Files over {store.minMiB} MiB anywhere in the history of the branches and tags ({large.scanned_commits} commits looked at). Reading only: RepoTailor does not rewrite history. LFS keeps new large files out of it.</p>
       {#if large.blobs.length === 0}
         <EmptyState icon="file" title="No large files" text="Nothing in the history is over the limit." />
       {:else}
@@ -165,7 +165,7 @@
       </ul>
       <p class="muted small" data-testid="maint-stats">
         {health.objects.loose} loose objects, {health.objects.packs} {health.objects.packs === 1 ? "pack" : "packs"}, {size(health.objects.bytes)} on disk.
-        GitTailor's own: {health.own.snapshots} snapshots, {health.own.operations} operations, {size(health.own.bytes)}.
+        RepoTailor's own: {health.own.snapshots} snapshots, {health.own.operations} operations, {size(health.own.bytes)}.
       </p>
     {/if}
   </div>

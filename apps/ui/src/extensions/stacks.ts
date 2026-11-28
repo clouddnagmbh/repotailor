@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, strand C: stacked branches (the view `stacks/overview`: stack, restack with a preview,
 // push the stack, PR chain) and Git-Flow, in the Git panel and in the menu of a branch.

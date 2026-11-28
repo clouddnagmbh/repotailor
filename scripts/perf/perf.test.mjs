@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The RequestTailor Authors
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -28,7 +28,7 @@ test("median and idle detection", () => {
 });
 
 test("the stored tabs for the measured start reopen the canonical repository folder", () => {
-  const dir = mkdtempSync(join(tmpdir(), "gt-perf-test-"));
+  const dir = mkdtempSync(join(tmpdir(), "rpt-perf-test-"));
   try {
     const set = JSON.parse(tabsFile(dir));
     const id = realpathSync.native(dir);
@@ -41,8 +41,8 @@ test("the stored tabs for the measured start reopen the canonical repository fol
 });
 
 test("run options", () => {
-  assert.match(defaultBinary("darwin"), /target[\\/]release[\\/]gt-desktop$/);
-  assert.match(defaultBinary("win32"), /gt-desktop\.exe$/);
+  assert.match(defaultBinary("darwin"), /target[\\/]release[\\/]rpt-desktop$/);
+  assert.match(defaultBinary("win32"), /rpt-desktop\.exe$/);
   assert.deepEqual(parseArgs(["--only", "desktop", "--runs", "5"]).only, ["desktop"]);
   assert.deepEqual(parseArgs([]).only, ["desktop", "status", "graph", "graph-view", "switch", "keystrokes", "snapshot", "forecast", "rebase", "large-diff", "stats", "viz-map", "sync-popover", "palette"]);
   assert.deepEqual(parseArgs(["--only", "rebase,large-diff"]).only, ["rebase", "large-diff"]);
@@ -57,7 +57,7 @@ test("run options", () => {
 
 const PS = `
   1     0  1000 /sbin/launchd
- 500     1 104200 /tmp/target/release/gt-desktop
+ 500     1 104200 /tmp/target/release/rpt-desktop
  501     1 32600 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.GPU.xpc/Contents/MacOS/com.apple.WebKit.GPU
  502     1 16000 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.Networking.xpc/Contents/MacOS/com.apple.WebKit.Networking
  503     1 60600 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent
@@ -68,7 +68,7 @@ const PS = `
 test("macOS: ps parsing and WebKit attribution by baseline", () => {
   const procs = parsePs(PS);
   assert.equal(procs.length, 7);
-  assert.deepEqual(procs[1], { pid: 500, ppid: 1, rssBytes: 104200 * 1024, name: "/tmp/target/release/gt-desktop" });
+  assert.deepEqual(procs[1], { pid: 500, ppid: 1, rssBytes: 104200 * 1024, name: "/tmp/target/release/rpt-desktop" });
   // 400 ran before the app started (another app's web content): not counted.
   assert.deepEqual(newWebKitPids(procs, new Set([400])).sort(), [501, 502, 503]);
   assert.deepEqual([...descendants(procs, 500)].sort(), [500, 600]);
@@ -79,7 +79,7 @@ test("macOS: footprint output", () => {
 ======================================================================
 com.apple.WebKit.Networking [19816]: 64-bit    Footprint: 9635200 B (16384 bytes per page)
 ======================================================================
-gt-desktop [19517]: 64-bit    Footprint: 31337 B (16384 bytes per page)
+rpt-desktop [19517]: 64-bit    Footprint: 31337 B (16384 bytes per page)
 Summary Footprint: 119201472 B
 `;
   assert.deepEqual([...parseFootprint(text)], [
@@ -98,12 +98,12 @@ test("Linux /proc parsing (kept from RequestTailor; Linux is no target, the pars
 test("summaries add up in MB", () => {
   const MB = 1024 * 1024;
   const s = summarize([
-    { pid: 1, name: "/x/gt-desktop", own: 30 * MB, rss: 100 * MB },
+    { pid: 1, name: "/x/rpt-desktop", own: 30 * MB, rss: 100 * MB },
     { pid: 2, name: "C:\\w\\msedgewebview2.exe", own: 70.04 * MB, rss: 90 * MB },
   ]);
   assert.equal(s.ownMB, 100);
   assert.equal(s.rssMB, 190);
-  assert.deepEqual(s.processes.map((p) => p.name), ["gt-desktop", "msedgewebview2.exe"]);
+  assert.deepEqual(s.processes.map((p) => p.name), ["rpt-desktop", "msedgewebview2.exe"]);
 });
 
 test("git fixtures: 25 files per folder, 100 changes, deterministic history stream", () => {

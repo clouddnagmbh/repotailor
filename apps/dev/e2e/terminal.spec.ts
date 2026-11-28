@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 7, gate point A-3: the built-in terminal on the mock's scripted shell. Off by default:
 // nothing is rendered and Ctrl+` does nothing. Switched on in the settings: the entry in the
 // status bar, the panel with a tab per session, the shortcut, typing and output.
-// (The real PTY is proven in `cargo test -p gt-terminal` and `cargo test -p gt-desktop --test terminal`.)
+// (The real PTY is proven in `cargo test -p rpt-terminal` and `cargo test -p rpt-desktop --test terminal`.)
 
 import { expect, test, type Page } from "@playwright/test";
 
@@ -45,7 +45,7 @@ test("A-3 on: status bar entry, Ctrl+` panel, sessions, typing and output", asyn
 
   // Typing reaches the shell and its answer is drawn.
   await page.locator('[data-testid="terminal-pane"]:visible .xterm-helper-textarea').focus();
-  await page.keyboard.type("echo hello $GITTAILOR");
+  await page.keyboard.type("echo hello $REPOTAILOR");
   await page.keyboard.press("Enter");
   await expect(screen).toContainText("hello 1");
 
@@ -83,13 +83,13 @@ test("A-3 switching it off removes everything", async ({ page }) => {
 test("the choices an older version kept in the window are taken over once", async ({ page }) => {
   await page.addInitScript(() => {
     if (!sessionStorage.getItem("seeded")) {
-      localStorage.setItem("gittailor.terminal", JSON.stringify({ enabled: true, shell: "", fontSize: 18 }));
+      localStorage.setItem("repotailor.terminal", JSON.stringify({ enabled: true, shell: "", fontSize: 18 }));
       sessionStorage.setItem("seeded", "1");
     }
   });
   await page.goto("/?open=1");
   await expect(page.getByTestId("terminal-status")).toBeVisible();
-  await expect.poll(() => page.evaluate(() => localStorage.getItem("gittailor.terminal"))).toBeNull();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("repotailor.terminal"))).toBeNull();
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("navigation", { name: "Settings pages" }).getByRole("button", { name: "Terminal" }).click();
   await expect(page.getByRole("checkbox", { name: "Built-in terminal" })).toBeChecked();

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The one boundary between the UI and the core. Two implementations: Tauri (apps/desktop) and
 // the mock (./mock.ts, used by apps/dev and the unit tests). There is no web
@@ -126,7 +126,7 @@ export interface RepositoryTabsApi {
   reorder(id: string, to: number): Promise<RepoSet>;
 }
 
-/** SSH keys, agent and known hosts (wave 1, strand A; Rust: `gt_app::ssh::SshService`). Keys and
+/** SSH keys, agent and known hosts (wave 1, strand A; Rust: `rpt_app::ssh::SshService`). Keys and
  *  `known_hosts` are the files of `~/.ssh`; passphrases live in the keychain and never cross this
  *  boundary again. Fetch, clone and push over SSH go through `git`; when a host is new or changed
  *  they wait for `answerHostKey` (the UI polls `pendingHostKeys` while a remote action runs). */
@@ -147,7 +147,7 @@ export interface SshApi {
   answerHostKey(id: string, decision: HostKeyDecision): Promise<void>;
 }
 
-/** Identities with rules (wave 1, strand E; Rust: `gt_app::profiles::ProfilesService`). The
+/** Identities with rules (wave 1, strand E; Rust: `rpt_app::profiles::ProfilesService`). The
  *  global Git configuration is never written. `resolve` and `assign` act on the active tab. */
 export interface ProfilesApi {
   list(): Promise<ProfileList>;
@@ -162,7 +162,7 @@ export interface ProfilesApi {
 }
 
 /** Signing capabilities and the trusted signers (wave 1, strand D; Rust:
- *  `gt_app::signing::SigningService`). Checking commits is `git.verify` of the kit. */
+ *  `rpt_app::signing::SigningService`). Checking commits is `git.verify` of the kit. */
 export interface SigningApi {
   capabilities(): Promise<SigningCapabilities>;
   gpgKeys(): Promise<GpgKey[]>;
@@ -172,7 +172,7 @@ export interface SigningApi {
 }
 
 /** What the tab bar and the sidebar show beyond the tabs (wave 1, strand C; Rust:
- *  `gt_app::workspace::WorkspaceService`). `id` is a tab id. */
+ *  `rpt_app::workspace::WorkspaceService`). `id` is a tab id. */
 export interface WorkspaceApi {
   summary(id: string): Promise<GitRepoSummary>;
   worktrees(id: string): Promise<WorktreeInfo[]>;
@@ -190,7 +190,7 @@ export interface WorkspaceApi {
 
 // ---- Wave 2 (interface commit): the safety net. Every method acts on the active tab. ----
 
-/** The time machine (wave 2, strand A; Rust: `gt_app::timemachine::TimeMachineService`):
+/** The time machine (wave 2, strand A; Rust: `rpt_app::timemachine::TimeMachineService`):
  *  operations and snapshots in one timeline, restoring any point, recovery after a crash. */
 export interface TimeMachineApi {
   timeline(query: TimelineQuery): Promise<TimelinePage>;
@@ -209,14 +209,14 @@ export interface TimeMachineApi {
   fileDiff(point: RestorePoint, path: string): Promise<GitDiff>;
 }
 
-/** Undo and redo of every operation (wave 2, strand B; Rust: `gt_app::undo::UndoService`). */
+/** Undo and redo of every operation (wave 2, strand B; Rust: `rpt_app::undo::UndoService`). */
 export interface UndoApi {
   state(): Promise<UndoState>;
   undo(id: string): Promise<OperationResult>;
   redo(id: string): Promise<OperationResult>;
 }
 
-/** Dry runs in memory (wave 2, strand C; Rust: `gt_app::dryrun::DryRunService`). Running and
+/** Dry runs in memory (wave 2, strand C; Rust: `rpt_app::dryrun::DryRunService`). Running and
  *  discarding change nothing in the repository; `accept` reproduces the preview exactly. */
 export interface DryRunApi {
   run(action: GitAction): Promise<DryRun>;
@@ -225,14 +225,14 @@ export interface DryRunApi {
   discard(id: string): Promise<void>;
 }
 
-/** The conflict radar (wave 2, strand D; Rust: `gt_app::radar::ConflictRadarService`). Read-only,
+/** The conflict radar (wave 2, strand D; Rust: `rpt_app::radar::ConflictRadarService`). Read-only,
  *  in memory, no network of its own. */
 export interface ConflictRadarApi {
   get(): Promise<ConflictRadar>;
   refresh(): Promise<ConflictRadar>;
 }
 
-/** Switching without a stash (wave 2, strand E; Rust: `gt_app::parking::ParkingService`). */
+/** Switching without a stash (wave 2, strand E; Rust: `rpt_app::parking::ParkingService`). */
 export interface ParkingApi {
   list(): Promise<ParkedChanges[]>;
   switch(target: string): Promise<SwitchOutcome>;
@@ -243,7 +243,7 @@ export interface ParkingApi {
   setSettings(settings: ParkingSettings): Promise<ParkingSettings>;
 }
 
-/** Secret protection (wave 2, strand F; Rust: `gt_app::rescue::SecretProtectionService`). The
+/** Secret protection (wave 2, strand F; Rust: `rpt_app::rescue::SecretProtectionService`). The
  *  secret itself never crosses this boundary. */
 export interface SecretProtectionApi {
   scanOutgoing(): Promise<OutgoingScan>;
@@ -255,7 +255,7 @@ export interface SecretProtectionApi {
 // ---- Wave 3 (interface commit). Every write is one operation (snapshot before it, undo with
 // `UndoApi`); the rewriting ones have a dry run (`DryRun`, accepted with `DryRunApi.accept`).
 
-/** Rebase (wave 3, strand A; Rust: `gt_app::rebase::RebaseService`). Acts on the active tab. */
+/** Rebase (wave 3, strand A; Rust: `rpt_app::rebase::RebaseService`). Acts on the active tab. */
 export interface RebaseApi {
   /** The editor's starting point. */
   todo(request: RebaseRequest): Promise<RebaseTodo>;
@@ -272,7 +272,7 @@ export interface RebaseApi {
 }
 
 /** Force push with lease and protected branches (wave 3, strand B; Rust:
- *  `gt_app::lease::ForcePushService`). There is no force push without a lease. */
+ *  `rpt_app::lease::ForcePushService`). There is no force push without a lease. */
 export interface ForcePushApi {
   protected(): Promise<ProtectedBranches>;
   setProtected(branches: ProtectedBranches): Promise<ProtectedBranches>;
@@ -281,8 +281,8 @@ export interface ForcePushApi {
   push(request: ForcePushRequest): Promise<OperationResult>;
 }
 
-/** Stacked branches and git-flow (wave 3, strand C; Rust: `gt_app::stacks::StackService`,
- *  `gt_app::flow::FlowService`). */
+/** Stacked branches and git-flow (wave 3, strand C; Rust: `rpt_app::stacks::StackService`,
+ *  `rpt_app::flow::FlowService`). */
 export interface StacksApi {
   list(): Promise<StackList>;
   track(branch: string, parent: string): Promise<StackList>;
@@ -302,7 +302,7 @@ export interface StacksApi {
 }
 
 /** Submodules, sparse checkout and linked worktrees (wave 3, strand D; Rust:
- *  `gt_app::submodules::SubmoduleService`). A submodule opens as a tab with `tabs.open`. */
+ *  `rpt_app::submodules::SubmoduleService`). A submodule opens as a tab with `tabs.open`. */
 export interface SubmodulesApi {
   list(): Promise<SubmoduleInfo[]>;
   update(update: SubmoduleUpdate): Promise<OperationResult>;
@@ -318,7 +318,7 @@ export interface SubmodulesApi {
   removeWorktree(name: string, force: boolean): Promise<WorktreeInfo[]>;
 }
 
-/** Git LFS (wave 3, strand E; Rust: `gt_app::lfs::LfsService`). */
+/** Git LFS (wave 3, strand E; Rust: `rpt_app::lfs::LfsService`). */
 export interface LfsApi {
   status(): Promise<LfsStatus>;
   /** Downloads `paths` (empty: all) and writes them into the working tree. */
@@ -328,7 +328,7 @@ export interface LfsApi {
   progress(): Promise<LfsProgress | null>;
 }
 
-/** Hooks and external tools (wave 3, strand F; Rust: `gt_app::hooks::HookService`). Live output
+/** Hooks and external tools (wave 3, strand F; Rust: `rpt_app::hooks::HookService`). Live output
  *  comes as the Tauri event `hooks://output` (`HookOutput`). */
 export interface HooksApi {
   environment(): Promise<HookEnvironment>;
@@ -346,7 +346,7 @@ export interface HooksApi {
   onOutput(handler: (line: HookOutput) => void): () => void;
 }
 
-/** WASM plugins and the structure diff (wave 3, strand G; Rust: `gt_app::plugins::PluginService`). */
+/** WASM plugins and the structure diff (wave 3, strand G; Rust: `rpt_app::plugins::PluginService`). */
 export interface PluginsApi {
   list(): Promise<PluginInfo[]>;
   setEnabled(id: string, enabled: boolean): Promise<PluginInfo[]>;
@@ -357,7 +357,7 @@ export interface PluginsApi {
   diff(request: StructureDiffRequest): Promise<StructureDiff>;
 }
 
-/** More Git hosts (wave 3, strand H; Rust: `gt_app::hosts::HostService`). Tokens stay in the
+/** More Git hosts (wave 3, strand H; Rust: `rpt_app::hosts::HostService`). Tokens stay in the
  *  keychain (`review.setToken`). */
 export interface HostsApi {
   list(): Promise<HostConfig[]>;
@@ -369,7 +369,7 @@ export interface HostsApi {
 // ---- Wave 4 (interface commit): the public launch of Free. Every write is one operation
 // (snapshot before it, undo with `UndoApi`).
 
-/** Paste a Git command (wave 4, strand A; Rust: `gt_app::gitcmd::GitCommandService`). Nothing is
+/** Paste a Git command (wave 4, strand A; Rust: `rpt_app::gitcmd::GitCommandService`). Nothing is
  *  ever run in a shell. */
 export interface GitCommandApi {
   /** Splits and explains `text`; changes nothing. */
@@ -382,7 +382,7 @@ export interface GitCommandApi {
   commandFor(action: GitAction): Promise<string[]>;
 }
 
-/** Repository maintenance (wave 4, strand B; Rust: `gt_app::maintenance::MaintenanceService`). */
+/** Repository maintenance (wave 4, strand B; Rust: `rpt_app::maintenance::MaintenanceService`). */
 export interface MaintenanceApi {
   branches(staleDays?: number): Promise<BranchReport>;
   largeFiles(query: LargeFileQuery): Promise<LargeFiles>;
@@ -391,7 +391,7 @@ export interface MaintenanceApi {
   cleanup(request: CleanupRequest): Promise<OperationResult>;
 }
 
-/** The practice ground (wave 4, strand C; Rust: `gt_app::practice::PracticeService`). */
+/** The practice ground (wave 4, strand C; Rust: `rpt_app::practice::PracticeService`). */
 export interface PracticeApi {
   lessons(): Promise<LessonInfo[]>;
   /** Builds the practice repository and opens it as the active tab. */
@@ -403,16 +403,16 @@ export interface PracticeApi {
   remove(id: string): Promise<RepoSet>;
 }
 
-/** Team rules from `.gittailor.yml` (wave 4, strand D; Rust: `gt_app::team::TeamRulesService`). */
+/** Team rules from `.repotailor.yml` (wave 4, strand D; Rust: `rpt_app::team::TeamRulesService`). */
 export interface TeamRulesApi {
   rules(): Promise<TeamRulesState>;
   checkCommit(message: string, branch?: string): Promise<RuleViolation[]>;
   trustHooks(hash: string): Promise<TeamRulesState>;
-  /** Creates `.gittailor.yml` (refused when it exists). */
+  /** Creates `.repotailor.yml` (refused when it exists). */
   init(rules: TeamRules): Promise<OperationResult>;
 }
 
-/** The AI basics (wave 4, strand E; Rust: `gt_app::ai::AiService`). The settings part is what the
+/** The AI basics (wave 4, strand E; Rust: `rpt_app::ai::AiService`). The settings part is what the
  *  kit's settings dialog calls. Nothing is applied without the user. */
 export interface AiApi extends AiSettingsApi {
   policy(): Promise<AiPolicy>;
@@ -427,13 +427,13 @@ export interface AiApi extends AiSettingsApi {
 /** The repository tabs plus what the Git views call (`git`, `repositories`, `review`, `kind`).
  *  The real Git core arrives with the gate point G-11; until then the Tauri backend rejects
  *  every Git call and only the mock answers. */
-/** The feature switch (`gt_app::features`): `false` without a gate and for an invalid id. */
+/** The feature switch (`rpt_app::features`): `false` without a gate and for an invalid id. */
 export interface FeaturesApi {
   enabled(feature: string): Promise<boolean>;
 }
 
-/** The built-in terminal (wave 7, strand A; Rust: `gt_terminal::TerminalService`). Acts on the
- *  active tab. The terminal is the user's own shell: nothing of it is a GitTailor write. */
+/** The built-in terminal (wave 7, strand A; Rust: `rpt_terminal::TerminalService`). Acts on the
+ *  active tab. The terminal is the user's own shell: nothing of it is a RepoTailor write. */
 export interface TerminalApi {
   /** The stored choices of the terminal page; `null` while nothing was stored (the app then
    *  brings over what an older version kept in the window). */
@@ -453,7 +453,7 @@ export interface TerminalApi {
   onEvent(handler: (event: TerminalEvent) => void): () => void;
 }
 
-/** Repository groups (wave 7, strand B; Rust: `gt_app::groups::GroupsService`). Every answer is
+/** Repository groups (wave 7, strand B; Rust: `rpt_app::groups::GroupsService`). Every answer is
  *  the whole `RepoSet`, like the tab operations. */
 export interface GroupsApi {
   /** The set with its groups (same as `tabs.list()`). */
@@ -471,7 +471,7 @@ export interface GroupsApi {
   close(id: string): Promise<RepoSet>;
 }
 
-/** "Open in GitTailor" and `gittailor://` links (wave 7, strand D; Rust: `gt_app::open`). A link
+/** "Open in RepoTailor" and `repotailor://` links (wave 7, strand D; Rust: `rpt_app::open`). A link
  *  only asks the app to show something; the clone dialog is filled in, never confirmed. */
 export interface OpenApi {
   parseLink(link: string): Promise<DeepLink>;
@@ -483,7 +483,7 @@ export interface OpenApi {
 }
 
 /** Lockfile conflicts solved by regenerating (wave 7, strand E; Rust:
- *  `gt_app::lockfile::LockfileService`). */
+ *  `rpt_app::lockfile::LockfileService`). */
 export interface LockfileApi {
   /** The conflicted lockfiles of the active repository, each with its plan. */
   conflicted(): Promise<RegeneratePlan[]>;
@@ -492,7 +492,7 @@ export interface LockfileApi {
   regenerate(plan: RegeneratePlan): Promise<OperationResult>;
 }
 
-/** "Back" (wave 8; Rust: `gt_app::back`). */
+/** "Back" (wave 8; Rust: `rpt_app::back`). */
 export interface BackApi {
   /** The branch the active repository was on before the current one (`git checkout -`), `null`
    *  when it has not been anywhere else. */
@@ -501,12 +501,12 @@ export interface BackApi {
   switchBack(): Promise<void>;
 }
 
-/** The rows of the branch switcher (wave 8, strand B; Rust: `gt_app::branches_overview`). Reads only. */
+/** The rows of the branch switcher (wave 8, strand B; Rust: `rpt_app::branches_overview`). Reads only. */
 export interface BranchesApi {
   list(): Promise<BranchOverview[]>;
 }
 
-/** Remote versus local for the sync cluster (wave 8, strand D; Rust: `gt_app::sync_overview`).
+/** Remote versus local for the sync cluster (wave 8, strand D; Rust: `rpt_app::sync_overview`).
  *  Reads only; fetch, pull and push are the actions of `git`. */
 export interface SyncOverviewApi {
   /** `branch` absent: the checked-out one. `against` (compare view): any branch or commit
@@ -515,7 +515,7 @@ export interface SyncOverviewApi {
   get(branch?: string, against?: string): Promise<SyncOverview>;
 }
 
-/** Local statistics (wave 8, strand E; Rust: `gt_app::stats`). Raw numbers, reads only. */
+/** Local statistics (wave 8, strand E; Rust: `rpt_app::stats`). Raw numbers, reads only. */
 export interface StatsApi {
   activity(query?: StatsQuery): Promise<ActivityStats>;
   authors(query?: StatsQuery): Promise<AuthorStats>;

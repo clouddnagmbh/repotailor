@@ -2,7 +2,7 @@
 
 ## SSH
 
-GitTailor connects over SSH itself, with the keys and `known_hosts` file in `~/.ssh` and your SSH agent. It reads the usual parts of `~/.ssh/config`. Passphrases are asked once and kept in the system keychain. If a host key changes, GitTailor never trusts it automatically: it shows both fingerprints and asks.
+RepoTailor connects over SSH itself, with the keys and `known_hosts` file in `~/.ssh` and your SSH agent. It reads the usual parts of `~/.ssh/config`. Passphrases are asked once and kept in the system keychain. If a host key changes, RepoTailor never trusts it automatically: it shows both fingerprints and asks.
 
 Generate or import keys in *Settings, SSH*; copy the public key from there to your host.
 

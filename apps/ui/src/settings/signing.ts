@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Strand D: the settings page for `signing` (`signing.svelte`): signature formats, GPG keys,
 // allowed signers.

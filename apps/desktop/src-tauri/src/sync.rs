@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 1, strand F: the commit, sync, conflict, identity, credential, scan, configuration and
-//! pull-request commands, on `gt_app::sync`. Every command acts on the active tab and runs on a
+//! pull-request commands, on `rpt_app::sync`. Every command acts on the active tab and runs on a
 //! blocking thread. Writes go through the kit's actions (plan, backup ref, journal, undo); push
-//! and publish are undoable with a lease (`gt_app::sync`). Credentials and tokens live in the OS
+//! and publish are undoable with a lease (`rpt_app::sync`). Credentials and tokens live in the OS
 //! keychain only: the webview can set, delete and ask for them, never read them back.
 //!
 //! Every write holds the activity guard of strand C's `Workspace` for its tab, so the background
@@ -12,21 +12,21 @@
 //! profile, then Git configuration, then what the user typed into the commit form; none: the
 //! commit is refused), and every commit ends a "this once" profile choice
 //! (`Profiles::finish_commit`). Commit, amend and the merge commit of a pull are signed by strand
-//! D's signer (`gt_sign::signing`) when the profile or `commit.gpgsign` asks for it.
+//! D's signer (`rpt_sign::signing`) when the profile or `commit.gpgsign` asks for it.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
-use gt_app::AppError;
-use gt_app::git::types::actions::{GitAction, GitActionResult, GitPlan};
-use gt_app::git::types::index::GitStagedCommit;
-use gt_app::git::types::{GitCommit, GitConflict, GitIdentity, GitPullResult, GitResolution};
-use gt_app::profiles::{Profile, ProfileLookup, Profiles};
-use gt_app::sync::{
+use rpt_app::AppError;
+use rpt_app::git::types::actions::{GitAction, GitActionResult, GitPlan};
+use rpt_app::git::types::index::GitStagedCommit;
+use rpt_app::git::types::{GitCommit, GitConflict, GitIdentity, GitPullResult, GitResolution};
+use rpt_app::profiles::{Profile, ProfileLookup, Profiles};
+use rpt_app::sync::{
     self, NewPullRequest, NewReviewComment, ReviewRepo, SecretStore, SignerSource,
     StoredCredentials, Writer,
 };
-use gt_sign::SignEnv;
+use rpt_sign::SignEnv;
 use tauri::{AppHandle, Manager as _, Runtime, State};
 
 use crate::repos::Workspace;
@@ -44,8 +44,8 @@ impl SignerSource for Sign {
         &self,
         _worktree: &Path,
         _profile: Option<&Profile>,
-    ) -> Result<gt_app::sync::Signing, AppError> {
-        Ok(gt_sign::signing(
+    ) -> Result<rpt_app::sync::Signing, AppError> {
+        Ok(rpt_sign::signing(
             SignEnv::from_process(),
             self.profiles.clone(),
         ))
@@ -67,9 +67,9 @@ pub(crate) fn store() -> &'static dyn SecretStore {
     STORE.get_or_init(|| Box::new(sync::keychain())).as_ref()
 }
 
-/// The config folder, as `builder()` uses it: `$GT_CONFIG_DIR`, else the app's own.
+/// The config folder, as `builder()` uses it: `$RPT_CONFIG_DIR`, else the app's own.
 fn config_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
-    std::env::var_os("GT_CONFIG_DIR")
+    std::env::var_os("RPT_CONFIG_DIR")
         .map(PathBuf::from)
         .or_else(|| app.path().app_config_dir().ok())
 }
@@ -367,8 +367,8 @@ pub async fn review_list(tabs: State<'_, Tabs>) -> Result<serde_json::Value, App
     serde_json::to_value(pulls).map_err(failed)
 }
 
-/// Opens pull request `number` for review: fetches its head into GitTailor's own review ref, no
-/// checkout (`READ_ONLY`: only `refs/gittailor/review/…`, which every open overwrites).
+/// Opens pull request `number` for review: fetches its head into RepoTailor's own review ref, no
+/// checkout (`READ_ONLY`: only `refs/repotailor/review/…`, which every open overwrites).
 #[tauri::command]
 pub async fn review_open(
     number: u64,

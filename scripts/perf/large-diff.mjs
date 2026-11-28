@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // `large_diff_frame` (perf/README.md): p95 frame time while scrolling the diff of a 10 MB file in
 // the kit's diff view (Playwright, Chrome, mock backend; apps/dev/e2e-perf/large-diff.measure.ts).
@@ -16,11 +16,11 @@ import { join } from "node:path";
  * @returns {Promise<{ results: Record<string, number>, details: Record<string, unknown> }>}
  */
 export async function measureLargeDiff({ root }) {
-  const out = mkdtempSync(join(tmpdir(), "gt-perf-large-diff-"));
+  const out = mkdtempSync(join(tmpdir(), "rpt-perf-large-diff-"));
   try {
     const args = ["playwright", "test", "-c", "e2e-perf/large-diff.perf.config.ts"];
     console.log(`$ npx ${args.join(" ")}`);
-    const run = spawnSync("npx", args, { cwd: join(root, "apps/dev"), stdio: "inherit", env: { ...process.env, GT_PERF_OUT: out } });
+    const run = spawnSync("npx", args, { cwd: join(root, "apps/dev"), stdio: "inherit", env: { ...process.env, RPT_PERF_OUT: out } });
     if (run.status !== 0) throw new Error("the large diff measurement failed");
     const r = JSON.parse(readFileSync(join(out, "large-diff.json"), "utf8"));
     const { large_diff_frame, ...details } = r;

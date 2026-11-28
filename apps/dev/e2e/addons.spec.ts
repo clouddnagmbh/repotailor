@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 5, gate points W5-2 and W5-4 on the mock backend: the demo add-on of the harness
 // (`?addons=demo`) hooks an action into the changes, a settings page and a panel into the app; and

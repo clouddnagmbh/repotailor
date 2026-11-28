@@ -2,8 +2,8 @@
 
 `sap` (SAP files as a tree of changes: CDS, UI5 XML views, i18n properties, abapGit objects; hand-written parsers for CDS, ABAP and `.properties`), `structure` (JSON, YAML, XML, CSV, TOML and Jupyter notebooks as a tree of changes; a notebook's cells are nodes, source line by line, outputs in a `hidden` node) and `lockfile` (merges
 `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `Cargo.lock` entry by entry) are plugins of
-the GitTailor plugin API v1 (`crates/gt-plugins/API.md`). Each is a Cargo workspace of its own
-(not a member of the root workspace), pure Rust, depending only on `gt-plugin-sdk`, `serde` and
+the RepoTailor plugin API v1 (`crates/rpt-plugins/API.md`). Each is a Cargo workspace of its own
+(not a member of the root workspace), pure Rust, depending only on `rpt-plugin-sdk`, `serde` and
 small parsers (no C code, so no C compiler for wasm32 is needed).
 
 ## Build and bundle
@@ -15,7 +15,7 @@ node scripts/build-plugins.mjs --check  # fails if plugins/dist is not what the 
 ```
 
 `plugins/dist/*.wasm` are checked in and embedded with `include_bytes!`
-(`crates/gt-plugins/src/bundled.rs`), so building the app needs no wasm32 toolchain. The build
+(`crates/rpt-plugins/src/bundled.rs`), so building the app needs no wasm32 toolchain. The build
 is reproducible: `--locked`, release profile with `lto`, `opt-level = "s"`, `strip`, `codegen-units = 1`, `panic = "abort"`, and
 `--remap-path-prefix` for the workspace, the Cargo home, the sysroot and the home folder. The
 local gate (`scripts/check-all.sh`) runs the plugins' native tests (the logic is plain Rust,

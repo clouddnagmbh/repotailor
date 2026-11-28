@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The UI on the mock backend. URL parameters set up a scenario for Playwright:
 //   ?open=<n>         the first n mock repositories are open at start (the last one active)
@@ -22,8 +22,8 @@
 //   ?token=1          (with review=github) the mock token is stored, pull requests list (wave 8)
 //   ?review=github    origin's host is a GitHub the review part knows (pull requests)
 //   ?parked=1         changes are parked on two branches, one of them deleted (strand E)
-//   ?outside=1        `window.gtCommitOutside()` commits as `git` on the command line would (no
-//                     operation of GitTailor), so the last operation is stale (strand B)
+//   ?outside=1        `window.rptCommitOutside()` commits as `git` on the command line would (no
+//                     operation of RepoTailor), so the last operation is stale (strand B)
 //   ?hooks=demo|hang  hook runs: two finished ones, or a pre-commit that runs until it is stopped (strand F)
 //   ?recovery=1       the last run did not finish an operation (the time machine's question, strand A)
 //   ?ai=configured|off  a provider is set up (its first-use preview still to confirm), or set up but off for this repository (wave 4, strand E)
@@ -40,11 +40,11 @@
 //                     files on feature/auth, `<n>` adds n made-up branches (the `branch_switcher` budget)
 //   ?rewritten=1      feature/login was pushed and then rewritten here: a normal push is refused (wave 3, strand B)
 
-import { BackendError, startApp, type AppAddons } from "@gittailor/ui";
+import { BackendError, startApp, type AppAddons } from "@repotailor/ui";
 import { installBigDiff } from "./bigdiff";
 import { demoAddon } from "./demo-addon";
-import { MOCK_GIT_CONFIG, MOCK_REMOTE_HOST, MOCK_REPOSITORIES, MOCK_REVIEW_TOKEN, MockBackend, MockBranches, type MockOptions } from "@gittailor/ui/mock";
-import { overrideSettingsPages } from "@gittailor/ui/settings";
+import { MOCK_GIT_CONFIG, MOCK_REMOTE_HOST, MOCK_REPOSITORIES, MOCK_REVIEW_TOKEN, MockBackend, MockBranches, type MockOptions } from "@repotailor/ui/mock";
+import { overrideSettingsPages } from "@repotailor/ui/settings";
 
 const params = new URLSearchParams(location.search);
 const options: MockOptions = {};
@@ -82,14 +82,14 @@ if (params.get("syncfail") === "1") {
   };
 }
 // The mock backend itself, for tests that set a state up before the task they count.
-(window as unknown as { gtMock: MockBackend }).gtMock = backend;
+(window as unknown as { rptMock: MockBackend }).rptMock = backend;
 const bigdiff = Number(params.get("bigdiff") ?? 0);
 if (bigdiff > 0) installBigDiff(backend, bigdiff);
 if (params.get("readme") === "multi") {
   backend.git.writeWork("README.md", "# Demo, changed\n\nA small project with a longer description.\nA fourth line.\n(edited here)\n");
 }
 if (params.get("template") === "1") {
-  MOCK_GIT_CONFIG.set("gittailor.commit.templatetext", "Subject in a few words\n\n# Why is this change needed?\nWhy:\n");
+  MOCK_GIT_CONFIG.set("repotailor.commit.templatetext", "Subject in a few words\n\n# Why is this change needed?\nWhy:\n");
 }
 if (params.get("recovery") === "1") backend.timeMachine.seedRecovery();
 const syncbig = Number(params.get("syncbig") ?? 0);
@@ -98,7 +98,7 @@ if (params.get("rewritten") === "1") backend.lease.seedRewritten();
 const ai = params.get("ai");
 if (ai === "configured" || ai === "off") backend.ai.seed(ai);
 // Wave 8, strand F: how many AI calls the mock really received (a call without "Send" never counts).
-(window as unknown as { gtAiCalls: () => number }).gtAiCalls = () => backend.ai.calls.length;
+(window as unknown as { rptAiCalls: () => number }).rptAiCalls = () => backend.ai.calls.length;
 const hooks = params.get("hooks");
 if (hooks === "demo" || hooks === "hang") backend.hooks.seed(hooks);
 if (params.get("submodules") === "1") {
@@ -109,7 +109,7 @@ if (params.get("parked") === "1") {
   const parked = (branch: string, files: string[], time: number) => ({
     branch,
     worktree: "main",
-    reference: `refs/gittailor/parked/main/${branch.replaceAll("/", "%2F")}`,
+    reference: `refs/repotailor/parked/main/${branch.replaceAll("/", "%2F")}`,
     commit: "c0ffee".repeat(6) + "c0ff",
     base: "bad0ff".repeat(6) + "bad0",
     time,
@@ -134,7 +134,7 @@ async function prepare(): Promise<void> {
       await backend.git.apply({ action: "fetch" });
     } else if (what === "parked") {
       const files = ["/src/auth.ts", "/src/session.ts", "/README.md"];
-      backend.parking.seed([{ branch: "feature/auth", worktree: "main", reference: "refs/gittailor/parked/main/feature%2Fauth", commit: "c0ffee".repeat(6) + "c0ff", base: "bad0ff".repeat(6) + "bad0", time: 1_790_000_000, files, orphaned: false }]);
+      backend.parking.seed([{ branch: "feature/auth", worktree: "main", reference: "refs/repotailor/parked/main/feature%2Fauth", commit: "c0ffee".repeat(6) + "c0ff", base: "bad0ff".repeat(6) + "bad0", time: 1_790_000_000, files, orphaned: false }]);
     } else if (/^\d+$/.test(what)) {
       backend.branches.seed(MockBranches.synthetic(Number(what), Math.floor(Date.now() / 1000)));
     }
@@ -163,9 +163,9 @@ async function prepare(): Promise<void> {
 // Wave 7, strand D: a link that arrives before the window listens (`?link=<url>`), and later ones.
 const link = params.get("link");
 if (link) backend.open.receive(link);
-(window as unknown as { gtOpenLink: (url: string) => void }).gtOpenLink = (url) => backend.open.receive(url);
+(window as unknown as { rptOpenLink: (url: string) => void }).rptOpenLink = (url) => backend.open.receive(url);
 if (params.get("outside") === "1") {
-  (window as unknown as { gtCommitOutside: () => Promise<void> }).gtCommitOutside = () =>
+  (window as unknown as { rptCommitOutside: () => Promise<void> }).rptCommitOutside = () =>
     backend.undo.outside(() => void backend.git.localCommit({ "outside.txt": "from the command line\n" }, "On the command line", "Ada Lovelace"));
 }
 // `?commands=<n>` adds n palette commands from an add-on (the `palette_open` measurement: 500).
@@ -182,9 +182,9 @@ const filler: AppAddons | undefined =
       }
     : undefined;
 
-// Wave 8: `window.gtDrop(paths)` is what the desktop hull calls when folders are dropped on the window.
+// Wave 8: `window.rptDrop(paths)` is what the desktop hull calls when folders are dropped on the window.
 void prepare().then(() => {
   const app = startApp(document.getElementById("app")!, backend, params.get("addons") === "demo" ? demoAddon : filler);
-  (window as unknown as { gtApp: typeof app }).gtApp = app;
-  (window as unknown as { gtDrop: (paths: string[]) => void }).gtDrop = (paths) => void app.openDropped(paths);
+  (window as unknown as { rptApp: typeof app }).rptApp = app;
+  (window as unknown as { rptDrop: (paths: string[]) => void }).rptDrop = (paths) => void app.openDropped(paths);
 });

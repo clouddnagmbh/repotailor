@@ -1,6 +1,6 @@
 # Switcher checklist (Fork and Tower)
 
-What someone moving from Fork or Tower expects to find in GitTailor, feature by feature. It is the
+What someone moving from Fork or Tower expects to find in RepoTailor, feature by feature. It is the
 acceptance list of wave 3 ("no switcher misses anything", gate point W3-3 in
 [`docs/wellen/welle-3.md`](wellen/welle-3.md)): the wave is done when every line is ticked.
 
@@ -92,9 +92,9 @@ are listed under "Vorführungen von Hand" there.
 | | Practice ground: six lessons in a local repository with its own remote, no network | wave 4, C | C-1 … C-4 | ☑ (C-5 by hand) |
 | **Repository care** | Clean up merged, gone and stale local branches (one operation, undo restores all) | wave 4, B | B-1, B-2, B-5 | ☑ |
 | | Large files in the history, repository health with fixes | wave 4, B | B-3, B-4, B-5 | ☑ |
-| **Teams** | Team rules in `.gittailor.yml`: protected branches, Conventional Commits, issue key, sign-off, branch names, templates; hooks only after approval | wave 4, D | D-1 … D-7 | ☑ |
+| **Teams** | Team rules in `.repotailor.yml`: protected branches, Conventional Commits, issue key, sign-off, branch names, templates; hooks only after approval | wave 4, D | D-1 … D-7 | ☑ |
 | **AI** | Suggest a commit message, explain a commit or diff; your own key in the keychain, the call shown first, secrets masked, off per device, repository or file | wave 4, E | E-1 … E-5, E-7 | ☑ (E-6, E-7 demo with a real key by hand) |
-| **Command line and agents** | `gittailor` in the terminal (status, log, run, undo, timeline, rules, maintenance, practice, ai), same results as the app (`--json`) | wave 4, F | F-1 … F-3 | ☑ |
+| **Command line and agents** | `repotailor` in the terminal (status, log, run, undo, timeline, rules, maintenance, practice, ai), same results as the app (`--json`) | wave 4, F | F-1 … F-3 | ☑ |
 | | MCP server for AI assistants, read-only, secrets masked | wave 4, F | F-4, F-5 | ☑ (F-5 by hand) |
 | **SAP** | Structure diff for CDS, UI5 views, i18n and abapGit | wave 4, G | G-1 … G-6 | ☑ (G-6 demo by hand) |
 | **Everything** | Undo for every write wave 4 adds, from the app and from the CLI | wave 4 | W4-3 | ☑ |

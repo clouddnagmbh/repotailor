@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 2, strand E: switching branches without a stash (`gt_app::parking::GitParking`), acting on
+//! Wave 2, strand E: switching branches without a stash (`rpt_app::parking::GitParking`), acting on
 //! the active tab on a blocking thread. The switch itself needs no command of its own beyond
 //! `parking_switch`: `git_checkout` runs through the same seam (`Writer::apply`). Writes record
-//! in the operation log installed with `gt_app::parking::set_operation_log` (strand A's), and
+//! in the operation log installed with `rpt_app::parking::set_operation_log` (strand A's), and
 //! hold the activity guard of the tab so the background work rests meanwhile.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use gt_app::AppError;
-use gt_app::oplog::OperationResult;
-use gt_app::parking::{GitParking, ParkedChanges, ParkingService, ParkingSettings, SwitchOutcome};
-use gt_app::profiles::{ProfileLookup, Profiles};
-use gt_app::sync::{self, Writer};
+use rpt_app::AppError;
+use rpt_app::oplog::OperationResult;
+use rpt_app::parking::{GitParking, ParkedChanges, ParkingService, ParkingSettings, SwitchOutcome};
+use rpt_app::profiles::{ProfileLookup, Profiles};
+use rpt_app::sync::{self, Writer};
 use tauri::{AppHandle, Manager as _, Runtime, State};
 
 use crate::repos::Workspace;
@@ -27,7 +27,7 @@ fn failed(e: impl std::fmt::Display) -> AppError {
 }
 
 fn config_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
-    std::env::var_os("GT_CONFIG_DIR")
+    std::env::var_os("RPT_CONFIG_DIR")
         .map(PathBuf::from)
         .or_else(|| app.path().app_config_dir().ok())
 }
@@ -55,7 +55,7 @@ async fn run<R: Runtime, T: Send + 'static>(
             identity: sync::app_identity(config.as_deref()),
             unsaved: false,
         };
-        let log = gt_app::parking::operation_log();
+        let log = rpt_app::parking::operation_log();
         let service = GitParking::new(&writer, log.as_ref());
         f(&service, &path)
     })

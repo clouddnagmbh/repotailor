@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The command palette (⌘K). Type to find an action; the first character picks a mode: > commands,
      # commits, @ branches and tags (opens the branch switcher), / files, ? help. ↑↓ choose, ↩ runs,
      Esc closes. Every row shows its shortcut; what was run last comes first. -->
@@ -86,9 +86,9 @@
     <input
       role="combobox"
       aria-expanded="true"
-      aria-controls="gt-palette-list"
+      aria-controls="rpt-palette-list"
       aria-autocomplete="list"
-      aria-activedescendant={ctl.current ? `gt-palette-${ctl.rows.indexOf(ctl.current)}` : undefined}
+      aria-activedescendant={ctl.current ? `rpt-palette-${ctl.rows.indexOf(ctl.current)}` : undefined}
       aria-label="Command"
       {placeholder}
       data-testid="palette-input"
@@ -99,13 +99,13 @@
       {onkeydown}
       {@attach autofocus}
     />
-    <ul id="gt-palette-list" role="listbox" aria-label="Results" bind:this={listEl}>
+    <ul id="rpt-palette-list" role="listbox" aria-label="Results" bind:this={listEl}>
       {#each ctl.rows as row, i (row.id)}
         {@const k = keys(row.shortcut)}
         <!-- Options are chosen with the arrow keys in the input (aria-activedescendant). -->
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <li
-          id="gt-palette-{i}"
+          id="rpt-palette-{i}"
           role="option"
           aria-selected={row === ctl.current}
           class:current={row === ctl.current}

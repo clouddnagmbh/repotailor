@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, "back": registers what the window needs into its regions (the shell files are not
 // touched): the hint "Back to <branch>" (`status`) and the same as a command (`palette`); plus the

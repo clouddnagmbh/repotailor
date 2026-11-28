@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 2, gate points A-7 and A-8 on the mock: the time machine's settings (on/off, interval of
 // at least one minute with 5 as the default, retention, size limit) and the timeline with its

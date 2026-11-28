@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The pages of the settings view, one per strand that has settings. Strand C builds the view and
 // the menu entry that show them; strands A, D and E of wave 1, A and E of wave 2, B, F, G and H of

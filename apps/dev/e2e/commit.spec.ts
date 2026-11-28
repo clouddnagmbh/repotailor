@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 1, gate point F-2 on the mock backend: the commit form's helpers next to the message. The
 // template of `commit.template` starts the message, the Conventional Commit help writes type,

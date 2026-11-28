@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 7, strand E: regenerate a conflicted lockfile (`gt_app::lockfile::LockfileService`).
+//! Wave 7, strand E: regenerate a conflicted lockfile (`rpt_app::lockfile::LockfileService`).
 //! Every command runs on a blocking thread; names, argument names and types are the interface's.
 //! `lockfile_conflicted` and `lockfile_plan` only read (`READ_ONLY`); `lockfile_regenerate` is
 //! the operation `lockfile-regenerate`, class `Log`.
 
 use std::path::Path;
 
-use gt_app::AppError;
-use gt_app::lockfile::{LockfileService as _, Lockfiles, RegeneratePlan};
-use gt_app::oplog::OperationResult;
+use rpt_app::AppError;
+use rpt_app::lockfile::{LockfileService as _, Lockfiles, RegeneratePlan};
+use rpt_app::oplog::OperationResult;
 use tauri::{AppHandle, Manager as _, Runtime, State};
 
 use crate::repos::Workspace;
@@ -18,7 +18,7 @@ use crate::tabs::Tabs;
 
 async fn blocking<T: Send + 'static>(
     path: std::path::PathBuf,
-    busy: Option<gt_app::workspace::ActivityGuard>,
+    busy: Option<rpt_app::workspace::ActivityGuard>,
     f: impl FnOnce(&Path) -> Result<T, AppError> + Send + 'static,
 ) -> Result<T, AppError> {
     tauri::async_runtime::spawn_blocking(move || {

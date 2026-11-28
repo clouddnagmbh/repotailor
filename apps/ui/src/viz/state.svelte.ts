@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // What the graphics need from the repository besides what the views already read (wave 8, strand
 // E): the file activity of the last 90 days for the file tree. One read of the churn per repository

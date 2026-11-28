@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The Git extensions of waves 1 to 4, 7 and 8, one per strand, handed to the kit's views through the extension
 // point (`GitHost.extensions`). Each strand owns exactly its own file here; this list is the only

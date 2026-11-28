@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -31,7 +31,7 @@ test("the site builds clean: no script, no third-party request", () => {
   const files = buildSite({ version: "1.0.0", budgets, results: { macos: null, windows: null } });
   assert.deepEqual(checkSite(files, budgets), []);
   assert.ok(Object.keys(files).includes("docs/installation.html"));
-  assert.match(files["download.html"], /releases\/download\/v1\.0\.0\/GitTailor_1\.0\.0_macos_universal\.dmg/);
+  assert.match(files["download.html"], /releases\/download\/v1\.0\.0\/RepoTailor_1\.0\.0_macos_universal\.dmg/);
   const css = readFileSync(join(ROOT, "website/assets/style.css"), "utf8");
   assert.doesNotMatch(css, /@import|url\(|https?:/i);
 });
@@ -42,7 +42,7 @@ test("an external reference or a script fails the check; a link to github.com do
   const problems = checkSite(bad, budgets);
   assert.equal(problems.filter((p) => /external/.test(p)).length, 3);
   assert.ok(problems.some((p) => /<script>/.test(p)));
-  assert.deepEqual(checkSite({ ...files, "x.html": '<a href="https://github.com/clouddnagmbh/gittailor">ok</a>' }, budgets), []);
+  assert.deepEqual(checkSite({ ...files, "x.html": '<a href="https://github.com/clouddnagmbh/repotailor">ok</a>' }, budgets), []);
 });
 
 test("a metric missing from the benchmark page fails the build", () => {

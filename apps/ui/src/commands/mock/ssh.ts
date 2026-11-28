@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Mock of `SshApi` (wave 1, strand A) with the rules of `gt-ssh` (crates/gt-ssh/src/service.rs):
+// Mock of `SshApi` (wave 1, strand A) with the rules of `rpt-ssh` (crates/rpt-ssh/src/service.rs):
 // `~/.ssh` and `known_hosts` in memory, an empty agent, deleting a key moves it to the trash and
 // `restoreKey` brings it back, a passphrase is only accepted for an encrypted key and never shown
 // again. `ask` puts a host-key question in the queue, as a connection would.
@@ -103,7 +103,7 @@ export class MockSsh implements SshApi {
     const chosen = path === "" ? "/Users/demo/Downloads/id_imported" : path;
     const name = chosen.split(/[\\/]/).pop() ?? "";
     if (name === "" || name.endsWith(".pub") || name.startsWith("notes")) {
-      throw new BackendError("invalid", `${chosen} is not a private SSH key GitTailor can use`);
+      throw new BackendError("invalid", `${chosen} is not a private SSH key RepoTailor can use`);
     }
     checkName(name);
     return this.#add(this.#make(name, "ed25519", `imported from ${chosen}`, false));

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // "Switch back to the previous branch" (docs/wellen/welle-8.md, section 6): the operation comes
 // from the strand `wave8/back` (`git_previous_branch`, `git_switch_back`, `Backend.back`). Until

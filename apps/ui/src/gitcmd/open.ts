@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 4, strand A: opening the "Paste Git command" dialog from the repository actions, the quick
 // switcher (a line `git …`) and a paste of such a line outside a text field.

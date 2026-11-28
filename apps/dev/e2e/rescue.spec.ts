@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 2, gate point F-5 on the mock backend: a secret in an unpublished commit shows a hint above
 // the changes; the wizard lists it masked, previews the rewrite and runs it; after that the hint is
@@ -21,7 +21,7 @@ test("F-5 the hint, the preview and the rescue", async ({ page }) => {
   await expect(dialog.getByTestId("rescue-run")).toBeDisabled();
   await dialog.getByTestId("rescue-preview").click();
   await expect(dialog.getByTestId("rescue-plan-counts")).toContainText("2 commit(s) are rewritten on main");
-  await expect(dialog.getByTestId("rescue-plan")).toContainText("refs/gittailor/backup/");
+  await expect(dialog.getByTestId("rescue-plan")).toContainText("refs/repotailor/backup/");
   await dialog.getByTestId("rescue-run").click();
   await expect(dialog.getByTestId("rescue-done")).toContainText("Removed a secret from 2 commit(s) on main");
   await dialog.getByTestId("rescue-close").click();

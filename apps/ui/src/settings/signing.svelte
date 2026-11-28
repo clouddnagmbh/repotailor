@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Settings › Signing (wave 1, strand D): what can sign on this computer (SSH always; GPG when
      the `gpg` program is installed), the secret keys of `gpg`, and the allowed signers: the file
      `git verify-commit` reads (OpenSSH format) for whose SSH signatures count as valid. Adding
@@ -72,10 +72,10 @@
 
   <Section title="Signature formats">
     <ul class="formats">
-      <li><Badge value="SSH" tone="ok" /> Signs in GitTailor with your SSH key, from the SSH agent or the key file.</li>
+      <li><Badge value="SSH" tone="ok" /> Signs in RepoTailor with your SSH key, from the SSH agent or the key file.</li>
       <li data-testid="signing-gpg">
         {#if caps?.gpg}
-          <Badge value="GPG" tone="ok" /> {caps.gpg.program}, version {caps.gpg.version}. Its passphrase is asked by gpg-agent, never by GitTailor.
+          <Badge value="GPG" tone="ok" /> {caps.gpg.program}, version {caps.gpg.version}. Its passphrase is asked by gpg-agent, never by RepoTailor.
         {:else if caps}
           <Badge value="GPG off" tone="warn" /> No gpg program was found: GPG signing is off, SSH signing works. Install GnuPG to sign with GPG.
         {/if}

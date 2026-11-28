@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `TerminalApi` (wave 7, strand A): a scripted shell for the browser harness and
 // Playwright. It echoes what is typed, answers a few commands (`echo`, `pwd`, `ls`, `exit`,
@@ -25,7 +25,7 @@ export class MockTerminal implements TerminalApi {
   }
 
   async setSettings(settings: TerminalSettings): Promise<TerminalSettings> {
-    // The same rules as `gt_app::workspace::TerminalSettings::save`.
+    // The same rules as `rpt_app::workspace::TerminalSettings::save`.
     this.#settings = {
       enabled: settings.enabled,
       shell: settings.shell.trim(),
@@ -104,7 +104,7 @@ export class MockTerminal implements TerminalApi {
     const s = this.#sessions.find((x) => x.id === session);
     if (!s) return;
     let out = "";
-    if (line.startsWith("echo ")) out = line.slice(5).replace(/\$GITTAILOR/g, "1");
+    if (line.startsWith("echo ")) out = line.slice(5).replace(/\$REPOTAILOR/g, "1");
     else if (line === "pwd") out = s.worktree;
     else if (line === "ls") out = "README.md  src";
     else if (line.startsWith("git commit")) {

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The SSH settings page (wave 1, strand A, gate point A-8): the keys in ~/.ssh with their
      fingerprints, generate and import, delete through the trash (and restore), the passphrase in
      the keychain, the agent, and known_hosts. Shown by the settings view (strand C) with
@@ -163,7 +163,7 @@
   </Section>
 
   {#if trash.length > 0}
-    <Section title="Trash" description="Deleted keys are kept in GitTailor's trash folder until you restore them.">
+    <Section title="Trash" description="Deleted keys are kept in RepoTailor's trash folder until you restore them.">
       <ul class="list">
         {#each trash as key (key.id)}
           <li data-testid="ssh-trash-key" data-name={key.name}>

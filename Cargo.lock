@@ -3230,17 +3230,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "gt-app"
+name = "rpt-app"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "bytes",
  "futures-core",
  "gix",
- "gt-hosts",
- "gt-plugin-sdk",
- "gt-plugins",
- "gt-terminal",
+ "rpt-hosts",
+ "rpt-plugin-sdk",
+ "rpt-plugins",
+ "rpt-terminal",
  "regex",
  "saphyr",
  "serde",
@@ -3261,11 +3261,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "gt-cli"
+name = "rpt-cli"
 version = "0.1.0"
 dependencies = [
- "gt-app",
- "gt-sign",
+ "rpt-app",
+ "rpt-sign",
  "lexopt",
  "serde",
  "serde_json",
@@ -3274,14 +3274,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "gt-desktop"
+name = "rpt-desktop"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
- "gt-app",
- "gt-sign",
- "gt-ssh",
- "gt-terminal",
+ "rpt-app",
+ "rpt-sign",
+ "rpt-ssh",
+ "rpt-terminal",
  "serde",
  "serde_json",
  "tauri",
@@ -3292,7 +3292,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "gt-hosts"
+name = "rpt-hosts"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
@@ -3307,7 +3307,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "gt-plugin-sdk"
+name = "rpt-plugin-sdk"
 version = "0.1.0"
 dependencies = [
  "serde",
@@ -3315,10 +3315,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "gt-plugins"
+name = "rpt-plugins"
 version = "0.1.0"
 dependencies = [
- "gt-plugin-sdk",
+ "rpt-plugin-sdk",
  "serde",
  "serde_json",
  "tk-git-types",
@@ -3327,11 +3327,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "gt-sign"
+name = "rpt-sign"
 version = "0.1.0"
 dependencies = [
  "gix-config",
- "gt-app",
+ "rpt-app",
  "serde_json",
  "signature 2.2.0",
  "ssh-encoding 0.2.0",
@@ -3343,12 +3343,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "gt-ssh"
+name = "rpt-ssh"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
  "futures",
- "gt-app",
+ "rpt-app",
  "hmac 0.12.1",
  "log",
  "rand 0.10.4",
@@ -3364,11 +3364,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "gt-terminal"
+name = "rpt-terminal"
 version = "0.1.0"
 dependencies = [
  "base64 0.22.1",
- "gt-app",
+ "rpt-app",
  "portable-pty",
  "serde",
  "tempfile",

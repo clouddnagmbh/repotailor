@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `SecretProtectionApi` (wave 2, strand F). Empty until `seed` puts one secret into the
 // unpublished history (`?secrets=1` in the dev harness) or into a commit the server has already
@@ -71,14 +71,14 @@ export class MockSecrets implements SecretProtectionApi {
       left_behind: [OLD_TIP, SECRET_COMMIT],
       files: [{ path: `/${FINDING.path}`, change: "modified", binary: false }],
       warnings: [
-        "The old commits are kept under refs/gittailor/backup/… so you can undo this; they still hold the secret until that backup is removed.",
+        "The old commits are kept under refs/repotailor/backup/… so you can undo this; they still hold the secret until that backup is removed.",
       ],
       ...(published
         ? {
             blocked: {
               reason: "published" as const,
               message:
-                "The secret is in 1 commit(s) that are already on origin/main. Rewriting them would change history other people may have. Revoke the secret where it was issued (a new password, key or token) instead. Pushing rewritten history with force-with-lease comes in a later version of GitTailor.",
+                "The secret is in 1 commit(s) that are already on origin/main. Rewriting them would change history other people may have. Revoke the secret where it was issued (a new password, key or token) instead. Pushing rewritten history with force-with-lease comes in a later version of RepoTailor.",
             },
           }
         : {}),
@@ -102,7 +102,7 @@ export class MockSecrets implements SecretProtectionApi {
       interrupted: false,
     };
     return {
-      message: `${operation.summary}\nThe old commits are kept under refs/gittailor/backup/1790000400/… so you can undo this; they still hold the secret until that backup is removed.`,
+      message: `${operation.summary}\nThe old commits are kept under refs/repotailor/backup/1790000400/… so you can undo this; they still hold the secret until that backup is removed.`,
       operation,
       reload: true,
     };

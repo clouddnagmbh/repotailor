@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The harness of the budget `viz_branch_map`: `window.drawBranchMap(n)` mounts the kit's branch map
 // on a synthetic input of `n` branches and resolves with the milliseconds until it is on screen

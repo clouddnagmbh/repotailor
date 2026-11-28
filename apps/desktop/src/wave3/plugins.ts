@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, strand G: `PluginsApi` on the Tauri commands of apps/desktop/src-tauri/src/plugins.rs.
 
-import type { PluginsApi } from "@gittailor/ui/backend";
+import type { PluginsApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

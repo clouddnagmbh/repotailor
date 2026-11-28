@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Repository tabs of the desktop app (wave 0, strand G2): [`gt_app::RepoSet`] in a file of the
+//! Repository tabs of the desktop app (wave 0, strand G2): [`rpt_app::RepoSet`] in a file of the
 //! app's config folder. Every change is written before it is answered; a failed write leaves the
 //! set as it was, so the UI never shows tabs that would be gone after a restart.
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
-use gt_app::{AppError, RepoSet, find_worktree};
+use rpt_app::{AppError, RepoSet, find_worktree};
 
 /// File name of the set in the config folder.
 pub const FILE: &str = "repositories.json";
@@ -94,7 +94,7 @@ impl Tabs {
         next.save(&self.file)?;
         // The quick switcher's list of recent repositories; best effort, it never blocks a tab.
         if let Some(dir) = self.file.parent() {
-            let _ = gt_app::workspace::record_recent(dir, &next);
+            let _ = rpt_app::workspace::record_recent(dir, &next);
         }
         *guard = next.clone();
         Ok(next)

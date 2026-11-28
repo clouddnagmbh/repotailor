@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// Strand E: `ParkingApi` on the Tauri commands `parking_*` (crates/gt-app/src/parking.rs).
+// Strand E: `ParkingApi` on the Tauri commands `parking_*` (crates/rpt-app/src/parking.rs).
 
-import type { ParkingApi } from "@gittailor/ui/backend";
+import type { ParkingApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

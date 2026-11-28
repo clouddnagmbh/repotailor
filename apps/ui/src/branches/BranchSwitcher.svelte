@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The branch switcher (⌘B): local and remote branches and tags in one list, filtered as you type.
      ↑↓ choose, ↩ switches (a remote branch becomes a tracking branch in the same step), ⌘↩ opens
      the branch in a worktree, ⌥↩ opens the menu of the row, ⇥ changes where a new branch starts,
@@ -89,9 +89,9 @@
     <input
       role="combobox"
       aria-expanded="true"
-      aria-controls="gt-branch-list"
+      aria-controls="rpt-branch-list"
       aria-autocomplete="list"
-      aria-activedescendant={ctl.current ? `gt-branch-${ctl.rows.indexOf(ctl.current)}` : undefined}
+      aria-activedescendant={ctl.current ? `rpt-branch-${ctl.rows.indexOf(ctl.current)}` : undefined}
       aria-label="Branch"
       placeholder="Switch branch, or type a name to create one"
       data-testid="branch-input"
@@ -102,12 +102,12 @@
       {onkeydown}
       {@attach autofocus}
     />
-    <ul id="gt-branch-list" role="listbox" aria-label="Branches" bind:this={listEl}>
+    <ul id="rpt-branch-list" role="listbox" aria-label="Branches" bind:this={listEl}>
       {#each ctl.rows as row, i (row.key)}
         <!-- Options are chosen with the arrow keys in the input (aria-activedescendant). -->
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <li
-          id="gt-branch-{i}"
+          id="rpt-branch-{i}"
           role="option"
           aria-selected={row === ctl.current}
           class:current={row === ctl.current}

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- "Squash n commits" (wave 8): the selected commits of the graph become one. The dialog shows Before
      and After from the dry run, the message of the result, and one button. It is a rebase of the
      current branch (one operation, an undo, a backup); the commits above the selection are

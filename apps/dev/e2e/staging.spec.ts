@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 1, gate points B-2 and B-3 on the mock backend (the kit's in-memory repository, scenario
 // `showcase`): the staging view shows the staged and the not staged side of a partly staged file,

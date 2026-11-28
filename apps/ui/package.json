@@ -1,9 +1,9 @@
 {
-  "name": "@gittailor/ui",
+  "name": "@repotailor/ui",
   "version": "0.0.0",
   "private": true,
   "license": "Apache-2.0",
-  "description": "The GitTailor user interface (Svelte 5), shared by the desktop app and the dev harness.",
+  "description": "The RepoTailor user interface (Svelte 5), shared by the desktop app and the dev harness.",
   "type": "module",
   "exports": {
     ".": {

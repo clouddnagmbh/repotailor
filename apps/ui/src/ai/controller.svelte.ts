@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand F: AI at the place of the task. One `AiInline` per window runs the two Free tasks
 // (suggest a commit message, explain) the way the owner asked for them:
@@ -64,10 +64,10 @@ export interface ExplainState {
 
 /** The event that asks the window to show the inspector's tab "Explain". A shell with an inspector
  *  calls `preventDefault()` (it handled it); otherwise the answer opens in a dialog. */
-export const REVEAL_EVENT = "gittailor:reveal-inspector";
+export const REVEAL_EVENT = "repotailor:reveal-inspector";
 /** The event of the sparkle in the context bar: open the palette on the AI actions of the
  *  selection (`detail.group` is `"ai"`). The palette calls `preventDefault()` when it opened. */
-export const PALETTE_EVENT = "gittailor:open-palette";
+export const PALETTE_EVENT = "repotailor:open-palette";
 
 const idle = (): ExplainState => ({ status: "idle", title: "", text: "", message: "" });
 
@@ -271,7 +271,7 @@ export class AiInline {
       if (policy.file_off || policy.device_off) {
         this.configured = false;
         this.notice = policy.file_off
-          ? { kind: "off", text: "The team turned AI off for this repository in .gittailor.yml.", anchor }
+          ? { kind: "off", text: "The team turned AI off for this repository in .repotailor.yml.", anchor }
           : { kind: "device-off", text: "AI is turned off for this repository on this device.", anchor };
         return false;
       }

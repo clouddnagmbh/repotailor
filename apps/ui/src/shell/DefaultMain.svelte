@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 8, strand A: what the main area shows when no view is open. It is never empty: the
      first entry of the `main` region whose condition holds (strand C registers "changes" for a
      dirty working tree and "history" for a clean one). Until that strand is in, the kit's own

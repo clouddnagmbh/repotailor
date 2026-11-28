@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
-<!-- The time machine's settings for the active repository (`.git/gittailor/config`, section
+<!-- Copyright 2026 The RepoTailor Authors -->
+<!-- The time machine's settings for the active repository (`.git/repotailor/config`, section
      `[timeMachine]`, readable with `git config -f`): snapshots on a timer on or off, how often,
      how long points are kept, and the size above which a file is not kept. Snapshots before an
      action are always taken. -->
@@ -57,7 +57,7 @@
     </label>
     <p class="hint">
       A snapshot keeps every changed and new file, the index and the branches of this repository under
-      <code>refs/gittailor/</code>, without touching your files. Snapshots before each action are always taken, so
+      <code>refs/repotailor/</code>, without touching your files. Snapshots before each action are always taken, so
       every action can be taken back.
     </p>
     <label class="field">

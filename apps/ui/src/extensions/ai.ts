@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // AI at the place of the task (wave 4 strand E made the two tasks, wave 8 strand F moves them to where
 // they are needed):

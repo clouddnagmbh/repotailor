@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand D: the state machine of the sync cluster (docs/wellen/welle-8.md, section 7.1).
 // Plain functions of the overview the core reports: which one action the state asks for, what

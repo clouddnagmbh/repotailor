@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 2, strand B: undo and redo of the active repository's operations in the UI. ⌘/Ctrl+Z takes
 // back `UndoApi.state().undo`, ⇧⌘Z/Ctrl+Shift+Z takes back `state().redo` (the newest undo);

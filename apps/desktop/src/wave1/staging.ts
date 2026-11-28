@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Strand B: the index methods of `GitApi` on the Tauri commands `git_index_diff`, `git_stage`,
 // `git_unstage`, `git_stage_patch`, `git_unstage_patch`, `git_discard_patch`

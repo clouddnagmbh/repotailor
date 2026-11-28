@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The parked changes of the active repository for the extension's hint and view (wave 2, strand
 // E): read once per `AppState.reloadCount` and per own change, cached, never inside a derivation

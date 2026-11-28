@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Mock of `OpenApi` (wave 7, strand D): the same queue as the core's. A call that arrives before
 // the window asked for the queue waits in it; after that it goes to the listeners. The harness
-// gets `?link=<url>` and `window.gtOpenLink(<url>)` from `receive`.
+// gets `?link=<url>` and `window.rptOpenLink(<url>)` from `receive`.
 
 import type { OpenApi } from "../backend";
 import type { DeepLink } from "../types";

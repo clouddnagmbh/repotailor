@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8 (interface): the contract of the window's zones (docs/wellen/welle-8.md, section 3.1) as
 // a register. `AppShell.svelte` and its parts (strand A) only *render* what is registered; every

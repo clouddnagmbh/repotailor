@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 7, strand A: the terminal commands through Tauri's IPC path and the app's capability on a
 //! mock runtime: a shell starts in the active tab's working tree, input and output travel as
@@ -13,9 +13,9 @@ use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-use gt_desktop::repos::Workspace;
-use gt_desktop::tabs::Tabs;
-use gt_desktop::terminal;
+use rpt_desktop::repos::Workspace;
+use rpt_desktop::tabs::Tabs;
+use rpt_desktop::terminal;
 use serde_json::{Value, json};
 use tauri::ipc::{CallbackFn, InvokeBody};
 use tauri::test::{INVOKE_KEY, get_ipc_response, mock_builder};
@@ -123,7 +123,7 @@ fn the_commands_start_a_shell_in_the_active_worktree_and_report_changes() {
 
     let (app, window) = app(tabs, Workspace::new(tmp.path().join("config")));
     let (tx, rx) = channel();
-    app.listen(gt_terminal::EVENT, move |e| {
+    app.listen(rpt_terminal::EVENT, move |e| {
         let _ = tx.send(serde_json::from_str::<Value>(e.payload()).unwrap());
     });
 
@@ -152,7 +152,7 @@ fn the_commands_start_a_shell_in_the_active_worktree_and_report_changes() {
         )
         .unwrap();
     };
-    type_line("echo marker=$GITTAILOR");
+    type_line("echo marker=$REPOTAILOR");
     let mut text = String::new();
     let seen = events(
         &rx,

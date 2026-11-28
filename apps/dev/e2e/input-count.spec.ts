@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The counter of real inputs (wave 8, interface): typing is free, chords, Enter and clicks are not.
 

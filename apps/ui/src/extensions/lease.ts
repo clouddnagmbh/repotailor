@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, strand B: "Force push with lease…" after a refused push of a rewritten branch, with its plan.
 // A branch rewritten after its push (rebase, amend, reset) and its upstream went apart; the kit's

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The view "Git LFS" (wave 3, strand E): the patterns `.gitattributes` routes through LFS
      (track a new one, untrack one, each an operation with undo), the LFS files of the index with
      whether their content is here, and "Download" for the missing ones. A file whose object

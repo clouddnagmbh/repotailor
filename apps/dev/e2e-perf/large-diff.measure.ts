@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // `large_diff_frame` (perf/README.md): p95 frame interval while scrolling the diff of a file of
 // 10 MB in the kit's diff view, in three phases of 240 frames (a wheel step of 900 px per frame,
@@ -23,7 +23,7 @@ function percentile(sorted: number[], p: number): number {
 }
 
 test("large_diff_frame: scrolling the diff of 10 MB", async ({ page }) => {
-  const throttle = Number(process.env.GT_PERF_CPU_THROTTLE ?? 1);
+  const throttle = Number(process.env.RPT_PERF_CPU_THROTTLE ?? 1);
   if (throttle > 1) {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
@@ -86,7 +86,7 @@ test("large_diff_frame: scrolling the diff of 10 MB", async ({ page }) => {
   const all = sort(raw.phases.flatMap((p) => p.intervals));
   const p95 = round(percentile(all, 95));
   expect(raw.drawn).toBeLessThan(200);
-  const dir = process.env.GT_PERF_OUT;
+  const dir = process.env.RPT_PERF_OUT;
   if (dir) {
     mkdirSync(dir, { recursive: true });
     writeFileSync(

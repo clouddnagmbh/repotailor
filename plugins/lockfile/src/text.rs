@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! The text lock files: `yarn.lock`, `Cargo.lock`, `pnpm-lock.yaml`.
 

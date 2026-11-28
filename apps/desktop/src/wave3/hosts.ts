@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, strand H: `HostsApi` on the Tauri commands of apps/desktop/src-tauri/src/hosts.rs.
 
-import type { HostsApi } from "@gittailor/ui/backend";
+import type { HostsApi } from "@repotailor/ui/backend";
 
 import type { Call } from "../backend";
 

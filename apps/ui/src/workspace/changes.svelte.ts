@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The state of the changes view (wave 8, strand C): the working copy, the diff of the file shown,
 // what is ticked for the commit and the commit itself. One per app. Nothing is stored: the

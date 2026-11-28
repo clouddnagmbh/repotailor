@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-//! Wave 4, strand E: the AI basics (`gt_app::ai::AiService`): settings and keys of this device,
+//! Wave 4, strand E: the AI basics (`rpt_app::ai::AiService`): settings and keys of this device,
 //! the policy of the active repository, preview, run (events `ai://event`), cancel.
 //!
 //! The service is created on the first AI command, not at startup: the app loads no AI settings
@@ -9,7 +9,7 @@
 //! live in the keychain behind `sync::store()`, the settings in `<config>/ai.json`. No command
 //! here writes to a repository; `ai_run` only reads it and talks to the provider the user chose.
 //!
-//! Measurement mode (like `GT_PERF_DIR`): with `GT_AI_CANARY=1` the app asks for an explanation
+//! Measurement mode (like `RPT_PERF_DIR`): with `RPT_AI_CANARY=1` the app asks for an explanation
 //! of `HEAD` of the first open repository 3 s after the start, once, so `scripts/check-network.mjs
 //! --with-ai` can prove that only the chosen provider is contacted. Without the variable nothing
 //! happens.
@@ -17,12 +17,12 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
-use gt_app::AppError;
-use gt_app::ai::{
+use rpt_app::AppError;
+use rpt_app::ai::{
     AiPolicy, AiPreview, AiProviderKind, AiService as _, AiSettings, AiTask, AiTaskEvent,
     AiTaskResult, ExplainTarget, NativeAi,
 };
-use gt_app::sync::{SecretError, SecretSlot, SecretStore};
+use rpt_app::sync::{SecretError, SecretSlot, SecretStore};
 use tauri::{AppHandle, Emitter as _, Manager as _, Runtime, State};
 
 use crate::tabs::Tabs;
@@ -57,7 +57,7 @@ impl SecretStore for Keychain {
 /// summary of a failed operation before it is logged.
 struct StoredSecrets;
 
-impl gt_app::mask::SecretSource for StoredSecrets {
+impl rpt_app::mask::SecretSource for StoredSecrets {
     fn secrets(&self, worktree: &Path) -> Vec<String> {
         let Ok(ai) = service() else { return Vec::new() };
         let settings = ai.settings().ok().flatten().unwrap_or_default();
@@ -67,7 +67,7 @@ impl gt_app::mask::SecretSource for StoredSecrets {
 
 /// Where the AI settings live and how events go out (the window, or a test's collector). Once.
 pub fn setup_with(config_dir: &Path, emit: Emit) {
-    gt_app::mask::install_secret_source(Arc::new(StoredSecrets));
+    rpt_app::mask::install_secret_source(Arc::new(StoredSecrets));
     let _ = SHELL.set(Shell {
         config_dir: config_dir.to_path_buf(),
         emit,
@@ -84,7 +84,7 @@ fn shell() -> Result<&'static Shell, AppError> {
 /// The app's AI service (built on first use: settings in the config folder, keys in the
 /// keychain, native transport). Calls through it take the whole path of the app's AI commands:
 /// masking, preview, policy and a provider override
-/// ([`gt_app::ai::install_provider_override`]). Fails with `unsupported` before [`setup`].
+/// ([`rpt_app::ai::install_provider_override`]). Fails with `unsupported` before [`setup`].
 pub fn service() -> Result<&'static NativeAi, AppError> {
     let shell = shell()?;
     if let Some(ai) = shell.ai.get() {
@@ -97,7 +97,7 @@ pub fn service() -> Result<&'static NativeAi, AppError> {
 /// Strand E: remembers where the settings are and how events reach the window (nothing is read
 /// and nothing is started until the first AI command).
 pub fn setup<R: Runtime>(app: &AppHandle<R>) {
-    let config_dir = std::env::var_os("GT_CONFIG_DIR")
+    let config_dir = std::env::var_os("RPT_CONFIG_DIR")
         .map(PathBuf::from)
         .or_else(|| app.path().app_config_dir().ok())
         .unwrap_or_else(|| PathBuf::from("."));
@@ -105,10 +105,10 @@ pub fn setup<R: Runtime>(app: &AppHandle<R>) {
     setup_with(
         &config_dir,
         Box::new(move |event| {
-            let _ = handle.emit(gt_app::ai::EVENT, event);
+            let _ = handle.emit(rpt_app::ai::EVENT, event);
         }),
     );
-    if std::env::var_os("GT_AI_CANARY").is_some() {
+    if std::env::var_os("RPT_AI_CANARY").is_some() {
         canary(app.clone());
     }
 }
@@ -126,7 +126,7 @@ fn canary<R: Runtime>(app: AppHandle<R>) {
         };
         let result = service().and_then(|ai| ai.run(&path, "canary", &task, &|_| {}));
         if let Err(e) = result {
-            eprintln!("GitTailor: AI canary: {e}");
+            eprintln!("RepoTailor: AI canary: {e}");
         }
     });
 }

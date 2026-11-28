@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 3, strand D: the section "Submodules" of the sidebar. Every submodule (nested ones
      indented) with its state as `git submodule status` has it; open it as a tab of its own,
      initialize it, or record its new commits in this repository (one commit, with undo). -->

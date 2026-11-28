@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // The command palette (⌘K), one per window. The view (`CommandPalette.svelte`) draws what is in
 // here. The palette runs commands that exist elsewhere (extension actions, wizards, window

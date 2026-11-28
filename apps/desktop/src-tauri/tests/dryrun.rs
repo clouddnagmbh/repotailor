@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! Wave 2, strand C: the dry-run commands through Tauri's IPC and capability on a mock runtime,
-//! against a real repository. The dry runs themselves are tested in `gt-app`; here it is the
+//! against a real repository. The dry runs themselves are tested in `rpt-app`; here it is the
 //! wiring: a dry run changes nothing, accepting moves the branch to the previewed id, a tab
 //! switch drops the dry runs of the other repository.
 
@@ -10,8 +10,8 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use gt_desktop::dryrun;
-use gt_desktop::tabs::Tabs;
+use rpt_desktop::dryrun;
+use rpt_desktop::tabs::Tabs;
 use serde_json::{Value, json};
 use tauri::ipc::{CallbackFn, InvokeBody};
 use tauri::test::{INVOKE_KEY, get_ipc_response, mock_builder};

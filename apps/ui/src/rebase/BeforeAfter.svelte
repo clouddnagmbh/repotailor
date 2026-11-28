@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Before and after of a rewrite (wave 8, V4): the commits as they are now next to the commits as the
      dry run would leave them (`DryRun.graph`). Commits that are new are marked; nothing in the
      repository has changed. -->

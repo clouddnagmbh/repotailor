@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // H-3: no automatic update (decided 27.11.2026, product principle 2): no updater plugin, no update
 // address, no version query in the sources of the app, its configuration and its capabilities,

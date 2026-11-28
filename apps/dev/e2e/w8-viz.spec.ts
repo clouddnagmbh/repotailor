@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand E, gate point W8-9: the visualisations V1 to V15 each render, each with a text
 // form for screen readers, on the mock (read-only). Screenshots of light and dark go to the test

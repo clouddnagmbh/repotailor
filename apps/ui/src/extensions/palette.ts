@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 8, strand B: the command palette (⌘K). The extension registers the key and the commands of
 // the window that are not Git actions of an extension: every Git action of every extension is in

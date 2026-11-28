@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // App state of the shell: the repository tabs, as the backend last answered them. Every action
 // goes through the backend and takes its whole answer; the UI never edits the set itself, so it

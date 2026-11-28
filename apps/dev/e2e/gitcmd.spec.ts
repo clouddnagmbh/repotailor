@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 4, strand A, gate point A-7 on the mock backend: "Paste Git command…" and a line `git …`
 // in the quick switcher show the explanation, the plan (for rewriting commands the dry run) with
 // its Git command line, run the command as one operation, and ⌘/Ctrl+Z takes it back. What
-// GitTailor does not run explains itself and offers "Copy".
+// RepoTailor does not run explains itself and offers "Copy".
 
 import { expect, test, type Page } from "@playwright/test";
 
@@ -60,7 +60,7 @@ test("A-7 several commands run one at a time; a rewriting one shows its dry run 
   await dialog.getByTestId("gitcmd-close").click();
 });
 
-test("A-7 what GitTailor does not run says why and offers Copy", async ({ page }) => {
+test("A-7 what RepoTailor does not run says why and offers Copy", async ({ page }) => {
   await page.goto("/?open=1");
   const dialog = await openDialog(page);
   const input = dialog.getByTestId("gitcmd-input");

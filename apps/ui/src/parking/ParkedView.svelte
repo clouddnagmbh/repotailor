@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- The view "Parked changes" (wave 2, strand E): what switching away from a branch with open
      changes parked, per branch. Bring back puts the changes into the working copy now (on a branch
      that moved, three-way; on a conflict they stay parked and the files are named); Drop removes

@@ -1,11 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2026 The GitTailor Authors -->
+<!-- Copyright 2026 The RepoTailor Authors -->
 <!-- Wave 4, strand A: "Paste Git command". The text is split like `sh` and explained as you type
      (nothing runs, there is no shell): every command with what it does, what each option means
-     and where GitTailor's result differs from Git's. The next command that changes something
+     and where RepoTailor's result differs from Git's. The next command that changes something
      shows its plan (for rewriting ones the dry run) with the Git command line; "Run" makes it one
      operation, and ⌘/Ctrl+Z takes it back. Several commands run one at a time, in order. A
-     command GitTailor does not run says why and offers "Copy" for a terminal. -->
+     command RepoTailor does not run says why and offers "Copy" for a terminal. -->
 <script lang="ts">
   import type { GitDialogProps, GitViews } from "@tailor-kit/git-ui";
   import { Badge, Button, TextArea } from "@tailor-kit/ui";

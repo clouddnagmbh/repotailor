@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // What other parts of the window need from AI at the place of the task: the first-run question
 // ("Use AI?", strand A) calls `setupAi`, the inspector (strand A) shows `ExplainPanel` and claims

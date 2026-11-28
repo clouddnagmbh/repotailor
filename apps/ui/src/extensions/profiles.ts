@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Strand E: who commits. A hint at the top of the changes view and an action next to the commit
 // message say as whom the next commit is made and let the user switch for this commit. The

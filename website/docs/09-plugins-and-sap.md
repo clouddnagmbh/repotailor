@@ -1,6 +1,6 @@
 # Plugins and SAP
 
-Plugins teach GitTailor about file formats: how to diff them and how to merge them. They are WebAssembly modules that run in a sandbox with no file, network or clock access, and a budget of computing time. If a plugin fails, GitTailor falls back to the plain line diff and says so.
+Plugins teach RepoTailor about file formats: how to diff them and how to merge them. They are WebAssembly modules that run in a sandbox with no file, network or clock access, and a budget of computing time. If a plugin fails, RepoTailor falls back to the plain line diff and says so.
 
 ## Bundled plugins
 
@@ -25,4 +25,4 @@ For these files the *Structure* view is the default; *Lines* is one click away. 
 
 ## Third-party plugins
 
-The plugin API is documented in the repository (`crates/gt-plugins/API.md`), with a Rust SDK, `gt-plugin-sdk`. Put a plugin in the plugin folder of your configuration and it appears in *Settings, Plugins*. Name third-party plugins so it is clear they are third-party (see `TRADEMARKS.md`).
+The plugin API is documented in the repository (`crates/rpt-plugins/API.md`), with a Rust SDK, `rpt-plugin-sdk`. Put a plugin in the plugin folder of your configuration and it appears in *Settings, Plugins*. Name third-party plugins so it is clear they are third-party (see `TRADEMARKS.md`).

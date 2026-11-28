@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// TypeScript side of the command layer (crates/gt-app). Every type here has a fixture in
+// TypeScript side of the command layer (crates/rpt-app). Every type here has a fixture in
 // contract.generated.ts, written from the real Rust serde JSON by the contract test.
 
 import type {
@@ -22,10 +22,10 @@ import type { AiEvent, AiPolicy, AiPreview, AiProviderKind, AiSettings, AiUsage 
 /** The kit's finding of the secret scanner (`tk_scan::Finding`), re-exported for the contract. */
 export type { SecretFinding };
 /** The kit's AI types (`tk_ai`), re-exported for the contract (wave 4, strand E). `AiPolicy` is
- *  `gt_app::ai::AiPolicy`, which has the kit's shape. */
+ *  `rpt_app::ai::AiPolicy`, which has the kit's shape. */
 export type { AiEvent, AiPolicy, AiPreview, AiProviderKind, AiSettings, AiUsage };
 
-/** One open repository or worktree (`gt_app::RepoTab`). */
+/** One open repository or worktree (`rpt_app::RepoTab`). */
 export interface RepoTab {
   /** Canonical path of the working tree; stable on this device. */
   id: string;
@@ -37,7 +37,7 @@ export interface RepoTab {
   linked: boolean;
 }
 
-/** Open tabs in order and the active one (`gt_app::RepoSet`); `active` is null only when empty. */
+/** Open tabs in order and the active one (`rpt_app::RepoSet`); `active` is null only when empty. */
 export interface RepoSet {
   tabs: RepoTab[];
   active: string | null;
@@ -45,7 +45,7 @@ export interface RepoSet {
   groups?: RepoGroup[];
 }
 
-/** A named list of repositories (`gt_app::groups::RepoGroup`); `repos` are tab ids, open or not. */
+/** A named list of repositories (`rpt_app::groups::RepoGroup`); `repos` are tab ids, open or not. */
 export interface RepoGroup {
   id: string;
   name: string;
@@ -53,7 +53,7 @@ export interface RepoGroup {
   collapsed?: boolean;
 }
 
-/** Error of the command layer (`gt_app::AppError`). */
+/** Error of the command layer (`rpt_app::AppError`). */
 export type AppError =
   | { kind: "not-found"; message: string }
   | { kind: "invalid"; message: string }
@@ -64,13 +64,13 @@ export type AppError =
   | { kind: "git-auth"; message: string }
   | { kind: "unsupported"; message: string };
 
-// ---- Wave 1 (interface commit). Rust: crates/gt-app/src/{ssh,profiles,signing,workspace}.rs ----
+// ---- Wave 1 (interface commit). Rust: crates/rpt-app/src/{ssh,profiles,signing,workspace}.rs ----
 
 // Strand A: SSH.
 
 export type SshKeyKind = "ed25519" | "rsa" | "ecdsa";
 
-/** A private key file in `~/.ssh` (`gt_app::ssh::SshKey`). */
+/** A private key file in `~/.ssh` (`rpt_app::ssh::SshKey`). */
 export interface SshKey {
   /** The fingerprint `SHA256:…`, the stable id. */
   id: string;
@@ -210,14 +210,14 @@ export interface CloneRequest {
   branch?: string;
 }
 
-// ---- Wave 2 (interface commit). Rust: crates/gt-app/src/{oplog,timemachine,undo,dryrun,radar,parking,rescue}.rs ----
+// ---- Wave 2 (interface commit). Rust: crates/rpt-app/src/{oplog,timemachine,undo,dryrun,radar,parking,rescue}.rs ----
 
 // Strand A: operation log and time machine.
 
 export type OperationSource = "app" | "cli" | "mcp";
 
-/** One finished operation (`gt_app::oplog::Operation`, `operation.json` on `refs/gittailor/oplog`).
- *  `action` is a `GitAction` tag or one of GitTailor's own (`stage`, `restore`, `undo`, `redo`,
+/** One finished operation (`rpt_app::oplog::Operation`, `operation.json` on `refs/repotailor/oplog`).
+ *  `action` is a `GitAction` tag or one of RepoTailor's own (`stage`, `restore`, `undo`, `redo`,
  *  `accept-dry-run`, `switch-parked`, `rescue-secret`, …); unknown ones are shown by `summary`. */
 export interface Operation {
   id: string;
@@ -249,7 +249,7 @@ export interface OperationResult {
   outcome?: GitPullResult;
 }
 
-/** An operation that did not finish (`.git/gittailor/pending.json` was found). */
+/** An operation that did not finish (`.git/repotailor/pending.json` was found). */
 export interface Recovery {
   id: string;
   action: string;
@@ -267,7 +267,7 @@ export type SnapshotReason = "timer" | "before-action" | "manual";
 export interface Snapshot {
   /** `<unix>-<n>`. */
   id: string;
-  /** `refs/gittailor/snapshots/<worktree>/<id>`. */
+  /** `refs/repotailor/snapshots/<worktree>/<id>`. */
   reference: string;
   time: number;
   reason: SnapshotReason;
@@ -296,7 +296,7 @@ export interface TimelinePage {
 
 export type RestorePoint = { kind: "snapshot"; id: string } | { kind: "operation"; id: string; before: boolean };
 
-/** `.git/gittailor/config`, `[timeMachine]`. */
+/** `.git/repotailor/config`, `[timeMachine]`. */
 export interface TimeMachineSettings {
   /** Timer snapshots; those before operations are always taken. */
   enabled: boolean;
@@ -366,7 +366,7 @@ export interface ConflictRadar {
 export interface ParkedChanges {
   branch: string;
   worktree: string;
-  /** `refs/gittailor/parked/<worktree>/<branch, escaped>`. */
+  /** `refs/repotailor/parked/<worktree>/<branch, escaped>`. */
   reference: string;
   commit: string;
   base: string;
@@ -375,7 +375,7 @@ export interface ParkedChanges {
   orphaned: boolean;
 }
 
-/** `.git/gittailor/config`, `[parking]`. */
+/** `.git/repotailor/config`, `[parking]`. */
 export interface ParkingSettings {
   enabled: boolean;
 }
@@ -405,7 +405,7 @@ export interface RescueRequest {
   replacement: string;
 }
 
-// ---- Wave 3 (interface commit): the professional scope. Rust: crates/gt-app/src/{rebase,lease,
+// ---- Wave 3 (interface commit): the professional scope. Rust: crates/rpt-app/src/{rebase,lease,
 // stacks,flow,submodules,lfs,hooks,plugins,hosts}.rs.
 
 // Strand A: rebase.
@@ -771,7 +771,7 @@ export interface DetectedHost {
 
 // ---- Wave 4 (interface commit): the public launch of Free. Field names as in Rust.
 
-// Strand A: paste a Git command (`gt_app::gitcmd`).
+// Strand A: paste a Git command (`rpt_app::gitcmd`).
 
 export type CommandKind = "read" | "write" | "unsupported" | "not-git";
 
@@ -803,7 +803,7 @@ export interface ParsedCommand {
   step?: CommandStep;
   summary: string;
   flags?: FlagNote[];
-  /** GitTailor's result equals `git`'s (refs, index, working files). */
+  /** RepoTailor's result equals `git`'s (refs, index, working files). */
   exact: boolean;
   difference?: string;
   /** Why it is not run. */
@@ -820,7 +820,7 @@ export interface CommandPlan {
   dry_run?: DryRun;
 }
 
-// Strand B: repository maintenance (`gt_app::maintenance`).
+// Strand B: repository maintenance (`rpt_app::maintenance`).
 
 export type BranchReason =
   | { reason: "merged"; into: string }
@@ -899,7 +899,7 @@ export interface CleanupRequest {
   branches: string[];
 }
 
-// Strand C: the practice ground (`gt_app::practice`).
+// Strand C: the practice ground (`rpt_app::practice`).
 
 export type LessonLevel = "beginner" | "intermediate" | "advanced";
 
@@ -938,7 +938,7 @@ export interface PracticeStarted {
   tabs: RepoSet;
 }
 
-// Strand D: team rules (`gt_app::team`, `.gittailor.yml`).
+// Strand D: team rules (`rpt_app::team`, `.repotailor.yml`).
 
 export type RuleLevel = "off" | "warn" | "block";
 
@@ -984,7 +984,7 @@ export interface RuleViolation {
   message: string;
 }
 
-// Strand E: the AI basics (`gt_app::ai`).
+// Strand E: the AI basics (`rpt_app::ai`).
 
 export type ExplainTarget =
   | { what: "commit"; rev: string }
@@ -1017,9 +1017,9 @@ export interface AiTaskEvent {
   event: AiEvent;
 }
 
-// ---- Wave 7 (interface commit). Rust: crates/gt-terminal, crates/gt-app/src/{groups,open,lockfile}.rs ----
+// ---- Wave 7 (interface commit). Rust: crates/rpt-terminal, crates/rpt-app/src/{groups,open,lockfile}.rs ----
 
-// Strand A: the built-in terminal (`gt_terminal`).
+// Strand A: the built-in terminal (`rpt_terminal`).
 
 export interface TerminalSize {
   rows: number;
@@ -1034,7 +1034,7 @@ export interface TerminalSpawn {
   size: TerminalSize;
 }
 
-/** The terminal page's choices, stored in `<config>/settings.json` (`gt_app::workspace::TerminalSettings`). */
+/** The terminal page's choices, stored in `<config>/settings.json` (`rpt_app::workspace::TerminalSettings`). */
 export interface TerminalSettings {
   enabled: boolean;
   /** Empty: the user's shell. */
@@ -1061,11 +1061,11 @@ export type TerminalEvent =
   /** `.git` of the session's working tree changed: reload. */
   | { kind: "changed"; session: string };
 
-// Strand D: "Open in GitTailor" and `gittailor://` links (`gt_app::open`).
+// Strand D: "Open in RepoTailor" and `repotailor://` links (`rpt_app::open`).
 
 export type DeepLink = { kind: "open"; path: string } | { kind: "clone"; url: string };
 
-// Strand E: regenerate a conflicted lockfile (`gt_app::lockfile`).
+// Strand E: regenerate a conflicted lockfile (`rpt_app::lockfile`).
 
 export type LockfileKind = "npm" | "cargo" | "yarn" | "pnpm" | "poetry" | "composer" | "bundler";
 
@@ -1076,11 +1076,11 @@ export interface RegeneratePlan {
   /** Program and arguments; never passed to a shell. */
   command: string[];
   cwd: string;
-  /** The command comes from `.gittailor.yml`. */
+  /** The command comes from `.repotailor.yml`. */
   overridden?: boolean;
 }
 
-/** Where "Back" goes (wave 8; Rust: `gt_app::back::PreviousBranch`). */
+/** Where "Back" goes (wave 8; Rust: `rpt_app::back::PreviousBranch`). */
 export interface PreviousBranch {
   /** The branch name, or the short commit id when `detached`. */
   name: string;
@@ -1091,9 +1091,9 @@ export interface PreviousBranch {
   exists: boolean;
 }
 
-// ---- Wave 8 (interface commit). Rust: crates/gt-app/src/{branches_overview,sync_overview,stats}.rs ----
+// ---- Wave 8 (interface commit). Rust: crates/rpt-app/src/{branches_overview,sync_overview,stats}.rs ----
 
-// Strand B: the rows of the branch switcher (`gt_app::branches_overview`).
+// Strand B: the rows of the branch switcher (`rpt_app::branches_overview`).
 
 export type BranchKind = "local" | "remote";
 
@@ -1121,7 +1121,7 @@ export interface BranchOverview {
   previous?: boolean;
 }
 
-// Strand D: remote versus local (`gt_app::sync_overview`).
+// Strand D: remote versus local (`rpt_app::sync_overview`).
 
 export interface CommitBrief {
   /** Full object id. */
@@ -1152,7 +1152,7 @@ export interface SyncOverview {
 /** The most commits `SyncOverview` lists on each side; the rest is `ahead - outgoing.length`. */
 export const SYNC_MAX_COMMITS = 200;
 
-// Strand E: local statistics (`gt_app::stats`).
+// Strand E: local statistics (`rpt_app::stats`).
 
 export interface StatsQuery {
   /** Repository-relative path with a leading `/` (file or folder); absent: everything. */

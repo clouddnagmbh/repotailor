@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, gate point E-6: Git LFS on the mock (its demo tracks `*.psd` and `*.mov`; with
 // `?lfs=missing` two of its three LFS files are only pointers). The panel says how many are

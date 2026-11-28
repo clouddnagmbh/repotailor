@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
-// macOS release (wave 4, strand H-1): builds the universal app and `gittailor`, signs them with the
+// macOS release (wave 4, strand H-1): builds the universal app and `repotailor`, signs them with the
 // Developer ID in the keychain (Hardened Runtime, timestamp), notarizes, staples, builds and signs
-// the disk image, verifies everything and writes the file under target/release-dist/. Runs locally: GitTailor has
+// the disk image, verifies everything and writes the file under target/release-dist/. Runs locally: RepoTailor has
 // no hosted CI (decided 27.11.2026). Nothing is uploaded and nothing is published.
 //
 // Usage: node scripts/release/macos.mjs [--dry-run] [--identity <name|->] [--no-notarize]
 //          [--targets <triple,...>] [--out <dir>] [--version <x.y.z>]
 //   --identity -     ad-hoc signature, no timestamp, no notarization: tests the script without a certificate.
 //   --targets        default universal-apple-darwin; one triple (aarch64-apple-darwin) builds faster for a test.
-//   Environment: GT_NOTARY_PROFILE (`xcrun notarytool store-credentials <name>`, created once),
-//                GT_APPLE_SIGNING_IDENTITY (optional override of the identity).
+//   Environment: RPT_NOTARY_PROFILE (`xcrun notarytool store-credentials <name>`, created once),
+//                RPT_APPLE_SIGNING_IDENTITY (optional override of the identity).
 // No updater is built or configured; there is no update server (decided 27.11.2026).
 
 import { existsSync, mkdirSync, rmSync } from "node:fs";
@@ -32,31 +32,31 @@ export function plan({ version, identity, notarize, targets, out, profile }) {
   const triples = universal ? ["aarch64-apple-darwin", "x86_64-apple-darwin"] : targets;
   const tauriTarget = universal ? "universal-apple-darwin" : targets[0];
   const work = join(out, "work-macos");
-  const app = join(work, "GitTailor.app");
-  const cli = join(app, "Contents/MacOS/gittailor");
+  const app = join(work, "RepoTailor.app");
+  const cli = join(app, "Contents/MacOS/repotailor");
   // A test build for one architecture names it, so it is never mistaken for the release file.
   const arch = universal ? "universal" : tauriTarget.split("-")[0];
-  const dmg = join(out, `GitTailor_${version}_macos_${arch}.dmg`);
-  const built = join(TARGET_DIR, tauriTarget, "release/bundle/macos/GitTailor.app");
-  const cliOut = join(work, "gittailor");
-  const zip = join(work, "GitTailor-app.zip");
+  const dmg = join(out, `RepoTailor_${version}_macos_${arch}.dmg`);
+  const built = join(TARGET_DIR, tauriTarget, "release/bundle/macos/RepoTailor.app");
+  const cliOut = join(work, "repotailor");
+  const zip = join(work, "RepoTailor-app.zip");
   const dmgRoot = join(work, "dmg");
   const steps = [];
   const add = (title, cmd, args, opts = {}) => steps.push({ title, cmd, args, ...opts });
 
-  for (const t of triples) add(`build gittailor (${t})`, "cargo", ["build", "-p", "gt-cli", "--release", "--locked", "--target", t]);
+  for (const t of triples) add(`build repotailor (${t})`, "cargo", ["build", "-p", "rpt-cli", "--release", "--locked", "--target", t]);
   add(
     `build the app (${tauriTarget})`, "npm",
     ["run", "tauri", "-w", "apps/desktop", "--", "build", "--ci", "--target", tauriTarget, "--bundles", "app", "--config", join(TAURI_DIR, "tauri.release.conf.json")],
   );
   add("stage the app", "ditto", [built, app]);
   if (universal) {
-    add("make gittailor universal", "lipo", ["-create", "-output", cliOut, ...triples.map((t) => join(TARGET_DIR, t, "release/gittailor"))]);
+    add("make repotailor universal", "lipo", ["-create", "-output", cliOut, ...triples.map((t) => join(TARGET_DIR, t, "release/repotailor"))]);
   } else {
-    add("stage gittailor", "cp", [join(TARGET_DIR, triples[0], "release/gittailor"), cliOut]);
+    add("stage repotailor", "cp", [join(TARGET_DIR, triples[0], "release/repotailor"), cliOut]);
   }
-  add("put gittailor into the app", "cp", [cliOut, cli]);
-  add("sign gittailor", "codesign", codesignArgs(identity, cli));
+  add("put repotailor into the app", "cp", [cliOut, cli]);
+  add("sign repotailor", "codesign", codesignArgs(identity, cli));
   add("sign the app", "codesign", codesignArgs(identity, app));
   if (notarize) {
     add("zip the app for notarization", "ditto", ["-c", "-k", "--keepParent", app, zip]);
@@ -64,9 +64,9 @@ export function plan({ version, identity, notarize, targets, out, profile }) {
     add("staple the app", "xcrun", ["stapler", "staple", app]);
   }
   add("disk image folder", "mkdir", ["-p", dmgRoot]);
-  add("disk image: app", "ditto", [app, join(dmgRoot, "GitTailor.app")]);
+  add("disk image: app", "ditto", [app, join(dmgRoot, "RepoTailor.app")]);
   add("disk image: Applications link", "ln", ["-sfn", "/Applications", join(dmgRoot, "Applications")]);
-  add("build the disk image", "hdiutil", ["create", "-volname", "GitTailor", "-srcfolder", dmgRoot, "-ov", "-format", "UDZO", dmg]);
+  add("build the disk image", "hdiutil", ["create", "-volname", "RepoTailor", "-srcfolder", dmgRoot, "-ov", "-format", "UDZO", dmg]);
   add("sign the disk image", "codesign", codesignArgs(identity, dmg).filter((a) => a !== "runtime" && a !== "--options"));
   if (notarize) {
     add("notarize the disk image", "xcrun", notarizeArgs(profile, dmg), { notary: true });
@@ -74,7 +74,7 @@ export function plan({ version, identity, notarize, targets, out, profile }) {
   }
   // Verification. An ad-hoc build cannot pass Gatekeeper, so only the signature is checked.
   add("verify the app signature", "codesign", ["--verify", "--deep", "--strict", "--verbose=2", app]);
-  add("verify gittailor", "codesign", ["--verify", "--strict", "--verbose=2", cli]);
+  add("verify repotailor", "codesign", ["--verify", "--strict", "--verbose=2", cli]);
   add("verify the disk image signature", "codesign", ["--verify", "--strict", "--verbose=2", dmg]);
   if (!adHoc) {
     add("Hardened Runtime on the app", "codesign", ["-d", "--verbose=2", app], { expect: /flags=0x[0-9a-f]+\(.*runtime.*\)/, capture: "stderr" });
@@ -85,7 +85,7 @@ export function plan({ version, identity, notarize, targets, out, profile }) {
     add("disk image ticket stapled", "xcrun", ["stapler", "validate", dmg]);
     add("Gatekeeper accepts the disk image", "spctl", ["--assess", "--type", "open", "--context", "context:primary-signature", "-vv", dmg]);
   }
-  add("architectures of gittailor", "lipo", ["-archs", cli]);
+  add("architectures of repotailor", "lipo", ["-archs", cli]);
   return { steps, dmg, work, app };
 }
 
@@ -113,7 +113,7 @@ function main() {
     const found = run("security", ["find-identity", "-v", "-p", "codesigning"], { capture: true, quiet: true, always: true }).stdout;
     if (!found.includes(`"${identity}"`)) throw new Error(`signing identity not in the keychain: ${identity}`);
   }
-  console.log(`GitTailor ${version} for macOS, identity: ${adHoc ? "ad hoc (test build, not distributable)" : identity}, notarize: ${notarize}`);
+  console.log(`RepoTailor ${version} for macOS, identity: ${adHoc ? "ad hoc (test build, not distributable)" : identity}, notarize: ${notarize}`);
 
   const { steps, dmg, work } = plan({ version, identity, notarize, targets, out, profile });
   if (!dryRun) {

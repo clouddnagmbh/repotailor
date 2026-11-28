@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 //! W5-1: `features_enabled` through Tauri's IPC path and the app's capability on a mock runtime.
 //! The gate is process-global, so one test installs it and asks before and after.
 
 use std::sync::Arc;
 
-use gt_app::features::{FeatureGate, install_gate};
-use gt_desktop::features;
+use rpt_app::features::{FeatureGate, install_gate};
+use rpt_desktop::features;
 use serde_json::{Value, json};
 use tauri::WebviewWindow;
 use tauri::ipc::{CallbackFn, InvokeBody};

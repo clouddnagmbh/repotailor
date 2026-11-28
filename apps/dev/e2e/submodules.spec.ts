@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 The GitTailor Authors
+// Copyright 2026 The RepoTailor Authors
 
 // Wave 3, gate point D-4 on the mock backend: the sidebar lists the submodules with their state
 // (nested ones too), a submodule opens as a tab of its own with status, graph and commit like any
 // repository, and the parent, which shows "new commits", commits the new pointer. (That the
-// states and the pointer commit equal Git is decided by `cargo test -p gt-app --test submodules`.)
+// states and the pointer commit equal Git is decided by `cargo test -p rpt-app --test submodules`.)
 
 import { expect, test, type Page } from "@playwright/test";
 
@@ -24,7 +24,7 @@ test("D-4 submodules in the sidebar, open one as a tab, commit the new pointer",
   await expect(tabs(page).nth(1)).toHaveText(/kit/);
   await expect(tabs(page).nth(1)).toHaveAttribute("aria-selected", "true");
   const sidebar = page.getByRole("navigation", { name: "Repository" });
-  await expect(tabs(page).nth(1)).toHaveAttribute("title", /~\/src\/gittailor\/kit/);
+  await expect(tabs(page).nth(1)).toHaveAttribute("title", /~\/src\/repotailor\/kit/);
   await expect(page.getByTestId("git-message")).toBeVisible();
   await page.getByTestId("place-history").click();
   await expect(page.locator('[data-testid="git-view"][data-kind="graph"]')).toBeVisible();
