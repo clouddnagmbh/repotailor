@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="-apple-system,Helvetica,Arial,sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="10" y="10" width="1180" height="34" rx="6" fill="#ece8dd" stroke="#8a8478"/><text x="600.0" y="32.0" text-anchor="middle" font-size="14"  fill="#2b2a27">Repository tabs (groups) -- tab, tab, +                                  [ Search or run...  Cmd+K ]  [settings]</text>
+<rect x="10" y="50" width="1180" height="40" rx="6" fill="#fbe9b0" stroke="#c99a00"/><text x="600.0" y="75.0" text-anchor="middle" font-size="14"  fill="#2b2a27">[back][fwd]  [ branch: feature/login v ] Cmd+B   [ v3  ^2  fetch ] sync cluster      [AI]  [terminal]  [inspector]</text>
+<rect x="10" y="96" width="230" height="590" rx="6" fill="#f4f1ea" stroke="#8a8478"/><text x="125.0" y="672.0" text-anchor="middle" font-size="14"  fill="#2b2a27">Sidebar (240 px, Cmd+\)</text>
+<text x="22" y="128" font-size="13" fill="#2b2a27">filter...</text>
+<text x="22" y="158" font-size="13" fill="#2b2a27">Working copy (3)</text>
+<text x="22" y="188" font-size="13" fill="#2b2a27">History</text>
+<text x="22" y="218" font-size="13" fill="#2b2a27">Files</text>
+<text x="22" y="248" font-size="13" fill="#2b2a27">Local branches</text>
+<text x="22" y="278" font-size="13" fill="#2b2a27">Remotes</text>
+<text x="22" y="308" font-size="13" fill="#2b2a27">Tags</text>
+<text x="22" y="338" font-size="13" fill="#2b2a27">Parked / Stashes</text>
+<text x="22" y="368" font-size="13" fill="#2b2a27">Worktrees, Submodules</text>
+<text x="22" y="398" font-size="13" fill="#2b2a27">Pull requests</text>
+<rect x="246" y="96" width="640" height="590" rx="6" fill="#ffffff" stroke="#8a8478"/><text x="566.0" y="116.0" text-anchor="middle" font-size="14"  fill="#2b2a27"><tspan x="566.0" dy="0">Main: ONE view at a time</tspan><tspan x="566.0" dy="17">Default = Changes (dirty) or History (clean)</tspan></text>
+<rect x="256" y="130" width="200" height="520" rx="6" fill="#fff8e0" stroke="#c99a00"/><text x="356.0" y="395.0" text-anchor="middle" font-size="14"  fill="#2b2a27"><tspan x="356.0" dy="0">file list + commit box</tspan><tspan x="356.0" dy="17">(message, AI sparkle, Commit)</tspan></text>
+<rect x="466" y="130" width="410" height="520" rx="6" fill="#f7f7f7" stroke="#8a8478"/><text x="671.0" y="395.0" text-anchor="middle" font-size="14"  fill="#2b2a27">inline diff, hunk/line checkboxes, minimap</text>
+<rect x="892" y="96" width="298" height="590" rx="6" fill="#eef3fa" stroke="#8a8478"/><text x="1041.0" y="396.0" text-anchor="middle" font-size="14"  fill="#2b2a27"><tspan x="1041.0" dy="0">Inspector (Cmd+I)</tspan><tspan x="1041.0" dy="17">tabs: Details | Explain (AI) | Assistants*</tspan></text>
+<rect x="10" y="692" width="1180" height="30" rx="6" fill="#ece8dd" stroke="#8a8478"/><text x="600.0" y="712.0" text-anchor="middle" font-size="14"  fill="#2b2a27">Status bar: operation + Undo (Cmd+Z) | clock: last snapshot | >_ terminal | hooks / LFS | add-on items</text>
+<text x="10" y="745" font-size="12" fill="#666">* "Assistants" tab exists only when an add-on brings panels (no placeholder in Free).</text></svg>
