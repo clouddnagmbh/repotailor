@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { aiSettingsFile, startAiStub, hostOf, isLoopback, parseLsof, parseNetTcp, remoteHost, violations } from "./check-network.mjs";
+import { aiSettingsFile, parseArgs, resolveHosts, startAiStub, hostOf, isLoopback, parseLsof, parseNetTcp, remoteHost, violations } from "./check-network.mjs";
 
 const LSOF = ["p100", "cgt-desktop", "f10", "PTCP", "n127.0.0.1:50000->127.0.0.1:1430", "f11", "PTCP", "n*:8080",
   "p200", "ccom.apple.WebKit.Networking", "f5", "PTCP", "n192.168.1.5:50001->140.82.121.4:443 (ESTABLISHED)",
@@ -70,4 +70,18 @@ test("the AI scenario: settings with one loopback profile, a stub that answers a
   } finally {
     await stub.close();
   }
+});
+
+test("--allow-host is repeatable, takes names and addresses, and needs a value", async () => {
+  const o = parseArgs(["--allow-host", "api.example.org", "--seconds", "5", "--allow-host", "[::1]"]);
+  assert.deepEqual(o.allowHosts, ["api.example.org", "::1"]);
+  assert.equal(o.seconds, 5);
+  assert.deepEqual(parseArgs([]).allowHosts, []);
+  assert.throws(() => parseArgs(["--allow-host"]), /needs a host/);
+  assert.throws(() => parseArgs(["--allow-host", "--seconds"]), /needs a host/);
+  const r = await resolveHosts(["127.0.0.1", "LOCALHOST", "127.0.0.1"]);
+  assert.deepEqual(r.hosts, ["127.0.0.1", "localhost"]);
+  assert.ok(r.ips.has("127.0.0.1"));
+  // An unresolvable name allows nothing.
+  assert.equal((await resolveHosts(["no-such-host.invalid"])).ips.size, 0);
 });

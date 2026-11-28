@@ -47,7 +47,10 @@ export class WorkspaceState {
   stashes = $state<GitStash[]>([]);
   recent = $state<RepoTab[]>([]);
   switcherOpen = $state(false);
-  settingsOpen = $state(false);
+  /** The settings view is open (the state lives in [`AppState`], which add-ons can reach). */
+  get settingsOpen(): boolean {
+    return this.app.settingsOpen;
+  }
 
   constructor(readonly app: AppState) {}
 
@@ -106,11 +109,11 @@ export class WorkspaceState {
   };
 
   openSettings = () => {
-    this.settingsOpen = true;
+    this.app.openSettings();
   };
 
   closeSettings = () => {
-    this.settingsOpen = false;
+    this.app.closeSettings();
   };
 
   /** Clones and opens the result as a tab. Rejects with a `BackendError` the dialog shows. */

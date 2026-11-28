@@ -101,6 +101,7 @@
     <SettingsView
       backend={app.backend}
       extra={app.addons.settingsPages ?? []}
+      page={app.settingsPage}
       onclose={() => {
         ws.closeSettings();
         history.replaceState(null, "", location.pathname + location.search);

@@ -6,18 +6,27 @@
   import type { Backend } from "../commands/backend";
   import { settingsPages, type SettingsPage } from "./pages";
 
-  let { backend, onclose, extra = [] }: { backend: Backend; onclose: () => void; extra?: SettingsPage[] } = $props();
+  let {
+    backend,
+    onclose,
+    extra = [],
+    page = null,
+  }: { backend: Backend; onclose: () => void; extra?: SettingsPage[]; page?: string | null } = $props();
 
   // svelte-ignore state_referenced_locally
   const pages = [...settingsPages(), ...extra];
   const fromHash = () => (typeof location === "undefined" ? "" : location.hash.replace(/^#settings\/?/, ""));
-  let chosen = $state(fromHash());
+  // svelte-ignore state_referenced_locally
+  let chosen = $state(page ?? fromHash());
   const current = $derived(pages.find((p) => p.id === chosen) ?? pages[0]);
 
   function choose(id: string) {
     chosen = id;
     if (typeof history !== "undefined") history.replaceState(null, "", `#settings/${id}`);
   }
+  $effect(() => {
+    if (page) choose(page);
+  });
   $effect(() => {
     if (current && typeof history !== "undefined" && fromHash() !== current.id) {
       history.replaceState(null, "", `#settings/${current.id}`);

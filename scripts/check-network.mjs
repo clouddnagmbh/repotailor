@@ -7,7 +7,7 @@
 // let it run, sample every network connection of the app and its webview processes, and fail
 // if one reaches a remote endpoint that is not loopback.
 //
-// Usage: node scripts/check-network.mjs [--binary PATH] [--seconds N] [--with-repo PATH] [--allow-unpainted]
+// Usage: node scripts/check-network.mjs [--binary PATH] [--seconds N] [--with-repo PATH] [--allow-host HOST]... [--allow-unpainted]
 //   default binary: target/release/gt-desktop(.exe), default duration: 20 s after the first frame
 //   --with-repo PATH   second scenario: the app reopens that repository; connections to the IPs
 //                      of its remotes' hosts (git config remote.*.url, resolved with
@@ -15,6 +15,9 @@
 //                      unset here (measurement mode switches the background fetch off), so there
 //                      is no first-frame mark: sampling starts at launch and runs `seconds`
 //                      after the fetch's first pass (8 s) too.
+//   --allow-host HOST  additionally allow connections to HOST (repeatable); resolved to its IPs
+//                      at the start of the capture, like the remotes of --with-repo. Works with
+//                      and without --with-repo.
 //   --with-ai [URL]    third scenario (E-6): the app reopens a repository (--with-repo, default this
 //                      one) with an AI provider set up on a loopback OpenAI-compatible endpoint, and
 //                      is made to explain HEAD once (GT_AI_CANARY=1, 3 s after the start). Without URL
@@ -272,17 +275,23 @@ export async function allowedFor(repo) {
     const h = url && remoteHost(url);
     if (h) hosts.add(h.toLowerCase());
   }
+  return resolveHosts(hosts);
+}
+
+/** The IPs of `hosts` (names are resolved with dns.lookup, IP literals stay), plus the hosts. */
+export async function resolveHosts(hosts) {
+  const names = [...new Set([...hosts].map((h) => h.toLowerCase()))];
   const ips = new Set();
-  for (const h of hosts) {
+  for (const h of names) {
     if (isIP(h)) ips.add(h);
     else {
       for (const a of await lookup(h, { all: true }).catch(() => [])) ips.add(a.address.toLowerCase());
     }
   }
-  return { hosts: [...hosts], ips };
+  return { hosts: names, ips };
 }
 
-function parseArgs(argv) {
+export function parseArgs(argv) {
   const opts = {
     binary: resolve(ROOT, "target", "release", process.platform === "win32" ? "gt-desktop.exe" : "gt-desktop"),
     seconds: 20,
@@ -290,6 +299,7 @@ function parseArgs(argv) {
     allowUnpainted: false,
     ai: false,
     aiUrl: null,
+    allowHosts: [],
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -300,7 +310,11 @@ function parseArgs(argv) {
       opts.ai = true;
       if (argv[i + 1] && !argv[i + 1].startsWith("--")) opts.aiUrl = argv[++i];
     } else if (a === "--with-repo") opts.repo = resolve(argv[++i]);
-    else throw new Error(`unknown argument: ${a}`);
+    else if (a === "--allow-host") {
+      const h = argv[++i];
+      if (!h || h.startsWith("--")) throw new Error("--allow-host needs a host name or address");
+      opts.allowHosts.push(h.replace(/^\[|\]$/g, ""));
+    } else throw new Error(`unknown argument: ${a}`);
   }
   return opts;
 }
@@ -325,8 +339,13 @@ async function main() {
     const a = await allowedFor(opts.repo);
     allowed = a.ips;
     console.log(`scenario: repository ${opts.repo}; allowed remote hosts: ${a.hosts.join(", ") || "none"} (${[...a.ips].join(", ") || "no addresses"})`);
-  } else {
+  } else if (opts.allowHosts.length === 0) {
     console.log("scenario: empty profile; no remote endpoint is allowed");
+  }
+  if (opts.allowHosts.length > 0) {
+    const a = await resolveHosts(opts.allowHosts);
+    allowed = new Set([...allowed, ...a.ips]);
+    console.log(`allowed by --allow-host: ${a.hosts.join(", ")} (${[...a.ips].join(", ") || "no addresses"})`);
   }
   const r = await capture({ ...opts, ai: opts.ai ? opts.aiUrl : null }).finally(() => stub?.close());
   console.log(`${r.samples} samples, up to ${r.maxPids} processes, ${r.connections.length} distinct connections with a peer`);
@@ -345,7 +364,7 @@ async function main() {
     console.log(`the chosen provider got ${stub.requests.length} request(s); nothing else was contacted`);
   }
   if (r.unpainted) console.log("note: the UI never painted (see the warning above); the result covers the started processes only");
-  console.log("network check passed: no connection beyond loopback" + (opts.repo ? " and the repository's remote hosts" : ""));
+  console.log("network check passed: no connection beyond loopback" + (opts.repo ? " and the repository's remote hosts" : "") + (opts.allowHosts.length > 0 ? " and the hosts allowed by --allow-host" : ""));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
