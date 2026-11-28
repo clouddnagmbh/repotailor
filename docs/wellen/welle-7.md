@@ -36,9 +36,9 @@ Dieses Dokument entsteht vor dem Code (Arbeitsregel 3). Status: ☐ offen · ◐
 
 | Punkt | Test | Status |
 | --- | --- | --- |
-| A-1 PTY | `crates/gt-terminal/tests`: Shell startet im Arbeitsbaum, Ein- und Ausgabe, Größe ändern, Ende; mehrere Sitzungen | ☐ |
-| A-2 Übereinstimmung | ein `git commit` im Terminal erscheint ohne Zutun in Graph und Änderungen | ☐ |
-| A-3 Oberfläche | Playwright auf dem Mock: aus = nichts sichtbar; an = Bereich, Kürzel, Statuszeile | ☐ |
+| A-1 PTY | `crates/gt-terminal/tests`: Shell startet im Arbeitsbaum, Ein- und Ausgabe, Größe ändern, Ende; mehrere Sitzungen | ☑ `gt-terminal` `tests/pty.rs` `a1_shell_starts_in_the_worktree_io_resize_exit_several_sessions`; `gt-desktop` `tests/terminal.rs` |
+| A-2 Übereinstimmung | ein `git commit` im Terminal erscheint ohne Zutun in Graph und Änderungen | ☑ `pty.rs` `a2_a_git_commit_in_the_terminal_is_reported_as_changed`; `terminal-state.test.ts` (Neuladen); `gt-desktop` `tests/terminal.rs` |
+| A-3 Oberfläche | Playwright auf dem Mock: aus = nichts sichtbar; an = Bereich, Kürzel, Statuszeile | ☑ `apps/dev/e2e/terminal.spec.ts` |
 | B-1 Datei | Version 1 → 2, Version 3 = Fehler ohne Überschreiben, atomar | ☐ |
 | B-2 Verhalten | Gruppe anlegen, umbenennen, Repos verschieben, öffnen, schließen; Schnellwechsel filtert | ☐ |
 | C-1 Tasten | Kit-Tests je Liste; in Textfeldern wirkungslos; aus = wirkungslos | ☐ |

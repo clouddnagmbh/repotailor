@@ -13,6 +13,10 @@ gt-app = { path = "../gt-app" }
 # `cargo deny`.
 portable-pty = "0.9"
 serde = { version = "1", features = ["derive"] }
+base64 = "0.22"
+
+[dev-dependencies]
+tempfile = "3"
 
 [lints]
 workspace = true

@@ -197,7 +197,7 @@ export class MockBackend implements Backend {
   readonly team = new MockTeam();
   readonly ai = new MockAi();
   readonly features: MockFeatures;
-  readonly terminal = new MockTerminal();
+  readonly terminal = new MockTerminal(() => this.tabs.activeId);
   readonly groups: MockGroups;
   readonly open = new MockOpen();
   readonly lockfile = new MockLockfile();

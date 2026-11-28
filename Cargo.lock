@@ -3276,6 +3276,7 @@ dependencies = [
 name = "gt-desktop"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "gt-app",
  "gt-sign",
  "gt-ssh",
@@ -3364,9 +3365,11 @@ dependencies = [
 name = "gt-terminal"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "gt-app",
  "portable-pty",
  "serde",
+ "tempfile",
 ]
 
 [[package]]

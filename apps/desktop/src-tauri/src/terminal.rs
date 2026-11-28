@@ -2,8 +2,8 @@
 // Copyright 2026 The GitTailor Authors
 
 //! Wave 7, strand A: the built-in terminal (`gt_terminal::TerminalService`).
-//! Interface stubs: every command answers `unsupported` ("wave 7, strand A") until the strand
-//! fills the bodies; names, argument names and types stay.
+//! Every command acts on the active tab; names, argument names and types are those of the interface
+//! commit.
 //!
 //! Undo classes: all five commands are in `READ_ONLY`. The terminal is the user's own shell in
 //! the working tree; GitTailor writes nothing through it, and what the user types there is
@@ -12,13 +12,16 @@
 
 use gt_app::AppError;
 use gt_terminal::{TerminalService as _, TerminalSession, TerminalSize, TerminalSpawn, Terminals};
-use tauri::{Manager, State};
+use tauri::{Emitter, Manager, State};
 
 use crate::tabs::Tabs;
 
 /// Called once from `builder()`'s setup: the sessions of this process are Tauri state.
-pub fn setup(app: &tauri::AppHandle) {
-    app.manage(Terminals);
+pub fn setup<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
+    let handle = app.clone();
+    app.manage(Terminals::with_sink(move |event| {
+        let _ = handle.emit(gt_terminal::EVENT, event);
+    }));
 }
 
 /// Starts the user's shell in the working tree of the active tab.

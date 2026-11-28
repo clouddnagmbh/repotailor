@@ -3,6 +3,7 @@
 <script lang="ts">
   import type { AppState } from "../state/app.svelte";
   import LfsStatus from "../lfs/LfsStatus.svelte";
+  import TerminalStatus from "../terminal/TerminalStatus.svelte";
   import UndoHint from "../undo/UndoHint.svelte";
 
   let { app }: { app: AppState } = $props();
@@ -20,6 +21,8 @@
   <UndoHint {app} />
   <!-- Wave 3, strand E: a running LFS transfer. -->
   <LfsStatus {app} />
+  <!-- Wave 7, strand A: the entry of the built-in terminal (only when it is switched on). -->
+  <TerminalStatus {app} />
   <!-- Wave 6 follow-up: the status items of add-ons; nothing is rendered without any. -->
   {#each app.addons.statusItems ?? [] as item (item.id)}
     <span class="addon-item" data-testid="status-item-{item.id}"><item.component {app} /></span>
