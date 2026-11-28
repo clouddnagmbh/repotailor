@@ -49,5 +49,15 @@ export const demoAddon: AppAddons = {
   settingsPages: [{ id: "demo", title: "Demo add-on", component: DemoPage }],
   rebasePlanSources: [reverse, alien],
   panels: [{ id: "demo", title: "Demo", icon: "spark", component: DemoPanel }],
+  conflictBanners: [
+    {
+      id: "demo-banner",
+      banner: (app, path) => ({
+        text: `Demo note about ${path}`,
+        tone: "warning",
+        actions: [{ label: "Demo: acknowledge", run: () => void (app.error = `Demo acknowledged ${path}`) }],
+      }),
+    },
+  ],
   statusItems: [{ id: "demo", component: DemoStatus }],
 };

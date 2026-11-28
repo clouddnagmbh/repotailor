@@ -117,7 +117,7 @@
           <GitViewHost {views} titles={{ merge: "Resolve conflicts" }} icons={{ merge: "merge" }}>
             <!-- The views the kit leaves to the product: "merge" lists the conflicted files (strand F). -->
             {#snippet hostView(view)}
-              {#if view.kind === "merge"}<MergeFilesView />{/if}
+              {#if view.kind === "merge"}<MergeFilesView {app} />{/if}
             {/snippet}
           </GitViewHost>
         {:else}

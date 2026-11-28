@@ -46,6 +46,7 @@ export class AppState {
     readonly addons: AppAddons = {},
   ) {
     assertUnique("status item", (addons.statusItems ?? []).map((i) => i.id));
+    assertUnique("conflict banner", (addons.conflictBanners ?? []).map((b) => b.id));
   }
 
   async init(): Promise<void> {
