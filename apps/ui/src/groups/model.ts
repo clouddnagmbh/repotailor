@@ -41,6 +41,13 @@ export function barItems(set: RepoSet): BarItem[] {
   return items;
 }
 
+/** The open tabs in the order the tab bar shows them: ungrouped first, then each group in order;
+ *  members of a collapsed group are not on screen and are skipped. The number shortcuts and
+ *  Ctrl+Tab follow this order. */
+export function visibleTabs(set: RepoSet): RepoTab[] {
+  return barItems(set).flatMap((i) => (i.kind === "tab" ? [i.tab] : []));
+}
+
 export function groupOfRepo(set: RepoSet, repo: string): RepoGroup | null {
   return (set.groups ?? []).find((g) => g.repos.includes(repo)) ?? null;
 }

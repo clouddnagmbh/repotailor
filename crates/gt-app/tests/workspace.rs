@@ -8,7 +8,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use gt_app::workspace::{self, CloneRequest, SyncSettings};
+use gt_app::workspace::{self, CloneRequest, SyncSettings, TerminalSettings};
 use gt_app::{AppError, RepoSet, RepoTab};
 use tk_git::NoCredentials;
 use tk_git_types::repos::GitOperation;
@@ -342,6 +342,57 @@ fn settings_default_roundtrip_and_never_overwrite_a_damaged_file() {
         std::fs::write(&file, damaged).unwrap();
         assert!(SyncSettings::load(dir.path()).is_err());
         assert!(SyncSettings::default().save(dir.path()).is_err());
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), damaged);
+    }
+}
+
+#[test]
+fn terminal_settings_live_in_settings_json_beside_the_other_pages() {
+    let dir = tempfile::tempdir().unwrap();
+    // Nothing stored yet: `None`, so the app can bring over what an older version kept in the window.
+    assert_eq!(TerminalSettings::load(dir.path()).unwrap(), None);
+
+    let stored = TerminalSettings {
+        enabled: true,
+        shell: "/bin/zsh".into(),
+        font_size: 99,
+    }
+    .save(dir.path())
+    .unwrap();
+    assert_eq!(stored.font_size, 28, "clamped to the largest size");
+    assert_eq!(TerminalSettings::load(dir.path()).unwrap(), Some(stored));
+    let small = TerminalSettings {
+        enabled: false,
+        shell: String::new(),
+        font_size: 1,
+    }
+    .save(dir.path())
+    .unwrap();
+    assert_eq!(small.font_size, 9);
+
+    // The sync page and unknown keys survive, and the terminal survives a save of the sync page.
+    let file = dir.path().join("settings.json");
+    SyncSettings {
+        background_fetch: false,
+        interval_secs: 600,
+    }
+    .save(dir.path())
+    .unwrap();
+    assert_eq!(TerminalSettings::load(dir.path()).unwrap(), Some(small));
+    let text = std::fs::read_to_string(&file)
+        .unwrap()
+        .replace("\"version\": 1", "\"version\": 1, \"theme\": \"dark\"");
+    std::fs::write(&file, text).unwrap();
+    TerminalSettings::default().save(dir.path()).unwrap();
+    let after = std::fs::read_to_string(&file).unwrap();
+    assert!(after.contains("\"theme\""));
+    assert!(after.contains("\"interval_secs\": 600"));
+
+    // A damaged or newer file is an error and is never overwritten.
+    for damaged in ["{ not json", r#"{ "version": 2, "terminal": {} }"#] {
+        std::fs::write(&file, damaged).unwrap();
+        assert!(TerminalSettings::load(dir.path()).is_err());
+        assert!(TerminalSettings::default().save(dir.path()).is_err());
         assert_eq!(std::fs::read_to_string(&file).unwrap(), damaged);
     }
 }

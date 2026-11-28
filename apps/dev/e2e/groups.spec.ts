@@ -119,3 +119,25 @@ test("dragging a tab onto a group header puts it into the group", async ({ page 
   await tabs(page).filter({ hasText: "gittailor" }).dragTo(headers(page).first());
   await expect(headers(page).first()).toContainText("2/2");
 });
+
+test("the number shortcuts and Ctrl+Tab follow the order of the tab bar", async ({ page }) => {
+  await page.goto("/?open=3");
+  await newGroup(page, "gittailor", "Work");
+  await tabs(page).filter({ hasText: "requesttailor-review" }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Move to Work" }).click();
+  // On screen: requesttailor, then the group Work with gittailor and requesttailor-review.
+  await expect(tabs(page).nth(0)).toContainText("requesttailor");
+  const view = page.getByTestId("repository-view");
+  await page.keyboard.press(`${mod}+1`);
+  await expect(view).toHaveAccessibleName("requesttailor");
+  await page.keyboard.press(`${mod}+2`);
+  await expect(view).toHaveAccessibleName("gittailor");
+  await page.keyboard.press("Control+Tab");
+  await expect(view).toHaveAccessibleName("requesttailor-review");
+  await page.keyboard.press("Control+Tab");
+  await expect(view).toHaveAccessibleName("requesttailor");
+  // A collapsed group is skipped.
+  await page.getByRole("button", { name: "Group Work", exact: true }).click();
+  await page.keyboard.press("Control+Tab");
+  await expect(view).toHaveAccessibleName("requesttailor");
+});

@@ -42,5 +42,11 @@ export function syncReview(call: Call): Partial<ReviewApi> {
     setToken: (host, token) => call("review_set_token", { host, token }),
     deleteToken: (host) => call("review_delete_token", { host }),
     create: (pull) => call("review_create", { pull }),
+    // The review view of the kit (wave 7 follow-up). `comment` is outward-facing: only that view's own action calls it.
+    list: () => call("review_list"),
+    open: (number) => call("review_open", { number }),
+    comments: (number) => call("review_comments", { number }),
+    ci: (number) => call("review_ci", { number }),
+    comment: (number, comment) => call("review_comment", { number, comment }),
   };
 }

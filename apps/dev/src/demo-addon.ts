@@ -33,6 +33,10 @@ export const demoAddon: AppAddons = {
   extensions: ({ app }) => [
     {
       id: "demo-addon",
+      // Offers a message to the commit form through the app; the form decides whether to show it.
+      commitFormActions: () => [
+        { id: "demo-draft", label: "Demo: draft a commit message", icon: "spark", run: () => void app.setCommitDraft("feat: drafted by the demo add-on") },
+      ],
       gitActions: (_ctx, target) =>
         target.kind === "changes"
           ? [
@@ -45,5 +49,15 @@ export const demoAddon: AppAddons = {
   settingsPages: [{ id: "demo", title: "Demo add-on", component: DemoPage }],
   rebasePlanSources: [reverse, alien],
   panels: [{ id: "demo", title: "Demo", icon: "spark", component: DemoPanel }],
+  conflictBanners: [
+    {
+      id: "demo-banner",
+      banner: (app, path) => ({
+        text: `Demo note about ${path}`,
+        tone: "warning",
+        actions: [{ label: "Demo: acknowledge", run: () => void (app.error = `Demo acknowledged ${path}`) }],
+      }),
+    },
+  ],
   statusItems: [{ id: "demo", component: DemoStatus }],
 };

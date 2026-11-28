@@ -34,3 +34,23 @@ test("F-5 a pull with a conflict leads to the conflict view; the commit ends the
   await expect(merging).toHaveCount(0);
   await expect(page.getByTestId("git-log-row").first()).toContainText("Merge origin/main");
 });
+
+test("F3 an add-on's note shows under a conflicted file; without add-ons there is none", async ({ page }) => {
+  for (const addons of [false, true]) {
+    await page.goto(`/?open=1&identity=1&scenario=clean&incoming=conflict${addons ? "&addons=demo" : ""}`);
+    await expect(page.getByTestId("git-panel")).toBeVisible();
+    await page.getByTestId("git-sync-menu").click();
+    await page.getByRole("menuitem", { name: "Pull" }).click();
+    await page.getByTestId("git-resolve").click();
+    const file = page.getByTestId("merge-file");
+    await expect(file).toBeVisible();
+    if (!addons) {
+      await expect(page.getByTestId("conflict-banner")).toHaveCount(0);
+      continue;
+    }
+    const note = file.getByTestId("conflict-banner");
+    await expect(note).toContainText("Demo note about");
+    await note.getByTestId("conflict-banner-action").click();
+    await expect(page.getByText("Demo acknowledged")).toBeVisible();
+  }
+});

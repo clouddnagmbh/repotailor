@@ -67,10 +67,9 @@ test("A-3 on: status bar entry, Ctrl+` panel, sessions, typing and output", asyn
   await expect(status).toBeVisible();
 });
 
-test("A-3 the choice holds after a reload and switching it off removes everything", async ({ page }) => {
+test("A-3 switching it off removes everything", async ({ page }) => {
   await page.goto("/?open=1");
   await switchOn(page);
-  await page.reload();
   await expect(page.getByTestId("terminal-status")).toBeVisible();
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("navigation", { name: "Settings pages" }).getByRole("button", { name: "Terminal" }).click();
@@ -79,4 +78,20 @@ test("A-3 the choice holds after a reload and switching it off removes everythin
   await expect(page.getByTestId("terminal-status")).toHaveCount(0);
   await page.keyboard.press("Control+`");
   await expect(page.getByTestId("terminal-panel")).toHaveCount(0);
+});
+
+test("the choices an older version kept in the window are taken over once", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem("seeded")) {
+      localStorage.setItem("gittailor.terminal", JSON.stringify({ enabled: true, shell: "", fontSize: 18 }));
+      sessionStorage.setItem("seeded", "1");
+    }
+  });
+  await page.goto("/?open=1");
+  await expect(page.getByTestId("terminal-status")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("gittailor.terminal"))).toBeNull();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("navigation", { name: "Settings pages" }).getByRole("button", { name: "Terminal" }).click();
+  await expect(page.getByRole("checkbox", { name: "Built-in terminal" })).toBeChecked();
+  await expect(page.getByRole("spinbutton", { name: "Font size" })).toHaveValue("18");
 });

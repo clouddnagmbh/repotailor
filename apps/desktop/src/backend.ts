@@ -138,6 +138,11 @@ export const WAVE1_COMMANDS = [
   "review_set_token",
   "review_delete_token",
   "review_create",
+  "review_list",
+  "review_open",
+  "review_comments",
+  "review_ci",
+  "review_comment",
 ] as const;
 
 /** Wave 2 (interface commit): the safety net, same rules as `WAVE1_COMMANDS`. */
@@ -293,6 +298,8 @@ export const WAVE5_COMMANDS = ["features_enabled"] as const;
 /** Wave 7: Free complete. Strand A the terminal, B repository groups, D links, E lockfiles. */
 export const WAVE7_COMMANDS = [
   // Strand A: the built-in terminal.
+  "terminal_settings",
+  "terminal_set_settings",
   "terminal_spawn",
   "terminal_list",
   "terminal_write",
@@ -361,6 +368,11 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "git_config",
   "review_repo",
   "review_has_token",
+  // Wave 7 follow-up: reading pull requests (`review_open` only writes our own review refs).
+  "review_list",
+  "review_open",
+  "review_comments",
+  "review_ci",
   // Wave 2: reads, and dry runs that live in memory only.
   "tm_timeline",
   "tm_restore_plan",
@@ -424,10 +436,12 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "ai_cancel",
   // Wave 5: the feature switch only answers.
   "features_enabled",
-  // Wave 7: the terminal is the user'"'"'s own shell and GitTailor writes nothing through it (its
-  // input, size and end are not repository operations); the group list, link parsing, the
+  // Wave 7: the terminal is the user's own shell and GitTailor writes nothing through it (its
+  // input, size and end are not repository operations, and its settings are read here and written
+  // as `Inverse`); the group list, link parsing, the
   // pending-link queue and the lockfile plans only answer. The group writes, `tabs_groups_*`, and
   // `lockfile_regenerate` are in `WRITE_COMMANDS` (gt-app, undo.rs).
+  "terminal_settings",
   "terminal_spawn",
   "terminal_list",
   "terminal_write",

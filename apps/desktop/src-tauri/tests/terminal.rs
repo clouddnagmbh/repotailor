@@ -13,6 +13,7 @@ use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
+use gt_desktop::repos::Workspace;
 use gt_desktop::tabs::Tabs;
 use gt_desktop::terminal;
 use serde_json::{Value, json};
@@ -72,13 +73,17 @@ fn events(rx: &Receiver<Value>, mut until: impl FnMut(&Value) -> bool, secs: u64
 /// registration), with the terminal's sessions as state.
 fn app(
     tabs: Tabs,
+    workspace: Workspace,
 ) -> (
     tauri::App<tauri::test::MockRuntime>,
     WebviewWindow<tauri::test::MockRuntime>,
 ) {
     let app = mock_builder()
         .manage(tabs)
+        .manage(workspace)
         .invoke_handler(tauri::generate_handler![
+            terminal::terminal_settings,
+            terminal::terminal_set_settings,
             terminal::terminal_spawn,
             terminal::terminal_list,
             terminal::terminal_write,
@@ -116,7 +121,7 @@ fn the_commands_start_a_shell_in_the_active_worktree_and_report_changes() {
     let (tabs, _) = Tabs::load(&tmp.path().join("config"), None);
     tabs.open(&repo).unwrap();
 
-    let (app, window) = app(tabs);
+    let (app, window) = app(tabs, Workspace::new(tmp.path().join("config")));
     let (tx, rx) = channel();
     app.listen(gt_terminal::EVENT, move |e| {
         let _ = tx.send(serde_json::from_str::<Value>(e.payload()).unwrap());
@@ -202,7 +207,7 @@ fn the_commands_start_a_shell_in_the_active_worktree_and_report_changes() {
 fn without_an_open_tab_spawn_says_not_found() {
     let tmp = tempfile::tempdir().unwrap();
     let (tabs, _) = Tabs::load(&tmp.path().join("config"), None);
-    let (_app, window) = app(tabs);
+    let (_app, window) = app(tabs, Workspace::new(tmp.path().join("config")));
     let err = call(
         &window,
         "terminal_spawn",
@@ -221,4 +226,35 @@ impl CanonicalizeOrCreate for std::path::PathBuf {
         std::fs::create_dir_all(&self).unwrap();
         self.canonicalize().unwrap()
     }
+}
+
+/// The terminal's choices are in `<config>/settings.json` (the `terminal` key), through the same
+/// IPC path: nothing stored answers `null`, a save answers what was stored (font size clamped).
+#[test]
+fn the_settings_are_stored_in_the_config_folder() {
+    let tmp = tempfile::tempdir().unwrap();
+    let config = tmp.path().join("config");
+    let (tabs, _) = Tabs::load(&config, None);
+    let (_app, window) = app(tabs, Workspace::new(config.clone()));
+
+    assert_eq!(
+        call(&window, "terminal_settings", json!({})).unwrap(),
+        Value::Null
+    );
+    let stored = call(
+        &window,
+        "terminal_set_settings",
+        json!({ "settings": { "enabled": true, "shell": " /bin/zsh ", "font_size": 40 } }),
+    )
+    .unwrap();
+    assert_eq!(
+        stored,
+        json!({ "enabled": true, "shell": "/bin/zsh", "font_size": 28 })
+    );
+    assert_eq!(
+        call(&window, "terminal_settings", json!({})).unwrap(),
+        stored
+    );
+    let file = std::fs::read_to_string(config.join("settings.json")).unwrap();
+    assert!(file.contains("\"terminal\""), "{file}");
 }

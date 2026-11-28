@@ -6,7 +6,7 @@
 import { GitViews } from "@tailor-kit/git-ui";
 import { describe, expect, it } from "vitest";
 
-import type { AppAddons } from "./addons";
+import { conflictBannersFor, type AppAddons, type ConflictBanner } from "./addons";
 import { MockBackend } from "./commands/mock";
 import { AppState } from "./state/app.svelte";
 import { createGitHost } from "./state/git-host";
@@ -51,5 +51,35 @@ describe("add-ons", () => {
   it("the app state keeps the add-ons for the views", () => {
     const addons: AppAddons = { settingsPages: [], panels: [] };
     expect(new AppState(new MockBackend(), addons).addons).toBe(addons);
+  });
+});
+
+describe("conflict banners", () => {
+  const app = () => new AppState(new MockBackend());
+  const src = (id: string, banner: ConflictBanner["banner"]): ConflictBanner => ({ id, banner });
+
+  it("asks every source for the file, in order, and leaves out silence and failures", async () => {
+    const out = await conflictBannersFor(
+      [
+        src("a", (_app, path) => ({ text: `a: ${path}` })),
+        src("none", () => null),
+        src("late", async () => ({ text: "late", tone: "warning" })),
+        src("broken", () => {
+          throw new Error("boom");
+        }),
+        src("rejected", async () => Promise.reject(new Error("no"))),
+      ],
+      app(),
+      "/x.txt",
+    );
+    expect(out.map((b) => b.id)).toEqual(["a", "late"]);
+    expect(out[0]!.content.text).toBe("a: /x.txt");
+  });
+
+  it("without sources there is nothing, and a banner id used twice is an error at start", async () => {
+    expect(await conflictBannersFor([], app(), "/x")).toEqual([]);
+    expect(() => new AppState(new MockBackend(), { conflictBanners: [src("x", () => null), src("x", () => null)] })).toThrow(
+      /conflict banner id “x” is used twice/,
+    );
   });
 });

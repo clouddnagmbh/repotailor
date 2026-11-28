@@ -82,7 +82,9 @@ export function createGitHost(app: AppState, views: GitViews): GitHost {
       return app.reloadCount;
     },
     cacheScope: null,
-    commitPrefill: null,
+    get commitPrefill() {
+      return app.commitDraft;
+    },
     get dialogOpen() {
       return app.dialog !== null;
     },
@@ -90,7 +92,7 @@ export function createGitHost(app: AppState, views: GitViews): GitHost {
     reload: () => app.reload(),
     show: (view) => views.open(view),
     showDialog: (dialog) => app.showDialog(dialog),
-    takeCommitPrefill: () => null,
+    takeCommitPrefill: () => app.takeCommitDraft(),
     adoptRepository: (entry) => app.open(entry.root),
     notifyError: (message) => {
       app.error = message;

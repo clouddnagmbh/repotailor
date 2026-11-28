@@ -6,7 +6,7 @@
 // those of the kit (@tailor-kit/git-ui/types): the type check of apps/ui fails if they drift apart.
 
 import type { GitBlame, GitBlob, GitBranch, GitChangedFile, GitCommit, GitCommitDetails, GitDiff, GitFileCommit, GitGraphPage, GitGraphQuery, GitHistoryPage, GitHistoryQuery, GitRef, GitReflogEntry, GitRemote, GitStash, GitStatus, GitTreeEntry, GitUndoEntry, GitWorkingCopy } from "@tailor-kit/git-ui/types";
-import type { AiPolicy, AiPreview, AiSettings, AiTask, AiTaskEvent, AiTaskResult, AllowedSigner, AppError, BranchReport, CleanupRequest, CloneRequest, CommandParse, CommandPlan, CommandStep, ConflictRadar, DeepLink, DetectedHost, DifferChoice, DryRun, ExternalTool, FetchIssue, FlowConfig, FlowRequest, ForcePushPlan, ForcePushRequest, GpgKey, HealthReport, HookEnvironment, HookInfo, HookOutput, HookRun, HostConfig, HostKeyDecision, HostKeyPrompt, KnownHost, LargeFileQuery, LargeFiles, LessonInfo, LfsProgress, LfsStatus, OpenTarget, Operation, OperationResult, OutgoingScan, ParkedChanges, ParkingSettings, PluginInfo, PracticeSession, PracticeStarted, Profile, ProfileList, ProtectedBranches, RebaseOutcome, RebaseProgress, RebaseRequest, RebaseTodo, Recovery, RecoveryChoice, RegeneratePlan, RepoGroup, RepoSet, RepoTab, RescueRequest, ResolvedProfile, RestorePoint, RuleViolation, SigningCapabilities, Snapshot, SparseCheckout, SshAgentStatus, SshKey, SshKeyRequest, StackList, StackPullRequest, StructureDiff, StructureDiffRequest, SubmoduleAdd, SubmoduleInfo, SubmoduleUpdate, SwitchOutcome, SyncSettings, TeamRules, TeamRulesState, TerminalEvent, TerminalSession, TerminalSpawn, TimeMachineSettings, TimelinePage, TimelineQuery, UndoState, WorktreeAdd, WorktreeInfo } from "./types";
+import type { AiPolicy, AiPreview, AiSettings, AiTask, AiTaskEvent, AiTaskResult, AllowedSigner, AppError, BranchReport, CleanupRequest, CloneRequest, CommandParse, CommandPlan, CommandStep, ConflictRadar, DeepLink, DetectedHost, DifferChoice, DryRun, ExternalTool, FetchIssue, FlowConfig, FlowRequest, ForcePushPlan, ForcePushRequest, GpgKey, HealthReport, HookEnvironment, HookInfo, HookOutput, HookRun, HostConfig, HostKeyDecision, HostKeyPrompt, KnownHost, LargeFileQuery, LargeFiles, LessonInfo, LfsProgress, LfsStatus, OpenTarget, Operation, OperationResult, OutgoingScan, ParkedChanges, ParkingSettings, PluginInfo, PracticeSession, PracticeStarted, Profile, ProfileList, ProtectedBranches, RebaseOutcome, RebaseProgress, RebaseRequest, RebaseTodo, Recovery, RecoveryChoice, RegeneratePlan, RepoGroup, RepoSet, RepoTab, RescueRequest, ResolvedProfile, RestorePoint, RuleViolation, SigningCapabilities, Snapshot, SparseCheckout, SshAgentStatus, SshKey, SshKeyRequest, StackList, StackPullRequest, StructureDiff, StructureDiffRequest, SubmoduleAdd, SubmoduleInfo, SubmoduleUpdate, SwitchOutcome, SyncSettings, TeamRules, TeamRulesState, TerminalEvent, TerminalSession, TerminalSettings, TerminalSpawn, TimeMachineSettings, TimelinePage, TimelineQuery, UndoState, WorktreeAdd, WorktreeInfo } from "./types";
 
 export const repoTab: RepoTab = {
   "id": "/Users/me/src/app",
@@ -2657,6 +2657,12 @@ export const repoGroup: RepoGroup = {
   "repos": [
     "/Users/me/src/app"
   ]
+};
+
+export const terminalSettings: TerminalSettings = {
+  "enabled": true,
+  "font_size": 14,
+  "shell": "/bin/zsh"
 };
 
 export const terminalSpawn: TerminalSpawn = {
