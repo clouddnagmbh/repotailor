@@ -1200,6 +1200,12 @@ export interface FileChurn {
 }
 
 /** Sorted by path. */
+/** Commits per day of the last 28 days (UTC), oldest first, for the sparkline of a tab (V15). */
+export interface TabActivity {
+  total: number;
+  days: number[];
+}
+
 export interface ChurnStats {
   files: FileChurn[];
   /** More commits matched than the core looks at (the newest 20 000); the numbers are of those. */

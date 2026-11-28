@@ -12,7 +12,7 @@ import type { GitApi } from "@tailor-kit/git-ui/api";
 import type { GitGraphCommit } from "@tailor-kit/git-ui/types";
 
 import { BackendError, type StatsApi } from "../backend";
-import type { ActivityStats, AuthorStats, ChurnStats, FileChurn, StatsQuery } from "../types";
+import type { ActivityStats, AuthorStats, TabActivity, ChurnStats, FileChurn, StatsQuery } from "../types";
 
 /** How many commits the mock looks into for churn (the core's limit is 20 000). */
 const CHURN_COMMITS = 120;
@@ -85,6 +85,21 @@ export class MockStats implements StatsApi {
       hours: hours as ActivityStats["hours"],
       ...(times.length > 0 ? { first: Math.min(...times), last: Math.max(...times) } : {}),
     };
+  }
+
+  /** V15. The mock has one demo history behind every tab; its window ends on the day of the
+   *  newest commit (the demo history is fixed in the past), so the numbers never change. */
+  async tabActivity(_tab: string): Promise<TabActivity> {
+    const commits = await this.#history();
+    const DAY = 86_400;
+    const newest = Math.max(0, ...commits.map((c) => c.time));
+    const last = Math.floor(newest / DAY);
+    const days = Array.from({ length: 28 }, () => 0);
+    for (const c of commits) {
+      const i = Math.floor(c.time / DAY) - (last - 27);
+      if (i >= 0 && i < 28) days[i]!++;
+    }
+    return { total: days.reduce((a, b) => a + b, 0), days };
   }
 
   async authors(query?: StatsQuery): Promise<AuthorStats> {

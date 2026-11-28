@@ -47,7 +47,7 @@ use gt_app::ssh::{
     HostKeyDecision, HostKeyPrompt, KnownHost, SshAgentStatus, SshKey, SshKeyRequest,
 };
 use gt_app::stacks::{StackList, StackPullRequest};
-use gt_app::stats::{ActivityStats, AuthorStats, ChurnStats, StatsQuery};
+use gt_app::stats::{ActivityStats, AuthorStats, ChurnStats, StatsQuery, TabActivity};
 use gt_app::submodules::{
     SparseCheckout, SubmoduleAdd, SubmoduleInfo, SubmoduleUpdate, WorktreeAdd,
 };
@@ -1195,6 +1195,11 @@ fn wave8_fixtures() -> Vec<(&'static str, &'static str, Value)> {
                 "hours": [0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                 "first": 1_699_900_000, "last": 1_700_000_000
             })),
+        ),
+        (
+            "tabActivity",
+            "TabActivity",
+            via::<TabActivity>(json!({ "total": 3, "days": [0, 1, 0, 2] })),
         ),
         (
             "authorStats",

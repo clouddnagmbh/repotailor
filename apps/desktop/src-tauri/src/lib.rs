@@ -319,6 +319,7 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             stats::stats_activity,
             stats::stats_authors,
             stats::stats_churn,
+            stats::stats_tab_activity,
             stats::stats_cancel,
             gitcmd::gitcmd_parse,
             gitcmd::gitcmd_plan,

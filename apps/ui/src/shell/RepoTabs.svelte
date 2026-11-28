@@ -4,9 +4,11 @@
   import { GroupsController } from "../groups/controller.svelte";
   import GroupMenu, { type Menu } from "../groups/GroupMenu.svelte";
   import { barItems } from "../groups/model";
+  import { Sparkline } from "@tailor-kit/git-ui";
   import { Icon, IconButton, Kbd } from "@tailor-kit/ui";
 
   import type { AppState } from "../state/app.svelte";
+  import { activitySentence } from "./tab-activity";
   import { summaryText, summarySentence, type WorkspaceState } from "./workspace.svelte";
 
   let { app, ws, onclone }: { app: AppState; ws: WorkspaceState; onclone: () => void } = $props();
@@ -20,6 +22,15 @@
   const ctrl = $derived(new GroupsController(app));
   const items = $derived(barItems(app.set));
   let menu = $state<Menu | null>(null);
+
+  /** V15: the tooltip of a tab (hover or keyboard focus) with its commits of the last 4 weeks. */
+  let tip = $state<{ id: string; x: number; y: number } | null>(null);
+  const tipActivity = $derived(tip ? ws.activityOf(tip.id) : undefined);
+  function showTip(event: Event, id: string) {
+    const r = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    tip = { id, x: r.left, y: r.bottom + 4 };
+    ws.askActivity(id);
+  }
 
   async function drop(event: DragEvent, to: number, group: string | null) {
     event.preventDefault();
@@ -102,6 +113,10 @@
           title={`${tab.location}${ws.summaries[tab.id] ? `\n${summarySentence(ws.summaries[tab.id])}` : ""}`}
           aria-describedby={ws.summaries[tab.id] ? `tab-summary-${i}` : undefined}
           onclick={() => app.activate(tab.id)}
+          onmouseenter={(e) => showTip(e, tab.id)}
+          onfocus={(e) => showTip(e, tab.id)}
+          onmouseleave={() => (tip = null)}
+          onblur={() => (tip = null)}
         >
           {#if tab.linked}<span class="linked" aria-label="worktree">⑂</span>{/if}
           {tab.name}
@@ -129,6 +144,12 @@
   <IconButton icon="pull" label="Clone repository" size="sm" class="tab-action" onclick={() => onclone()} />
   <IconButton icon="settings" label="Settings" shortcut="Mod+," size="sm" class="tab-action" onclick={ws.openSettings} />
 </div>
+{#if tip && tipActivity}
+  <div class="tip" role="tooltip" data-testid="tab-tip" style:left="{tip.x}px" style:top="{tip.y}px">
+    <Sparkline values={tipActivity.days} width={112} label="Commits per day, last 4 weeks" />
+    <span data-testid="tab-tip-text">{activitySentence(tipActivity)}</span>
+  </div>
+{/if}
 {#if menu}
   <GroupMenu {app} {ctrl} {menu} onclose={() => (menu = null)} />
 {/if}
@@ -211,6 +232,21 @@
     margin-right: var(--rt-space-2);
     color: var(--rt-warning, var(--rt-fg-muted));
     font-weight: 700;
+  }
+  .tip {
+    position: fixed;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: var(--rt-space-3);
+    padding: var(--rt-space-2) var(--rt-space-4);
+    background: var(--rt-bg);
+    border: 1px solid var(--rt-border);
+    border-radius: var(--rt-radius-md);
+    box-shadow: var(--rt-shadow);
+    font-size: var(--rt-text-small);
+    color: var(--rt-fg-muted);
+    pointer-events: none;
   }
   .spacer {
     flex: 1;

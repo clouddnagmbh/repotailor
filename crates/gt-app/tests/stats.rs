@@ -380,3 +380,34 @@ fn an_empty_repository_has_empty_statistics() {
         .unwrap();
     assert_eq!((a.total, a.days.len(), a.first), (0, 0, None));
 }
+
+/// V15: the sparkline numbers of a tab equal the author times of `git log --format=%at` per UTC
+/// day of the 28-day window that ends on the day of `now`.
+#[test]
+fn v15_tab_activity_equals_git_log() {
+    let tmp = fixture();
+    let d = tmp.path();
+    let times: Vec<i64> = git(d, &["log", "--format=%at"], ADA, T0)
+        .lines()
+        .map(|l| l.parse().unwrap())
+        .collect();
+    // One `now` that sees every commit, one that has cut off the first days.
+    for now in [T0 + 10 * DAY + 5, T0 + 30 * DAY + 12 * 3600] {
+        let got = gt_app::stats::tab_activity(d, now, &never()).unwrap();
+        let today = now.div_euclid(DAY);
+        let mut want = vec![0u32; 28];
+        for t in &times {
+            let i = t.div_euclid(DAY) - (today - 27);
+            if (0..28).contains(&i) {
+                want[i as usize] += 1;
+            }
+        }
+        assert_eq!(got.days, want, "now {now}");
+        assert_eq!(got.total, want.iter().sum::<u32>());
+    }
+    let late = gt_app::stats::tab_activity(d, T0 + 30 * DAY, &never()).unwrap();
+    assert!(
+        (late.total as usize) < times.len(),
+        "the window drops old commits"
+    );
+}
