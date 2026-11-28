@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The GitTailor Authors
+
+// Wave 5, gate points W5-2 and W5-4 on the mock backend: the demo add-on of the harness
+// (`?addons=demo`) hooks an action into the changes, a settings page and a panel into the app; and
+// without it nothing of the extension points is visible.
+
+import { expect, test } from "@playwright/test";
+
+const toggle = (page: import("@playwright/test").Page) => page.getByTestId("assistant-toggle");
+
+test("W5-2 the demo add-on adds an action in the changes, a settings page and a panel", async ({ page }) => {
+  await page.goto("/?open=1&addons=demo");
+
+  await page.getByTestId("git-all-changes").click();
+  await page.getByRole("button", { name: "Demo: note these changes" }).click();
+  await expect(page.getByRole("alert")).toContainText("Demo action on");
+
+  // The panel opens and closes with the button and with the shortcut.
+  await expect(page.getByTestId("assistant-panel")).toHaveCount(0);
+  await toggle(page).click();
+  await expect(page.getByTestId("demo-panel")).toContainText("Repository:");
+  await page.keyboard.press("ControlOrMeta+Shift+A");
+  await expect(page.getByTestId("assistant-panel")).toHaveCount(0);
+  await page.keyboard.press("ControlOrMeta+Shift+A");
+  await expect(page.getByTestId("assistant-tab-demo")).toBeVisible();
+  await toggle(page).click();
+  await expect(page.getByTestId("assistant-panel")).toHaveCount(0);
+
+  // The settings page comes after the app's own.
+  await page.keyboard.press("ControlOrMeta+,");
+  const pages = page.getByRole("navigation", { name: "Settings pages" }).getByRole("button");
+  const names = await pages.allTextContents();
+  expect(names.at(-1)).toBe("Demo add-on");
+  await pages.last().click();
+  await expect(page.getByTestId("demo-page")).toContainText("Backend: mock");
+});
+
+test("W5-4 without an add-on there is no panel button, no suggestion and the shortcut does nothing", async ({ page }) => {
+  await page.goto("/?open=1&identity=1");
+  await expect(page.getByTestId("repository-view")).toBeVisible();
+  await expect(toggle(page)).toHaveCount(0);
+  await page.keyboard.press("ControlOrMeta+Shift+A");
+  await expect(page.getByTestId("assistant-panel")).toHaveCount(0);
+  await expect(page.getByRole("complementary", { name: "Panels" })).toHaveCount(0);
+
+  await page.getByTestId("git-all-changes").click();
+  await expect(page.getByTestId("git-tool-graph")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Demo/ })).toHaveCount(0);
+
+  // The rebase editor shows no "Suggest" button.
+  await page.getByTestId("git-tool-graph").click();
+  await expect(page.getByTestId("graph-row").first()).toBeVisible();
+  await page
+    .getByTestId("graph-row")
+    .filter({ has: page.getByTestId("graph-summary").getByText("Extend the library", { exact: true }) })
+    .first()
+    .click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Interactive rebase from here…" }).click();
+  await expect(page.getByTestId("rebase-editor")).toBeVisible();
+  await expect(page.getByTestId("rebase-row")).toHaveCount(2);
+  await expect(page.getByTestId("rebase-suggest")).toHaveCount(0);
+  await expect(page.getByText(/Suggest:/)).toHaveCount(0);
+
+  await page.keyboard.press("ControlOrMeta+,");
+  const names = await page.getByRole("navigation", { name: "Settings pages" }).getByRole("button").allTextContents();
+  expect(names).not.toContain("Demo add-on");
+});

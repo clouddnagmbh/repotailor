@@ -413,6 +413,11 @@ export interface AiApi extends AiSettingsApi {
 /** The repository tabs plus what the Git views call (`git`, `repositories`, `review`, `kind`).
  *  The real Git core arrives with the gate point G-11; until then the Tauri backend rejects
  *  every Git call and only the mock answers. */
+/** The feature switch (`gt_app::features`): `false` without a gate and for an invalid id. */
+export interface FeaturesApi {
+  enabled(feature: string): Promise<boolean>;
+}
+
 export interface Backend extends GitHostBackend {
   /** "tauri" or "mock", for diagnostics only. */
   readonly kind: "tauri" | "mock";
@@ -440,6 +445,7 @@ export interface Backend extends GitHostBackend {
   readonly practice: PracticeApi;
   readonly team: TeamRulesApi;
   readonly ai: AiApi;
+  readonly features: FeaturesApi;
 }
 
 const APP_ERROR_KINDS: readonly AppError["kind"][] = ["not-found", "invalid", "io", "git", "git-auth", "unsupported"];

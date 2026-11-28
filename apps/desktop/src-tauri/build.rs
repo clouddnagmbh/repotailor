@@ -207,6 +207,8 @@ const COMMANDS: &[&str] = &[
     "hosts_save",
     "hosts_remove",
     "hosts_detect",
+    // Wave 5: the feature switch.
+    "features_enabled",
     // Wave 4 (interface commit): stubs that answer `unsupported` until their strand lands.
     // Strand A.
     "gitcmd_parse",

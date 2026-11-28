@@ -5,6 +5,9 @@
   "license": "Apache-2.0",
   "description": "Tauri 2 desktop shell.",
   "type": "module",
+  "exports": {
+    ".": "./src/backend.ts"
+  },
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build --no-bundle",

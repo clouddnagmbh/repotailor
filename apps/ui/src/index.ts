@@ -5,6 +5,7 @@
 
 import { mount } from "svelte";
 
+import type { AppAddons } from "./addons";
 import type { Backend } from "./commands/backend";
 import AppShell from "./shell/AppShell.svelte";
 import { AppState } from "./state/app.svelte";
@@ -14,6 +15,10 @@ import "./styles/app.css";
 
 export type { Backend, RepositoryTabsApi } from "./commands/backend";
 export { BackendError } from "./commands/backend";
+export type { AppAddons, AssistantPanel } from "./addons";
+export type { ExtensionDeps } from "./extensions";
+export type { RebasePlanProposal, RebasePlanSource } from "./rebase/source";
+export type { SettingsPage } from "./settings/pages";
 export type { AppError, RepoSet, RepoTab } from "./commands/types";
 export { AppState } from "./state/app.svelte";
 export { createGitHost, GT_BRAND } from "./state/git-host";
@@ -34,9 +39,10 @@ export function afterFirstFrame(): Promise<void> {
 }
 
 /** Mounts the app into `target` on `backend` and loads the stored tabs after the first frame
- *  (the desktop app marks `cold_start` at that call, scripts/perf/desktop.mjs). */
-export function startApp(target: HTMLElement, backend: Backend): AppState {
-  const app = new AppState(backend);
+ *  (the desktop app marks `cold_start` at that call, scripts/perf/desktop.mjs). `addons` hooks more
+ *  into the app (wave 5); an extension id used twice throws here. */
+export function startApp(target: HTMLElement, backend: Backend, addons?: AppAddons): AppState {
+  const app = new AppState(backend, addons);
   mount(AppShell, { target, props: { app } });
   void afterFirstFrame().then(() => app.init());
   return app;

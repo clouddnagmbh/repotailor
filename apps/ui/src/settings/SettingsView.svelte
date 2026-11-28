@@ -4,11 +4,12 @@
      URL hash (`#settings/<id>`). Without any page it says so instead of showing nothing. -->
 <script lang="ts">
   import type { Backend } from "../commands/backend";
-  import { settingsPages } from "./pages";
+  import { settingsPages, type SettingsPage } from "./pages";
 
-  let { backend, onclose }: { backend: Backend; onclose: () => void } = $props();
+  let { backend, onclose, extra = [] }: { backend: Backend; onclose: () => void; extra?: SettingsPage[] } = $props();
 
-  const pages = settingsPages();
+  // svelte-ignore state_referenced_locally
+  const pages = [...settingsPages(), ...extra];
   const fromHash = () => (typeof location === "undefined" ? "" : location.hash.replace(/^#settings\/?/, ""));
   let chosen = $state(fromHash());
   const current = $derived(pages.find((p) => p.id === chosen) ?? pages[0]);

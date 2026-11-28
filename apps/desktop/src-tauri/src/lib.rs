@@ -9,6 +9,7 @@
 
 pub mod ai;
 pub mod dryrun;
+pub mod features;
 pub mod git;
 pub mod gitcmd;
 pub mod hooks;
@@ -266,6 +267,7 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             hosts::hosts_save,
             hosts::hosts_remove,
             hosts::hosts_detect,
+            features::features_enabled,
             gitcmd::gitcmd_parse,
             gitcmd::gitcmd_plan,
             gitcmd::gitcmd_run,

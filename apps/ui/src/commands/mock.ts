@@ -10,6 +10,7 @@ import type { GitRepoSummary } from "@tailor-kit/git-ui/types";
 
 import { BackendError, type Backend, type RepositoryTabsApi } from "./backend";
 import { MockAi } from "./mock/ai";
+import { MockFeatures } from "./mock/features";
 import { MockDryRun } from "./mock/dryrun";
 import { MockHooks } from "./mock/hooks";
 import { MockHosts } from "./mock/hosts";
@@ -61,6 +62,8 @@ export interface MockOptions {
   fetchIssues?: string[];
   /** `broken`: every structure diff falls back to the line diff, as when a plugin fails. */
   plugins?: "broken";
+  /** Feature ids the mock switch answers `true` for (default none). */
+  features?: string[];
 }
 
 function clone(set: RepoSet): RepoSet {
@@ -185,8 +188,10 @@ export class MockBackend implements Backend {
   readonly practice: MockPractice;
   readonly team = new MockTeam();
   readonly ai = new MockAi();
+  readonly features: MockFeatures;
 
   constructor(options: MockOptions = {}) {
+    this.features = new MockFeatures(options.features);
     this.plugins = new MockPlugins(options.plugins === "broken");
     this.tabs = new MockTabs(options);
     this.submodules = new MockSubmodules(this.tabs);

@@ -36,6 +36,7 @@
     takesMessage,
     type EditorRow,
   } from "./model";
+  import { applyProposal, type RebasePlanSource } from "./source";
   import { boundRebase } from "./state.svelte";
 
   let { props, close }: ExtensionGitViewProps = $props();
@@ -59,6 +60,12 @@
   let dragFrom = $state<number | null>(null);
   let hover = $state<{ index: number; after: boolean } | null>(null);
   let list = $state<HTMLElement>();
+  // Plan sources of add-ons (wave 5): none without add-ons, then nothing of this shows.
+  const sources: readonly RebasePlanSource[] = store.app.addons.rebasePlanSources ?? [];
+  let suggesting = $state<string | null>(null);
+  let suggestError = $state<string | null>(null);
+  let suggestNotes = $state<string[]>([]);
+  let suggested = $state(false);
   let token = 0;
   let firstLoad = true;
 
@@ -86,6 +93,9 @@
       rows = next;
       focused = 0;
       allowPublished = false;
+      suggested = false;
+      suggestError = null;
+      suggestNotes = [];
     } catch (e) {
       if (mine === token) {
         todo = null;
@@ -113,6 +123,38 @@
     rows = next;
     focused = keep;
     void forget();
+  }
+
+  /** Asks a source for a plan. A proposal replaces the rows only (Reset brings the todo back);
+   *  nothing runs until "Start rebase". A proposal with an unknown or repeated commit is shown, not applied. */
+  async function suggest(source: RebasePlanSource): Promise<void> {
+    if (!todo || !opened) return;
+    suggesting = source.id;
+    suggestError = null;
+    suggestNotes = [];
+    try {
+      const proposal = await source.propose(opened, todo);
+      const applied = applyProposal(rows, proposal);
+      if ("error" in applied) {
+        suggestError = applied.error;
+      } else {
+        edit(applied.rows, 0);
+        suggestNotes = applied.notes;
+        suggested = true;
+      }
+    } catch (e) {
+      suggestError = message(e);
+    } finally {
+      suggesting = null;
+    }
+  }
+
+  function reset(): void {
+    if (!todo) return;
+    edit(rowsFrom(todo), 0);
+    suggested = false;
+    suggestError = null;
+    suggestNotes = [];
   }
 
   async function focusRow(commit: string): Promise<void> {
@@ -268,6 +310,27 @@
       <Banner tone="danger" data-testid="rebase-error">{error}</Banner>
     {/if}
 
+    {#if sources.length > 0}
+      <div class="suggest" data-testid="rebase-suggest">
+        {#each sources as source (source.id)}
+          <Button size="sm" loading={suggesting === source.id} onclick={() => suggest(source)} data-testid="rebase-suggest-{source.id}">
+            Suggest: {source.title}
+          </Button>
+        {/each}
+        {#if suggested}
+          <Button size="sm" variant="ghost" onclick={reset} data-testid="rebase-reset">Reset</Button>
+        {/if}
+      </div>
+      {#if suggestError}
+        <Banner tone="warn" data-testid="rebase-suggest-error">{suggestError}</Banner>
+      {/if}
+      {#if suggestNotes.length > 0}
+        <ul class="notes" data-testid="rebase-suggest-notes">
+          {#each suggestNotes as n (n)}<li>{n}</li>{/each}
+        </ul>
+      {/if}
+    {/if}
+
     <ol class="rows" bind:this={list} data-testid="rebase-rows" aria-label="Commits to replay, oldest first">
       {#each rows as row, i (commitOf(row))}
         <li
@@ -420,6 +483,16 @@
   }
   .note {
     margin: 4px 0 0;
+    color: var(--rt-text-muted);
+  }
+  .suggest {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rt-space-2, 8px);
+  }
+  .notes {
+    margin: 0;
+    padding-left: 1.2em;
     color: var(--rt-text-muted);
   }
   .rows {

@@ -8,6 +8,7 @@
 pub mod ai;
 pub mod dryrun;
 pub mod error;
+pub mod features;
 pub mod flow;
 pub mod git;
 pub mod gitcmd;
