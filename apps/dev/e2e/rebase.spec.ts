@@ -396,3 +396,41 @@ test("A-9 a commit dropped on another row of its line reorders it as an interact
   await showGraph(page);
   await expect.poll(() => top(page, 3)).toEqual(before);
 });
+
+// Wave 5, gate point W5-3: a plan source of an add-on (the harness's demo add-on) fills the editor.
+
+test("W5-3 a plan source proposes an order; Reset brings the todo back; an unknown commit is refused; nothing runs without Start", async ({ page }) => {
+  await openGraph(page, "&addons=demo");
+  const before = await top(page, 3);
+  await graphRow(page, A).first().click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Interactive rebase from here…" }).click();
+  await expect(rows(page)).toHaveCount(2);
+  await expect(subjects(page)).toHaveText([A, B]);
+
+  await page.getByTestId("rebase-suggest-demo-reverse").click();
+  await expect(subjects(page)).toHaveText([B, A]);
+  await expect(page.getByTestId("rebase-suggest-notes")).toContainText("Reversed the order");
+
+  // The preview shows what the proposal would do; the repository is untouched.
+  await page.getByTestId("rebase-preview").click();
+  await expect(page.getByTestId("rebase-preview-view")).toBeVisible();
+
+  await page.getByTestId("rebase-reset").click();
+  await expect(subjects(page)).toHaveText([A, B]);
+
+  // A proposal with a commit that is not in the rebase is refused and shown.
+  await page.getByTestId("rebase-suggest-demo-alien").click();
+  await expect(page.getByTestId("rebase-suggest-error")).toContainText("not in this rebase");
+  await expect(subjects(page)).toHaveText([A, B]);
+
+  // Nothing ran: the graph is as before; Start does the rebase, and Undo takes it back.
+  await page.getByTestId("rebase-suggest-demo-reverse").click();
+  await expect(subjects(page)).toHaveText([B, A]);
+  await page.getByTestId("rebase-start").click();
+  await expect(editor(page)).toHaveCount(0);
+  await showGraph(page);
+  expect(await top(page, 3)).not.toEqual(before);
+  await undo(page);
+  await showGraph(page);
+  expect(await top(page, 3)).toEqual(before);
+});

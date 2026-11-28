@@ -15,6 +15,7 @@ import {
   WAVE2_COMMANDS,
   WAVE3_COMMANDS,
   WAVE4_COMMANDS,
+  WAVE5_COMMANDS,
   type Command,
 } from "./backend";
 
@@ -511,6 +512,17 @@ describe("wave 3 interface (strands A to H)", () => {
     expect(new Set(calls.map(([c]) => c))).toEqual(new Set(WAVE3_COMMANDS));
   });
 
+  it("wave 5 call wires the feature switch", async () => {
+    const calls: [Command, Record<string, unknown> | undefined][] = [];
+    const backend = new TauriBackend(async (cmd, args) => {
+      calls.push([cmd, args]);
+      return false;
+    });
+    expect(await backend.features.enabled("some-feature")).toBe(false);
+    expect(calls).toEqual([["features_enabled", { feature: "some-feature" }]]);
+    expect(new Set(calls.map(([c]) => c))).toEqual(new Set(WAVE5_COMMANDS));
+  });
+
   it("optional arguments travel as null, never missing", async () => {
     const calls: [Command, Record<string, unknown> | undefined][] = [];
     const backend = new TauriBackend(async (cmd, args) => {
@@ -633,5 +645,6 @@ describe("undo contract (product principle 3)", () => {
     expect(WAVE2_COMMANDS.length).toBeGreaterThan(0);
     expect(WAVE3_COMMANDS.length).toBeGreaterThan(0);
     expect(WAVE4_COMMANDS.length).toBeGreaterThan(0);
+    expect(WAVE5_COMMANDS.length).toBeGreaterThan(0);
   });
 });

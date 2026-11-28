@@ -21,6 +21,7 @@
   },
   "include": [
     "src/**/*.ts",
+    "src/**/*.svelte",
     "e2e/**/*.ts",
     "e2e-tauri/**/*.ts",
     "e2e-perf/**/*.ts",

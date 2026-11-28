@@ -7,6 +7,7 @@
 
 import type { GitDialog } from "@tailor-kit/git-ui";
 
+import type { AppAddons } from "../addons";
 import { BackendError, type Backend } from "../commands/backend";
 import type { RepoSet, RepoTab } from "../commands/types";
 
@@ -31,7 +32,11 @@ export class AppState {
   #seq = 0;
   readonly activeTab: RepoTab | null = $derived(this.set.tabs.find((t) => t.id === this.set.active) ?? null);
 
-  constructor(readonly backend: Backend) {}
+  constructor(
+    readonly backend: Backend,
+    /** What a distribution hooked in at start (wave 5); empty for the plain app. */
+    readonly addons: AppAddons = {},
+  ) {}
 
   async init(): Promise<void> {
     await this.#run(() => this.backend.tabs.list());

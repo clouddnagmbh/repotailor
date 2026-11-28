@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The GitTailor Authors
+
+// A demo add-on that exists only in this harness (`?addons=demo`): it shows that every extension
+// point of `startApp` works, and is never shipped. It names no product feature.
+
+import type { AppAddons, RebasePlanSource } from "@gittailor/ui";
+
+import DemoPage from "./DemoPage.svelte";
+import DemoPanel from "./DemoPanel.svelte";
+
+const reverse: RebasePlanSource = {
+  id: "demo-reverse",
+  title: "reverse order",
+  async propose(_request, todo) {
+    return { todo: { ...todo, items: [...todo.items].reverse() }, notes: ["Reversed the order of the commits (demo)."] };
+  },
+};
+
+/** A proposal with a commit that is not in the rebase: the editor must refuse it. */
+const alien: RebasePlanSource = {
+  id: "demo-alien",
+  title: "unknown commit",
+  async propose(_request, todo) {
+    const [first, ...rest] = todo.items;
+    if (!first) return { todo, notes: [] };
+    return { todo: { ...todo, items: [{ ...first, step: { ...first.step, commit: "f".repeat(40) } }, ...rest] }, notes: [] };
+  },
+};
+
+export const demoAddon: AppAddons = {
+  extensions: ({ app }) => [
+    {
+      id: "demo-addon",
+      gitActions: (_ctx, target) =>
+        target.kind === "changes"
+          ? [{ id: "demo-note", label: "Demo: note these changes", icon: "spark", inline: true, run: () => void (app.error = `Demo action on ${target.paths.length} file(s)`) }]
+          : [],
+    },
+  ],
+  settingsPages: [{ id: "demo", title: "Demo add-on", component: DemoPage }],
+  rebasePlanSources: [reverse, alien],
+  panels: [{ id: "demo", title: "Demo", icon: "spark", component: DemoPanel }],
+};

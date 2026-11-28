@@ -16,6 +16,7 @@ import {
 import { HintStore, type Command, type ShellStorage } from "@tailor-kit/shell";
 
 import { wave1Extensions, wave2Extensions, wave3Extensions, wave4Extensions } from "../extensions";
+import { assertUnique } from "../addons";
 import type { AppState } from "./app.svelte";
 
 export const GT_BRAND: GitBrand = {
@@ -55,16 +56,17 @@ function coreExtension(views: GitViews): GitExtension {
 
 export function createGitHost(app: AppState, views: GitViews): GitHost {
   const storage = memoryStorage();
-  const extensions = {
-    extensions: [
-      coreExtension(views),
-      ...wave1Extensions({ app, views }),
-      ...wave2Extensions({ app, views }),
-      ...wave3Extensions({ app, views }),
-      ...wave4Extensions({ app, views }),
-    ],
-    ctx: null,
-  };
+  const all = [
+    coreExtension(views),
+    ...wave1Extensions({ app, views }),
+    ...wave2Extensions({ app, views }),
+    ...wave3Extensions({ app, views }),
+    ...wave4Extensions({ app, views }),
+    // Add-ons come last; a repeated id is an error at start, never a silent override.
+    ...(app.addons.extensions?.({ app, views }) ?? []),
+  ];
+  assertUnique("extension", all.map((e) => e.id));
+  const extensions = { extensions: all, ctx: null };
   const host: GitHost = {
     backend: app.backend,
     brand: GT_BRAND,

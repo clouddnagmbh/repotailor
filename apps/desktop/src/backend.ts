@@ -33,6 +33,7 @@ import { gitCommandApi } from "./wave4/gitcmd";
 import { maintenanceApi } from "./wave4/maintenance";
 import { practiceApi } from "./wave4/practice";
 import { teamApi } from "./wave4/team";
+import { featuresApi } from "./wave5/features";
 
 /** The read operations of the real Git core (`gt_app::git::read`), one command each. They act on
  *  the active tab; wave 0 has no command that writes. */
@@ -282,6 +283,9 @@ export const WAVE4_COMMANDS = [
   "ai_cancel",
 ] as const;
 
+/** Wave 5: the feature switch. Reads only. */
+export const WAVE5_COMMANDS = ["features_enabled"] as const;
+
 export const COMMANDS = [
   "tabs_list",
   "tabs_pick",
@@ -294,6 +298,7 @@ export const COMMANDS = [
   ...WAVE2_COMMANDS,
   ...WAVE3_COMMANDS,
   ...WAVE4_COMMANDS,
+  ...WAVE5_COMMANDS,
 ] as const;
 
 /** The commands that never change anything (undo needs none); every other command is in
@@ -386,6 +391,8 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "ai_preview",
   "ai_run",
   "ai_cancel",
+  // Wave 5: the feature switch only answers.
+  "features_enabled",
 ]);
 
 export type Command = (typeof COMMANDS)[number];
@@ -462,6 +469,7 @@ export class TauriBackend implements Backend {
   readonly practice: Backend["practice"];
   readonly team: Backend["team"];
   readonly ai: Backend["ai"];
+  readonly features: Backend["features"];
   readonly git: Backend["git"];
   readonly repositories = refusing<Backend["repositories"]>("repositories", {}, ["openPath"]);
   readonly review: Backend["review"];
@@ -497,6 +505,7 @@ export class TauriBackend implements Backend {
     this.practice = practiceApi(call);
     this.team = teamApi(call);
     this.ai = aiApi(call);
+    this.features = featuresApi(call);
     this.tabs = {
       list: () => call("tabs_list"),
       pick: () => call("tabs_pick"),

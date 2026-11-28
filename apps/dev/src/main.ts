@@ -24,10 +24,14 @@
 //   ?hooks=demo|hang  hook runs: two finished ones, or a pre-commit that runs until it is stopped (strand F)
 //   ?recovery=1       the last run did not finish an operation (the time machine's question, strand A)
 //   ?ai=configured|off  a provider is set up (its first-use preview still to confirm), or set up but off for this repository (wave 4, strand E)
+//   ?features=a,b    the feature ids the mock switch answers `true` for (wave 5)
+//   ?addons=demo     installs the demo add-on of this harness (src/demo-addon.ts): an action in the changes, a
+//                     settings page, a panel and a rebase plan source (wave 5); never part of the app
 //   ?rewritten=1      feature/login was pushed and then rewritten here: a normal push is refused (wave 3, strand B)
 
 import { startApp } from "@gittailor/ui";
 import { installBigDiff } from "./bigdiff";
+import { demoAddon } from "./demo-addon";
 import { MOCK_GIT_CONFIG, MOCK_REMOTE_HOST, MOCK_REPOSITORIES, MockBackend, type MockOptions } from "@gittailor/ui/mock";
 import { overrideSettingsPages } from "@gittailor/ui/settings";
 
@@ -54,6 +58,9 @@ const issue = Number(params.get("fetchIssue") ?? 0);
 const issueRepo = MOCK_REPOSITORIES[issue - 1];
 if (issueRepo) options.fetchIssues = [issueRepo.id];
 if (params.get("settingsPages") === "none") overrideSettingsPages([]);
+
+const features = params.get("features");
+if (features) options.features = features.split(",").filter((f) => f !== "");
 
 const backend = new MockBackend(options);
 const bigdiff = Number(params.get("bigdiff") ?? 0);
@@ -108,4 +115,4 @@ if (params.get("outside") === "1") {
   (window as unknown as { gtCommitOutside: () => Promise<void> }).gtCommitOutside = () =>
     backend.undo.outside(() => void backend.git.localCommit({ "outside.txt": "from the command line\n" }, "On the command line", "Ada Lovelace"));
 }
-void prepare().then(() => startApp(document.getElementById("app")!, backend));
+void prepare().then(() => startApp(document.getElementById("app")!, backend, params.get("addons") === "demo" ? demoAddon : undefined));

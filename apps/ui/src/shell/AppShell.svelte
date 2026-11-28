@@ -3,6 +3,7 @@
 <script lang="ts">
   import { GitViewHost, GitViews, provideGitViews, setGitHost } from "@tailor-kit/git-ui";
   import { DialogHost } from "@tailor-kit/shell";
+  import { Icon } from "@tailor-kit/ui";
   import { onMount, untrack } from "svelte";
 
   import MergeFilesView from "../extensions/MergeFilesView.svelte";
@@ -53,13 +54,24 @@
 
   const dialog = $derived(app.dialog ? { seq: app.dialog.seq, title: app.dialog.dialog.title, width: app.dialog.dialog.width, open: app.dialog.dialog } : null);
 
+  // Add-on panels (wave 5): the bar and its button exist only when an add-on brought a panel.
+  // svelte-ignore state_referenced_locally
+  const panels = app.addons.panels ?? [];
+  let panelOpen = $state(false);
+  let panelId = $state<string | null>(null);
+  const panel = $derived(panels.find((p) => p.id === panelId) ?? panels[0]);
+  const togglePanel = () => (panelOpen = !panelOpen);
+
   const mac = typeof navigator !== "undefined" && /Mac/.test(navigator.platform);
 
   // Shortcuts of the shell: ⌘O / Ctrl+O opens, ⌘P / Ctrl+P switches repository, ⌘, / Ctrl+,
   // opens the settings, ⌘1…9 / Ctrl+1…9 picks a tab, Ctrl+Tab and Ctrl+Shift+Tab cycle.
   function keydown(e: KeyboardEvent) {
     const mod = mac ? e.metaKey : e.ctrlKey;
-    if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "o") {
+    if (panels.length > 0 && mod && e.shiftKey && !e.altKey && e.key.toLowerCase() === "a") {
+      e.preventDefault();
+      togglePanel();
+    } else if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "o") {
       e.preventDefault();
       void app.pick();
     } else if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "p") {
@@ -88,13 +100,14 @@
   {#if ws.settingsOpen}
     <SettingsView
       backend={app.backend}
+      extra={app.addons.settingsPages ?? []}
       onclose={() => {
         ws.closeSettings();
         history.replaceState(null, "", location.pathname + location.search);
       }}
     />
   {:else if app.activeTab}
-    <div class="body">
+    <div class="body" class:with-bar={panels.length > 0}>
       <Sidebar {app} {ws} tab={app.activeTab} />
       <main data-testid="repository-view" aria-label={app.activeTab.name} class:viewing={views.current !== null}>
         {#if views.current}
@@ -109,6 +122,40 @@
           <p class="muted">Choose Graph, all changes or Browse files in the sidebar.</p>
         {/if}
       </main>
+      {#if panels.length > 0}
+        <aside class="bar" class:open={panelOpen} aria-label="Panels">
+          {#if panelOpen && panel}
+            <div class="panel" data-testid="assistant-panel">
+              <div class="tabs" role="tablist">
+                {#each panels as p (p.id)}
+                  <button
+                    role="tab"
+                    aria-selected={p.id === panel.id}
+                    class:current={p.id === panel.id}
+                    data-testid="assistant-tab-{p.id}"
+                    onclick={() => (panelId = p.id)}
+                  >
+                    <Icon name={p.icon} size="sm" /> {p.title}
+                  </button>
+                {/each}
+              </div>
+              {#key panel.id}
+                <div class="content"><panel.component {app} /></div>
+              {/key}
+            </div>
+          {/if}
+          <button
+            class="toggle"
+            data-testid="assistant-toggle"
+            aria-expanded={panelOpen}
+            aria-label={panelOpen ? "Hide panels" : "Show panels"}
+            title="{panelOpen ? 'Hide' : 'Show'} panels ({mac ? '⌘⇧A' : 'Ctrl+Shift+A'})"
+            onclick={togglePanel}
+          >
+            <Icon name={panel?.icon ?? "spark"} />
+          </button>
+        </aside>
+      {/if}
     </div>
   {:else if app.ready}
     <main class="empty" data-testid="empty-state">
@@ -145,6 +192,41 @@
     display: grid;
     grid-template-columns: 320px 1fr;
     min-height: 0;
+  }
+  .body.with-bar {
+    grid-template-columns: 320px 1fr auto;
+  }
+  .bar {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    min-height: 0;
+    border-left: 1px solid var(--rt-border);
+  }
+  .toggle {
+    margin: var(--rt-space-2);
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    width: 340px;
+    height: 100%;
+    min-height: 0;
+    border-right: 1px solid var(--rt-border);
+  }
+  .tabs {
+    display: flex;
+    gap: var(--rt-space-2);
+    padding: var(--rt-space-2);
+    border-bottom: 1px solid var(--rt-border);
+  }
+  .tabs .current {
+    font-weight: 600;
+  }
+  .content {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
   }
   main {
     padding: var(--rt-space-6);

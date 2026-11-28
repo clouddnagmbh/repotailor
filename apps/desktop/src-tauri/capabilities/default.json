@@ -181,6 +181,7 @@
     "allow-hosts-save",
     "allow-hosts-remove",
     "allow-hosts-detect",
+    "allow-features-enabled",
     "allow-gitcmd-parse",
     "allow-gitcmd-plan",
     "allow-gitcmd-run",
