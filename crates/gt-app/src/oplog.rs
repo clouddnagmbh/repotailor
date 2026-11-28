@@ -128,6 +128,35 @@ impl OperationSource {
     }
 }
 
+/// Longest [`Operation::actor`], in characters.
+pub const ACTOR_MAX: usize = 64;
+
+static ACTOR: std::sync::RwLock<Option<String>> = std::sync::RwLock::new(None);
+
+/// The actor as stored: free text (for instance `agent:claude-code#3`), control characters
+/// dropped, at most [`ACTOR_MAX`] characters; blank is no actor.
+pub fn clean_actor(actor: &str) -> Option<String> {
+    let text: String = actor
+        .trim()
+        .chars()
+        .filter(|c| !c.is_control())
+        .take(ACTOR_MAX)
+        .collect();
+    let text = text.trim().to_owned();
+    (!text.is_empty()).then_some(text)
+}
+
+/// Sets who exactly starts the operations of this process, next to [`set_source`] (the MCP
+/// server sets the client it talks to); `None` clears it. The app and the CLI have none.
+pub fn set_actor(actor: Option<&str>) {
+    *ACTOR.write().unwrap_or_else(|e| e.into_inner()) = actor.and_then(clean_actor);
+}
+
+/// The actor of this process (see [`set_actor`]).
+pub fn current_actor() -> Option<String> {
+    ACTOR.read().unwrap_or_else(|e| e.into_inner()).clone()
+}
+
 /// One finished operation, as stored in [`OPERATION_FILE`].
 ///
 /// `action` is the kit's `GitAction` tag (`commit`, `switch`, …) or one of GitTailor's own:
@@ -145,6 +174,10 @@ pub struct Operation {
     /// Unix seconds when it finished.
     pub time: i64,
     pub source: OperationSource,
+    /// Who exactly started it, when the source says more than app, CLI or MCP (free text, at
+    /// most [`ACTOR_MAX`] characters, never a secret). Older logs have none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub actor: Option<String>,
     /// [`worktree_segment`] of the working tree it ran in.
     pub worktree: String,
     /// The refs it moved (real ids).
@@ -176,6 +209,9 @@ pub struct OperationStart {
     pub action: String,
     pub summary: String,
     pub source: OperationSource,
+    /// Copied into [`Operation::actor`] (cleaned by [`clean_actor`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub actor: Option<String>,
     /// For `undo` and `redo`: the operation it takes back (copied into [`Operation::undoes`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub undoes: Option<String>,
@@ -362,6 +398,7 @@ impl GitOperationLog {
             summary: summary.to_owned(),
             time: self.now(),
             source: pending.start.source,
+            actor: pending.start.actor.as_deref().and_then(clean_actor),
             worktree: pending.worktree.clone(),
             refs: moves,
             files,
@@ -449,6 +486,7 @@ impl GitOperationLog {
                     action: "restore".into(),
                     summary: format!("Back to the state before: {summary}"),
                     source: interrupted.source,
+                    actor: interrupted.actor.clone(),
                     undoes: None,
                 };
                 let result =

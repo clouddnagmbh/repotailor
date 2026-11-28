@@ -35,6 +35,7 @@ fn main() {
                         action: "switch".into(),
                         summary: format!("Switch to {arg}"),
                         source: OperationSource::App,
+                        actor: None,
                         undoes: None,
                     },
                 )

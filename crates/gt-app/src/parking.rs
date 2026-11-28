@@ -182,6 +182,7 @@ impl OperationLog for Unrecorded {
             summary: summary.to_owned(),
             time: now(),
             source: pending.start.source,
+            actor: pending.start.actor,
             worktree: pending.worktree,
             refs: Vec::new(),
             files: Vec::new(),
@@ -778,6 +779,7 @@ impl<'a> GitParking<'a> {
                 action: action.to_owned(),
                 summary,
                 source: OperationSource::current(),
+                actor: crate::oplog::current_actor(),
                 undoes: None,
             },
         )

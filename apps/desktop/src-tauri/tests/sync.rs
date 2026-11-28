@@ -172,6 +172,7 @@ fn commit_and_sync_commands_through_ipc() {
         ssh_key: None,
         signing: None,
         rules: Vec::new(),
+        extensions: Default::default(),
     };
     profiles.save(&work).unwrap();
     profiles.assign_once(&worktree, Some("work")).unwrap();

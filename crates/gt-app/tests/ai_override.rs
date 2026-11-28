@@ -178,6 +178,7 @@ fn w5_6_an_addon_can_route_ai_calls_through_its_own_provider() {
                 provider: AiProviderKind::OpenaiCompatible,
                 model: "m".into(),
                 base_url: Some("http://localhost:11434/v1".into()),
+                embedding_model: None,
             },
         }],
         ..Default::default()

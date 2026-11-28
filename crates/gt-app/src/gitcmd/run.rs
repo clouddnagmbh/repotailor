@@ -134,6 +134,7 @@ fn unlogged(tag: &str, done: &GitActionResult) -> Operation {
         summary: done.message.clone(),
         time: now(),
         source: OperationSource::current(),
+        actor: crate::oplog::current_actor(),
         worktree: crate::oplog::MAIN_WORKTREE.into(),
         refs: done
             .undo

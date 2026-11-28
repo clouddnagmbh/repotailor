@@ -18,6 +18,8 @@
   /** The form: a profile being added or edited. */
   let editing = $state(false);
   let isNew = $state(true);
+  /** Data of add-ons on the profile being edited: handed back unchanged on save. */
+  let extensions: Record<string, unknown> | undefined;
   let id = $state("");
   let name = $state("");
   let idName = $state("");
@@ -46,6 +48,7 @@
   function edit(p: Profile | null) {
     editing = true;
     isNew = p === null;
+    extensions = p?.extensions;
     id = p?.id ?? "";
     name = p?.name ?? "";
     idName = p?.identity.name ?? "";
@@ -77,6 +80,7 @@
               : { kind: "remote", host: r.host },
       ),
     };
+    if (extensions && Object.keys(extensions).length > 0) profile.extensions = extensions;
     if (sshKey.trim()) profile.ssh_key = sshKey.trim();
     if (signFormat === "ssh" || signFormat === "gpg") {
       profile.signing = { format: signFormat, key: signKey, sign_commits: signAll };

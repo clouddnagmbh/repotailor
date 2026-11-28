@@ -242,6 +242,24 @@ impl Recording {
         summary: &str,
         undoes: Option<&str>,
     ) -> Result<Self, AppError> {
+        Self::begin_as(
+            crate::oplog::current_actor().as_deref(),
+            worktree,
+            action,
+            summary,
+            undoes,
+        )
+    }
+
+    /// [`Recording::begin`] for `actor`: who exactly starts it, when that is not the actor of
+    /// the process ([`crate::oplog::set_actor`]).
+    pub fn begin_as(
+        actor: Option<&str>,
+        worktree: &Path,
+        action: &str,
+        summary: &str,
+        undoes: Option<&str>,
+    ) -> Result<Self, AppError> {
         let log = operation_log();
         let pending = match &log {
             Some(log) => Some(log.begin(
@@ -250,6 +268,7 @@ impl Recording {
                     action: action.to_owned(),
                     summary: summary.to_owned(),
                     source: OperationSource::current(),
+                    actor: actor.and_then(crate::oplog::clean_actor),
                     undoes: undoes.map(str::to_owned),
                 },
             )?),
@@ -290,7 +309,29 @@ pub fn record<T>(
     run: impl FnOnce(&mut Recording) -> Result<T, AppError>,
     done: impl FnOnce(&T) -> String,
 ) -> Result<(T, Option<Operation>), AppError> {
-    let mut rec = Recording::begin(worktree, action, summary, undoes)?;
+    record_as(
+        crate::oplog::current_actor().as_deref(),
+        worktree,
+        action,
+        summary,
+        undoes,
+        run,
+        done,
+    )
+}
+
+/// [`record`] for `actor`: the operation carries it ([`Operation::actor`]) instead of the
+/// actor of the process.
+pub fn record_as<T>(
+    actor: Option<&str>,
+    worktree: &Path,
+    action: &str,
+    summary: &str,
+    undoes: Option<&str>,
+    run: impl FnOnce(&mut Recording) -> Result<T, AppError>,
+    done: impl FnOnce(&T) -> String,
+) -> Result<(T, Option<Operation>), AppError> {
+    let mut rec = Recording::begin_as(actor, worktree, action, summary, undoes)?;
     // Wave 3, strand C: the stack metadata lives outside the snapshot and the kit's journal.
     // What an operation changes of it is kept; an undo (or redo) takes it back with the rest.
     let meta = crate::stacks::before_operation(worktree, rec.snapshot());

@@ -233,6 +233,34 @@ pub fn provider_destination() -> Option<AiDestination> {
     OVERRIDE.get().and_then(|o| o.destination())
 }
 
+// ---- a further policy source ------------------------------------------------------------------
+
+/// A further source of the AI policy next to the device setting and `.gittailor.yml` (an
+/// add-on's own rules). Its answer is merged with theirs and can only forbid: a `true` in
+/// `file_off` or `device_off` turns AI off for the repository, a `false` changes nothing.
+pub trait PolicySource: Send + Sync {
+    /// The policy this source sets for `worktree`; `None`: it has no say here.
+    fn policy(&self, worktree: &Path) -> Option<AiPolicy>;
+}
+
+static POLICY_SOURCE: OnceLock<Arc<dyn PolicySource>> = OnceLock::new();
+
+/// Installs the process-wide policy source. Only the first call succeeds.
+pub fn install_policy_source(source: Arc<dyn PolicySource>) -> Result<(), AppError> {
+    POLICY_SOURCE.set(source).map_err(|_| AppError::Invalid {
+        message: "an AI policy source is already installed".into(),
+    })
+}
+
+/// `base` with every restriction of `extra` added; never fewer restrictions than `base`.
+pub fn merge_policy(base: AiPolicy, extra: Option<AiPolicy>) -> AiPolicy {
+    let extra = extra.unwrap_or_default();
+    AiPolicy {
+        file_off: base.file_off || extra.file_off,
+        device_off: base.device_off || extra.device_off,
+    }
+}
+
 // ---- the prompts -------------------------------------------------------------------------------
 
 /// The prompt files, embedded (`crates/gt-app/prompts/<id>.md`).
@@ -476,10 +504,14 @@ impl<T: Transport> Ai<T> {
     }
 
     fn policy_of(&self, worktree: &Path) -> Result<AiPolicy, AppError> {
-        Ok(AiPolicy {
+        let base = AiPolicy {
             file_off: !crate::team::ai_allowed(worktree),
             device_off: settings::device_off(worktree)?,
-        })
+        };
+        Ok(merge_policy(
+            base,
+            POLICY_SOURCE.get().and_then(|s| s.policy(worktree)),
+        ))
     }
 
     /// Settings, policy, context and call of `task`; nothing is masked or sent yet.

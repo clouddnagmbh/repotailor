@@ -372,6 +372,7 @@ fn config_of(spec: &Value) -> AiConfig {
         provider: serde_json::from_value(spec["provider"]["provider"].clone()).unwrap(),
         model: spec["provider"]["model"].as_str().unwrap().to_owned(),
         base_url: spec["provider"]["base_url"].as_str().map(str::to_owned),
+        embedding_model: None,
     }
 }
 
@@ -629,6 +630,7 @@ fn planted_rig(mode: Mode) -> (Rig, tempfile::TempDir, PathBuf) {
         provider: AiProviderKind::Anthropic,
         model: "claude-sonnet-5-5".into(),
         base_url: None,
+        embedding_model: None,
     };
     rig.ai.set_settings(Some(&settings_of(config))).unwrap();
     rig.ai
@@ -833,6 +835,7 @@ fn e5_every_provider_of_the_kit_can_be_set_up() {
             provider: kind,
             model: "some-model".into(),
             base_url: base,
+            embedding_model: None,
         };
         r.ai.set_settings(Some(&settings_of(config.clone())))
             .unwrap();
@@ -864,6 +867,7 @@ fn e5_every_provider_of_the_kit_can_be_set_up() {
         provider: AiProviderKind::Anthropic,
         model: " ".into(),
         base_url: None,
+        embedding_model: None,
     });
     assert!(r.ai.set_settings(Some(&bad)).is_err());
     bad.profiles[0].config.model = "m".into();
@@ -882,6 +886,7 @@ fn e5_bedrock_is_set_up_but_says_it_arrives_later() {
         provider: AiProviderKind::Bedrock,
         model: "m".into(),
         base_url: Some("https://bedrock-runtime.eu-central-1.amazonaws.com".into()),
+        embedding_model: None,
     };
     r.ai.set_settings(Some(&settings_of(config))).unwrap();
     r.ai.set_profile_key("default", "bedrock-key").unwrap();
@@ -920,6 +925,7 @@ fn e5_keys_live_only_in_the_keychain_and_never_in_errors() {
         provider: AiProviderKind::Anthropic,
         model: "claude-sonnet-5-5".into(),
         base_url: None,
+        embedding_model: None,
     })))
     .unwrap();
     assert!(!r.ai.has_profile_key("default").unwrap());
@@ -979,6 +985,7 @@ fn e5_no_key_is_a_plain_error_and_nothing_is_sent() {
         provider: AiProviderKind::Anthropic,
         model: "m".into(),
         base_url: None,
+        embedding_model: None,
     })))
     .unwrap();
     r.ai.confirm_preview("default").unwrap();
@@ -1009,6 +1016,7 @@ fn e5_off_on_this_device_for_one_repository() {
         provider: AiProviderKind::OpenaiCompatible,
         model: "m".into(),
         base_url: Some("http://localhost:11434/v1".into()),
+        embedding_model: None,
     })))
     .unwrap();
     r.ai.confirm_preview("default").unwrap();
@@ -1085,6 +1093,7 @@ fn e5_the_team_file_turns_ai_off_for_the_repository() {
         provider: AiProviderKind::OpenaiCompatible,
         model: "m".into(),
         base_url: Some("http://localhost:11434/v1".into()),
+        embedding_model: None,
     })))
     .unwrap();
     r.ai.confirm_preview("default").unwrap();
@@ -1132,6 +1141,7 @@ fn e5_a_damaged_settings_file_is_never_overwritten() {
         provider: AiProviderKind::Anthropic,
         model: "m".into(),
         base_url: None,
+        embedding_model: None,
     });
     assert!(r.ai.set_settings(Some(&ok)).is_err());
     assert_eq!(std::fs::read_to_string(&path).unwrap(), "{ not json");
@@ -1145,6 +1155,7 @@ fn e5_turning_ai_off_removes_the_settings_and_keeps_a_copy() {
         provider: AiProviderKind::Anthropic,
         model: "m".into(),
         base_url: None,
+        embedding_model: None,
     });
     r.ai.set_settings(Some(&s)).unwrap();
     r.ai.set_settings(None).unwrap();
@@ -1164,6 +1175,7 @@ fn e5_a_running_call_can_be_cancelled() {
         provider: AiProviderKind::OpenaiCompatible,
         model: "m".into(),
         base_url: Some("http://localhost:1/v1".into()),
+        embedding_model: None,
     })))
     .unwrap();
     r.ai.confirm_preview("default").unwrap();

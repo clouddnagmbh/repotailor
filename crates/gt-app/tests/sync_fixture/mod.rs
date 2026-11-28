@@ -219,6 +219,7 @@ pub fn profile(name: &str, email: &str) -> Profile {
         ssh_key: None,
         signing: None,
         rules: Vec::new(),
+        extensions: Default::default(),
     }
 }
 

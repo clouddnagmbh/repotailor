@@ -124,7 +124,7 @@ fn wave2_fixtures() -> Vec<(&'static str, &'static str, Value)> {
     });
     let undo = json!({
         "id": "1700000200-1", "action": "undo", "summary": "Took back: Merged feature into main",
-        "time": 1_700_000_200, "source": "cli", "worktree": "wt-review",
+        "time": 1_700_000_200, "source": "mcp", "actor": "agent:claude-code#3", "worktree": "wt-review",
         "refs": [{ "name": "refs/heads/main", "before": OID_C, "after": OID_B }],
         "undoes": "1700000100-1", "undoable": true, "interrupted": false,
         "stale": "main has moved since (a new commit); take that back first."
@@ -338,7 +338,8 @@ fn wave1_fixtures() -> Vec<(&'static str, &'static str, Value)> {
             { "kind": "folder", "path": "~/src/acme" },
             { "kind": "remote", "host": "github.com", "owner": "acme" },
             { "kind": "remote", "host": "git.acme.example" }
-        ]
+        ],
+        "extensions": { "assistant": { "mode": "review", "limits": [1, 2.5] }, "x-1": null }
     });
     let personal = json!({
         "id": "personal", "name": "Personal", "identity": { "name": "Ada", "email": "ada@home.example" }, "rules": []

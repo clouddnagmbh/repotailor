@@ -10,6 +10,7 @@
 //! file kept as `profiles.json.bak`, a damaged or newer file is an error and never overwritten,
 //! no secrets in it). A choice for one repository is `.git/gittailor/profile` (the profile id).
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -58,7 +59,15 @@ pub struct Profile {
     pub signing: Option<ProfileSigning>,
     #[serde(default)]
     pub rules: Vec<ProfileRule>,
+    /// Data of add-ons, by key (`[a-z0-9-]`, see [`EXTENSION_KEY_MAX`]). The core never reads,
+    /// checks or changes a value: it writes them back as it loaded them (keys sorted). Never a
+    /// secret (product principle 4).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub extensions: BTreeMap<String, serde_json::Value>,
 }
+
+/// Longest key of [`Profile::extensions`].
+pub const EXTENSION_KEY_MAX: usize = 64;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ProfileList {
@@ -404,6 +413,17 @@ fn validate(p: &Profile) -> Result<(), AppError> {
     }
     if p.signing.as_ref().is_some_and(|s| s.key.trim().is_empty()) {
         return Err(AppError::invalid("the signing key is empty"));
+    }
+    if let Some(key) = p.extensions.keys().find(|k| {
+        k.is_empty()
+            || k.len() > EXTENSION_KEY_MAX
+            || !k
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+    }) {
+        return Err(AppError::invalid(format!(
+            "`{key}` is not a valid key for profile data (lowercase letters, digits and `-`)"
+        )));
     }
     for rule in &p.rules {
         let empty = match rule {

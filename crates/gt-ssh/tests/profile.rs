@@ -31,6 +31,7 @@ impl ProfileLookup for Fixed {
                 ssh_key: self.0.clone(),
                 signing: None,
                 rules: Vec::new(),
+                extensions: Default::default(),
             }),
             reason: ProfileReason::Chosen,
         })

@@ -27,6 +27,11 @@ export function entryTitle(entry: TimelineEntry): string {
   return entry.summary || entry.action;
 }
 
+/** Who exactly started an operation (`agent:claude-code#3`), when it says more than the source. */
+export function entryActor(entry: TimelineEntry): string | null {
+  return entry.kind === "operation" && entry.actor ? entry.actor : null;
+}
+
 /** A short line under the title. */
 export function entryDetail(entry: TimelineEntry): string {
   if (entry.kind === "snapshot") {

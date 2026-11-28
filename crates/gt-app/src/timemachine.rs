@@ -1040,6 +1040,7 @@ impl TimeMachineService for GitTimeMachine {
             action: "restore".into(),
             summary,
             source: crate::oplog::OperationSource::current(),
+            actor: crate::oplog::current_actor(),
             undoes: None,
         };
         restore_operation(self.log.as_ref(), worktree, start, &name)

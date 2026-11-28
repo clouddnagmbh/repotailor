@@ -248,6 +248,7 @@ impl PracticeService for Practice {
             action: ACTION_RESET.into(),
             summary: format!("Reset the practice lesson \"{}\"", lesson.title),
             source: crate::oplog::OperationSource::current(),
+            actor: crate::oplog::current_actor(),
             undoes: None,
         };
         let result =

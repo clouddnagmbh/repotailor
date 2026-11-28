@@ -106,6 +106,11 @@ function validate(p: Profile): void {
     throw new BackendError("invalid", "name and email are required (without < > or line breaks)");
   }
   if (p.signing && !p.signing.key.trim()) throw new BackendError("invalid", "the signing key is empty");
+  for (const key of Object.keys(p.extensions ?? {})) {
+    if (!/^[a-z0-9-]{1,64}$/.test(key)) {
+      throw new BackendError("invalid", `\`${key}\` is not a valid key for profile data (lowercase letters, digits and \`-\`)`);
+    }
+  }
   for (const r of p.rules as ProfileRule[]) {
     const empty = r.kind === "folder" ? !r.path.trim() : !r.host.trim() || r.owner?.trim() === "";
     if (empty) throw new BackendError("invalid", "a rule must not be empty");

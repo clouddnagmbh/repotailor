@@ -626,6 +626,16 @@ export const hostKeyDecisions: HostKeyDecision[] = [
 ];
 
 export const profile: Profile = {
+  "extensions": {
+    "assistant": {
+      "limits": [
+        1,
+        2.5
+      ],
+      "mode": "review"
+    },
+    "x-1": null
+  },
   "id": "work",
   "identity": {
     "email": "ada@acme.example",
@@ -659,6 +669,16 @@ export const profileList: ProfileList = {
   "default_id": "personal",
   "profiles": [
     {
+      "extensions": {
+        "assistant": {
+          "limits": [
+            1,
+            2.5
+          ],
+          "mode": "review"
+        },
+        "x-1": null
+      },
       "id": "work",
       "identity": {
         "email": "ada@acme.example",
@@ -706,6 +726,16 @@ export const profileListEmpty: ProfileList = {
 export const resolvedProfiles: ResolvedProfile[] = [
   {
     "profile": {
+      "extensions": {
+        "assistant": {
+          "limits": [
+            1,
+            2.5
+          ],
+          "mode": "review"
+        },
+        "x-1": null
+      },
       "id": "work",
       "identity": {
         "email": "ada@acme.example",
@@ -856,6 +886,7 @@ export const operation: Operation = {
 
 export const operationUndo: Operation = {
   "action": "undo",
+  "actor": "agent:claude-code#3",
   "id": "1700000200-1",
   "interrupted": false,
   "refs": [
@@ -865,7 +896,7 @@ export const operationUndo: Operation = {
       "name": "refs/heads/main"
     }
   ],
-  "source": "cli",
+  "source": "mcp",
   "stale": "main has moved since (a new commit); take that back first.",
   "summary": "Took back: Merged feature into main",
   "time": 1700000200,
@@ -1034,6 +1065,7 @@ export const timeMachineSettings: TimeMachineSettings = {
 export const undoState: UndoState = {
   "redo": {
     "action": "undo",
+    "actor": "agent:claude-code#3",
     "id": "1700000200-1",
     "interrupted": false,
     "refs": [
@@ -1043,7 +1075,7 @@ export const undoState: UndoState = {
         "name": "refs/heads/main"
       }
     ],
-    "source": "cli",
+    "source": "mcp",
     "stale": "main has moved since (a new commit); take that back first.",
     "summary": "Took back: Merged feature into main",
     "time": 1700000200,
