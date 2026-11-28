@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The GitTailor Authors
+
+// Wave 7, strand A: the settings page "Terminal (off by default; the shell; the size of the font)".
+
+import type { SettingsPage } from "./pages";
+
+export const page: SettingsPage | null = null;

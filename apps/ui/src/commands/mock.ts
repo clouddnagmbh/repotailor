@@ -11,6 +11,10 @@ import type { GitRepoSummary } from "@tailor-kit/git-ui/types";
 import { BackendError, type Backend, type RepositoryTabsApi } from "./backend";
 import { MockAi } from "./mock/ai";
 import { MockFeatures } from "./mock/features";
+import { MockGroups } from "./mock/groups";
+import { MockLockfile } from "./mock/lockfile";
+import { MockOpen } from "./mock/open";
+import { MockTerminal } from "./mock/terminal";
 import { MockDryRun } from "./mock/dryrun";
 import { MockHooks } from "./mock/hooks";
 import { MockHosts } from "./mock/hosts";
@@ -67,7 +71,11 @@ export interface MockOptions {
 }
 
 function clone(set: RepoSet): RepoSet {
-  return { tabs: set.tabs.map((t) => ({ ...t })), active: set.active };
+  return {
+    tabs: set.tabs.map((t) => ({ ...t })),
+    active: set.active,
+    ...(set.groups ? { groups: set.groups.map((g) => ({ ...g, repos: [...g.repos] })) } : {}),
+  };
 }
 
 export class MockTabs implements RepositoryTabsApi {
@@ -189,11 +197,16 @@ export class MockBackend implements Backend {
   readonly team = new MockTeam();
   readonly ai = new MockAi();
   readonly features: MockFeatures;
+  readonly terminal = new MockTerminal();
+  readonly groups: MockGroups;
+  readonly open = new MockOpen();
+  readonly lockfile = new MockLockfile();
 
   constructor(options: MockOptions = {}) {
     this.features = new MockFeatures(options.features);
     this.plugins = new MockPlugins(options.plugins === "broken");
     this.tabs = new MockTabs(options);
+    this.groups = new MockGroups(this.tabs);
     this.submodules = new MockSubmodules(this.tabs);
     const git = createMockGitBackend();
     git.git.scenario(options.scenario ?? "showcase");

@@ -63,6 +63,7 @@ pub fn usage(command: &str) -> &'static str {
             "gittailor rules [show] [--json]\n       gittailor rules check (--message <text> | --message-file <file>) [--branch <name>] [--json]"
         }
         "ai" => "gittailor ai (commit-message | explain <rev>) [--yes] [--json]",
+        "open" => "gittailor open <path>",
         "mcp" => {
             "gittailor mcp [<path>]   (JSON-RPC over stdio; read-only tools; sees only that repository)\n\nMCP client configuration (Claude Code `.mcp.json`, Claude Desktop `claude_desktop_config.json`):\n  { \"mcpServers\": { \"gittailor\": { \"command\": \"gittailor\", \"args\": [\"mcp\", \"/path/to/repository\"] } } }"
         }

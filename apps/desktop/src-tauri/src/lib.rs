@@ -12,11 +12,14 @@ pub mod dryrun;
 pub mod features;
 pub mod git;
 pub mod gitcmd;
+pub mod groups;
 pub mod hooks;
 pub mod hosts;
 pub mod lease;
 pub mod lfs;
+pub mod lockfile;
 pub mod maintenance;
+pub mod open;
 pub mod parking;
 pub mod perf;
 pub mod plugins;
@@ -34,6 +37,7 @@ pub mod submodules;
 pub mod sync;
 pub mod tabs;
 pub mod team;
+pub mod terminal;
 pub mod timemachine;
 pub mod undo;
 
@@ -89,6 +93,8 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             lfs::setup(app.handle());
             // Wave 4: the running AI calls (strand E).
             ai::setup(app.handle());
+            // Wave 7: the terminal's sessions (strand A).
+            terminal::setup(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -268,6 +274,24 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             hosts::hosts_remove,
             hosts::hosts_detect,
             features::features_enabled,
+            terminal::terminal_spawn,
+            terminal::terminal_list,
+            terminal::terminal_write,
+            terminal::terminal_resize,
+            terminal::terminal_close,
+            groups::tabs_groups_list,
+            groups::tabs_groups_create,
+            groups::tabs_groups_rename,
+            groups::tabs_groups_assign,
+            groups::tabs_groups_collapse,
+            groups::tabs_groups_remove,
+            groups::tabs_groups_open,
+            groups::tabs_groups_close,
+            open::open_parse_link,
+            open::open_take_pending,
+            lockfile::lockfile_conflicted,
+            lockfile::lockfile_plan,
+            lockfile::lockfile_regenerate,
             gitcmd::gitcmd_parse,
             gitcmd::gitcmd_plan,
             gitcmd::gitcmd_run,

@@ -6,7 +6,7 @@
 // those of the kit (@tailor-kit/git-ui/types): the type check of apps/ui fails if they drift apart.
 
 import type { GitBlame, GitBlob, GitBranch, GitChangedFile, GitCommit, GitCommitDetails, GitDiff, GitFileCommit, GitGraphPage, GitGraphQuery, GitHistoryPage, GitHistoryQuery, GitRef, GitReflogEntry, GitRemote, GitStash, GitStatus, GitTreeEntry, GitUndoEntry, GitWorkingCopy } from "@tailor-kit/git-ui/types";
-import type { AiPolicy, AiPreview, AiSettings, AiTask, AiTaskEvent, AiTaskResult, AllowedSigner, AppError, BranchReport, CleanupRequest, CloneRequest, CommandParse, CommandPlan, CommandStep, ConflictRadar, DetectedHost, DifferChoice, DryRun, ExternalTool, FetchIssue, FlowConfig, FlowRequest, ForcePushPlan, ForcePushRequest, GpgKey, HealthReport, HookEnvironment, HookInfo, HookOutput, HookRun, HostConfig, HostKeyDecision, HostKeyPrompt, KnownHost, LargeFileQuery, LargeFiles, LessonInfo, LfsProgress, LfsStatus, OpenTarget, Operation, OperationResult, OutgoingScan, ParkedChanges, ParkingSettings, PluginInfo, PracticeSession, PracticeStarted, Profile, ProfileList, ProtectedBranches, RebaseOutcome, RebaseProgress, RebaseRequest, RebaseTodo, Recovery, RecoveryChoice, RepoSet, RepoTab, RescueRequest, ResolvedProfile, RestorePoint, RuleViolation, SigningCapabilities, Snapshot, SparseCheckout, SshAgentStatus, SshKey, SshKeyRequest, StackList, StackPullRequest, StructureDiff, StructureDiffRequest, SubmoduleAdd, SubmoduleInfo, SubmoduleUpdate, SwitchOutcome, SyncSettings, TeamRules, TeamRulesState, TimeMachineSettings, TimelinePage, TimelineQuery, UndoState, WorktreeAdd, WorktreeInfo } from "./types";
+import type { AiPolicy, AiPreview, AiSettings, AiTask, AiTaskEvent, AiTaskResult, AllowedSigner, AppError, BranchReport, CleanupRequest, CloneRequest, CommandParse, CommandPlan, CommandStep, ConflictRadar, DeepLink, DetectedHost, DifferChoice, DryRun, ExternalTool, FetchIssue, FlowConfig, FlowRequest, ForcePushPlan, ForcePushRequest, GpgKey, HealthReport, HookEnvironment, HookInfo, HookOutput, HookRun, HostConfig, HostKeyDecision, HostKeyPrompt, KnownHost, LargeFileQuery, LargeFiles, LessonInfo, LfsProgress, LfsStatus, OpenTarget, Operation, OperationResult, OutgoingScan, ParkedChanges, ParkingSettings, PluginInfo, PracticeSession, PracticeStarted, Profile, ProfileList, ProtectedBranches, RebaseOutcome, RebaseProgress, RebaseRequest, RebaseTodo, Recovery, RecoveryChoice, RegeneratePlan, RepoGroup, RepoSet, RepoTab, RescueRequest, ResolvedProfile, RestorePoint, RuleViolation, SigningCapabilities, Snapshot, SparseCheckout, SshAgentStatus, SshKey, SshKeyRequest, StackList, StackPullRequest, StructureDiff, StructureDiffRequest, SubmoduleAdd, SubmoduleInfo, SubmoduleUpdate, SwitchOutcome, SyncSettings, TeamRules, TeamRulesState, TerminalEvent, TerminalSession, TerminalSpawn, TimeMachineSettings, TimelinePage, TimelineQuery, UndoState, WorktreeAdd, WorktreeInfo } from "./types";
 
 export const repoTab: RepoTab = {
   "id": "/Users/me/src/app",
@@ -2620,3 +2620,133 @@ export const aiTaskEvents: AiTaskEvent[] = [
     "id": "ai-1"
   }
 ];
+
+export const repoSetWithGroups: RepoSet = {
+  "active": "/Users/me/src/app",
+  "groups": [
+    {
+      "collapsed": true,
+      "id": "g-1700003000000",
+      "name": "Client work",
+      "repos": [
+        "/Users/me/src/app",
+        "/Users/me/src/closed"
+      ]
+    },
+    {
+      "collapsed": false,
+      "id": "g-1700003000001",
+      "name": "Libraries",
+      "repos": []
+    }
+  ],
+  "tabs": [
+    {
+      "id": "/Users/me/src/app",
+      "linked": false,
+      "location": "~/src/app",
+      "name": "app"
+    }
+  ]
+};
+
+export const repoGroup: RepoGroup = {
+  "collapsed": false,
+  "id": "g-1700003000000",
+  "name": "Client work",
+  "repos": [
+    "/Users/me/src/app"
+  ]
+};
+
+export const terminalSpawn: TerminalSpawn = {
+  "shell": "/bin/fish",
+  "size": {
+    "cols": 120,
+    "rows": 30
+  },
+  "worktree": "/Users/me/src/app"
+};
+
+export const terminalSpawnDefault: TerminalSpawn = {
+  "size": {
+    "cols": 80,
+    "rows": 24
+  },
+  "worktree": "/Users/me/src/app"
+};
+
+export const terminalSession: TerminalSession = {
+  "id": "t-1700003000-1",
+  "shell": "/bin/zsh",
+  "size": {
+    "cols": 80,
+    "rows": 24
+  },
+  "started": 1700003000,
+  "worktree": "/Users/me/src/app"
+};
+
+export const terminalSessionExited: TerminalSession = {
+  "exited": 0,
+  "id": "t-1700003000-1",
+  "shell": "/bin/zsh",
+  "size": {
+    "cols": 80,
+    "rows": 24
+  },
+  "started": 1700003000,
+  "worktree": "/Users/me/src/app"
+};
+
+export const terminalEvents: TerminalEvent[] = [
+  {
+    "data": "aGVsbG8K",
+    "kind": "output",
+    "session": "t-1700003000-1"
+  },
+  {
+    "code": 0,
+    "kind": "exit",
+    "session": "t-1700003000-1"
+  },
+  {
+    "kind": "changed",
+    "session": "t-1700003000-1"
+  }
+];
+
+export const deepLinks: DeepLink[] = [
+  {
+    "kind": "open",
+    "path": "/Users/me/src/app"
+  },
+  {
+    "kind": "clone",
+    "url": "https://github.com/clouddnagmbh/gittailor-sample.git"
+  }
+];
+
+export const regeneratePlan: RegeneratePlan = {
+  "command": [
+    "npm",
+    "install",
+    "--package-lock-only"
+  ],
+  "cwd": "/Users/me/src/app/web",
+  "kind": "npm",
+  "overridden": false,
+  "path": "/web/package-lock.json"
+};
+
+export const regeneratePlanOverridden: RegeneratePlan = {
+  "command": [
+    "cargo",
+    "generate-lockfile",
+    "--offline"
+  ],
+  "cwd": "/Users/me/src/app",
+  "kind": "cargo",
+  "overridden": true,
+  "path": "/Cargo.lock"
+};

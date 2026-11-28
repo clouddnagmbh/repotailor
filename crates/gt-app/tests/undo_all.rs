@@ -1253,6 +1253,8 @@ const ELSEWHERE: &[(&str, &str)] = &[
     ("maintenance_cleanup", "wave 4, strand B, gate point B-2"),
     ("practice_reset", "wave 4, strand C, gate point C-3"),
     ("team_init", "wave 4, strand D, gate point W4-3"),
+    // Wave 7 (docs/wellen/welle-7.md): the same rule, W7 (`wave7_gate.rs`) runs over all.
+    ("lockfile_regenerate", "wave 7, strand E, gate point E-2"),
 ];
 
 /// Runs the command `name` once on a fresh repository, as the desktop command does.

@@ -77,8 +77,9 @@ impl Tabs {
         self.change(|set| set.reorder(id, to))
     }
 
-    /// Applies `f` to a copy, writes it, and only then keeps it.
-    fn change(
+    /// Applies `f` to a copy, writes it, and only then keeps it (wave 7: the group commands of
+    /// `groups.rs` change the set through it).
+    pub(crate) fn change(
         &self,
         f: impl FnOnce(&mut RepoSet) -> Result<(), AppError>,
     ) -> Result<RepoSet, AppError> {

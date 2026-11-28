@@ -34,6 +34,10 @@ import { maintenanceApi } from "./wave4/maintenance";
 import { practiceApi } from "./wave4/practice";
 import { teamApi } from "./wave4/team";
 import { featuresApi } from "./wave5/features";
+import { groupsApi } from "./wave7/groups";
+import { lockfileApi } from "./wave7/lockfile";
+import { openApi } from "./wave7/open";
+import { terminalApi } from "./wave7/terminal";
 
 /** The read operations of the real Git core (`gt_app::git::read`), one command each. They act on
  *  the active tab; wave 0 has no command that writes. */
@@ -286,6 +290,32 @@ export const WAVE4_COMMANDS = [
 /** Wave 5: the feature switch. Reads only. */
 export const WAVE5_COMMANDS = ["features_enabled"] as const;
 
+/** Wave 7: Free complete. Strand A the terminal, B repository groups, D links, E lockfiles. */
+export const WAVE7_COMMANDS = [
+  // Strand A: the built-in terminal.
+  "terminal_spawn",
+  "terminal_list",
+  "terminal_write",
+  "terminal_resize",
+  "terminal_close",
+  // Strand B: repository groups.
+  "tabs_groups_list",
+  "tabs_groups_create",
+  "tabs_groups_rename",
+  "tabs_groups_assign",
+  "tabs_groups_collapse",
+  "tabs_groups_remove",
+  "tabs_groups_open",
+  "tabs_groups_close",
+  // Strand D: "Open in GitTailor" and links.
+  "open_parse_link",
+  "open_take_pending",
+  // Strand E: regenerate lockfiles.
+  "lockfile_conflicted",
+  "lockfile_plan",
+  "lockfile_regenerate",
+] as const;
+
 export const COMMANDS = [
   "tabs_list",
   "tabs_pick",
@@ -299,6 +329,7 @@ export const COMMANDS = [
   ...WAVE3_COMMANDS,
   ...WAVE4_COMMANDS,
   ...WAVE5_COMMANDS,
+  ...WAVE7_COMMANDS,
 ] as const;
 
 /** The commands that never change anything (undo needs none); every other command is in
@@ -393,6 +424,20 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "ai_cancel",
   // Wave 5: the feature switch only answers.
   "features_enabled",
+  // Wave 7: the terminal is the user'"'"'s own shell and GitTailor writes nothing through it (its
+  // input, size and end are not repository operations); the group list, link parsing, the
+  // pending-link queue and the lockfile plans only answer. The group writes, `tabs_groups_*`, and
+  // `lockfile_regenerate` are in `WRITE_COMMANDS` (gt-app, undo.rs).
+  "terminal_spawn",
+  "terminal_list",
+  "terminal_write",
+  "terminal_resize",
+  "terminal_close",
+  "tabs_groups_list",
+  "open_parse_link",
+  "open_take_pending",
+  "lockfile_conflicted",
+  "lockfile_plan",
 ]);
 
 export type Command = (typeof COMMANDS)[number];
@@ -470,6 +515,10 @@ export class TauriBackend implements Backend {
   readonly team: Backend["team"];
   readonly ai: Backend["ai"];
   readonly features: Backend["features"];
+  readonly terminal: Backend["terminal"];
+  readonly groups: Backend["groups"];
+  readonly open: Backend["open"];
+  readonly lockfile: Backend["lockfile"];
   readonly git: Backend["git"];
   readonly repositories = refusing<Backend["repositories"]>("repositories", {}, ["openPath"]);
   readonly review: Backend["review"];
@@ -506,6 +555,10 @@ export class TauriBackend implements Backend {
     this.team = teamApi(call);
     this.ai = aiApi(call);
     this.features = featuresApi(call);
+    this.terminal = terminalApi(call);
+    this.groups = groupsApi(call);
+    this.open = openApi(call);
+    this.lockfile = lockfileApi(call);
     this.tabs = {
       list: () => call("tabs_list"),
       pick: () => call("tabs_pick"),

@@ -209,6 +209,29 @@ const COMMANDS: &[&str] = &[
     "hosts_detect",
     // Wave 5: the feature switch.
     "features_enabled",
+    // Wave 7 (interface commit): stubs that answer `unsupported` until their strand lands.
+    // Strand A: the built-in terminal.
+    "terminal_spawn",
+    "terminal_list",
+    "terminal_write",
+    "terminal_resize",
+    "terminal_close",
+    // Strand B: repository groups.
+    "tabs_groups_list",
+    "tabs_groups_create",
+    "tabs_groups_rename",
+    "tabs_groups_assign",
+    "tabs_groups_collapse",
+    "tabs_groups_remove",
+    "tabs_groups_open",
+    "tabs_groups_close",
+    // Strand D: "Open in GitTailor" and links.
+    "open_parse_link",
+    "open_take_pending",
+    // Strand E: regenerate lockfiles.
+    "lockfile_conflicted",
+    "lockfile_plan",
+    "lockfile_regenerate",
     // Wave 4 (interface commit): stubs that answer `unsupported` until their strand lands.
     // Strand A.
     "gitcmd_parse",

@@ -16,6 +16,7 @@ import {
   WAVE3_COMMANDS,
   WAVE4_COMMANDS,
   WAVE5_COMMANDS,
+  WAVE7_COMMANDS,
   type Command,
 } from "./backend";
 
@@ -42,7 +43,7 @@ describe("TauriBackend", () => {
       ["tabs_close", { id: "/src/app" }],
       ["tabs_reorder", { id: "/src/app", to: 2 }],
     ]);
-    expect(new Set(calls.map(([c]) => c))).toEqual(new Set(COMMANDS.filter((c) => c.startsWith("tabs_"))));
+    expect(new Set(calls.map(([c]) => c))).toEqual(new Set(COMMANDS.filter((c) => c.startsWith("tabs_") && !c.startsWith("tabs_groups_"))));
   });
 
   it("turns a rejected command into a BackendError with the command layer's kind", async () => {
@@ -523,6 +524,55 @@ describe("wave 3 interface (strands A to H)", () => {
     expect(new Set(calls.map(([c]) => c))).toEqual(new Set(WAVE5_COMMANDS));
   });
 
+  it("wave 7 calls name the arguments of the Rust handlers", async () => {
+    const calls: [Command, Record<string, unknown> | undefined][] = [];
+    const backend = new TauriBackend(async (cmd, args) => {
+      calls.push([cmd, args]);
+      return null;
+    });
+    const size = { rows: 24, cols: 80 };
+    await backend.terminal.spawn(size);
+    await backend.terminal.list();
+    await backend.terminal.write("t-1", "bHMK");
+    await backend.terminal.resize("t-1", size);
+    await backend.terminal.close("t-1");
+    await backend.groups.list();
+    await backend.groups.create("Client work", ["/r/a"]);
+    await backend.groups.rename("g-1", "Clients");
+    await backend.groups.assign("/r/a", "g-1");
+    await backend.groups.collapse("g-1", true);
+    await backend.groups.remove("g-1");
+    await backend.groups.open("g-1");
+    await backend.groups.close("g-1");
+    await backend.open.parseLink("gittailor://open?path=/r/a");
+    await backend.open.takePending();
+    const plan = { path: "/Cargo.lock", kind: "cargo" as const, command: ["cargo", "generate-lockfile"], cwd: "/r/a" };
+    await backend.lockfile.conflicted();
+    await backend.lockfile.plan("/Cargo.lock");
+    await backend.lockfile.regenerate(plan);
+    expect(calls).toEqual([
+      ["terminal_spawn", { shell: null, size }],
+      ["terminal_list", { worktree: null }],
+      ["terminal_write", { session: "t-1", data: "bHMK" }],
+      ["terminal_resize", { session: "t-1", size }],
+      ["terminal_close", { session: "t-1" }],
+      ["tabs_groups_list", undefined],
+      ["tabs_groups_create", { name: "Client work", repos: ["/r/a"] }],
+      ["tabs_groups_rename", { id: "g-1", name: "Clients" }],
+      ["tabs_groups_assign", { repo: "/r/a", group: "g-1", to: null }],
+      ["tabs_groups_collapse", { id: "g-1", collapsed: true }],
+      ["tabs_groups_remove", { id: "g-1" }],
+      ["tabs_groups_open", { id: "g-1" }],
+      ["tabs_groups_close", { id: "g-1" }],
+      ["open_parse_link", { link: "gittailor://open?path=/r/a" }],
+      ["open_take_pending", undefined],
+      ["lockfile_conflicted", undefined],
+      ["lockfile_plan", { path: "/Cargo.lock" }],
+      ["lockfile_regenerate", { plan }],
+    ]);
+    expect(new Set(calls.map(([c]) => c))).toEqual(new Set(WAVE7_COMMANDS));
+  });
+
   it("optional arguments travel as null, never missing", async () => {
     const calls: [Command, Record<string, unknown> | undefined][] = [];
     const backend = new TauriBackend(async (cmd, args) => {
@@ -646,5 +696,6 @@ describe("undo contract (product principle 3)", () => {
     expect(WAVE3_COMMANDS.length).toBeGreaterThan(0);
     expect(WAVE4_COMMANDS.length).toBeGreaterThan(0);
     expect(WAVE5_COMMANDS.length).toBeGreaterThan(0);
+    expect(WAVE7_COMMANDS.length).toBeGreaterThan(0);
   });
 });

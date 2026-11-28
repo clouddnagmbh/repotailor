@@ -15,9 +15,12 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 
 use crate::AppError;
+pub use crate::groups::RepoGroup;
 
-/// Version of the stored file. A newer version is refused instead of being overwritten.
-pub const REPO_SET_VERSION: u32 = 1;
+/// Version of the stored file. A newer version is refused instead of being overwritten. Version 2
+/// (wave 7) adds the repository groups; version 1 files are read as they are (no groups) and
+/// written as version 2 with the next change.
+pub const REPO_SET_VERSION: u32 = 2;
 
 /// One open repository or worktree.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -34,11 +37,14 @@ pub struct RepoTab {
 }
 
 /// Open tabs in order, and the active one. Invariant: `active` is `None` exactly when `tabs`
-/// is empty, and otherwise names one of the tabs.
+/// is empty, and otherwise names one of the tabs. `groups` (wave 7, strand B) are named lists of
+/// repositories, open or not; they are left out of the JSON while there are none.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct RepoSet {
     pub tabs: Vec<RepoTab>,
     pub active: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub groups: Vec<RepoGroup>,
 }
 
 /// The stored form of [`RepoSet`].
@@ -281,9 +287,24 @@ mod tests {
             RepoSet::load(&path),
             Err(AppError::Invalid { .. })
         ));
-        fs::write(&path, r#"{ "version": 2, "tabs": [], "active": null }"#).unwrap();
+        fs::write(&path, r#"{ "version": 3, "tabs": [], "active": null }"#).unwrap();
         let err = RepoSet::load(&path).unwrap_err();
         assert!(err.to_string().contains("newer"), "{err}");
+    }
+
+    #[test]
+    fn a_version_1_file_reads_without_groups_and_is_written_as_version_2() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("repositories.json");
+        let a = serde_json::to_value(tab("a")).unwrap();
+        let text = serde_json::json!({ "version": 1, "tabs": [a], "active": "/r/a" });
+        fs::write(&path, text.to_string()).unwrap();
+        let set = RepoSet::load(&path).unwrap();
+        assert!(set.groups.is_empty());
+        set.save(&path).unwrap();
+        let written: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        assert_eq!(written["version"], 2);
     }
 
     #[test]

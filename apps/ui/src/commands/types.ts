@@ -41,6 +41,16 @@ export interface RepoTab {
 export interface RepoSet {
   tabs: RepoTab[];
   active: string | null;
+  /** Repository groups (wave 7, strand B); left out of the JSON while there are none. */
+  groups?: RepoGroup[];
+}
+
+/** A named list of repositories (`gt_app::groups::RepoGroup`); `repos` are tab ids, open or not. */
+export interface RepoGroup {
+  id: string;
+  name: string;
+  repos: string[];
+  collapsed?: boolean;
 }
 
 /** Error of the command layer (`gt_app::AppError`). */
@@ -1001,4 +1011,58 @@ export interface AiTaskResult {
 export interface AiTaskEvent {
   id: string;
   event: AiEvent;
+}
+
+// ---- Wave 7 (interface commit). Rust: crates/gt-terminal, crates/gt-app/src/{groups,open,lockfile}.rs ----
+
+// Strand A: the built-in terminal (`gt_terminal`).
+
+export interface TerminalSize {
+  rows: number;
+  cols: number;
+}
+
+export interface TerminalSpawn {
+  /** Working tree the shell starts in (a tab id). */
+  worktree: string;
+  /** Overrides the user's shell; absent = `$SHELL` or the platform default. */
+  shell?: string;
+  size: TerminalSize;
+}
+
+export interface TerminalSession {
+  id: string;
+  worktree: string;
+  shell: string;
+  size: TerminalSize;
+  /** Start time, Unix seconds. */
+  started: number;
+  /** Absent while the shell runs, else its exit code (-1 after a signal). */
+  exited?: number;
+}
+
+/** The Tauri event `terminal://event`. `data` is base64. */
+export type TerminalEvent =
+  | { kind: "output"; session: string; data: string }
+  | { kind: "exit"; session: string; code: number }
+  /** `.git` of the session's working tree changed: reload. */
+  | { kind: "changed"; session: string };
+
+// Strand D: "Open in GitTailor" and `gittailor://` links (`gt_app::open`).
+
+export type DeepLink = { kind: "open"; path: string } | { kind: "clone"; url: string };
+
+// Strand E: regenerate a conflicted lockfile (`gt_app::lockfile`).
+
+export type LockfileKind = "npm" | "cargo" | "yarn" | "pnpm" | "poetry" | "composer" | "bundler";
+
+export interface RegeneratePlan {
+  /** Repository-relative with a leading `/`. */
+  path: string;
+  kind: LockfileKind;
+  /** Program and arguments; never passed to a shell. */
+  command: string[];
+  cwd: string;
+  /** The command comes from `.gittailor.yml`. */
+  overridden?: boolean;
 }
