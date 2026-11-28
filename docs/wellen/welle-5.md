@@ -29,7 +29,7 @@ Dieses Dokument entsteht vor dem Code (Arbeitsregel 3). Status: ☐ offen · ◐
 | W5-1 Schalter | `crates/gt-app/tests/features.rs`: ohne Schalter `false`; mit Schalter seine Antwort; zweites `install_gate` ist ein Fehler; ungültige Kennungen `false`. `apps/desktop/src-tauri/tests/features.rs`: Befehl über IPC. Vertrag und `backend.test.ts` (dreifach registriert, `READ_ONLY`). | ☑ |
 | W5-2 Zusätze | `apps/ui/src/addons.test.ts`: Erweiterung, Einstellungsseite, Panel eines Zusatzes erscheinen; doppelte Id scheitert beim Start; ohne Zusätze unverändert. `apps/dev/e2e/addons.spec.ts` (Harness `?addons=demo`, ein Demo-Zusatz nur im Harness): Aktion in den Änderungen, Panel öffnen und schließen mit Kürzel, Seite in den Einstellungen. | ☑ |
 | W5-3 Rebase-Quelle | `apps/ui/src/rebase/source.test.ts` (Übernahme, Ablehnung bei fremdem oder doppeltem Commit, Reset), `apps/dev/e2e/rebase.spec.ts` ergänzt (Vorschlag aus der Demo-Quelle, Vorschau, Start, Undo). | ☑ |
-| W5-4 Nichts sichtbar ohne Zusatz | `apps/dev/e2e/addons.spec.ts`: ohne `?addons` keine Panel-Schaltfläche, kein „Suggest“, kein Kürzel. `node scripts/public-ready.mjs` grün. | ◐ (Playwright grün; `scripts/public-ready.mjs` gibt es noch nicht) |
+| W5-4 Nichts sichtbar ohne Zusatz | `apps/dev/e2e/addons.spec.ts`: ohne `?addons` keine Panel-Schaltfläche, kein „Suggest“, kein Kürzel. `node scripts/release/public-ready.mjs` grün. | ☑ |
 | W5-5 Gate | `scripts/check-all.sh` grün; Vorführung von Hand: Desktop-App ohne Zusätze unverändert. | ☐ |
 
 ## Bewusst ausgelassen
