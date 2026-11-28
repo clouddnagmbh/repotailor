@@ -111,7 +111,7 @@ test("V9 and V14 file tree activity and blame by age", async ({ page }, info) =>
   await expect(page.getByTestId("file-tree")).toBeVisible();
   await expect(page.getByTestId("file-activity").first()).toBeAttached();
   await page.getByTestId("tree-entry").filter({ hasText: "README.md" }).first().click();
-  await page.getByRole("button", { name: "Blame" }).click();
+  await page.getByTestId("file-extension-actions").getByRole("button", { name: "Blame" }).click();
   await expect(page.getByTestId("blame-age-legend")).toBeVisible();
   await expect(page.getByTestId("blame-line").first()).toHaveAttribute("data-age", /.+/);
   await shots(page, info, "v14-blame");

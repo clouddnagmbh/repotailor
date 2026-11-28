@@ -40,9 +40,7 @@
 //                     files on feature/auth, `<n>` adds n made-up branches (the `branch_switcher` budget)
 //   ?rewritten=1      feature/login was pushed and then rewritten here: a normal push is refused (wave 3, strand B)
 
-import { mount } from "svelte";
 import { BackendError, startApp, type AppAddons } from "@gittailor/ui";
-import ToolbarShim from "./ToolbarShim.svelte";
 import { installBigDiff } from "./bigdiff";
 import { demoAddon } from "./demo-addon";
 import { MOCK_GIT_CONFIG, MOCK_REMOTE_HOST, MOCK_REPOSITORIES, MOCK_REVIEW_TOKEN, MockBackend, MockBranches, type MockOptions } from "@gittailor/ui/mock";
@@ -189,8 +187,4 @@ void prepare().then(() => {
   const app = startApp(document.getElementById("app")!, backend, params.get("addons") === "demo" ? demoAddon : filler);
   (window as unknown as { gtApp: typeof app }).gtApp = app;
   (window as unknown as { gtDrop: (paths: string[]) => void }).gtDrop = (paths) => void app.openDropped(paths);
-  // Until the shell has its context bar (wave 8, strand A), the toolbar region is drawn here.
-  setTimeout(() => {
-    if (!document.querySelector('[data-testid="context-bar"]')) mount(ToolbarShim, { target: document.body, props: { app } });
-  }, 0);
 });
