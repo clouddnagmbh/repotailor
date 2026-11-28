@@ -30,7 +30,7 @@ Dieses Dokument entsteht vor dem Code (Arbeitsregel 3). Status: ☐ offen · ◐
 | W5-2 Zusätze | `apps/ui/src/addons.test.ts`: Erweiterung, Einstellungsseite, Panel eines Zusatzes erscheinen; doppelte Id scheitert beim Start; ohne Zusätze unverändert. `apps/dev/e2e/addons.spec.ts` (Harness `?addons=demo`, ein Demo-Zusatz nur im Harness): Aktion in den Änderungen, Panel öffnen und schließen mit Kürzel, Seite in den Einstellungen. | ☑ |
 | W5-3 Rebase-Quelle | `apps/ui/src/rebase/source.test.ts` (Übernahme, Ablehnung bei fremdem oder doppeltem Commit, Reset), `apps/dev/e2e/rebase.spec.ts` ergänzt (Vorschlag aus der Demo-Quelle, Vorschau, Start, Undo). | ☑ |
 | W5-4 Nichts sichtbar ohne Zusatz | `apps/dev/e2e/addons.spec.ts`: ohne `?addons` keine Panel-Schaltfläche, kein „Suggest“, kein Kürzel. `node scripts/release/public-ready.mjs` grün. | ☑ |
-| W5-5 Gate | `scripts/check-all.sh` grün; Vorführung von Hand: Desktop-App ohne Zusätze unverändert. | ☐ |
+| W5-5 Gate | `scripts/check-all.sh` grün; Vorführung von Hand: Desktop-App ohne Zusätze unverändert. | ◐ (check-all grün auf `ca65b89`, 125 Playwright; Vorführung von Hand offen) |
 
 ## Bewusst ausgelassen
 
