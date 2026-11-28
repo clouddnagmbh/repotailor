@@ -86,6 +86,7 @@ fn node(change: C, i: &Item, addr: &str) -> StructureNode {
         before: None,
         after: None,
         children: Vec::new(),
+        hidden: false,
     }
 }
 

@@ -1,6 +1,6 @@
 # Bundled plugins
 
-`sap` (SAP files as a tree of changes: CDS, UI5 XML views, i18n properties, abapGit objects; hand-written parsers for CDS, ABAP and `.properties`), `structure` (JSON, YAML, XML, CSV, TOML as a tree of changes) and `lockfile` (merges
+`sap` (SAP files as a tree of changes: CDS, UI5 XML views, i18n properties, abapGit objects; hand-written parsers for CDS, ABAP and `.properties`), `structure` (JSON, YAML, XML, CSV, TOML and Jupyter notebooks as a tree of changes; a notebook's cells are nodes, source line by line, outputs in a `hidden` node) and `lockfile` (merges
 `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `Cargo.lock` entry by entry) are plugins of
 the GitTailor plugin API v1 (`crates/gt-plugins/API.md`). Each is a Cargo workspace of its own
 (not a member of the root workspace), pure Rust, depending only on `gt-plugin-sdk`, `serde` and

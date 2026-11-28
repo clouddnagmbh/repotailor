@@ -8,6 +8,7 @@
 mod diff;
 mod formats;
 mod json;
+mod notebook;
 mod tree;
 
 use gt_plugin_sdk::{Answer, Call, DiffReply, StructureChange, StructureNode};
@@ -43,6 +44,14 @@ pub fn diff_files(
     old: Option<&str>,
     new: Option<&str>,
 ) -> Result<Vec<StructureNode>, String> {
+    if differ == "notebook" {
+        let nodes = notebook::diff(old, new)?;
+        return Ok(if nodes.is_empty() && old != new {
+            vec![formatting_only()]
+        } else {
+            nodes
+        });
+    }
     let (a, b) = (
         old.map(|t| parse(differ, t))
             .transpose()
@@ -53,16 +62,21 @@ pub fn diff_files(
     );
     let nodes = diff::diff(a.as_ref(), b.as_ref());
     if nodes.is_empty() && old != new {
-        return Ok(vec![StructureNode {
-            change: StructureChange::Reformatted,
-            label: "(formatting only)".into(),
-            address: String::new(),
-            old: None,
-            new: None,
-            before: None,
-            after: None,
-            children: Vec::new(),
-        }]);
+        return Ok(vec![formatting_only()]);
     }
     Ok(nodes)
+}
+
+fn formatting_only() -> StructureNode {
+    StructureNode {
+        change: StructureChange::Reformatted,
+        label: "(formatting only)".into(),
+        address: String::new(),
+        old: None,
+        new: None,
+        before: None,
+        after: None,
+        children: Vec::new(),
+        hidden: false,
+    }
 }

@@ -738,6 +738,8 @@ export interface StructureNode {
   before?: string;
   after?: string;
   children?: StructureNode[];
+  /** Detail hidden until asked for (a notebook's outputs). */
+  hidden?: boolean;
 }
 
 export interface StructureDiff {
@@ -957,6 +959,8 @@ export interface TeamRules {
   templates: { commit?: string; pull_request?: string };
   hooks?: { hook: string; run: string[] }[];
   ai: { enabled: boolean };
+  /** The command that regenerates a conflicted lockfile, by kind (wave 7, strand E). */
+  lockfiles?: Partial<Record<LockfileKind, string[]>>;
 }
 
 export interface RuleProblem {

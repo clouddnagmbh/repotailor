@@ -101,6 +101,10 @@ pub struct StructureNode {
     pub after: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub children: Vec<StructureNode>,
+    /// Detail the view hides until the user asks for it (a notebook's outputs). Optional on the
+    /// wire (absent = `false`), so plugins built before it keep working.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub hidden: bool,
 }
 
 /// What the host asks of a plugin.

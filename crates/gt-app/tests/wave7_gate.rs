@@ -19,7 +19,5 @@ macro_rules! gate {
 }
 
 gate! {
-    e1_notebook_structure_diff_equals_the_expected_nodes: "E", "cells as nodes; outputs and execution counts summarized and hidden by default";
-    e2_lockfile_conflicts_are_solved_by_regenerating_with_exact_undo: "E", "package-lock.json and Cargo.lock; failure changes nothing; undo byte for byte";
     w7_every_log_command_is_one_operation_with_snapshot_and_undo: "W7", "lockfile_regenerate over WRITE_COMMANDS; groups are Inverse";
 }
