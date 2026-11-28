@@ -71,6 +71,7 @@ impl OperationLog for MemoryLog {
             files: Vec::new(),
             snapshot: None,
             kit_undo: Vec::new(),
+            actor: None,
             undoes: None,
             undoable: true,
             interrupted: false,

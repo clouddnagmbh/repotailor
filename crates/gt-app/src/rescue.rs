@@ -804,6 +804,7 @@ impl SecretProtectionService for SecretProtection<'_> {
                         .join(", ")
                 ),
                 source: self.source,
+                actor: crate::oplog::current_actor(),
                 undoes: None,
             },
         )?;

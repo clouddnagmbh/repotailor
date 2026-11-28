@@ -128,6 +128,8 @@ export interface Profile {
   ssh_key?: string;
   signing?: ProfileSigning;
   rules: ProfileRule[];
+  /** Data of add-ons by key: kept as it is, never read or changed here. */
+  extensions?: Record<string, unknown>;
 }
 
 export interface ProfileList {
@@ -213,6 +215,8 @@ export interface Operation {
   summary: string;
   time: number;
   source: OperationSource;
+  /** Who exactly started it (for instance `agent:claude-code#3`), when there is more to say. */
+  actor?: string;
   /** `main` or `wt-<name>`. */
   worktree: string;
   refs: GitRefMove[];

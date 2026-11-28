@@ -234,6 +234,7 @@ impl OperationLog for MemoryLog {
             files: Vec::new(),
             snapshot: p.snapshot,
             kit_undo: p.kit_undo,
+            actor: None,
             undoes: None,
             undoable: true,
             interrupted: false,

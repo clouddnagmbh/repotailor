@@ -65,6 +65,7 @@ fn e2_commit_is_byte_equal_to_git_and_the_configuration_is_untouched() {
         rules: vec![ProfileRule::Folder {
             path: repo.to_str().unwrap().into(),
         }],
+        extensions: Default::default(),
     })
     .unwrap();
 

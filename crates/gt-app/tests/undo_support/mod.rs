@@ -321,6 +321,7 @@ impl OperationLog for MemoryLog {
             undoable: pending.snapshot.is_some(),
             snapshot: pending.snapshot,
             kit_undo: pending.kit_undo,
+            actor: pending.start.actor.clone(),
             undoes: pending.start.undoes,
             interrupted: false,
             stale: None,

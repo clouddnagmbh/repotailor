@@ -311,6 +311,7 @@ impl DryRunService for GitDryRun<'_> {
                 action: ACCEPT_ACTION.into(),
                 summary: format!("Dry run accepted: {}", kept.outcome.summary),
                 source: OperationSource::current(),
+                actor: crate::oplog::current_actor(),
                 undoes: None,
             },
         )?;

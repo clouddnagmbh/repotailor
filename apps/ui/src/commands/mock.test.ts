@@ -195,3 +195,17 @@ describe("MockBackend workspace part (wave 1, strand C)", () => {
     expect(await backend.workspace.setSyncSettings({ background_fetch: false, interval_secs: 5 })).toEqual({ background_fetch: false, interval_secs: 60 });
   });
 });
+
+describe("MockProfiles keeps the data of add-ons (wave 6)", () => {
+  it("hands extensions back unchanged and refuses odd keys", async () => {
+    const backend = new MockBackend({ initial: { tabs: [MOCK_REPOSITORIES[0]!], active: A } });
+    const extensions = { assistant: { limits: [1, 2.5], name: "Zoë" }, "x-1": null };
+    const p: Profile = { id: "a", name: "a", identity: { name: "A", email: "a@example.com" }, rules: [], extensions };
+    await backend.profiles.save(p);
+    const listed = await backend.profiles.list();
+    expect(listed.profiles[0]!.extensions).toEqual(extensions);
+    await backend.profiles.save({ ...listed.profiles[0]!, name: "Renamed" });
+    expect((await backend.profiles.list()).profiles[0]).toMatchObject({ name: "Renamed", extensions });
+    await expect(backend.profiles.save({ ...p, extensions: { "Bad Key": 1 } })).rejects.toBeInstanceOf(BackendError);
+  });
+});

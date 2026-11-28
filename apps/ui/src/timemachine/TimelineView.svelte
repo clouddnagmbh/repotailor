@@ -11,7 +11,7 @@
 
   import { BackendError } from "../commands/backend";
   import type { DryRun, RestorePoint, TimelineEntry } from "../commands/types";
-  import { entryDetail, entryKey, entryTitle, pointOf, shortRef, when } from "./model";
+  import { entryActor, entryDetail, entryKey, entryTitle, pointOf, shortRef, when } from "./model";
   import { boundDeps, recoveryOf, resolveRecovery } from "./state.svelte";
 
   let { repository }: { ctx?: unknown; repository?: string; props?: Record<string, unknown>; close?: () => void } =
@@ -197,6 +197,7 @@
             >
               <span class="title">{entryTitle(entry)}</span>
               <span class="muted">{when(entry.time)} · {entryDetail(entry)}</span>
+              {#if entryActor(entry)}<span class="muted actor" data-testid="entry-actor">by {entryActor(entry)}</span>{/if}
             </button>
           </li>
         {/each}

@@ -88,6 +88,7 @@ pub fn profile(format: SigningFormat, key: &str, sign_commits: bool) -> Arc<dyn 
             sign_commits,
         }),
         rules: Vec::new(),
+        extensions: Default::default(),
     })))
 }
 

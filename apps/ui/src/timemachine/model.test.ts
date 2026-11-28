@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { TimelineEntry } from "../commands/types";
-import { entryDetail, entryTitle, pointOf, shortRef } from "./model";
+import { entryActor, entryDetail, entryTitle, pointOf, shortRef } from "./model";
 
 const snap: TimelineEntry = {
   kind: "snapshot",
@@ -40,5 +40,13 @@ describe("timeline model", () => {
     expect(entryDetail(snap)).toBe("2 changed files on main");
     expect(entryDetail(op)).toBe("interrupted · 1 ref moved · 1 file");
     expect(shortRef("refs/remotes/origin/main")).toBe("origin/main");
+  });
+});
+
+describe("entryActor (wave 6)", () => {
+  it("names the actor of an operation and nothing else", () => {
+    const op: TimelineEntry = { kind: "operation", id: "1-1", action: "commit", summary: "x", time: 1, source: "mcp", worktree: "main", refs: [], undoable: true, interrupted: false };
+    expect(entryActor(op)).toBeNull();
+    expect(entryActor({ ...op, actor: "agent:claude-code#3" })).toBe("agent:claude-code#3");
   });
 });

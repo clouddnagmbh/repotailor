@@ -25,6 +25,7 @@ fn profile(id: &str, rules: Vec<ProfileRule>) -> Profile {
         ssh_key: None,
         signing: None,
         rules,
+        extensions: Default::default(),
     }
 }
 
@@ -451,4 +452,92 @@ fn e6_commit_as_another_profile_once_leaves_nothing_behind() {
         ("a".into(), ProfileReason::Default)
     );
     assert!(svc.assign_once(&repo, Some("nobody")).is_err());
+}
+
+// ---- wave 6, W6-5: data of add-ons survive byte for byte --------------------------------------
+
+fn extensions() -> std::collections::BTreeMap<String, serde_json::Value> {
+    serde_json::from_str(
+        r#"{
+          "assistant": { "limits": [1, 2.5, 1e-7, 9007199254740993], "name": "Zoë ☃", "off": null },
+          "x-1": ["a", { "b": [true, false] }],
+          "zeta": "last"
+        }"#,
+    )
+    .unwrap()
+}
+
+#[test]
+fn w6_5_extensions_survive_load_change_and_save_byte_for_byte() {
+    let dir = tempfile::tempdir().unwrap();
+    let svc = Profiles::load(dir.path(), None);
+    let mut p = profile("a", vec![folder("~/x")]);
+    p.extensions = extensions();
+    svc.save(&p).unwrap();
+    svc.save(&profile("b", vec![])).unwrap();
+
+    let first = fs::read_to_string(file_of(dir.path())).unwrap();
+    let block = |text: &str| -> String {
+        let v: serde_json::Value = serde_json::from_str(text).unwrap();
+        serde_json::to_string_pretty(&v["profiles"][0]["extensions"]).unwrap()
+    };
+    let wanted = block(&first);
+    assert!(wanted.contains("Zoë"), "{wanted}");
+    assert!(wanted.contains("9007199254740993"), "{wanted}");
+    // A profile without data writes no key at all.
+    let v: serde_json::Value = serde_json::from_str(&first).unwrap();
+    assert!(v["profiles"][1].get("extensions").is_none());
+
+    // Load again and write without a change: the file is the same bytes.
+    let again = Profiles::load(dir.path(), None);
+    assert_eq!(again.list().unwrap().profiles[0].extensions, extensions());
+    again.set_default(None).unwrap();
+    assert_eq!(fs::read_to_string(file_of(dir.path())).unwrap(), first);
+
+    // Change the profile (another field, as the settings page does) and the data stays.
+    let mut changed = again.list().unwrap().profiles[0].clone();
+    changed.name = "Renamed".into();
+    changed.identity.email = "new@example.com".into();
+    changed.rules.clear();
+    again.save(&changed).unwrap();
+    // Change another profile and the default.
+    again.set_default(Some("b")).unwrap();
+    let mut b = again.list().unwrap().profiles[1].clone();
+    b.name = "Bee".into();
+    again.save(&b).unwrap();
+
+    let last = fs::read_to_string(file_of(dir.path())).unwrap();
+    assert_eq!(block(&last), wanted, "the data is byte for byte the same");
+    let reloaded = Profiles::load(dir.path(), None).list().unwrap();
+    assert_eq!(reloaded.profiles[0].name, "Renamed");
+    assert_eq!(reloaded.profiles[0].extensions, extensions());
+}
+
+#[test]
+fn w6_5_extension_keys_are_lowercase_words_and_values_are_not_checked() {
+    let dir = tempfile::tempdir().unwrap();
+    let svc = Profiles::load(dir.path(), None);
+    for key in ["", "Upper", "with space", "under_score", "dot.ted", "ä"] {
+        let mut p = profile("a", vec![]);
+        p.extensions.insert(key.into(), serde_json::json!(1));
+        assert!(svc.save(&p).is_err(), "`{key}` is refused");
+    }
+    assert!(svc.list().unwrap().profiles.is_empty());
+    // Whatever the value is, the core keeps it.
+    let mut p = profile("a", vec![]);
+    p.extensions
+        .insert("any-1".into(), serde_json::json!({"deep": [[[]]]}));
+    svc.save(&p).unwrap();
+    assert_eq!(
+        svc.list().unwrap().profiles[0].extensions["any-1"],
+        serde_json::json!({"deep": [[[]]]})
+    );
+    // A file from an add-on-aware version with data loads in full.
+    let text = r#"{"version":1,"profiles":[{"id":"z","name":"Z","identity":{"name":"Z","email":"z@x"},"rules":[],"extensions":{"k":{"a":1}}}]}"#;
+    fs::write(file_of(dir.path()), text).unwrap();
+    let loaded = Profiles::load(dir.path(), None).list().unwrap();
+    assert_eq!(
+        loaded.profiles[0].extensions["k"],
+        serde_json::json!({"a": 1})
+    );
 }

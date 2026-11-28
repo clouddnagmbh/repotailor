@@ -42,6 +42,7 @@ fn start(action: &str, summary: &str) -> OperationStart {
         action: action.into(),
         summary: summary.into(),
         source: OperationSource::App,
+        actor: None,
         undoes: None,
     }
 }

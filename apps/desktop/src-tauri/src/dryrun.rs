@@ -111,6 +111,7 @@ impl OperationLog for JournalOnly {
             snapshot: None,
             undoable: !p.kit_undo.is_empty(),
             kit_undo: p.kit_undo,
+            actor: None,
             undoes: None,
             interrupted: false,
             stale: None,
