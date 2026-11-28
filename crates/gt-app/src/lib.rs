@@ -6,6 +6,7 @@
 //! profiles (wave 1) and the operation log (wave 2). Git itself lives in `tk-git` (tailor-kit).
 
 pub mod ai;
+pub mod back;
 pub mod branches_overview;
 pub mod dryrun;
 pub mod error;

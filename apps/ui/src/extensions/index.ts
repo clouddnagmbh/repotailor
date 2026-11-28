@@ -10,6 +10,7 @@ import type { GitExtension, GitViews } from "@tailor-kit/git-ui";
 
 import type { AppState } from "../state/app.svelte";
 import { aiExtension } from "./ai";
+import { backExtension } from "./back";
 import { branchesExtension } from "./branches";
 import { dryRunExtension } from "./dryrun";
 import { gitCommandExtension } from "./gitcmd";
@@ -111,5 +112,5 @@ export function wave7Extensions(deps: ExtensionDeps): GitExtension[] {
 /** Wave 8: the new window (strands B and E; A, C, D and F work through `regions.ts` and their
  *  existing extension files: `sync.ts` and `staging.ts` (C), `sync-actions.ts` (D), `ai.ts` (F)). */
 export function wave8Extensions(deps: ExtensionDeps): GitExtension[] {
-  return [paletteExtension(deps), branchesExtension(deps), vizExtension(deps)].filter((e): e is GitExtension => e !== null);
+  return [paletteExtension(deps), branchesExtension(deps), vizExtension(deps), backExtension(deps)].filter((e): e is GitExtension => e !== null);
 }

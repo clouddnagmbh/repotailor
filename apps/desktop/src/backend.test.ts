@@ -601,6 +601,8 @@ describe("wave 3 interface (strands A to H)", () => {
     await backend.stats.activity();
     await backend.stats.authors({ path: "/src", since: 1 });
     await backend.stats.churn({});
+    await backend.back.previous();
+    await backend.back.switchBack();
     expect(calls).toEqual([
       ["branches_list", undefined],
       ["sync_overview", { branch: null }],
@@ -608,6 +610,8 @@ describe("wave 3 interface (strands A to H)", () => {
       ["stats_activity", { query: {} }],
       ["stats_authors", { query: { path: "/src", since: 1 } }],
       ["stats_churn", { query: {} }],
+      ["git_previous_branch", undefined],
+      ["git_switch_back", undefined],
     ]);
     expect(new Set(calls.map(([c]) => c))).toEqual(new Set(WAVE8_COMMANDS));
   });

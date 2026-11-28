@@ -29,6 +29,7 @@
 //   ?features=a,b    the feature ids the mock switch answers `true` for (wave 5)
 //   ?addons=demo     installs the demo add-on of this harness (src/demo-addon.ts): an action in the changes, a
 //                     settings page, a panel and a rebase plan source (wave 5); never part of the app
+//   ?branches=a,b     local branches at the current commit (wave 8: something to go back from)
 //   ?rewritten=1      feature/login was pushed and then rewritten here: a normal push is refused (wave 3, strand B)
 
 import { startApp } from "@gittailor/ui";
@@ -103,6 +104,7 @@ if (params.get("parked") === "1") {
 async function prepare(): Promise<void> {
   const secrets = params.get("secrets");
   if (secrets === "1" || secrets === "published") backend.secrets.seed(secrets === "1" ? "outgoing" : "published");
+  for (const name of params.get("branches")?.split(",").filter(Boolean) ?? []) await backend.git.createBranch(name, false);
   if (params.get("identity") === "1") await backend.git.setIdentity({ name: "Ada Lovelace", email: "ada@example.org" });
   if (params.get("review") === "github") {
     await backend.review.setHosts([{ host: MOCK_REMOTE_HOST, kind: "github", api: `https://${MOCK_REMOTE_HOST}/api/v3` }]);

@@ -239,6 +239,9 @@ const COMMANDS: &[&str] = &[
     "lockfile_conflicted",
     "lockfile_plan",
     "lockfile_regenerate",
+    // Wave 8: Back.
+    "git_previous_branch",
+    "git_switch_back",
     // Wave 8 (interface commit): stubs that answer `unsupported` until their strand lands.
     // Strand B: the branch switcher.
     "branches_list",

@@ -118,6 +118,7 @@ fn fixtures() -> Vec<(&'static str, &'static str, Value)> {
     all.extend(wave4_fixtures());
     all.extend(wave7_fixtures());
     all.extend(wave8_fixtures());
+    all.extend(wave8_back_fixtures());
     all
 }
 
@@ -1017,6 +1018,26 @@ fn wave3_fixtures() -> Vec<(&'static str, &'static str, Value)> {
             via::<DetectedHost>(json!({
                 "kind": "azure", "host": "dev.azure.com", "api": "https://dev.azure.com/acme",
                 "project": "acme/app/app", "has_token": false
+            })),
+        ),
+    ]
+}
+
+/// Wave 8, "back": the previous branch.
+fn wave8_back_fixtures() -> Vec<(&'static str, &'static str, Value)> {
+    vec![
+        (
+            "previousBranch",
+            "PreviousBranch",
+            via::<gt_app::back::PreviousBranch>(json!({
+                "name": "feature/login", "detached": false, "target": "feature/login", "exists": true
+            })),
+        ),
+        (
+            "previousDetached",
+            "PreviousBranch",
+            via::<gt_app::back::PreviousBranch>(json!({
+                "name": "1a2b3c4", "detached": true, "target": OID_A, "exists": false
             })),
         ),
     ]

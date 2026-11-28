@@ -12,6 +12,7 @@ import { BackendError, type Backend, type RepositoryTabsApi } from "./backend";
 import { MockAi } from "./mock/ai";
 import { MockFeatures } from "./mock/features";
 import { MockGroups } from "./mock/groups";
+import { MockBack } from "./mock/back";
 import { MockBranches } from "./mock/branches";
 import { MockLockfile } from "./mock/lockfile";
 import { MockOpen } from "./mock/open";
@@ -213,6 +214,7 @@ export class MockBackend implements Backend {
   readonly groups: MockGroups;
   readonly open = new MockOpen();
   readonly lockfile = new MockLockfile(() => this.git);
+  readonly back: MockBack;
   readonly branches = new MockBranches();
   readonly syncOverview = new MockSyncOverview();
   readonly stats = new MockStats();
@@ -226,6 +228,7 @@ export class MockBackend implements Backend {
     const git = createMockGitBackend();
     git.git.scenario(options.scenario ?? "showcase");
     this.git = withMockStaging(git.git);
+    this.back = new MockBack(git.git);
     this.undo = new MockUndo(git.git);
     this.rebase = new MockRebase(git.git);
     this.practice = new MockPractice(git.git, this.tabs);

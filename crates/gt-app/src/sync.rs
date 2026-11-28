@@ -378,7 +378,13 @@ impl Writer<'_> {
             ));
         }
         let action = &*self.before_kit(&repo, worktree, action)?;
+        let left = crate::back::is_switch(action)
+            .then(|| crate::back::before_switch(worktree))
+            .flatten();
         let done = repo.apply(action, &self.options()).map_err(plain)?;
+        if let Some(left) = &left {
+            crate::back::after_switch(worktree, left);
+        }
         // Wave 3, strand C: a renamed or deleted branch keeps the stack metadata consistent.
         crate::stacks::after_action(worktree, action);
         crate::hooks::after_action(worktree, action, &done);

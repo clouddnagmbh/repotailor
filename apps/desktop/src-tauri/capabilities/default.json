@@ -207,6 +207,8 @@
     "allow-lockfile-conflicted",
     "allow-lockfile-plan",
     "allow-lockfile-regenerate",
+    "allow-git-previous-branch",
+    "allow-git-switch-back",
     "allow-branches-list",
     "allow-sync-overview",
     "allow-stats-activity",

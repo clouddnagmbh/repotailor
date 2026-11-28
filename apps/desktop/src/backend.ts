@@ -34,6 +34,7 @@ import { maintenanceApi } from "./wave4/maintenance";
 import { practiceApi } from "./wave4/practice";
 import { teamApi } from "./wave4/team";
 import { featuresApi } from "./wave5/features";
+import { backApi } from "./wave8/back";
 import { groupsApi } from "./wave7/groups";
 import { lockfileApi } from "./wave7/lockfile";
 import { openApi } from "./wave7/open";
@@ -337,6 +338,9 @@ export const WAVE8_COMMANDS = [
   "stats_activity",
   "stats_authors",
   "stats_churn",
+  // Back (strand `back`): the previous branch and the switch to it.
+  "git_previous_branch",
+  "git_switch_back",
 ] as const;
 
 export const COMMANDS = [
@@ -469,6 +473,8 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "open_take_pending",
   "lockfile_conflicted",
   "lockfile_plan",
+  // Wave 8: the previous branch only answers; `git_switch_back` is in `WRITE_COMMANDS` (gt-app).
+  "git_previous_branch",
   // Wave 8: the overviews and statistics read refs, the reflog and the log, nothing else.
   "branches_list",
   "sync_overview",
@@ -556,6 +562,7 @@ export class TauriBackend implements Backend {
   readonly groups: Backend["groups"];
   readonly open: Backend["open"];
   readonly lockfile: Backend["lockfile"];
+  readonly back: Backend["back"];
   readonly branches: Backend["branches"];
   readonly syncOverview: Backend["syncOverview"];
   readonly stats: Backend["stats"];
@@ -599,6 +606,7 @@ export class TauriBackend implements Backend {
     this.groups = groupsApi(call);
     this.open = openApi(call);
     this.lockfile = lockfileApi(call);
+    this.back = backApi(call);
     this.branches = branchesApi(call);
     this.syncOverview = syncOverviewApi(call);
     this.stats = statsApi(call);

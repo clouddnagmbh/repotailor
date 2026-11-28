@@ -32,6 +32,7 @@ import type {
   CommitFinding,
   ConflictRadar,
   DeepLink,
+  PreviousBranch,
   DetectedHost,
   DifferChoice,
   DryRun,
@@ -490,6 +491,15 @@ export interface LockfileApi {
   regenerate(plan: RegeneratePlan): Promise<OperationResult>;
 }
 
+/** "Back" (wave 8; Rust: `gt_app::back`). */
+export interface BackApi {
+  /** The branch the active repository was on before the current one (`git checkout -`), `null`
+   *  when it has not been anywhere else. */
+  previous(): Promise<PreviousBranch | null>;
+  /** Switches there as the normal switch operation (parking, hooks, undo apply). */
+  switchBack(): Promise<void>;
+}
+
 /** The rows of the branch switcher (wave 8, strand B; Rust: `gt_app::branches_overview`). Reads only. */
 export interface BranchesApi {
   list(): Promise<BranchOverview[]>;
@@ -541,6 +551,7 @@ export interface Backend extends GitHostBackend {
   readonly groups: GroupsApi;
   readonly open: OpenApi;
   readonly lockfile: LockfileApi;
+  readonly back: BackApi;
   readonly branches: BranchesApi;
   readonly syncOverview: SyncOverviewApi;
   readonly stats: StatsApi;

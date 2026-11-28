@@ -1080,6 +1080,17 @@ export interface RegeneratePlan {
   overridden?: boolean;
 }
 
+/** Where "Back" goes (wave 8; Rust: `gt_app::back::PreviousBranch`). */
+export interface PreviousBranch {
+  /** The branch name, or the short commit id when `detached`. */
+  name: string;
+  detached: boolean;
+  /** What the switch goes to: the branch name or the full commit id. */
+  target: string;
+  /** The branch (or commit) is still there. */
+  exists: boolean;
+}
+
 // ---- Wave 8 (interface commit). Rust: crates/gt-app/src/{branches_overview,sync_overview,stats}.rs ----
 
 // Strand B: the rows of the branch switcher (`gt_app::branches_overview`).
