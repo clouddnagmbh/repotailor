@@ -34,7 +34,9 @@ export function plan({ version, identity, notarize, targets, out, profile }) {
   const work = join(out, "work-macos");
   const app = join(work, "GitTailor.app");
   const cli = join(app, "Contents/MacOS/gittailor");
-  const dmg = join(out, `GitTailor_${version}_macos_universal.dmg`);
+  // A test build for one architecture names it, so it is never mistaken for the release file.
+  const arch = universal ? "universal" : tauriTarget.split("-")[0];
+  const dmg = join(out, `GitTailor_${version}_macos_${arch}.dmg`);
   const built = join(TARGET_DIR, tauriTarget, "release/bundle/macos/GitTailor.app");
   const cliOut = join(work, "gittailor");
   const zip = join(work, "GitTailor-app.zip");

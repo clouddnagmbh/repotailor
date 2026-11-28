@@ -82,6 +82,9 @@ test("an ad-hoc plan neither notarizes nor asks Gatekeeper", () => {
   const titles = p.steps.map((s) => s.title).join("|");
   assert.doesNotMatch(titles, /notarize|staple|Gatekeeper/);
   assert.match(titles, /verify the app signature/);
+  // A one-architecture test build is never named like the universal release file.
+  assert.ok(p.steps.some((s) => s.args?.some?.((a) => String(a).endsWith("GitTailor_1.0.0_macos_aarch64.dmg"))));
+  assert.ok(!p.steps.some((s) => s.args?.some?.((a) => String(a).includes("macos_universal"))));
 });
 
 test("Windows: signtool with SHA-256 and a timestamp, the thumbprint from the store", () => {
