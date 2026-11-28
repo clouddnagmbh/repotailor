@@ -14,8 +14,6 @@ import { test } from "@playwright/test";
 test.describe("wave 8 gate", () => {
   test.skip("W8-1 click budget: every task of table 12 stays within its target (input-count)", () => {});
   test.skip("W8-2 zones: the main area is never empty; the sidebar has no form; no modal for diffs", () => {});
-  test.skip("W8-3 palette: ⌘K finds every action of every extension; history, modes, shortcuts shown", () => {});
-  test.skip("W8-4 branch switcher: order, local and remote search, parked, one-step remote checkout, create", () => {});
   test.skip("W8-5 navigation: ⌘[ ⌘] and mouse buttons, back after closing a view, the repository is never changed", () => {});
   test.skip("W8-6 sync cluster: all six states, plan in the popover, preview, error as a warning, diverged picture", () => {});
   test.skip("W8-7 compare: two columns only-left and only-right, file list, swap", () => {});

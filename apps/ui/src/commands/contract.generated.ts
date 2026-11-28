@@ -2782,6 +2782,7 @@ export const branchOverviews: BranchOverview[] = [
     },
     "name": "feature/login",
     "parked": 3,
+    "previous": true,
     "upstream": "origin/feature/login"
   },
   {

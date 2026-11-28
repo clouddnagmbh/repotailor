@@ -1106,6 +1106,8 @@ export interface BranchOverview {
   last_used?: number;
   last_commit: LastCommit;
   current: boolean;
+  /** The branch `git switch -` goes to; at most one row, the first. */
+  previous?: boolean;
 }
 
 // Strand D: remote versus local (`gt_app::sync_overview`).

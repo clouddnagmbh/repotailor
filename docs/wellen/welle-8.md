@@ -437,8 +437,8 @@ Branch-Karte (V1), Radar als Bild (V5), Zeitleiste (V6), Diff-Minimap (V8), Date
 | --- | --- | --- |
 | W8-1 Klick-Budget | `w8-*.spec.ts`: jede Zeile der Tabelle 12 hat einen Test mit `input-count`; kein Ziel überschritten | ☐ |
 | W8-2 Zonen | Playwright: Hauptbereich nie leer (schmutzig → Änderungen, sauber → Verlauf), Seitenleiste ohne Formular, Kontextleiste in jeder Ansicht gleich, kein Modal für Diffs (`w8-shell`) | ☐ |
-| W8-3 Palette | ⌘K findet jede Aktion jeder Erweiterung (Test über alle `gitActions` des Mocks), Verlauf, Modi `#`, `@`, `/`, Kürzel-Anzeige; Budget `palette_open` | ☐ |
-| W8-4 Branch-Schnellwechsel | ⌘B: Reihenfolge, Suche lokal+remote, ↑↓/parked-Anzeige, Remote-Checkout in einem Schritt, Anlegen; mit echtem `git` verglichen (`crates/gt-app/tests/branches_overview.rs`), 5 000 Refs unter Budget `branch_switcher` | ☐ |
+| W8-3 Palette | ⌘K findet jede Aktion jeder Erweiterung (Test über alle `gitActions` des Mocks), Verlauf, Modi `#`, `@`, `/`, Kürzel-Anzeige; Budget `palette_open`; gebaut in Strang B (`w8-palette.spec.ts`, `collect.test.ts`) | ☑ |
+| W8-4 Branch-Schnellwechsel | ⌘B: Reihenfolge, Suche lokal+remote, ↑↓/parked-Anzeige, Remote-Checkout in einem Schritt, Anlegen; mit echtem `git` verglichen (`crates/gt-app/tests/branches_overview.rs`), 5 000 Refs unter Budget `branch_switcher`; gebaut in Strang B (`w8-branches.spec.ts`; „previous“ aus dem Reflog, die Operation kommt von `back`) | ☑ |
 | W8-5 Navigation | ⌘[ ⌘], Maustasten, Zurück nach Schließen; „previous branch“ über `wave8/back` (Test dort); Navigation ändert nie das Repository (`.git` byte-gleich) | ☐ |
 | W8-6 Abgleich | Cluster in allen sechs Zuständen (Tabelle 7.1), Zahlen gleich `git rev-list --left-right --count` (`sync_overview.rs`), Popover-Plan, Pull-Preview, Fehler als ⚠, Diverged-Diagramm | ☐ |
 | W8-7 Vergleich | zwei-spaltig „nur links/rechts“, Dateiliste, Tausch ⇄, gleiche Zahlen wie `git log a..b`/`b..a` | ☐ |

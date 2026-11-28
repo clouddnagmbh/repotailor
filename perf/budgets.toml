@@ -85,13 +85,11 @@ max = 20
 description = "Command palette: key press until the first result is drawn (500 commands, median of 9)"
 unit = "ms"
 max = 50
-pending = "8, B"
 
 [metrics.branch_switcher]
 description = "Branch switcher: time per key press while filtering 5 000 refs (p95)"
 unit = "ms"
 max = 16
-pending = "8, B"
 
 [metrics.sync_popover]
 description = "Sync popover: click until drawn with 1 000 incoming and outgoing commits (capped to 200, median of 9)"
