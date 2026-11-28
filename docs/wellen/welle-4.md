@@ -298,7 +298,7 @@ Stand 27.11.2026 auf `wave4/close` (auf `wave4/follow-ups`).
 - **W4-4 ☑** (Crates und Läufe: Abschnitt oben).
 - **W4-5 ◐.** Release-Build von `main` (2b8b013 mit „opening a repository no longer loops between SSH and profiles“; der erste Build davor stürzte beim Öffnen eines Repositorys ab, seine Läufe zählen nicht): `check-network.mjs` mit leerem Profil bestanden (0 Verbindungen mit Gegenstelle); `--with-repo` (https-Remote github.com) bestanden, die eine Verbindung ging an github.com:443 (der Hintergrund-Fetch); `--with-repo … --with-ai` (Anbieter-Stub auf Loopback) bestanden: der Anbieter bekam 1 Anfrage, sonst nichts. Alle drei wegen gesperrten Bildschirms nur mit `--allow-unpainted` (die Oberfläche zeichnete nicht; geprüft sind die gestarteten Prozesse, der Aufruf kam trotzdem an). `ci/canary/run.sh` bestanden. CLI und MCP: `gittailor status|log|branches|timeline|radar|rules show|maintenance health|explain-command` und `gittailor mcp` (`initialize`, `tools/list`, `tools/call repo_status|log`) laufen unter `sandbox-exec (deny network*)` (die Sperre ist mit `curl` gegen einen lokalen Server als wirksam geprüft) mit Exit 0 und Antwort; `gt-cli` hat keine eigene Netzabhängigkeit (nur `run` und `ai` sind als `network` markiert, getestet in `cli.rs`). Offen: dieselben Läufe ohne `--allow-unpainted` (Bildschirm entsperrt) und auf Windows.
 - **W4-6 und W4-7 ☐:** Handschritte, siehe unten. Strang H ist gemergt (`website/`, `launch/`, `packaging/`, `scripts/release/`); seine Punkte mit echter Signatur, Notarisierung und Veröffentlichung bleiben Vorführung von Hand.
-- **W4-8 ◐.** Umsteiger-Checkliste um die Zeilen von Welle 4 ergänzt (`docs/UMSTEIGER-CHECKLISTE.md`); `scripts/check-all.sh` (vollständig, mit Playwright) grün, Exit 0, auf `wave4/close` über `main` 2b8b013. Ein früherer Lauf scheiterte einmal an `wave2_gate` (`w2_3_own_data_stays_under_refs_gittailor_and_git_gittailor`: `git fsck` meldete einen dangling commit); allein dreimal und im nächsten Gesamtlauf grün, also ein seltener Zeitfehler, nicht Welle 4 (offen als Befund unten).
+- **W4-8 ◐.** Umsteiger-Checkliste um die Zeilen von Welle 4 ergänzt (`docs/UMSTEIGER-CHECKLISTE.md`); `scripts/check-all.sh` (vollständig, mit Playwright) grün, Exit 0, auf `wave4/close` über `main` 2b8b013. Zwei Läufe scheiterten an `wave2_gate` (`w2_3_…`), siehe Befund unten (behoben).
 
 ## Befunde
 
@@ -306,7 +306,7 @@ Stand 27.11.2026 auf `wave4/close` (auf `wave4/follow-ups`).
 - `git push` auf `main` ist als eingefügte Form nicht rückgängig zu machen (Entscheidung vom 27.11.2026: Push-Undo auf `main`/`master`/`release/*` nur mit `gittailor.undoProtectedPush`). Der Test läuft die Form deshalb auf `feature`; die Ablehnung auf `main` prüft `undo_sync`.
 - Leere `.git`-Prüfung der Pläne: `maintenance_cleanup_plan`, `gitcmd_plan` (auch als Probelauf) und das Lesen der Team-Regeln ändern kein Byte.
 
-- Selten: `wave2_gate::w2_3_…` meldete einmal `git fsck: dangling commit` (nicht reproduzierbar, 3 von 3 und der Gesamtlauf danach grün); wer ihn wieder sieht, sucht den Schnappschuss-Commit, den ein abgebrochener `timer_snapshot` hinterlässt.
+- Behoben (2d18b60): `wave2_gate::w2_3_…` scheiterte, wenn die Id eines dangling commit „bad“ enthielt (`680449f4bad6…`); dangling Objekte sind normal, die Prüfung liest jetzt wie `wave3_gate` nur die übrigen Zeilen. Kein Fehler im Produkt.
 
 ## Vorführungen von Hand
 
