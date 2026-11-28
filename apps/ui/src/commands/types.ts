@@ -1070,3 +1070,14 @@ export interface RegeneratePlan {
   /** The command comes from `.gittailor.yml`. */
   overridden?: boolean;
 }
+
+/** Where "Back" goes (wave 8; Rust: `gt_app::back::PreviousBranch`). */
+export interface PreviousBranch {
+  /** The branch name, or the short commit id when `detached`. */
+  name: string;
+  detached: boolean;
+  /** What the switch goes to: the branch name or the full commit id. */
+  target: string;
+  /** The branch (or commit) is still there. */
+  exists: boolean;
+}

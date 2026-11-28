@@ -140,12 +140,11 @@ impl Ctx {
     /// The branch checked out before the current one (`git switch -`), from the reflog.
     pub fn previous_branch(&self) -> Option<String> {
         let w = self.worktree.as_deref()?;
-        let log = crate::git::read::reflog(w, "HEAD", 200).ok()?;
-        log.iter().find_map(|e| {
-            let rest = e.message.strip_prefix("checkout: moving from ")?;
-            let (from, _) = rest.split_once(" to ")?;
-            Some(from.to_owned())
-        })
+        // `git switch -` refuses a commit, so only a branch counts here.
+        crate::back::previous(w)
+            .ok()?
+            .filter(|p| !p.detached)
+            .map(|p| p.target)
     }
 
     /// The subject of `rev`'s commit (for `--fixup`).

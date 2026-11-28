@@ -6,6 +6,7 @@
   import { Icon } from "@tailor-kit/ui";
   import { onMount, untrack } from "svelte";
 
+  import NavigationHost from "../navigation/NavigationHost.svelte";
   import MergeFilesView from "../extensions/MergeFilesView.svelte";
   import type { AppState } from "../state/app.svelte";
   import { createGitHost } from "../state/git-host";
@@ -95,6 +96,8 @@
 </script>
 
 <svelte:window onkeydown={keydown} />
+<!-- Wave 8: the history of the views of each tab (back and forward). -->
+<NavigationHost {app} {views} />
 
 <div class="shell">
   <RepoTabs {app} {ws} onclone={openClone} />

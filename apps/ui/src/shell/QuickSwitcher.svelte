@@ -7,6 +7,7 @@
   import { tick } from "svelte";
 
   import type { RepoTab } from "../commands/types";
+  import { backEntries } from "../back/entries";
   import { gitCommandEntries } from "../gitcmd/open";
   import { scopeEntries } from "../groups/model";
   import type { AppState } from "../state/app.svelte";
@@ -42,6 +43,7 @@
     return [
       ...open,
       ...recent,
+      ...backEntries(app).map<Entry>((e) => ({ ...e, open: false })),
       { id: "cmd:clone", label: "Clone repository…", detail: "", open: false, run: onclone },
       { id: "cmd:init", label: "Create repository…", detail: "", open: false, run: oninit },
     ];

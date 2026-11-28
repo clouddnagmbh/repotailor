@@ -200,6 +200,8 @@ pub const WRITE_COMMANDS: &[(&str, Undo)] = &[
     ("tabs_groups_close", Undo::Inverse),
     // Strand E: a lockfile written again is one operation with a snapshot before it.
     ("lockfile_regenerate", Undo::Log),
+    // Wave 8: going back to the previous branch is a switch (kit journal entry, snapshot).
+    ("git_switch_back", Undo::Journal),
 ];
 
 /// What `UndoApi.state` answers for the active repository.

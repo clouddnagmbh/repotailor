@@ -1255,6 +1255,8 @@ const ELSEWHERE: &[(&str, &str)] = &[
     ("team_init", "wave 4, strand D, gate point W4-3"),
     // Wave 7 (docs/wellen/welle-7.md): the same rule, W7 (`wave7_gate.rs`) runs over all.
     ("lockfile_regenerate", "wave 7, strand E, gate point E-2"),
+    // Wave 8 (tests/back.rs, b4): going back is one switch operation with undo.
+    ("git_switch_back", "wave 8, back, gate point b4"),
 ];
 
 /// Runs the command `name` once on a fresh repository, as the desktop command does.

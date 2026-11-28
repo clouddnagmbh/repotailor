@@ -34,6 +34,7 @@ import { maintenanceApi } from "./wave4/maintenance";
 import { practiceApi } from "./wave4/practice";
 import { teamApi } from "./wave4/team";
 import { featuresApi } from "./wave5/features";
+import { backApi } from "./wave8/back";
 import { groupsApi } from "./wave7/groups";
 import { lockfileApi } from "./wave7/lockfile";
 import { openApi } from "./wave7/open";
@@ -316,6 +317,9 @@ export const WAVE7_COMMANDS = [
   "lockfile_regenerate",
 ] as const;
 
+/** Wave 8: Back (the previous branch, one click). */
+export const WAVE8_COMMANDS = ["git_previous_branch", "git_switch_back"] as const;
+
 export const COMMANDS = [
   "tabs_list",
   "tabs_pick",
@@ -330,6 +334,7 @@ export const COMMANDS = [
   ...WAVE4_COMMANDS,
   ...WAVE5_COMMANDS,
   ...WAVE7_COMMANDS,
+  ...WAVE8_COMMANDS,
 ] as const;
 
 /** The commands that never change anything (undo needs none); every other command is in
@@ -438,6 +443,8 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "open_take_pending",
   "lockfile_conflicted",
   "lockfile_plan",
+  // Wave 8: the previous branch only answers; `git_switch_back` is in `WRITE_COMMANDS` (gt-app).
+  "git_previous_branch",
 ]);
 
 export type Command = (typeof COMMANDS)[number];
@@ -519,6 +526,7 @@ export class TauriBackend implements Backend {
   readonly groups: Backend["groups"];
   readonly open: Backend["open"];
   readonly lockfile: Backend["lockfile"];
+  readonly back: Backend["back"];
   readonly git: Backend["git"];
   readonly repositories = refusing<Backend["repositories"]>("repositories", {}, ["openPath"]);
   readonly review: Backend["review"];
@@ -559,6 +567,7 @@ export class TauriBackend implements Backend {
     this.groups = groupsApi(call);
     this.open = openApi(call);
     this.lockfile = lockfileApi(call);
+    this.back = backApi(call);
     this.tabs = {
       list: () => call("tabs_list"),
       pick: () => call("tabs_pick"),

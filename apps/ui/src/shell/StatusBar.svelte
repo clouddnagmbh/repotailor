@@ -2,6 +2,7 @@
 <!-- Copyright 2026 The GitTailor Authors -->
 <script lang="ts">
   import type { AppState } from "../state/app.svelte";
+  import BackHint from "../back/BackHint.svelte";
   import LfsStatus from "../lfs/LfsStatus.svelte";
   import TerminalStatus from "../terminal/TerminalStatus.svelte";
   import UndoHint from "../undo/UndoHint.svelte";
@@ -19,6 +20,8 @@
   {/if}
   <!-- Wave 2, strand B: "Undo" for a few seconds after each operation, and the shortcuts. -->
   <UndoHint {app} />
+  <!-- Wave 8: "Back to <branch>" after a switch. -->
+  <BackHint {app} />
   <!-- Wave 3, strand E: a running LFS transfer. -->
   <LfsStatus {app} />
   <!-- Wave 7, strand A: the entry of the built-in terminal (only when it is switched on). -->

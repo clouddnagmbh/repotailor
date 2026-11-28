@@ -8,6 +8,7 @@
 //! `.manage(…)`, and reads the command list and capabilities from `DEP_GT_DESKTOP_*`.
 
 pub mod ai;
+pub mod back;
 pub mod dryrun;
 pub mod features;
 pub mod git;
@@ -301,6 +302,8 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             lockfile::lockfile_conflicted,
             lockfile::lockfile_plan,
             lockfile::lockfile_regenerate,
+            back::git_previous_branch,
+            back::git_switch_back,
             gitcmd::gitcmd_parse,
             gitcmd::gitcmd_plan,
             gitcmd::gitcmd_run,

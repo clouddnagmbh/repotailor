@@ -28,6 +28,7 @@ import type {
   CommitFinding,
   ConflictRadar,
   DeepLink,
+  PreviousBranch,
   DetectedHost,
   DifferChoice,
   DryRun,
@@ -478,6 +479,15 @@ export interface LockfileApi {
   regenerate(plan: RegeneratePlan): Promise<OperationResult>;
 }
 
+/** "Back" (wave 8; Rust: `gt_app::back`). */
+export interface BackApi {
+  /** The branch the active repository was on before the current one (`git checkout -`), `null`
+   *  when it has not been anywhere else. */
+  previous(): Promise<PreviousBranch | null>;
+  /** Switches there as the normal switch operation (parking, hooks, undo apply). */
+  switchBack(): Promise<void>;
+}
+
 export interface Backend extends GitHostBackend {
   /** "tauri" or "mock", for diagnostics only. */
   readonly kind: "tauri" | "mock";
@@ -510,6 +520,7 @@ export interface Backend extends GitHostBackend {
   readonly groups: GroupsApi;
   readonly open: OpenApi;
   readonly lockfile: LockfileApi;
+  readonly back: BackApi;
 }
 
 const APP_ERROR_KINDS: readonly AppError["kind"][] = ["not-found", "invalid", "io", "git", "git-auth", "unsupported"];

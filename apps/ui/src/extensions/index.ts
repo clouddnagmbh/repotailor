@@ -10,6 +10,7 @@ import type { GitExtension, GitViews } from "@tailor-kit/git-ui";
 
 import type { AppState } from "../state/app.svelte";
 import { aiExtension } from "./ai";
+import { backExtension } from "./back";
 import { dryRunExtension } from "./dryrun";
 import { gitCommandExtension } from "./gitcmd";
 import { groupsExtension } from "./groups";
@@ -90,6 +91,11 @@ export function wave4Extensions(deps: ExtensionDeps): GitExtension[] {
     teamExtension(deps),
     aiExtension(deps),
   ].filter((e): e is GitExtension => e !== null);
+}
+
+/** Wave 8: Back to the previous branch. */
+export function wave8Extensions(deps: ExtensionDeps): GitExtension[] {
+  return [backExtension(deps)].filter((e): e is GitExtension => e !== null);
 }
 
 /** Wave 7: Free complete (strands A, B, D, E; C is the kit's key handling and has no extension). */
