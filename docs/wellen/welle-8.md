@@ -507,6 +507,6 @@ Dieser Abschnitt gehört zu Welle 8 (Bedienung). Die Wellen-Leitung ergänzt Zie
 | B-3 Gelöschter vorheriger Branch und frisches Repository: klare Ablehnung, nichts ändert sich | `back` `b3_*` | ☑ |
 | B-4 Zurück ist eine Operation mit Undo, parkt Änderungen wie jeder Wechsel | `back` `b4_*`, `undo_all` (`git_switch_back` in `ELSEWHERE`) | ☑ |
 | B-5 Ein Klick zurück: Statuszeile, Aktion am Repository, ⌘/Strg+Shift+B, Schnellwechsel | `apps/dev/e2e/back.spec.ts`, `commands/mock/back.test.ts` | ☑ |
-| B-6 Verlauf der Ansichten: Knöpfe, ⌘[ / ⌘] (macOS), Alt+←/→ (sonst), Maustasten 4/5 | `navigation/navigator.test.ts` ☑; `back.spec.ts` ◐ (fixme, bis A und B die Regionen rendern) |
+| B-6 Verlauf der Ansichten: Knöpfe, ⌘[ / ⌘] (macOS), Alt+←/→ (sonst), Maustasten 4/5 | `back.spec.ts` und `w8-shell.spec.ts` (W8-5); der Verlauf gehört der Hülle (Strang A) |
 
 Nicht gebaut: das im Graphen gewählte Commit gehört dem Kit und ist von außen nicht zu beobachten, der Graph ist daher ein Eintrag im Verlauf; ein CLI-Unterbefehl `switch` (die CLI führt `gittailor run "git switch -"` über den Befehls-Parser aus).

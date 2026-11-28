@@ -29,8 +29,8 @@ async function switchTo(page: Page, name: string) {
 }
 
 // The status bar, the context bar, the palette and the key dispatch are rendered by the shell
-// (strand A and B of wave 8) from `app.regions`; until they are, these four are fixme.
-test.fixme("B-5 after a switch, one click goes back; again goes forth", async ({ page }) => {
+// (strands A and B of wave 8) from `app.regions`.
+test("B-5 after a switch, one click goes back; again goes forth", async ({ page }) => {
   await page.goto("/?open=1&identity=1&scenario=clean&localbranches=side");
   await expect(branch(page)).toContainText("main");
   // Nothing to go back to before the first switch.
@@ -59,7 +59,7 @@ test("B-5 the shortcut and the repository action go back", async ({ page }) => {
   await expect(branch(page)).toContainText("side");
 });
 
-test.fixme("B-6 the views of a tab have a history: buttons, keys and mouse buttons", async ({ page }) => {
+test("B-6 the views of a tab have a history: buttons, keys and mouse buttons", async ({ page }) => {
   await page.goto("/?open=1&identity=1&scenario=clean");
   const back = page.getByTestId("nav-back");
   const forward = page.getByTestId("nav-forward");
@@ -92,16 +92,17 @@ test.fixme("B-6 the views of a tab have a history: buttons, keys and mouse butto
   await expect(showing(page, "changes")).toBeVisible();
 });
 
-test.fixme("B-6 the window", async ({ page }) => {
+test("B-6 the window", async ({ page }) => {
   await page.goto("/?open=2&identity=1&scenario=clean");
   await openGraph(page);
   await openChanges(page);
   await expect(page.getByTestId("nav-back")).toBeEnabled();
 
   // One history for the window: going back from the second tab's default view returns to the
-  // views of the first tab.
+  // last view of the first tab, and once more to the one before.
   await page.getByRole("tab").nth(1).click();
   await page.getByTestId("nav-back").click();
-  await page.getByTestId("nav-back").click();
   await expect(showing(page, "changes")).toBeVisible();
+  await page.getByTestId("nav-back").click();
+  await expect(showing(page, "graph")).toBeVisible();
 });
