@@ -3,14 +3,14 @@
 
 // Wave 2, gate points A-7 and A-8 on the mock: the time machine's settings (on/off, interval of
 // at least one minute with 5 as the default, retention, size limit) and the timeline with its
-// slider, the preview of a point (refs, commits, files, diff), restoring it as an operation of
+// time axis, the preview of a point (refs, commits, files, diff), restoring it as an operation of
 // its own, and the question after an interrupted operation.
 
 import { expect, test } from "@playwright/test";
 
 const timeline = '[data-testid="git-extension-view"][data-view="timemachine/timeline"]';
 
-test("A-8 timeline with slider: preview of a point, restore", async ({ page }) => {
+test("A-8 timeline with its time axis: preview of a point, restore", async ({ page }) => {
   await page.goto("/?open=1");
   await page.getByRole("button", { name: "More repository actions" }).click();
   await page.getByRole("menuitem", { name: /^Time machine/ }).click();
@@ -24,9 +24,11 @@ test("A-8 timeline with slider: preview of a point, restore", async ({ page }) =
   await expect(list.locator('[data-kind="snapshot"]')).toHaveCount(3);
   await expect(list.locator('[data-kind="operation"]')).toHaveCount(1);
 
-  // The slider walks the same sequence: all the way left is the oldest point.
-  const slider = view.getByRole("slider", { name: "Point in time" });
-  await slider.fill("0");
+  // The time axis (wave 8) walks the same sequence: Home goes to the oldest point, Enter picks it.
+  await expect(view.getByTestId("time-mark")).toHaveCount(4);
+  await view.getByTestId("time-axis").focus();
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Enter");
   await expect(entries.nth(3)).toHaveAttribute("aria-current", "true");
   await expect(view.getByRole("heading", { name: "Restore the snapshot" })).toBeVisible();
 

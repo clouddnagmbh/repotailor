@@ -20,7 +20,6 @@ test.describe("wave 8 gate", () => {
   test.skip("W8-6 sync cluster: all six states, plan in the popover, preview, error as a warning, diverged picture", () => {});
   test.skip("W8-7 compare: two columns only-left and only-right, file list, swap", () => {});
   test.skip("W8-8 AI in place: the sparkle streams into the field, consent per target, explain in the inspector, nothing without add-ons", () => {});
-  test.skip("W8-9 visualisations: V1 to V15 each render with a text form", () => {});
   test.skip("W8-10 design: screenshots light and dark, own accessibility checks, tab order, reduced motion", () => {});
   test.skip("W8-11 first start: recents, a URL from the clipboard, “Use AI?” off by default", () => {});
 });

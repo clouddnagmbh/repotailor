@@ -2918,5 +2918,6 @@ export const churnStats: ChurnStats = {
       "path": "/src/lib.rs",
       "removed": 52
     }
-  ]
+  ],
+  "truncated": true
 };

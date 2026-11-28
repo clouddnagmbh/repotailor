@@ -507,6 +507,8 @@ export interface StatsApi {
   activity(query?: StatsQuery): Promise<ActivityStats>;
   authors(query?: StatsQuery): Promise<AuthorStats>;
   churn(query?: StatsQuery): Promise<ChurnStats>;
+  /** Stops the runs that are still going (the view closed); a stopped call rejects with "cancelled". */
+  cancel(): Promise<void>;
 }
 
 export interface Backend extends GitHostBackend {

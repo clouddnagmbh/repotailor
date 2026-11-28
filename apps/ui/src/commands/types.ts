@@ -1189,4 +1189,6 @@ export interface FileChurn {
 /** Sorted by path. */
 export interface ChurnStats {
   files: FileChurn[];
+  /** More commits matched than the core looks at (the newest 20 000); the numbers are of those. */
+  truncated?: boolean;
 }

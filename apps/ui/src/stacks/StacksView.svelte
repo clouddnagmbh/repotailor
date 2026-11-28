@@ -6,10 +6,10 @@
      chain of pull requests; below it Git-Flow (set up, start, finish). Every write is one
      operation: ⌘/Ctrl+Z takes it back. -->
 <script lang="ts">
-  import type { ExtensionGitViewProps } from "@tailor-kit/git-ui";
+  import { StackDiagram, type ExtensionGitViewProps, type StackNode, type StackPullState } from "@tailor-kit/git-ui";
   import { Badge, Banner, Button, EmptyState, Select, Spinner, TextField } from "@tailor-kit/ui";
 
-  import type { FlowKind } from "../commands/types";
+  import type { FlowKind, Stack } from "../commands/types";
   import { needing, type StacksStore, unsent } from "./stacks-state.svelte";
 
   let { props }: ExtensionGitViewProps = $props();
@@ -32,7 +32,19 @@
     void store?.refresh();
   });
 
-  const commits = (n: number) => (n === 1 ? "1 commit" : `${n} commits`);
+  const pullState = (state: string): StackPullState => (state === "merged" || state === "closed" || state === "draft" ? state : "open");
+  /** The stack as the diagram's nodes, bottom first (wave 8, strand E; V11). */
+  function nodesOf(stack: Stack): StackNode[] {
+    return stack.branches.map((b) => ({
+      id: b.name,
+      label: b.name,
+      commits: b.commits,
+      needsRestack: b.needs_restack,
+      published: b.published,
+      pull: b.pull_request ? { number: b.pull_request.number, state: pullState(b.pull_request.state), url: b.pull_request.url } : null,
+      ...(b.published && b.behind_remote > 0 ? { note: `server has ${b.behind_remote} other` } : {}),
+    }));
+  }
 </script>
 
 {#if !store}
@@ -63,20 +75,7 @@
           <Button size="sm" icon="upload" disabled={store.busy || send.length === 0} onclick={() => store.push(stack.branches[0]!.name)} data-testid="stack-push">Push stack</Button>
           <Button size="sm" icon="pull-request" disabled={store.busy} onclick={() => store.pullRequests(stack.branches[0]!.name)} data-testid="stack-prs">Pull requests</Button>
         </header>
-        <ol class="branches">
-          {#each [...stack.branches].reverse() as b (b.name)}
-            <li data-testid="stack-branch" data-branch={b.name} data-needs-restack={b.needs_restack}>
-              <span class="name">{b.name}</span>
-              <span class="muted">{commits(b.commits)} on {b.parent ?? stack.trunk}</span>
-              {#if b.needs_restack}<Badge value="needs a restack" tone="warn" data-testid="needs-restack" />{/if}
-              {#if !b.published}<Badge value="not pushed" tone="neutral" />
-              {:else if b.behind_remote > 0}<Badge value="server has {b.behind_remote} other" tone="info" title="A push replaces them with a lease" />{/if}
-              {#if b.pull_request}
-                <a class="pr" href={b.pull_request.url} target="_blank" rel="noreferrer" data-testid="stack-pr">#{b.pull_request.number} {b.pull_request.state}</a>
-              {/if}
-            </li>
-          {/each}
-        </ol>
+        <StackDiagram trunk={stack.trunk} nodes={nodesOf(stack)} />
       </section>
     {/each}
 
@@ -148,9 +147,6 @@
   .stack header { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .spacer { flex: 1; }
   .trunk { font-weight: 600; }
-  .branches { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-  .branches li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 4px 0; }
-  .name { font-family: var(--rt-font-mono, monospace); }
   .muted { color: var(--rt-text-muted, #777); }
   .row { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
   .plan, .chain { border: 1px dashed var(--rt-border, #ccc); border-radius: 8px; padding: 8px 12px; }

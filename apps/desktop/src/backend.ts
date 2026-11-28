@@ -337,6 +337,7 @@ export const WAVE8_COMMANDS = [
   "stats_activity",
   "stats_authors",
   "stats_churn",
+  "stats_cancel",
 ] as const;
 
 export const COMMANDS = [
@@ -475,6 +476,7 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "stats_activity",
   "stats_authors",
   "stats_churn",
+  "stats_cancel",
 ]);
 
 export type Command = (typeof COMMANDS)[number];

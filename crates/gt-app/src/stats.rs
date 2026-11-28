@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The GitTailor Authors
 
-//! Local statistics (wave 8, strand E; interface).
+//! Local statistics (wave 8, strand E).
 //!
 //! Raw numbers from the local log, nothing else (docs/wellen/welle-8.md, section 8, decision 3 of
 //! the project owner): no network, no account, no score and no ranking. Free shows commits per
@@ -9,15 +9,25 @@
 //! All three reads only (`READ_ONLY`), run on a background thread and stop early when `cancel`
 //! is set (the window cancels when the view closes).
 //!
-//! Rules for the body (strand E):
-//! - Numbers equal `git shortlog -sne`, `git log --numstat` and `git log --format=%at` for the
-//!   same range; merges count as commits, `--numstat` of a merge is empty.
+//! Rules of the body:
+//! - The range is the history of `HEAD`. A path restricts it like `git log -- <path>` does,
+//!   including its history simplification (a merge that is TREESAME to a parent follows that
+//!   parent only). Numbers equal `git shortlog -sne`, `git log --numstat --no-renames` and
+//!   `git log --format=%at` for the same range (tests/stats.rs compares them with real git);
+//!   merges count as commits, the numstat of a merge is empty. `since` and `until` filter on the
+//!   *author* time (git's own `--since` uses the committer time).
+//! - Churn has no rename detection (`--no-renames`), submodule entries are left out, a binary or
+//!   a very large file counts no lines (git prints `-`), and it looks at the newest
+//!   [`CHURN_MAX_COMMITS`] commits only (`truncated` says so).
 //! - Lists are sorted by name or path, never by count (no ranking).
-//! - A cancelled run answers [`AppError::invalid`] with the text "cancelled".
-//! - Budget `stats_activity`: 1.5 s at 100 000 commits, the UI stays usable.
+//! - A cancelled run answers [`AppError::invalid`] with the text "cancelled" and leaves nothing.
+//! - Budget `stats_activity`: 1.5 s at 100 000 commits (release); the window runs it on a
+//!   blocking thread and cancels it when the view closes.
 
 use std::path::Path;
 use std::sync::atomic::AtomicBool;
+
+mod walk;
 
 use serde::{Deserialize, Serialize};
 
@@ -94,9 +104,12 @@ pub struct FileChurn {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ChurnStats {
     pub files: Vec<FileChurn>,
+    /// More commits matched than [`CHURN_MAX_COMMITS`]; the numbers are of the newest ones.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub truncated: bool,
 }
 
-/// What the desktop calls (strand E).
+/// What the desktop calls.
 pub trait StatsService: Send + Sync {
     fn activity(
         &self,
@@ -118,6 +131,9 @@ pub trait StatsService: Send + Sync {
     ) -> Result<ChurnStats, AppError>;
 }
 
+/// The most commits churn looks at (the newest ones that match).
+pub const CHURN_MAX_COMMITS: usize = 20_000;
+
 /// The statistics.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Stats;
@@ -125,16 +141,26 @@ pub struct Stats;
 impl StatsService for Stats {
     fn activity(
         &self,
-        _: &Path,
-        _: &StatsQuery,
-        _: &AtomicBool,
+        worktree: &Path,
+        query: &StatsQuery,
+        cancel: &AtomicBool,
     ) -> Result<ActivityStats, AppError> {
-        Err(AppError::coming(8, "E", "Statistics"))
+        walk::activity(worktree, query, cancel)
     }
-    fn authors(&self, _: &Path, _: &StatsQuery, _: &AtomicBool) -> Result<AuthorStats, AppError> {
-        Err(AppError::coming(8, "E", "Statistics"))
+    fn authors(
+        &self,
+        worktree: &Path,
+        query: &StatsQuery,
+        cancel: &AtomicBool,
+    ) -> Result<AuthorStats, AppError> {
+        walk::authors(worktree, query, cancel)
     }
-    fn churn(&self, _: &Path, _: &StatsQuery, _: &AtomicBool) -> Result<ChurnStats, AppError> {
-        Err(AppError::coming(8, "E", "Statistics"))
+    fn churn(
+        &self,
+        worktree: &Path,
+        query: &StatsQuery,
+        cancel: &AtomicBool,
+    ) -> Result<ChurnStats, AppError> {
+        walk::churn(worktree, query, cancel)
     }
 }

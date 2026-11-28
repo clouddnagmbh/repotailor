@@ -24,9 +24,6 @@ gate! {
     w8_6_sync_overview_equals_git: "D", "ahead, behind, base and both lists equal git rev-list --left-right --count, merge-base and git log a..b; touched_both equals the intersection of git diff --name-only";
     w8_6_sync_overview_is_capped: "D", "1 000 commits per side list 200, ahead keeps the total";
     w8_6_sync_overview_never_writes: "D", ".git is byte-identical after sync_overview";
-    w8_9_stats_equal_git: "E", "per-day, per-author and per-file numbers equal git log --format=%at, git shortlog -sne and git log --numstat, with and without a path and a range";
-    w8_9_stats_cancel: "E", "a cancelled run answers 'cancelled' and leaves nothing behind";
-    w8_9_stats_never_write: "E", ".git is byte-identical after the three stats commands";
 }
 
 /// W8-12 (all strands): the safety net stays as it was. Wave 8 adds no command that changes a
