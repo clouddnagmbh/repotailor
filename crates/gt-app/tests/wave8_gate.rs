@@ -18,8 +18,7 @@ macro_rules! gate {
     )*};
 }
 
-gate! {
-}
+gate! {}
 
 /// W8-12 (all strands): the safety net stays as it was. Wave 8 adds no command that changes a
 /// repository, so `WRITE_COMMANDS` gains no row for it; `tests/undo_all.rs` and the wave gates of
