@@ -239,6 +239,15 @@ const COMMANDS: &[&str] = &[
     "lockfile_conflicted",
     "lockfile_plan",
     "lockfile_regenerate",
+    // Wave 8 (interface commit): stubs that answer `unsupported` until their strand lands.
+    // Strand B: the branch switcher.
+    "branches_list",
+    // Strand D: remote versus local.
+    "sync_overview",
+    // Strand E: local statistics.
+    "stats_activity",
+    "stats_authors",
+    "stats_churn",
     // Wave 4 (interface commit): stubs that answer `unsupported` until their strand lands.
     // Strand A.
     "gitcmd_parse",

@@ -20,6 +20,7 @@ pub mod lfs;
 pub mod lockfile;
 pub mod maintenance;
 pub mod open;
+pub mod overview;
 pub mod parking;
 pub mod perf;
 pub mod plugins;
@@ -33,6 +34,7 @@ pub mod signing;
 pub mod ssh;
 pub mod stacks;
 pub mod staging;
+pub mod stats;
 pub mod submodules;
 pub mod sync;
 pub mod tabs;
@@ -308,6 +310,12 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             lockfile::lockfile_conflicted,
             lockfile::lockfile_plan,
             lockfile::lockfile_regenerate,
+            // Wave 8 (interface commit).
+            overview::branches_list,
+            overview::sync_overview,
+            stats::stats_activity,
+            stats::stats_authors,
+            stats::stats_churn,
             gitcmd::gitcmd_parse,
             gitcmd::gitcmd_plan,
             gitcmd::gitcmd_run,

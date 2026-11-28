@@ -17,6 +17,7 @@ import {
   WAVE4_COMMANDS,
   WAVE5_COMMANDS,
   WAVE7_COMMANDS,
+  WAVE8_COMMANDS,
   type Command,
 } from "./backend";
 
@@ -588,6 +589,29 @@ describe("wave 3 interface (strands A to H)", () => {
     expect(new Set(calls.map(([c]) => c))).toEqual(new Set(WAVE7_COMMANDS));
   });
 
+  it("wave 8 calls name the arguments of the Rust handlers", async () => {
+    const calls: [Command, Record<string, unknown> | undefined][] = [];
+    const backend = new TauriBackend(async (cmd, args) => {
+      calls.push([cmd, args]);
+      return null;
+    });
+    await backend.branches.list();
+    await backend.syncOverview.get();
+    await backend.syncOverview.get("feature/x");
+    await backend.stats.activity();
+    await backend.stats.authors({ path: "/src", since: 1 });
+    await backend.stats.churn({});
+    expect(calls).toEqual([
+      ["branches_list", undefined],
+      ["sync_overview", { branch: null }],
+      ["sync_overview", { branch: "feature/x" }],
+      ["stats_activity", { query: {} }],
+      ["stats_authors", { query: { path: "/src", since: 1 } }],
+      ["stats_churn", { query: {} }],
+    ]);
+    expect(new Set(calls.map(([c]) => c))).toEqual(new Set(WAVE8_COMMANDS));
+  });
+
   it("optional arguments travel as null, never missing", async () => {
     const calls: [Command, Record<string, unknown> | undefined][] = [];
     const backend = new TauriBackend(async (cmd, args) => {
@@ -712,5 +736,6 @@ describe("undo contract (product principle 3)", () => {
     expect(WAVE4_COMMANDS.length).toBeGreaterThan(0);
     expect(WAVE5_COMMANDS.length).toBeGreaterThan(0);
     expect(WAVE7_COMMANDS.length).toBeGreaterThan(0);
+    expect(WAVE8_COMMANDS.length).toBeGreaterThan(0);
   });
 });

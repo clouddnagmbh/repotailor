@@ -24,6 +24,11 @@ says what is measured and how. Definitions follow RequestTailor's `perf/README.m
 | `conflict_forecast` | ≤ 500 ms | in-memory merge forecast, 1000 changed files | wave 2 |
 | `rebase_100` | ≤ 2000 ms | rebase of 100 commits without conflicts | wave 3 |
 | `large_diff_frame` | ≤ 20 ms | p95 frame interval, diff of a 10 MB file | wave 3 |
+| `palette_open` | ≤ 50 ms | command palette: key press until the first result (500 commands); pending (wave 8, B) | wave 8 |
+| `branch_switcher` | ≤ 16 ms | branch switcher: p95 per key press, 5 000 refs; pending (wave 8, B) | wave 8 |
+| `sync_popover` | ≤ 100 ms | sync popover: click until drawn, 1 000 commits capped to 200; pending (wave 8, D) | wave 8 |
+| `stats_activity` | ≤ 1500 ms | activity statistics, 100 000 commits, background; pending (wave 8, E) | wave 8 |
+| `viz_branch_map` | ≤ 200 ms | branch map, 500 branches; pending (wave 8, E) | wave 8 |
 
 CI measures on macOS and Windows and takes the worse value. `cold_start` and `idle_memory` are
 release gates: CI reports them, and before every release

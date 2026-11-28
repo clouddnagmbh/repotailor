@@ -11,6 +11,9 @@ import { assertUnique, type AppAddons } from "../addons";
 import { BackendError, type Backend } from "../commands/backend";
 import type { RepoSet, RepoTab } from "../commands/types";
 import { visibleTabs } from "../groups/model";
+import { MemoryNavHistory } from "../nav/memory";
+import type { NavHistory } from "../nav/types";
+import { Regions, registerAddons } from "../shell/regions";
 
 /** A dialog the Git views asked for; `resolve` answers their `showDialog` call. */
 export interface OpenDialog {
@@ -37,6 +40,10 @@ export class AppState {
   /** A commit message an add-on asked the commit form to show (`setCommitDraft`); the form takes it
    *  once, and only into an empty field. Belongs to the repository that was active when it was set. */
   commitDraft = $state<{ text: string; seq: number } | null>(null);
+  /** The register of the window's zones (wave 8); what `addons` brought is in it from the start. */
+  readonly regions = new Regions();
+  /** The history behind back and forward (wave 8); in memory, never stored. */
+  readonly nav: NavHistory = new MemoryNavHistory();
   #seq = 0;
   readonly activeTab: RepoTab | null = $derived(this.set.tabs.find((t) => t.id === this.set.active) ?? null);
 
@@ -47,6 +54,7 @@ export class AppState {
   ) {
     assertUnique("status item", (addons.statusItems ?? []).map((i) => i.id));
     assertUnique("conflict banner", (addons.conflictBanners ?? []).map((b) => b.id));
+    registerAddons(this.regions, addons);
   }
 
   async init(): Promise<void> {
