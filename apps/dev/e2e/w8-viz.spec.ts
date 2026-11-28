@@ -126,3 +126,20 @@ test("V8 diff minimap: a big diff has a strip with its blocks", async ({ page },
   expect(await page.getByTestId("minimap-mark").count()).toBeGreaterThan(0);
   await shots(page, info, "v8-minimap");
 });
+
+test("V15 tab sparkline: in the tab tooltip and the quick switcher row, with a text form", async ({ page }) => {
+  await page.goto("/?open=2");
+  const tab = page.getByRole("tab").first();
+  await tab.hover();
+  const tip = page.getByTestId("tab-tip");
+  await expect(tip.getByTestId("sparkline")).toBeVisible();
+  await expect(page.getByTestId("tab-tip-text")).toHaveText(/^\d+ commits? in the last 4 weeks$/);
+  await page.mouse.move(0, 400);
+  await expect(tip).toHaveCount(0);
+  await page.keyboard.press("ControlOrMeta+p");
+  const row = page.getByTestId("switcher-option").first();
+  await expect(row.getByTestId("sparkline")).toBeVisible();
+  await expect(row.getByTestId("switcher-activity")).toContainText(/commits? in the last 4 weeks/);
+  const values = (await row.getByTestId("sparkline").getAttribute("data-values"))!.split(",");
+  expect(values).toHaveLength(28);
+});

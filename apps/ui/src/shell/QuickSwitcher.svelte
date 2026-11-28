@@ -3,6 +3,7 @@
 <!-- The quick switcher (Mod+P): open and recently opened repositories, filtered as you type
      (the kit's fuzzy filter). Up/Down choose, Enter switches or opens, Escape closes. -->
 <script lang="ts">
+  import { Sparkline } from "@tailor-kit/git-ui";
   import { fuzzyFilter } from "@tailor-kit/shell";
   import { tick } from "svelte";
 
@@ -10,6 +11,7 @@
   import { gitCommandEntries } from "../gitcmd/open";
   import { scopeEntries } from "../groups/model";
   import type { AppState } from "../state/app.svelte";
+  import { activitySentence } from "./tab-activity";
   import { summaryText, type WorkspaceState } from "./workspace.svelte";
 
   let {
@@ -62,6 +64,12 @@
       : [...fuzzyFilter(scoped.entries, scoped.rest, (e) => `${e.label} ${e.detail}`), ...gitEntries],
   );
   const current = $derived(shown[Math.min(index, shown.length - 1)]);
+
+  /** V15: the open repositories that are listed ask for their numbers, once each. */
+  $effect(() => {
+    if (!ws.switcherOpen) return;
+    for (const e of shown) if (e.open) ws.askActivity(e.id.slice(5));
+  });
 
   $effect.pre(() => {
     if (ws.switcherOpen) {
@@ -152,6 +160,13 @@
           {#if entry.open}
             <span class="tag">open</span>
             <span class="sum">{summaryText(ws.summaries[entry.id.slice(5)])}</span>
+            {@const act = ws.activityOf(entry.id.slice(5))}
+            {#if act}
+              <span class="act" data-testid="switcher-activity">
+                <Sparkline values={act.days} width={64} height={16} label="Commits per day, last 4 weeks" />
+                <span class="sr-only">{activitySentence(act)}</span>
+              </span>
+            {/if}
           {/if}
           <span class="detail">{entry.detail}</span>
         </li>
@@ -225,6 +240,18 @@
     margin-left: auto;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .act {
+    display: inline-flex;
+    align-self: center;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
     white-space: nowrap;
   }
   .none {

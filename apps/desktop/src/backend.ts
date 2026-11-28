@@ -338,6 +338,7 @@ export const WAVE8_COMMANDS = [
   "stats_activity",
   "stats_authors",
   "stats_churn",
+  "stats_tab_activity",
   "stats_cancel",
   // Back (strand `back`): the previous branch and the switch to it.
   "git_previous_branch",
@@ -482,6 +483,7 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "stats_activity",
   "stats_authors",
   "stats_churn",
+  "stats_tab_activity",
   "stats_cancel",
 ]);
 

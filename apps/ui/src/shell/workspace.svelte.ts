@@ -9,7 +9,8 @@
 import type { GitRef, GitRemote, GitRepoSummary, GitStash, PullRequest } from "@tailor-kit/git-ui/types";
 
 import { BackendError } from "../commands/backend";
-import type { CloneRequest, ParkedChanges, RepoSet, RepoTab, WorktreeInfo } from "../commands/types";
+import { TabActivityCache } from "./tab-activity";
+import type { CloneRequest, ParkedChanges, RepoSet, RepoTab, TabActivity, WorktreeInfo } from "../commands/types";
 import type { AppState } from "../state/app.svelte";
 
 /** How often the summaries are read again (the core keeps "behind" current by fetching). */
@@ -61,7 +62,30 @@ export class WorkspaceState {
     return this.app.settingsOpen;
   }
 
-  constructor(readonly app: AppState) {}
+  /** V15: the sparkline numbers of the tabs, asked lazily (see `tab-activity.ts`). */
+  #activity: TabActivityCache;
+  #activityTick = $state(0);
+  #activityReload = -1;
+
+  constructor(readonly app: AppState) {
+    this.#activity = new TabActivityCache(app.backend.stats, () => this.#activityTick++);
+  }
+
+  /** The commits of the last 4 weeks of an open tab; `undefined` until asked and answered,
+   *  `null` when it could not be read. */
+  activityOf(tab: string): TabActivity | null | undefined {
+    void this.#activityTick;
+    return this.#activity.get(tab);
+  }
+
+  /** Asks for the numbers of `tab`; once per tab until the app reloads. */
+  askActivity = (tab: string): void => {
+    if (this.#activityReload !== this.app.reloadCount) {
+      this.#activityReload = this.app.reloadCount;
+      this.#activity.invalidate();
+    }
+    this.#activity.ask(tab);
+  };
 
   /** Reads the summary of every open tab and the fetch issues. A tab that cannot be read (its
    *  folder is gone) simply has no summary; a refresh never raises the app's error line. */

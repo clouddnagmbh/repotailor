@@ -109,6 +109,63 @@ pub struct ChurnStats {
     pub truncated: bool,
 }
 
+/// Days of the summary sparkline of a tab (4 weeks).
+pub const TAB_ACTIVITY_DAYS: usize = 28;
+
+/// Commits per day of the last [`TAB_ACTIVITY_DAYS`] days (UTC), for the sparkline of a tab.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TabActivity {
+    /// Commits in the window.
+    pub total: u32,
+    /// Exactly [`TAB_ACTIVITY_DAYS`] numbers, oldest first; the last one is the day of `now`.
+    pub days: Vec<u32>,
+}
+
+/// The commits per day of the 28 days that end with the (UTC) day of `now` (seconds since the
+/// epoch), counted like [`StatsService::activity`] with `since` = start of that window.
+pub fn tab_activity(
+    worktree: &Path,
+    now: i64,
+    cancel: &AtomicBool,
+) -> Result<TabActivity, AppError> {
+    const DAY: i64 = 86_400;
+    let today = now.div_euclid(DAY);
+    let first = today - (TAB_ACTIVITY_DAYS as i64 - 1);
+    let query = StatsQuery {
+        since: Some(first * DAY),
+        until: Some((today + 1) * DAY),
+        ..StatsQuery::default()
+    };
+    let stats = Stats.activity(worktree, &query, cancel)?;
+    let mut days = vec![0u32; TAB_ACTIVITY_DAYS];
+    for d in &stats.days {
+        if let Some(n) = day_number(&d.day)
+            && n >= first
+            && let Some(slot) = days.get_mut((n - first) as usize)
+        {
+            *slot += d.commits;
+        }
+    }
+    Ok(TabActivity {
+        total: days.iter().sum(),
+        days,
+    })
+}
+
+/// Days since the epoch of `YYYY-MM-DD` (civil calendar).
+fn day_number(day: &str) -> Option<i64> {
+    let mut f = day.split('-');
+    let y: i64 = f.next()?.parse().ok()?;
+    let m: i64 = f.next()?.parse().ok()?;
+    let d: i64 = f.next()?.parse().ok()?;
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let doy = (153 * (if m > 2 { m - 3 } else { m + 9 }) + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    Some(era * 146_097 + doe - 719_468)
+}
+
 /// What the desktop calls.
 pub trait StatsService: Send + Sync {
     fn activity(

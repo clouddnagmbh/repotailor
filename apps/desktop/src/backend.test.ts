@@ -601,6 +601,7 @@ describe("wave 3 interface (strands A to H)", () => {
     await backend.stats.activity();
     await backend.stats.authors({ path: "/src", since: 1 });
     await backend.stats.churn({});
+    await backend.stats.tabActivity("/work/a");
     await backend.stats.cancel();
     await backend.back.previous();
     await backend.back.switchBack();
@@ -611,6 +612,7 @@ describe("wave 3 interface (strands A to H)", () => {
       ["stats_activity", { query: {} }],
       ["stats_authors", { query: { path: "/src", since: 1 } }],
       ["stats_churn", { query: {} }],
+      ["stats_tab_activity", { tab: "/work/a" }],
       ["stats_cancel", undefined],
       ["git_previous_branch", undefined],
       ["git_switch_back", undefined],

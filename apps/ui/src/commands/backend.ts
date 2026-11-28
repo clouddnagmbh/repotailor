@@ -19,6 +19,7 @@ import type {
   AiTaskResult,
   AllowedSigner,
   ActivityStats,
+  TabActivity,
   AppError,
   AuthorStats,
   BranchOverview,
@@ -519,6 +520,8 @@ export interface StatsApi {
   activity(query?: StatsQuery): Promise<ActivityStats>;
   authors(query?: StatsQuery): Promise<AuthorStats>;
   churn(query?: StatsQuery): Promise<ChurnStats>;
+  /** V15: commits per day of the last 28 days of an open tab (any tab, not only the active one). */
+  tabActivity(tab: string): Promise<TabActivity>;
   /** Stops the runs that are still going (the view closed); a stopped call rejects with "cancelled". */
   cancel(): Promise<void>;
 }

@@ -11,7 +11,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 
 use gt_app::AppError;
-use gt_app::stats::{ActivityStats, AuthorStats, ChurnStats, Stats, StatsQuery, StatsService as _};
+use gt_app::stats::{
+    ActivityStats, AuthorStats, ChurnStats, Stats, StatsQuery, StatsService as _, TabActivity,
+};
 use tauri::State;
 
 use crate::tabs::Tabs;
@@ -79,6 +81,31 @@ pub async fn stats_churn(query: StatsQuery, tabs: State<'_, Tabs>) -> Result<Chu
     blocking("churn", tabs.active_path()?, move |p, c| {
         Stats.churn(p, &query, c)
     })
+    .await
+}
+
+/// V15: the commits per day of the last 28 days of an **open** tab (not only the active one),
+/// for its tooltip and the quick switcher. Reads only; an id that is not an open tab is
+/// `not-found`.
+#[tauri::command]
+pub async fn stats_tab_activity(
+    tab: String,
+    tabs: State<'_, Tabs>,
+) -> Result<TabActivity, AppError> {
+    if !tabs.list().tabs.iter().any(|t| t.id == tab) {
+        return Err(AppError::not_found(format!(
+            "{tab} is not an open repository"
+        )));
+    }
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0);
+    blocking(
+        "tab-activity",
+        std::path::PathBuf::from(tab),
+        move |p, c| gt_app::stats::tab_activity(p, now, c),
+    )
     .await
 }
 
