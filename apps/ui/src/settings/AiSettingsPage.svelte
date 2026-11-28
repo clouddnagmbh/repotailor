@@ -38,9 +38,10 @@
 <section aria-labelledby="ai-title">
   <h2 id="ai-title">AI</h2>
   <p class="hint">
-    Off until you set it up. GitTailor has two AI tasks: suggest a commit message and explain a commit, a diff or your
-    changes. It uses your own key (kept in the system keychain) or a model on your machine, and talks to nobody else. Every
-    call shows what it sends first, with secrets replaced by ***. Nothing is applied without you.
+    Off until you set it up. RepoTailor has two AI tasks: suggest a commit message and explain a commit, a diff, a conflict
+    or your changes. It uses your own key (kept in the system keychain) or a model on your machine, and talks to nobody
+    else. Every call asks first: you see where it goes, how big it is and how many secrets were replaced by ***, and send
+    it with one click. Nothing is applied without you.
   </p>
   {#if profiles.length === 0}
     <p data-testid="ai-status">No provider is set up. AI is off.</p>
