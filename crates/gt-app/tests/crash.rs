@@ -213,9 +213,7 @@ fn a5_a_hard_kill_during_a_switch_over_5000_files_is_recoverable() {
             std::thread::sleep(full.mul_f64(0.2 + fraction));
         } else {
             let deadline = Instant::now() + full * 20 + Duration::from_secs(5);
-            while !pending.exists()
-                && Instant::now() < deadline
-                && c.try_wait().unwrap().is_none()
+            while !pending.exists() && Instant::now() < deadline && c.try_wait().unwrap().is_none()
             {
                 std::thread::sleep(Duration::from_millis(1));
             }

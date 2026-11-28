@@ -17,6 +17,7 @@ import { HintStore, type Command, type ShellStorage } from "@tailor-kit/shell";
 
 import { wave1Extensions, wave2Extensions, wave3Extensions, wave4Extensions, wave7Extensions } from "../extensions";
 import { assertUnique } from "../addons";
+import { keyboardSettings } from "../settings/keys-store.svelte";
 import type { AppState } from "./app.svelte";
 
 export const GT_BRAND: GitBrand = {
@@ -95,6 +96,9 @@ export function createGitHost(app: AppState, views: GitViews): GitHost {
       app.error = message;
     },
     commands: (v): Command[] => [{ id: "gt-files", label: "Git: Browse files", run: () => v.open({ kind: "file", path: "/" }) }],
+    get keyboard() {
+      return { vim: keyboardSettings.vim };
+    },
     extensions,
     storage,
     hints: new HintStore(storage),
