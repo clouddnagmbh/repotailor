@@ -4,9 +4,24 @@
 ; NSIS hooks of the GitTailor installer (wave 4, strand H): put the install folder, which holds
 ; `gittailor.exe`, on the PATH of the current user (HKCU\Environment, no administrator needed) and
 ; take it off again when uninstalling. Plain NSIS, no plugin: ";<dir>;" is searched in ";<PATH>;".
+; Wave 7, strand D: the same hooks register the `gittailor://` URL protocol and the entries
+; "Open in GitTailor" on folders and on the background of a folder (HKCU\Software\Classes, no
+; administrator needed) and remove them again when uninstalling. The app gets the folder or the
+; link as its first argument and hands it to the running instance.
 ; Referenced by apps/desktop/src-tauri/tauri.release.conf.json (bundle.windows.nsis.installerHooks).
 
 !macro NSIS_HOOK_POSTINSTALL
+  ; Open in GitTailor (D-2): URL protocol, folder and folder-background context menu.
+  WriteRegStr HKCU "Software\Classes\gittailor" "" "URL:GitTailor"
+  WriteRegStr HKCU "Software\Classes\gittailor" "URL Protocol" ""
+  WriteRegStr HKCU "Software\Classes\gittailor\DefaultIcon" "" "$INSTDIR\${MAINBINARYNAME}.exe,0"
+  WriteRegStr HKCU "Software\Classes\gittailor\shell\open\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" "%1"'
+  WriteRegStr HKCU "Software\Classes\Directory\shell\GitTailor" "" "Open in GitTailor"
+  WriteRegStr HKCU "Software\Classes\Directory\shell\GitTailor" "Icon" "$INSTDIR\${MAINBINARYNAME}.exe,0"
+  WriteRegStr HKCU "Software\Classes\Directory\shell\GitTailor\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" "%1"'
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\GitTailor" "" "Open in GitTailor"
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\GitTailor" "Icon" "$INSTDIR\${MAINBINARYNAME}.exe,0"
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\GitTailor\command" "" '"$INSTDIR\${MAINBINARYNAME}.exe" "%V"'
   Push $0
   Push $1
   Push $2
@@ -45,6 +60,9 @@
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
+  DeleteRegKey HKCU "Software\Classes\gittailor"
+  DeleteRegKey HKCU "Software\Classes\Directory\shell\GitTailor"
+  DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\GitTailor"
   Push $0
   Push $1
   Push $2

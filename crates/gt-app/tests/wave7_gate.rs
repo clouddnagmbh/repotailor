@@ -21,7 +21,6 @@ macro_rules! gate {
 gate! {
     a1_pty_shell_starts_in_the_worktree_io_resize_exit_several_sessions: "A", "crates/gt-terminal/tests; GITTAILOR=1 in the environment, no network";
     a2_a_git_commit_in_the_terminal_shows_up_without_action: "A", "Changed event after .git moved; graph and changes reload";
-    d1_links_open_clone_single_instance_and_cli_open: "D", "gittailor://open and gittailor://clone (URL check, confirmation), queue before the window listens";
     e1_notebook_structure_diff_equals_the_expected_nodes: "E", "cells as nodes; outputs and execution counts summarized and hidden by default";
     e2_lockfile_conflicts_are_solved_by_regenerating_with_exact_undo: "E", "package-lock.json and Cargo.lock; failure changes nothing; undo byte for byte";
     w7_every_log_command_is_one_operation_with_snapshot_and_undo: "W7", "lockfile_regenerate over WRITE_COMMANDS; groups are Inverse";

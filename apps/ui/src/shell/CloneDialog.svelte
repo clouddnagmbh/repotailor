@@ -11,7 +11,9 @@
   let { close, props }: GitDialogProps = $props();
   const ws = $derived(props.ws as WorkspaceState);
 
-  let url = $state("");
+  // An address from a `gittailor://clone` link fills the field; the user still confirms.
+  // svelte-ignore state_referenced_locally
+  let url = $state(typeof props.url === "string" ? props.url : "");
   let parent = $state("");
   let name = $state("");
   let branch = $state("");

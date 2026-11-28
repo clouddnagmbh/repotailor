@@ -1,20 +1,37 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The GitTailor Authors
 
-// Mock of `OpenApi` (wave 7, strand D; interface stub): no pending calls, no events; parsing a link
-// rejects with `unsupported` until the strand fills it in. The harness gets `?link=<url>` from it.
+// Mock of `OpenApi` (wave 7, strand D): the same queue as the core's. A call that arrives before
+// the window asked for the queue waits in it; after that it goes to the listeners. The harness
+// gets `?link=<url>` and `window.gtOpenLink(<url>)` from `receive`.
 
-import { BackendError, type OpenApi } from "../backend";
+import type { OpenApi } from "../backend";
 import type { DeepLink } from "../types";
+import { parseLink } from "../../open/parse";
 
 export class MockOpen implements OpenApi {
-  parseLink(): Promise<DeepLink> {
-    return Promise.reject(new BackendError("unsupported", "`gittailor://` links are not available yet (wave 7, strand D)"));
+  #queue: DeepLink[] = [];
+  #listening = false;
+  #handlers = new Set<(link: DeepLink) => void>();
+
+  async parseLink(link: string): Promise<DeepLink> {
+    return parseLink(link);
   }
+
   async takePending(): Promise<DeepLink[]> {
-    return [];
+    this.#listening = true;
+    return this.#queue.splice(0);
   }
-  onLink(_handler: (link: DeepLink) => void): () => void {
-    return () => {};
+
+  onLink(handler: (link: DeepLink) => void): () => void {
+    this.#handlers.add(handler);
+    return () => this.#handlers.delete(handler);
+  }
+
+  /** What the desktop does when the system hands over a link: queue it, or send it on. */
+  receive(link: string): void {
+    const parsed = parseLink(link);
+    if (!this.#listening) this.#queue.push(parsed);
+    else for (const h of this.#handlers) h(parsed);
   }
 }
