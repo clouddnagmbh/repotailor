@@ -159,14 +159,13 @@ pub fn clone_url_problem(url: &str) -> Option<&'static str> {
             Some((u, h)) => (Some(u), h),
             None => (None, authority.as_str()),
         };
-        if let Some(u) = user {
-            if u.is_empty()
+        if let Some(u) = user
+            && (u.is_empty()
                 || !u
                     .chars()
-                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
-            {
-                return Some("the address must not contain credentials");
-            }
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-')))
+        {
+            return Some("the address must not contain credentials");
         }
         if !host_port_ok(host) || path.is_empty() {
             return Some("the address needs a host and a path");
