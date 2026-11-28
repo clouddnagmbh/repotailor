@@ -117,6 +117,15 @@ export class MockTabs implements RepositoryTabsApi {
     return clone(this.#set);
   }
 
+  /** Applies `f` to a copy of the set and keeps it only when `f` does not throw (the group rules
+   *  of wave 7, strand B; the same copy-then-keep as `Tabs::change`). */
+  change(f: (set: RepoSet) => void): RepoSet {
+    const next = clone(this.#set);
+    f(next);
+    this.#set = next;
+    return clone(next);
+  }
+
   async pick(): Promise<RepoSet> {
     const next = this.#picks
       ? this.#picks.shift()
