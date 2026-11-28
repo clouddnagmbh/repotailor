@@ -33,6 +33,12 @@ Dieses Dokument entsteht vor dem Code (Arbeitsregel 3). Status: ☐ offen · ◐
 | W6-4 Richtlinie | `crates/gt-app/tests/ai_policy_source.rs`: eine Quelle kann sperren, nie freigeben; ohne Quelle unverändert. | ☑ |
 | W6-5 Profildaten | `crates/gt-app/tests/profiles.rs` ergänzt: Zusatzdaten überleben Laden, Ändern und Speichern byte-gleich. | ☑ |
 | W6-6 Gate | `scripts/check-all.sh` grün; ohne Zusatz keine sichtbare Änderung (`node scripts/release/public-ready.mjs` grün). | ☑ |
+| W6-7 Maskierung | `crates/gt-app/tests/mask_failure.rs`: die Zusammenfassung einer fehlgeschlagenen Operation im Protokoll enthält weder einen Fund des Scanners noch ein gespeichertes Geheimnis (Pfad-Argument mit Geheimnis); Erfolge bleiben unverändert. | ☑ |
+| W6-8 Überschreibung je Arbeitsbaum | `crates/gt-app/tests/ai_followups.rs` `w6_8_*`: `destination_for`/`provider_for` bekommen den Arbeitsbaum des Aufrufs; ein Zusatz nur mit den alten Methoden kompiliert und antwortet für alle. | ☑ |
+| W6-9 Vektoren auf dem allgemeinen Weg | `ai_followups.rs` `w6_9_*`: `embed_preview`/`embed_task` mit Richtlinie, Maskierung, `embedding_model`, Bestätigung der Vorschau (Fake-Transport); ohne `embedder_for` bei aktiver Überschreibung abgelehnt. | ☑ |
+| W6-10 Kontextgrenze | `ai_followups.rs` `w6_10_*`: `PromptTask.max_context_bytes` und `AiPolicy.max_context_bytes` kürzen an Zeilengrenzen, die kleinere Grenze gewinnt, auch bei den Free-Aufgaben; zusammengeführte Richtlinien nehmen die kleinere. | ☑ |
+| W6-11 Statuszeile | `apps/ui/src/addons.test.ts` (Zusatz-Einträge, doppelte Kennung = Fehler) und `apps/dev/e2e/addons.spec.ts` `W6-11` (`?addons=demo`: Eintrag nach den eigenen, ohne Zusatz nichts). | ☑ |
+| W6-12 Kit 0.6.1 | Kit `packages/git-ui` `extension-git.test.ts` (`badge` bis in die Menüeinträge) und `review/open-new-pull.test.ts` (Vorbelegung); im Kern `addons.spec.ts` (Badge in der Oberfläche). | ☑ |
 
 ## Bewusst ausgelassen
 

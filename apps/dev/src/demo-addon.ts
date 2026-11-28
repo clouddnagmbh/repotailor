@@ -8,6 +8,7 @@ import type { AppAddons, RebasePlanSource } from "@gittailor/ui";
 
 import DemoPage from "./DemoPage.svelte";
 import DemoPanel from "./DemoPanel.svelte";
+import DemoStatus from "./DemoStatus.svelte";
 
 const reverse: RebasePlanSource = {
   id: "demo-reverse",
@@ -35,7 +36,7 @@ export const demoAddon: AppAddons = {
       gitActions: (_ctx, target) =>
         target.kind === "changes"
           ? [
-              { id: "demo-note", label: "Demo: note these changes", icon: "spark", inline: true, run: () => void (app.error = `Demo action on ${target.paths.length} file(s)`) },
+              { id: "demo-note", label: "Demo: note these changes", icon: "spark", inline: true, badge: "Demo", run: () => void (app.error = `Demo action on ${target.paths.length} file(s)`) },
               { id: "demo-settings", label: "Demo: open its settings", icon: "spark", inline: true, run: () => app.openSettings("demo") },
             ]
           : [],
@@ -44,4 +45,5 @@ export const demoAddon: AppAddons = {
   settingsPages: [{ id: "demo", title: "Demo add-on", component: DemoPage }],
   rebasePlanSources: [reverse, alien],
   panels: [{ id: "demo", title: "Demo", icon: "spark", component: DemoPanel }],
+  statusItems: [{ id: "demo", component: DemoStatus }],
 };

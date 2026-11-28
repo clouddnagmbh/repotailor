@@ -7,7 +7,7 @@
 
 import type { GitDialog } from "@tailor-kit/git-ui";
 
-import type { AppAddons } from "../addons";
+import { assertUnique, type AppAddons } from "../addons";
 import { BackendError, type Backend } from "../commands/backend";
 import type { RepoSet, RepoTab } from "../commands/types";
 
@@ -40,7 +40,9 @@ export class AppState {
     readonly backend: Backend,
     /** What a distribution hooked in at start (wave 5); empty for the plain app. */
     readonly addons: AppAddons = {},
-  ) {}
+  ) {
+    assertUnique("status item", (addons.statusItems ?? []).map((i) => i.id));
+  }
 
   async init(): Promise<void> {
     await this.#run(() => this.backend.tabs.list());

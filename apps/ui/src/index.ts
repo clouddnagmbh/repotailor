@@ -15,7 +15,7 @@ import "./styles/app.css";
 
 export type { Backend, RepositoryTabsApi } from "./commands/backend";
 export { BackendError } from "./commands/backend";
-export type { AppAddons, AssistantPanel } from "./addons";
+export type { AppAddons, AssistantPanel, StatusItem } from "./addons";
 export type { ExtensionDeps } from "./extensions";
 export type { RebasePlanProposal, RebasePlanSource } from "./rebase/source";
 export type { SettingsPage } from "./settings/pages";

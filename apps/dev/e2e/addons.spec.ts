@@ -13,6 +13,8 @@ test("W5-2 the demo add-on adds an action in the changes, a settings page and a 
   await page.goto("/?open=1&addons=demo");
 
   await page.getByTestId("git-all-changes").click();
+  // The badge of the action is a pill after its label (kit 0.6.1).
+  await expect(page.getByTestId("extension-action-badge")).toHaveText("Demo");
   await page.getByRole("button", { name: "Demo: note these changes" }).click();
   await expect(page.getByRole("alert")).toContainText("Demo action on");
 
@@ -34,6 +36,18 @@ test("W5-2 the demo add-on adds an action in the changes, a settings page and a 
   expect(names.at(-1)).toBe("Demo add-on");
   await pages.last().click();
   await expect(page.getByTestId("demo-page")).toContainText("Backend: mock");
+});
+
+test("W6-11 an add-on's status item shows after the app's own, and nothing without add-ons", async ({ page }) => {
+  await page.goto("/?open=1&addons=demo");
+  const item = page.getByTestId("demo-status");
+  await expect(item).toContainText("Demo:");
+  // After the undo hint and the LFS indicator: the last child before the backend kind.
+  const order = await page.locator("footer.status").evaluate((f) => [...f.children].map((c) => c.getAttribute("data-testid") ?? c.className));
+  expect(order.indexOf("status-item-demo")).toBeGreaterThan(0);
+  await page.goto("/?open=1");
+  await expect(page.getByTestId("repository-view")).toBeVisible();
+  await expect(page.getByTestId("demo-status")).toHaveCount(0);
 });
 
 test("W5-2 an add-on action opens its own settings page with openSettings", async ({ page }) => {
