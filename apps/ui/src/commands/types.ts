@@ -1079,3 +1079,114 @@ export interface RegeneratePlan {
   /** The command comes from `.gittailor.yml`. */
   overridden?: boolean;
 }
+
+// ---- Wave 8 (interface commit). Rust: crates/gt-app/src/{branches_overview,sync_overview,stats}.rs ----
+
+// Strand B: the rows of the branch switcher (`gt_app::branches_overview`).
+
+export type BranchKind = "local" | "remote";
+
+export interface LastCommit {
+  /** Author time, seconds since the epoch. */
+  unix: number;
+  author: string;
+}
+
+export interface BranchOverview {
+  /** Short name; a remote branch without a local counterpart reads `origin/feature/x`. */
+  name: string;
+  kind: BranchKind;
+  upstream?: string;
+  /** Commits the branch has that its upstream lacks (0 without upstream). */
+  ahead: number;
+  behind: number;
+  /** Files in the parked changes of this branch; absent: nothing parked. */
+  parked?: number;
+  /** When `HEAD` was last moved to this branch (seconds); absent: never. */
+  last_used?: number;
+  last_commit: LastCommit;
+  current: boolean;
+}
+
+// Strand D: remote versus local (`gt_app::sync_overview`).
+
+export interface CommitBrief {
+  /** Full object id. */
+  id: string;
+  summary: string;
+  author: string;
+  unix: number;
+}
+
+export interface SyncOverview {
+  /** The branch; empty while `HEAD` is detached. */
+  branch: string;
+  upstream?: string;
+  ahead: number;
+  behind: number;
+  /** Commits only the upstream has, newest first, at most 200 (`SYNC_MAX_COMMITS`). */
+  incoming: CommitBrief[];
+  /** Commits only the branch has, newest first, at most 200. */
+  outgoing: CommitBrief[];
+  /** The merge base (full id). */
+  base?: string;
+  /** Paths (leading `/`) changed on both sides since the base; empty unless diverged. */
+  touched_both: string[];
+  /** When the upstream was last fetched (seconds); absent: never. */
+  fetched_at?: number;
+}
+
+/** The most commits `SyncOverview` lists on each side; the rest is `ahead - outgoing.length`. */
+export const SYNC_MAX_COMMITS = 200;
+
+// Strand E: local statistics (`gt_app::stats`).
+
+export interface StatsQuery {
+  /** Repository-relative path with a leading `/` (file or folder); absent: everything. */
+  path?: string;
+  since?: number;
+  until?: number;
+}
+
+export interface DayCount {
+  /** `YYYY-MM-DD` (UTC). */
+  day: string;
+  commits: number;
+}
+
+export interface ActivityStats {
+  total: number;
+  /** Days with commits, oldest first. */
+  days: DayCount[];
+  /** Monday first (UTC). */
+  weekdays: number[];
+  /** Hours 0 to 23 (UTC). */
+  hours: number[];
+  first?: number;
+  last?: number;
+}
+
+export interface AuthorCount {
+  name: string;
+  email: string;
+  commits: number;
+}
+
+/** Sorted by name, never by count (no ranking). */
+export interface AuthorStats {
+  total: number;
+  authors: AuthorCount[];
+}
+
+export interface FileChurn {
+  path: string;
+  commits: number;
+  added: number;
+  removed: number;
+  last_change: number;
+}
+
+/** Sorted by path. */
+export interface ChurnStats {
+  files: FileChurn[];
+}

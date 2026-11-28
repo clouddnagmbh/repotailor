@@ -12,6 +12,7 @@ import { BackendError, type Backend, type RepositoryTabsApi } from "./backend";
 import { MockAi } from "./mock/ai";
 import { MockFeatures } from "./mock/features";
 import { MockGroups } from "./mock/groups";
+import { MockBranches } from "./mock/branches";
 import { MockLockfile } from "./mock/lockfile";
 import { MockOpen } from "./mock/open";
 import { MockTerminal } from "./mock/terminal";
@@ -32,8 +33,10 @@ import { MockSecrets } from "./mock/rescue";
 import { MockSigning } from "./mock/signing";
 import { MockSsh } from "./mock/ssh";
 import { MockStacks } from "./mock/stacks";
+import { MockStats } from "./mock/stats";
 import { withMockStaging, type MockGitWithStaging } from "./mock/staging";
 import { MockSubmodules } from "./mock/submodules";
+import { MockSyncOverview } from "./mock/sync-overview";
 import { MockTeam } from "./mock/team";
 import { MockTimeMachine } from "./mock/timemachine";
 import { MockUndo } from "./mock/undo";
@@ -210,6 +213,9 @@ export class MockBackend implements Backend {
   readonly groups: MockGroups;
   readonly open = new MockOpen();
   readonly lockfile = new MockLockfile(() => this.git);
+  readonly branches = new MockBranches();
+  readonly syncOverview = new MockSyncOverview();
+  readonly stats = new MockStats();
 
   constructor(options: MockOptions = {}) {
     this.features = new MockFeatures(options.features);

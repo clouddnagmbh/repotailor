@@ -18,8 +18,12 @@ import type {
   AiTaskEvent,
   AiTaskResult,
   AllowedSigner,
+  ActivityStats,
   AppError,
+  AuthorStats,
+  BranchOverview,
   BranchReport,
+  ChurnStats,
   CleanupRequest,
   CloneRequest,
   CommandParse,
@@ -84,12 +88,14 @@ import type {
   SshKeyRequest,
   StackList,
   StackPullRequest,
+  StatsQuery,
   StructureDiff,
   StructureDiffRequest,
   SubmoduleAdd,
   SubmoduleInfo,
   SubmoduleUpdate,
   SwitchOutcome,
+  SyncOverview,
   SyncSettings,
   TerminalSettings,
   TeamRules,
@@ -484,6 +490,25 @@ export interface LockfileApi {
   regenerate(plan: RegeneratePlan): Promise<OperationResult>;
 }
 
+/** The rows of the branch switcher (wave 8, strand B; Rust: `gt_app::branches_overview`). Reads only. */
+export interface BranchesApi {
+  list(): Promise<BranchOverview[]>;
+}
+
+/** Remote versus local for the sync cluster (wave 8, strand D; Rust: `gt_app::sync_overview`).
+ *  Reads only; fetch, pull and push are the actions of `git`. */
+export interface SyncOverviewApi {
+  /** `branch` absent: the checked-out one. */
+  get(branch?: string): Promise<SyncOverview>;
+}
+
+/** Local statistics (wave 8, strand E; Rust: `gt_app::stats`). Raw numbers, reads only. */
+export interface StatsApi {
+  activity(query?: StatsQuery): Promise<ActivityStats>;
+  authors(query?: StatsQuery): Promise<AuthorStats>;
+  churn(query?: StatsQuery): Promise<ChurnStats>;
+}
+
 export interface Backend extends GitHostBackend {
   /** "tauri" or "mock", for diagnostics only. */
   readonly kind: "tauri" | "mock";
@@ -516,6 +541,9 @@ export interface Backend extends GitHostBackend {
   readonly groups: GroupsApi;
   readonly open: OpenApi;
   readonly lockfile: LockfileApi;
+  readonly branches: BranchesApi;
+  readonly syncOverview: SyncOverviewApi;
+  readonly stats: StatsApi;
 }
 
 const APP_ERROR_KINDS: readonly AppError["kind"][] = ["not-found", "invalid", "io", "git", "git-auth", "unsupported"];

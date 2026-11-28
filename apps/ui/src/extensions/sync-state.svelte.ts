@@ -66,3 +66,13 @@ export class SyncState {
     this.status = status;
   }
 }
+
+const states = new WeakMap<AppState, SyncState>();
+
+/** The one `SyncState` of an app, shared by the commit form part (`sync.ts`) and the sync actions
+ *  (`sync-actions.ts`) so the repository is read once per change. */
+export function syncStateFor(app: AppState): SyncState {
+  let state = states.get(app);
+  if (!state) states.set(app, (state = new SyncState(app)));
+  return state;
+}

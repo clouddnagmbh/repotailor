@@ -16,6 +16,19 @@ import "./styles/app.css";
 export type { Backend, RepositoryTabsApi } from "./commands/backend";
 export { BackendError } from "./commands/backend";
 export type { AppAddons, AssistantPanel, ConflictBanner, ConflictBannerContent, StatusItem } from "./addons";
+export type {
+  CommitBoxItem,
+  CommitBoxProps,
+  InspectorTab,
+  MainView,
+  PaletteCommand,
+  RegionProps,
+  Regions,
+  ShortcutAction,
+  SidebarSection,
+  ToolbarItem,
+} from "./shell/regions";
+export type { NavEntry, NavHistory, NavSelection } from "./nav/types";
 export type { ExtensionDeps } from "./extensions";
 export type { RebasePlanProposal, RebasePlanSource } from "./rebase/source";
 export type { SettingsPage } from "./settings/pages";

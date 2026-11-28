@@ -6,7 +6,7 @@
 // those of the kit (@tailor-kit/git-ui/types): the type check of apps/ui fails if they drift apart.
 
 import type { GitBlame, GitBlob, GitBranch, GitChangedFile, GitCommit, GitCommitDetails, GitDiff, GitFileCommit, GitGraphPage, GitGraphQuery, GitHistoryPage, GitHistoryQuery, GitRef, GitReflogEntry, GitRemote, GitStash, GitStatus, GitTreeEntry, GitUndoEntry, GitWorkingCopy } from "@tailor-kit/git-ui/types";
-import type { AiPolicy, AiPreview, AiSettings, AiTask, AiTaskEvent, AiTaskResult, AllowedSigner, AppError, BranchReport, CleanupRequest, CloneRequest, CommandParse, CommandPlan, CommandStep, ConflictRadar, DeepLink, DetectedHost, DifferChoice, DryRun, ExternalTool, FetchIssue, FlowConfig, FlowRequest, ForcePushPlan, ForcePushRequest, GpgKey, HealthReport, HookEnvironment, HookInfo, HookOutput, HookRun, HostConfig, HostKeyDecision, HostKeyPrompt, KnownHost, LargeFileQuery, LargeFiles, LessonInfo, LfsProgress, LfsStatus, OpenTarget, Operation, OperationResult, OutgoingScan, ParkedChanges, ParkingSettings, PluginInfo, PracticeSession, PracticeStarted, Profile, ProfileList, ProtectedBranches, RebaseOutcome, RebaseProgress, RebaseRequest, RebaseTodo, Recovery, RecoveryChoice, RegeneratePlan, RepoGroup, RepoSet, RepoTab, RescueRequest, ResolvedProfile, RestorePoint, RuleViolation, SigningCapabilities, Snapshot, SparseCheckout, SshAgentStatus, SshKey, SshKeyRequest, StackList, StackPullRequest, StructureDiff, StructureDiffRequest, SubmoduleAdd, SubmoduleInfo, SubmoduleUpdate, SwitchOutcome, SyncSettings, TeamRules, TeamRulesState, TerminalEvent, TerminalSession, TerminalSettings, TerminalSpawn, TimeMachineSettings, TimelinePage, TimelineQuery, UndoState, WorktreeAdd, WorktreeInfo } from "./types";
+import type { ActivityStats, AiPolicy, AiPreview, AiSettings, AiTask, AiTaskEvent, AiTaskResult, AllowedSigner, AppError, AuthorStats, BranchOverview, BranchReport, ChurnStats, CleanupRequest, CloneRequest, CommandParse, CommandPlan, CommandStep, ConflictRadar, DeepLink, DetectedHost, DifferChoice, DryRun, ExternalTool, FetchIssue, FlowConfig, FlowRequest, ForcePushPlan, ForcePushRequest, GpgKey, HealthReport, HookEnvironment, HookInfo, HookOutput, HookRun, HostConfig, HostKeyDecision, HostKeyPrompt, KnownHost, LargeFileQuery, LargeFiles, LessonInfo, LfsProgress, LfsStatus, OpenTarget, Operation, OperationResult, OutgoingScan, ParkedChanges, ParkingSettings, PluginInfo, PracticeSession, PracticeStarted, Profile, ProfileList, ProtectedBranches, RebaseOutcome, RebaseProgress, RebaseRequest, RebaseTodo, Recovery, RecoveryChoice, RegeneratePlan, RepoGroup, RepoSet, RepoTab, RescueRequest, ResolvedProfile, RestorePoint, RuleViolation, SigningCapabilities, Snapshot, SparseCheckout, SshAgentStatus, SshKey, SshKeyRequest, StackList, StackPullRequest, StatsQuery, StructureDiff, StructureDiffRequest, SubmoduleAdd, SubmoduleInfo, SubmoduleUpdate, SwitchOutcome, SyncOverview, SyncSettings, TeamRules, TeamRulesState, TerminalEvent, TerminalSession, TerminalSettings, TerminalSpawn, TimeMachineSettings, TimelinePage, TimelineQuery, UndoState, WorktreeAdd, WorktreeInfo } from "./types";
 
 export const repoTab: RepoTab = {
   "id": "/Users/me/src/app",
@@ -2755,4 +2755,168 @@ export const regeneratePlanOverridden: RegeneratePlan = {
   "kind": "cargo",
   "overridden": true,
   "path": "/Cargo.lock"
+};
+
+export const branchOverviews: BranchOverview[] = [
+  {
+    "ahead": 0,
+    "behind": 0,
+    "current": true,
+    "kind": "local",
+    "last_commit": {
+      "author": "Ada Lovelace",
+      "unix": 1699990000
+    },
+    "last_used": 1700000000,
+    "name": "main",
+    "upstream": "origin/main"
+  },
+  {
+    "ahead": 2,
+    "behind": 1,
+    "current": false,
+    "kind": "local",
+    "last_commit": {
+      "author": "Grace Hopper",
+      "unix": 1699900000
+    },
+    "name": "feature/login",
+    "parked": 3,
+    "upstream": "origin/feature/login"
+  },
+  {
+    "ahead": 0,
+    "behind": 0,
+    "current": false,
+    "kind": "remote",
+    "last_commit": {
+      "author": "Grace Hopper",
+      "unix": 1699800000
+    },
+    "name": "origin/feature/search"
+  }
+];
+
+export const syncOverview: SyncOverview = {
+  "ahead": 2,
+  "base": "1111111111111111111111111111111111111111",
+  "behind": 3,
+  "branch": "main",
+  "fetched_at": 1699999988,
+  "incoming": [
+    {
+      "author": "Grace Hopper",
+      "id": "3333333333333333333333333333333333333333",
+      "summary": "Fix the login redirect",
+      "unix": 1699999000
+    }
+  ],
+  "outgoing": [
+    {
+      "author": "Ada Lovelace",
+      "id": "2222222222222222222222222222222222222222",
+      "summary": "Rename the config key",
+      "unix": 1699999500
+    }
+  ],
+  "touched_both": [
+    "/src/login.rs"
+  ],
+  "upstream": "origin/main"
+};
+
+export const syncOverviewNoUpstream: SyncOverview = {
+  "ahead": 0,
+  "behind": 0,
+  "branch": "feature/x",
+  "incoming": [],
+  "outgoing": [],
+  "touched_both": []
+};
+
+export const statsQuery: StatsQuery = {
+  "path": "/src",
+  "since": 1690000000,
+  "until": 1700000000
+};
+
+export const statsQueryAll: StatsQuery = {};
+
+export const activityStats: ActivityStats = {
+  "days": [
+    {
+      "commits": 4,
+      "day": "2023-11-13"
+    },
+    {
+      "commits": 5,
+      "day": "2023-11-14"
+    }
+  ],
+  "first": 1699900000,
+  "hours": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    5,
+    0,
+    0,
+    0,
+    0,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "last": 1700000000,
+  "total": 9,
+  "weekdays": [
+    4,
+    5,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+};
+
+export const authorStats: AuthorStats = {
+  "authors": [
+    {
+      "commits": 6,
+      "email": "ada@example.org",
+      "name": "Ada Lovelace"
+    },
+    {
+      "commits": 3,
+      "email": "grace@example.org",
+      "name": "Grace Hopper"
+    }
+  ],
+  "total": 9
+};
+
+export const churnStats: ChurnStats = {
+  "files": [
+    {
+      "added": 140,
+      "commits": 6,
+      "last_change": 1699999000,
+      "path": "/src/lib.rs",
+      "removed": 52
+    }
+  ]
 };

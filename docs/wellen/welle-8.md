@@ -57,6 +57,20 @@ Was gut ist und bleibt: ⌘Enter springt ins Nachrichtenfeld und committet (Budg
 9. **Gestaltung bleibt in den Kit-Tokens (`--rt-*`).** Neue Tokens nur als Ergänzung (Abschnitt 10). Dichte, Typografie, Symbole, Bewegung und Leerzustände werden einheitlich nachgezogen.
 10. **Jedes Ziel ist testbar:** Die Klick-/Tastenzahlen der Tabelle 11 sind Playwright-Tests mit einem Zähler für echte Eingaben (`apps/dev/e2e/support/input-count.ts`, Schnittstellen-Commit). Neue Budgets in `perf/budgets.toml`: `palette_open`, `branch_switcher`, `sync_popover`, `stats_activity` (Abschnitt 14).
 
+### 2.1 Entscheidungen des Projektverantwortlichen (28.11.2026)
+
+Sie lösen die offenen Entscheidungen 1 bis 9 des früheren Abschnitts 16 ab; wo ein Abschnitt unten noch eine Alternative nennt, gilt diese Liste.
+
+1. **Kürzel:** ⌘/Strg+B ist der Branch-Schnellwechsel, ⌘/Strg+\ blendet die Seitenleiste aus und ein.
+2. **Commit-Box in der Änderungsansicht**, der Mini-Graph der Seitenleiste entfällt. Die Kit-Komponente `GitPanel` bleibt unverändert für RequestTailor; RepoTailor setzt seine Seitenleiste aus Kit-Teilen selbst zusammen (Strang A, C).
+3. **Rohzahlen in Free:** Datei-Aktivität (V9), Commits je Autor und Änderungsumfang (V10) zeigt Free als lokale Rohzahlen ohne Rangfolge und ohne Bewertung (Listen nach Name oder Pfad sortiert, nie nach Zahl); Bewertung bleibt Pro.
+4. **KI-Zustimmung:** die Vorschau bleibt bei **jedem** Aufruf (Prinzip 4: vor dem Senden anzeigen), aber als kompaktes Popover am Ort mit **einem** Klick „Send“, ohne Dialog und ohne zusätzlichen Schritt „Use message“. Überschreibungen und verwaltete Ziele (Welle 5/6) unverändert. Die Einstellung „Ask before each call“ aus 9.1 entfällt.
+5. **Terminal:** der erste Strg+` fragt einmal einzeilig, ob das Terminal eingeschaltet werden soll (bleibt standardmäßig aus).
+6. **Kein axe-core** (MPL-2.0, keine Lizenz-Ausnahme): die Barrierefreiheitsprüfung ist eigener Code im Playwright-Lauf (Rollen, Namen, Fokusreihenfolge, Kontrast aus den Tokens).
+7. **Pull Requests in der Seitenleiste in Free:** ja, über `review.list` (im Desktop angeschlossen).
+8. **`wave8/back`** (vorheriger Branch als Operation plus Navigationsspeicher, `rpt-back`) wird vor S0 gemergt, wenn er zuerst fertig ist. S0 legt `NavHistory` nach Abschnitt 6 fest (`apps/ui/src/nav/types.ts`); hat der Speicher von `back` eine andere Form, gelten die Typen von S0 und `back` passt sich an (Liste der Anpassungen im Bericht des Schnittstellen-Commits).
+9. **RequestTailor bleibt bei `GitPanel`**; alle Kit-Arbeit der Welle ist additiv.
+
 ---
 
 ## 3. Informationsarchitektur
@@ -200,7 +214,7 @@ Regel: jede Grafik ist reines SVG/Canvas im Kit (`packages/git-ui/src/viz/**`, k
 | V14 | **Blame nach Alter** (Rand in 6 Altersstufen) | Blame ohne Färbung | Blame | E |
 | V15 | **Zusammenfassungs-Sparklines** je Tab (Commits der letzten 4 Wochen) | neu | Tab-Tooltip, Schnellwechsel ⌘P | E |
 
-**Pro bleibt Pro:** Review-Laufzeiten, Wissensinseln je Modul, Code-Hotspots (Aktivität × Komplexität) und alle KI-Auswertungen aus „Insights“ (`gittailor-pro/ui/src/insights`). Free zeigt nur Rohzahlen aus dem lokalen Log (V9, V10, V15), keine Bewertung und keine Auswertung über Personen hinaus „Commits je Autor“. *Abgrenzung zu „Hotspots“ siehe offene Entscheidung 3.* Die Berechnung liegt als Befehle im Kern (`gt_app::stats`, Abschnitt 12), läuft im Hintergrund-Thread mit Abbruch, ohne Netz.
+**Pro bleibt Pro:** Review-Laufzeiten, Wissensinseln je Modul, Code-Hotspots (Aktivität × Komplexität) und alle KI-Auswertungen aus „Insights“ (`gittailor-pro/ui/src/insights`). Free zeigt nur Rohzahlen aus dem lokalen Log (V9, V10, V15), keine Bewertung und keine Auswertung über Personen hinaus „Commits je Autor“. *Abgrenzung zu „Hotspots“: Entscheidung 3 in 2.1.* Die Berechnung liegt als Befehle im Kern (`gt_app::stats`, Abschnitt 12), läuft im Hintergrund-Thread mit Abbruch, ohne Netz.
 
 ---
 
@@ -210,12 +224,12 @@ Regel: jede Grafik ist reines SVG/Canvas im Kit (`packages/git-ui/src/viz/**`, k
 
 | Ort | Heute | Neu |
 | --- | --- | --- |
-| Commit-Nachricht | „More commit message actions“ → „Suggest message“ → Vorschau-Dialog → Senden → „Use message“ | ✨-Knopf **im** Nachrichtenfeld (⌘⇧G). Erster Aufruf je Ziel: kleines **Popover am Knopf** statt Dialog: „To api.anthropic.com · claude-sonnet · 316 B · 1 secret masked“ und `[Show what is sent]` `[Send ⏎]`; danach (Einstellung „Ask before each call“ aus) sendet der Knopf direkt. Das Ergebnis **strömt ins Feld**, `Esc`/⌘Z stellt den alten Text wieder her. Kein „Use message“-Schritt. |
+| Commit-Nachricht | „More commit message actions“ → „Suggest message“ → Vorschau-Dialog → Senden → „Use message“ | ✨-Knopf **im** Nachrichtenfeld (⌘⇧G). **Jeder** Aufruf: kleines **Popover am Knopf** statt Dialog: „To api.anthropic.com · claude-sonnet · 316 B · 1 secret masked“ und `[Show what is sent]` `[Send ⏎]` (ein Klick oder Enter, Entscheidung 4). Das Ergebnis **strömt ins Feld**, `Esc`/⌘Z stellt den alten Text wieder her. Kein „Use message“-Schritt. |
 | Commit/Diff/Datei erklären | Menüeintrag „Explain commit“ | Schaltfläche „✨ Explain“ in der Kopfzeile von Commit-Details und Diff, Taste `⌘⇧E` auf der Auswahl; Antwort im Inspektor-Reiter *Explain* (strömt, ist kopierbar, „Ask a follow-up“ nicht in Free) |
 | Konflikt | keine | „✨ Explain this conflict“ am Block (erklärt, schlägt nichts vor) |
 | Einrichten | Einstellungsseite | Wenn keine KI eingerichtet ist, zeigt ✨ **nicht** automatisch etwas an: nur die Palette kennt „AI: Set up with your own key…“, und der erste Start fragt einmal („Use AI? You bring your own key, nothing is sent without your OK“) mit „Not now“ als Vorgabe |
 
-**Zustimmung bleibt vollständig** (Prinzip 4): Maskierung, Richtlinie (`ai.enabled`, Gerät aus), Anzeige von Ziel, Größe und maskierten Werten vor jedem ersten Aufruf je Ziel und bei jedem Aufruf einer Überschreibung (Welle 5: `ProviderOverride`, jeder Aufruf braucht seine Vorschau). Die Vorschau wird schmaler (Popover), nicht schwächer; „Show what is sent“ öffnet den rohen Aufruf wie heute. Der Kern-Weg (`Ai::preview_task`/`run_task`) bleibt der einzige.
+**Zustimmung bleibt vollständig** (Prinzip 4): Maskierung, Richtlinie (`ai.enabled`, Gerät aus), Anzeige von Ziel, Größe und maskierten Werten vor jedem Aufruf (Entscheidung 4; bei einer Überschreibung, Welle 5 `ProviderOverride`, wie bisher). Die Vorschau wird schmaler (Popover), nicht schwächer; „Show what is sent“ öffnet den rohen Aufruf wie heute. Der Kern-Weg (`Ai::preview_task`/`run_task`) bleibt der einzige.
 
 ### 9.2 Ein einheitlicher KI-Eingang
 
@@ -241,7 +255,7 @@ Heute hängt Pro 19 Einträge in das Repository-Menü und kennt kein Panel. Neu,
 - **Leerzustände** (jeder mit einem Satz und der einen nächsten Aktion): kein Repository (zuletzt benutzte als Liste, Ordner hierher ziehen, „Clone“ mit eingefügter URL), sauberer Arbeitsbaum („Nothing to commit · History“), kein Remote („Add a remote“), keine Branches/Stashes (Abschnitt ausgeblendet), kein Treffer, Fehler (Text + „Try again“, nie nur Rot).
 - **Erster Start:** ein Bildschirm: Ordner ablegen oder wählen, zuletzt benutzte (aus `recent.json`), „Clone“ (URL aus der Zwischenablage wird erkannt), in 3 Zeilen Identität (Name, E-Mail, Profil), dann „Use AI?“ (Vorgabe aus), Dichte, Hell/Dunkel/System. Danach nie wieder.
 - **Rückmeldung:** jede Aktion meldet in der Statuszeile in Klartext, was geschah („Pushed 2 commits to origin/main“, „Switched to feature/login, 3 files parked“) mit `Undo ⌘Z` (6 s sichtbar, danach im Menü der Uhr „Recent actions“), Fehler als Zeile mit Ursache und einer Handlung, Dialoge nur, wenn Eingabe nötig ist. Kein Toast, der Inhalt verdeckt.
-- **Barrierefreiheit:** jede Aktion per Tastatur, sichtbarer Fokusring (2 px, Kontrast ≥ 3:1), alle Listen mit Pfeiltasten (Vim-Tasten bleiben optional), Rollen und Namen für Palette, Popover, Karten; Kontrast ≥ 4,5:1 für Text in Hell und Dunkel; jede Grafik mit Textform; `prefers-reduced-motion`, Zoom bis 200 %; ein Test (axe-core im Playwright-Lauf, nur wenn die Lizenz erlaubt ist, offene Entscheidung 6; sonst eigene Prüfung von Rollen und Kontrast) prüft die Hauptbildschirme.
+- **Barrierefreiheit:** jede Aktion per Tastatur, sichtbarer Fokusring (2 px, Kontrast ≥ 3:1), alle Listen mit Pfeiltasten (Vim-Tasten bleiben optional), Rollen und Namen für Palette, Popover, Karten; Kontrast ≥ 4,5:1 für Text in Hell und Dunkel; jede Grafik mit Textform; `prefers-reduced-motion`, Zoom bis 200 %; ein Test (eigener Code im Playwright-Lauf: Rollen, Namen, Fokusreihenfolge, Kontrast aus den Tokens; kein axe-core, Entscheidung 6) prüft die Hauptbildschirme.
 - **Hell/Dunkel/System:** Einstellung in der Palette und in den Einstellungen; Bildschirmfotos beider Modi sind Teil der Abnahme.
 
 ---
@@ -283,7 +297,7 @@ Zählweise: Klick = ein Mausklick oder Tipp; Taste = ein Tastenakkord (⌘Enter 
 | T-04 | Sehen, was sich geändert hat | Liste in der Seitenleiste (0), Datei öffnen = Klick → **Modal** (1) | zwei Orte, Modal | Änderungen sind die Startansicht (0), Datei = Klick oder ↓ (1) → Diff inline | `w8-changes` |
 | T-05 | Alles committen | ⌘Enter, `T`, ⌘Enter (2 Tasten, Budget 3) | – | gleich (≤ 2 Tasten), Fokus im Feld nach dem ersten ⌘Enter | `keystrokes.spec` (bleibt) |
 | T-06 | Einige Zeilen committen | Modus „Stage before committing“ (1 Klick, Einstellung) + Datei (1) + Zeilen (n) + Stage (1) + Commit | Moduswechsel, Modal-Diff | Datei (1) + Zeilenhäkchen (n) + ⌘Enter ×2; kein Modus | `w8-changes` |
-| T-07 | Nachricht mit KI | „…“ (1) + „Suggest message“ (1) + Senden (1, nur 1. Mal) + „Use message“ (1) = 3–4 Klicks | Dialog, Roh-Prompt, Menü | ✨ (1 Klick oder ⌘⇧G = 1 Taste); 1. Mal je Ziel Enter (1 Taste) im Popover; Text strömt ins Feld | `w8-ai` |
+| T-07 | Nachricht mit KI | „…“ (1) + „Suggest message“ (1) + Senden (1, nur 1. Mal) + „Use message“ (1) = 3–4 Klicks | Dialog, Roh-Prompt, Menü | ✨ (1 Klick oder ⌘⇧G = 1 Taste); Enter (1 Taste) im Popover bei jedem Aufruf; Text strömt ins Feld | `w8-ai` |
 | T-08 | Letzten Commit ändern (amend) | „…“ (1) + „Change last commit…“ (1) + Assistent (≥ 2) | versteckt, 4+ Klicks | Häkchen „Amend“ in der Commit-Box (1), Nachricht lädt, ⌘Enter | `w8-changes` |
 | T-09 | Branch wechseln | Branch-Schaltfläche (1) + Name (1) = 2 Klicks; nur lokale; ohne Suche | keine Suche, kein Remote | ⌘B + `T` + Enter (2 Tasten) | `w8-branches` |
 | T-10 | Zum vorigen Branch zurück | Branch-Schaltfläche + Name suchen (2 Klicks, Name muss bekannt sein) | kein „previous“ | ⌘B + Enter (2 Tasten; erste Zeile ist „previous“) | `w8-branches` (mit `back`) |
@@ -333,6 +347,18 @@ Setzt alle gemeinsamen Dateien einmal vollständig; Stränge füllen nur Rümpfe
 - `perf/budgets.toml`: `palette_open`, `branch_switcher`, `sync_popover`, `stats_activity`, `viz_branch_map` mit `pending`.
 - Kit `w8/interfaces`: `ExtensionAction.group?: "ai" | …`, `packages/git-ui/src/viz/index.ts` (leere Exporte), Typen `NavEntry`.
 
+**Gebaut (Stand des Schnittstellen-Commits; die Zeilen oben sind die Absicht, diese die Dateien):**
+
+- Kit (`w8/interfaces`, Commit `64d8970`, noch nicht getaggt; wird `v0.8.0`): `ExtensionAction.group?: ExtensionActionGroup` (`"ai"`), Typen `NavEntry`/`NavSelection` (`packages/git-ui/src/nav.ts`, `view` ist das `GitView` des Kits oder `null` = Standardansicht), leeres `packages/git-ui/src/viz/index.ts` (aus dem Index exportiert). Rein additiv; Kit-Tests grün.
+- Rust `gt-app`: `branches_overview` (`BranchOverview`, `BranchKind`, `LastCommit`, Trait `BranchesService`, `Branches`), `sync_overview` (`SyncOverview`, `CommitBrief`, `MAX_COMMITS` = 200, `SyncOverviewService`, `SyncOverviews`), `stats` (`StatsQuery`, `ActivityStats`/`DayCount`, `AuthorStats`/`AuthorCount`, `ChurnStats`/`FileChurn`, `StatsService` mit `cancel: &AtomicBool`, `Stats`). Rümpfe antworten `AppError::coming(8, "B"|"D"|"E", …)`.
+- Desktop: `overview.rs` (`branches_list` = B, `sync_overview { branch: null|<name> }` = D), `stats.rs` (`stats_activity|authors|churn { query }` = E); dreifach registriert, `WAVE8_COMMANDS` und `READ_ONLY` in `apps/desktop/src/backend.ts`; Tauri-Seite `apps/desktop/src/wave8/{branches,sync,stats}.ts`. Kein Befehl schreibt, daher keine Zeile in `WRITE_COMMANDS`; `wave8_gate.rs` `w8_12_…` prüft das.
+- TypeScript: `Backend.branches: BranchesApi { list }`, `Backend.syncOverview: SyncOverviewApi { get(branch?) }`, `Backend.stats: StatsApi { activity, authors, churn }`; Typen in `types.ts`, Vertrag erneuert (`wave8_fixtures`). Mocks `commands/mock/{branches,sync-overview,stats}.ts` mit festen Beispieldaten (je ein Strang ersetzt sie durch Zahlen aus dem Mock-Git).
+- `apps/ui/src/shell/regions.ts` (`Regions`, Regionen `toolbar`, `inspector`, `sidebar`, `status`, `main`, `commit-box` (Slot `assist`), `shortcut`, `palette`; Ids je Region eindeutig, `order`, `when`; `registerAddons`); `AppState.regions` und `AppState.nav`; `AppAddons.toolbarItems`, `inspectorTabs`, `paletteCommands` (`panels` landen als Inspektor-Reiter im Register). Das Register rendert nichts selbst: A zeichnet die Regionen, die anderen Stränge tragen sich ein.
+- `apps/ui/src/nav/{types,memory}.ts`: `NavHistory` (Schnittstelle: `current`, `canBack`, `canForward`, `size`, `record`, `back`, `forward`, `forget(tab?)`, `subscribe`), `MemoryNavHistory` (Auswahl in derselben Ansicht innerhalb 1 s ersetzt den Eintrag, höchstens 100).
+- `apps/ui/src/shortcuts.ts`: die Tabelle aus Abschnitt 11 als Daten (`SHORTCUTS`, `matchShortcut`, `shortcutLabel`).
+- `extensions/sync.ts` geteilt: `sync.ts` (`syncExtension`, Commit-Formular, `commitShortcut`, Besitzer C) und `sync-actions.ts` (`syncActionsExtension`, Id `sync-actions`, Pull-Request-Aktionen und Hinweis, Besitzer D); beide teilen `syncStateFor(app)` aus `sync-state.svelte.ts`. `wave8Extensions` in `extensions/index.ts`: `palette.ts`, `branches.ts` (B), `viz.ts` (E), Rumpf `null`. Einstellungsseite `settings/appearance.ts` (A, `null`).
+- `apps/dev/e2e/support/input-count.ts` (`trackInputs`, `TARGETS` = Ziele der Tabelle 12), Selbsttest `input-count.spec.ts`, `w8-gate.spec.ts` (übersprungen), `crates/gt-app/tests/wave8_gate.rs`. Budgets in `perf/budgets.toml` (`pending = "8, X"`), Tabelle in `perf/README.md`.
+
 ### Strang A – Fenster, Navigation, erster Start, Gestaltung (`wave8/a-shell`, Kit `w8/layout`, `w8/tokens`)
 
 Kontextleiste, Seitenleiste neu (Referenzbaum mit Filter, ohne Formular/Kacheln/Mini-Graph), Inspektor, Statuszeile (Rückmeldung mit Undo, Uhr, Pfad im Tooltip), Navigationshistorie (Verbraucher von `wave8/back`), Leerzustände, erster Start, Dichte/Hell-Dunkel, Fokus und Barrierefreiheit der Hülle.
@@ -340,6 +366,7 @@ Kontextleiste, Seitenleiste neu (Referenzbaum mit Filter, ohne Formular/Kacheln/
 - Dateien: `apps/ui/src/shell/{AppShell,Sidebar,StatusBar,RepoTabs}.svelte` (Besitzer A), neu `shell/{ContextBar,Inspector,FirstRun,EmptyState}.svelte`, `apps/ui/src/nav/**` (Verbraucher; Besitz bei `back`), `apps/ui/src/styles/**`, `apps/ui/src/state/{app.svelte.ts,git-host.ts}`, `apps/ui/src/settings/{appearance.ts}`, Tests `apps/dev/e2e/w8-shell.spec.ts`, `apps/ui/src/shell/*.test.ts`.
 - Kit `w8/layout`: `packages/shell/src/**` (SplitPane, Inspector-Rahmen, optionale Eigenschaften), `w8/tokens`: `packages/ui/src/styles/tokens.css` (nur Ergänzungen).
 - Darf minimal anfassen: `apps/ui/src/addons.ts` (nur die Typen aus S0 verdrahten).
+- Aus S0: `regions.ts` zeichnen (Kontextleiste `toolbar` links/rechts, Inspektor `inspector`, Seitenleiste `sidebar`, Statuszeile `status`, Standardansicht `main`) und `AppState.nav` verbrauchen (`NavHistory`, Typen in `nav/types.ts`; `AppAddons.panels` sind schon Inspektor-Reiter im Register); Tastenzeile ⌘\\ und ⌘I in `AppShell`. Neue Dateien: `shell/{ContextBar,Inspector,FirstRun,EmptyState}.svelte`, `settings/appearance.ts` (Rumpf `null`, Seite füllen), Test `shell/regions.test.ts` bleibt, `nav/memory.test.ts` bleibt. Die Seitenleiste setzt A aus Kit-Teilen zusammen (Entscheidung 2); `GitPanel` wird dort nicht mehr benutzt.
 
 ### Strang B – Palette und Branch-Schnellwechsel (`wave8/b-palette`, Kit `w8/palette`)
 
@@ -349,6 +376,7 @@ Palette (⌘K) mit Modi, Verlauf und Kürzel-Anzeige; alle Erweiterungsaktionen 
 - Kit `w8/palette`: `packages/shell/src/CommandPalette.svelte` (Modi, Gruppen, Verlauf, Kürzel; bisherige Eigenschaften unverändert), `packages/git-ui/src/builtin-actions.ts` (+ `commandsFor(target)` als neuer Export).
 - Verbraucht von `wave8/back`: Operation „vorheriger Branch“.
 - Darf minimal anfassen: `shell/AppShell.svelte` **nur** die Tastenzeile für ⌘K/⌘B (eine Zeile über `regions.ts`), `shell/QuickSwitcher.svelte` (Zeilen mit Sparkline, falls Strang E sie liefert: nur Aufrufstelle).
+- Aus S0: `shortcuts.ts` (Tabelle fertig, B baut die Zuordnung: Einträge in `regions.shortcut` mit der Id aus `SHORTCUTS`, Aufruf aus der einen Tastenzeile in `AppShell`), `palette`-Region und `AppAddons.paletteCommands` (alle Kit-`gitActions` kommen aus `commandsFor(target)` dazu), `extensions/{palette,branches}.ts` (Rümpfe `null`), `BranchesApi.list()` (Mock mit festen Zeilen, B ersetzt durch Zeilen aus dem Mock-Git), Körper `crates/gt-app/src/branches_overview.rs` (Regeln im Modulkommentar). „Vorheriger Branch“ kommt von `wave8/back` (`Backend.back`); bis dahin Zeile ohne Wirkung.
 
 ### Strang C – Änderungen, Commit, Konflikt, Graph-Aktionen (`wave8/c-changes`, Kit `w8/changes`)
 
@@ -357,6 +385,7 @@ Zweispaltige Änderungsansicht mit Inline-Diff und Zeilen-Häkchen ohne Modus, C
 - Dateien: `apps/ui/src/workspace/**` (neu: Änderungsansicht), `apps/ui/src/staging/**`, `apps/ui/src/extensions/{sync,staging}.ts` (Commit-Formular-Teil), `apps/ui/src/extensions/MergeFilesView.svelte`, `apps/ui/src/rebase/**` (Vorschau, Drops), Tests `apps/dev/e2e/w8-{changes,graph}.spec.ts` und die bestehenden `commit`, `staging`, `conflict`, `keystrokes`, `rebase`.
 - Kit `w8/changes`: `packages/git-ui/src/changes/**`, `panel/**` (GitPanel bleibt unverändert nutzbar; neue Komponente `ChangesWorkspace`), `conflict/**` (Autoöffnen, Block-Knöpfe als optionale Eigenschaften), `graph/**` (Mehrfachauswahl, Ziehvorschau, optional).
 - Darf minimal anfassen: `shell/AppShell.svelte` (Hauptbereich-Standardansicht über `regions.ts`).
+- Aus S0: Region `main` (Standardansicht: schmutzig → Änderungen, sauber → Verlauf) und `commit-box` (Slot `assist` für ✨ von F; Props `CommitBoxProps` mit `message.get/set` und `paths`); `extensions/sync.ts` gehört C (nur Commit-Formular und `commitShortcut`), `syncStateFor(app)` bleibt gemeinsam (C liest nur `template`). Die Konfliktansicht öffnet sich selbst; Lockfile-Aktion und Banner bleiben (`AppAddons.conflictBanners`).
 
 ### Strang D – Abgleich und Vergleich (`wave8/d-sync`, Kit `w8/sync`)
 
@@ -365,6 +394,7 @@ Abgleich-Cluster mit Zustandsautomat (Fetch → Pull → Push → Resolve), Popo
 - Dateien: `apps/ui/src/sync/**` (neu), `apps/ui/src/compare/**` (neu), `apps/ui/src/extensions/sync-actions.ts`, `crates/gt-app/src/sync_overview.rs`, `apps/desktop/src-tauri/src/overview.rs` (nur `sync_overview`), `apps/desktop/src/wave8/sync.ts`, Tests `apps/dev/e2e/w8-sync.spec.ts`, `crates/gt-app/tests/sync_overview.rs` (Vergleich mit echtem `git rev-list --left-right --count`, `merge-base`).
 - Kit `w8/sync`: `packages/git-ui/src/sync/**` (SyncCluster, DivergeDiagram, CompareView; Datei-Diff aus dem vorhandenen `DiffView`).
 - Darf minimal anfassen: `shell/ContextBar.svelte` (A) **nur** den Platz über `regions.ts` (D registriert sein Element), `extensions/index.ts` (eine Zeile).
+- Aus S0: Region `toolbar` (`placement: "left"`, Element „Sync“; D trägt es in `extensions/sync-actions.ts` oder in einer eigenen Datei unter `sync/` ein, ohne `ContextBar.svelte` zu ändern), `SyncOverviewApi.get(branch?)` (Mock mit einem divergierten Beispiel, D ersetzt es), Körper `crates/gt-app/src/sync_overview.rs` (Regeln im Modulkommentar: Zahlen gleich `git rev-list --left-right --count`, höchstens 200 Commits je Seite), `extensions/sync-actions.ts` (Besitzer D, Id `sync-actions`; der Pull-Request-Teil des alten `sync.ts`), Kürzel `pull`, `push`, `fetch` aus `SHORTCUTS` über Region `shortcut`.
 
 ### Strang E – Visualisierungen und Statistik (`wave8/e-viz`, Kit `w8/viz`, `w8/diff-minimap`)
 
@@ -372,14 +402,16 @@ Branch-Karte (V1), Radar als Bild (V5), Zeitleiste (V6), Diff-Minimap (V8), Date
 
 - Dateien: `apps/ui/src/viz/**` (neu: Ansichten und Adapter), `apps/ui/src/stats/**`, `apps/ui/src/radar/**` (Ansicht), `apps/ui/src/timemachine/**` (Zeitleiste), `apps/ui/src/stacks/**` (Diagramm), `apps/ui/src/maintenance/**` (Treemap, Alter), `crates/gt-app/src/stats.rs`, `apps/desktop/src-tauri/src/stats.rs`, `apps/desktop/src/wave8/stats.ts`, `crates/gt-app/examples/perf_stats.rs`, `scripts/perf/stats.mjs`, Tests `apps/dev/e2e/w8-viz.spec.ts`, `crates/gt-app/tests/stats.rs` (Zahlen gegen echtes `git shortlog`/`git log --numstat`).
 - Kit `w8/viz`: `packages/git-ui/src/viz/**` (Branch-Karte, Raster, Balken, Zeitachse, Treemap, Sparkline), `w8/diff-minimap`: `packages/git-ui/src/diff/**` (nur Minimap-Komponente und eine optionale Eigenschaft an `TextDiff`), `blame` (Färbung als optionale Eigenschaft).
+- Aus S0: `StatsApi` und die Rümpfe in `crates/gt-app/src/stats.rs` (Regeln im Modulkommentar: Listen nach Name/Pfad, nie nach Zahl, Abbruch über `&AtomicBool`; die Verdrahtung des Abbruchs mit dem Fenster ist E), `apps/desktop/src-tauri/src/stats.rs` (E), Kit-Platz `packages/git-ui/src/viz/index.ts` (leer, E füllt und exportiert), `extensions/viz.ts` (Rumpf `null`), Ansichten über `GitView` `extension` oder die Region `sidebar`/`palette`.
 
 ### Strang F – KI am Ort (`wave8/f-ai`, Kit `w8/ai-inline`)
 
-✨ in der Commit-Box (Platz aus C, Registrierung über `commitFormActions`), „Explain“ an Commit, Diff, Konflikt; Inspektor-Reiter *Explain*; Zustimmungs-Popover statt Dialog (`ConsentPopover`), Einrichtung beim ersten Start (Frage „Use AI?“, Vorgabe aus), einheitlicher ✨-Eingang (Palette gefiltert), `AppAddons.panels` → Inspektor-Reiter, Kürzel ⌘⇧G/⌘⇧E.
+✨ in der Commit-Box (Platz aus C, Registrierung über `commitFormActions`), „Explain“ an Commit, Diff, Konflikt; Inspektor-Reiter *Explain*; Zustimmungs-Popover statt Dialog (`ConsentPopover`, bei jedem Aufruf, ein Klick „Send“), Einrichtung beim ersten Start (Frage „Use AI?“, Vorgabe aus), einheitlicher ✨-Eingang (Palette gefiltert), `AppAddons.panels` → Inspektor-Reiter, Kürzel ⌘⇧G/⌘⇧E.
 
 - Dateien: `apps/ui/src/ai/**` (Ersatz von `AiTaskDialog` durch Popover und Reiter; der Dialog bleibt als Rückfall), `apps/ui/src/extensions/ai.ts`, `apps/ui/src/settings/ai.ts`, `crates/gt-app/src/ai/**` nur, wenn die Zustimmung je Ziel einen neuen Zustand braucht (Einstellung in `<config>/ai.json`, kein neues Gerät), Tests `apps/dev/e2e/w8-ai.spec.ts`, `crates/gt-app/tests/ai*.rs` (bestehen weiter grün).
 - Kit `w8/ai-inline`: `packages/ai-ui/src/**` (`ConsentPopover`, `InlineAiButton`, Stream-Anzeige), `packages/git-ui/src/extension*.ts` (nur `group`, aus S0).
 - Darf minimal anfassen: `shell/Inspector.svelte` (A) nur über `regions.ts`; `workspace/**` (C) nur den Platz für ✨ über eine Slot-Eigenschaft aus S0.
+- Aus S0: `ExtensionAction.group: "ai"` im Kit (neue optionale Eigenschaft; die Palette und die ✨-Aktion der Kontextleiste filtern darauf), Region `commit-box` Slot `assist` (✨-Knopf, `CommitBoxProps`), Region `toolbar` rechts (✨ der Kontextleiste), `AppAddons.panels`/`inspectorTabs` als Inspektor-Reiter (Reiter „Explain“ trägt F in `regions.inspector` ein), Kürzel `ai-message` und `ai-explain` aus `SHORTCUTS`; Zustimmung: Popover bei jedem Aufruf, ein Klick „Send“ (Entscheidung 4).
 
 ### Dateien, die mehrere Stränge berühren (genau geregelt)
 
@@ -390,6 +422,11 @@ Branch-Karte (V1), Radar als Bild (V5), Zeitleiste (V6), Diff-Minimap (V8), Date
 | `extensions/sync.ts` / `sync-actions.ts` | C / D | – |
 | `commands/types.ts`, `backend.ts`, `mock/**` | S0 | Stränge füllen Rümpfe in ihren Dateien |
 | `perf/budgets.toml` | S0 | Strang nimmt `pending` seines Budgets im selben Commit weg |
+| `shell/regions.ts`, `nav/types.ts`, `addons.ts` (Typen), `shortcuts.ts` (Tabelle) | S0 | Änderung am Vertrag = Schnittstellenänderung in CLAUDE.md; A rendert, B besitzt `shortcuts.ts` ab S0 |
+| `commands/mock/{branches,sync-overview,stats}.ts` | S0 legt an | B, D, E ersetzen je ihre Datei durch echte Mock-Daten |
+| `apps/desktop/src/wave8/{branches,sync,stats}.ts` | B, D, E (je eine Datei) | `backend.ts` gehört S0 (`WAVE8_COMMANDS`, `READ_ONLY`); `wave8/back.ts` gehört `back` |
+| `src-tauri/src/overview.rs` | B (`branches_list`), D (`sync_overview`) | je eine Funktion; `stats.rs` gehört E |
+| `extensions/sync-state.svelte.ts` | D | C liest `template` |
 | `kit/` | nie direkt | Kit-Zweige je Strang, Tag, Zeiger anheben |
 
 ---
@@ -405,9 +442,9 @@ Branch-Karte (V1), Radar als Bild (V5), Zeitleiste (V6), Diff-Minimap (V8), Date
 | W8-5 Navigation | ⌘[ ⌘], Maustasten, Zurück nach Schließen; „previous branch“ über `wave8/back` (Test dort); Navigation ändert nie das Repository (`.git` byte-gleich) | ☐ |
 | W8-6 Abgleich | Cluster in allen sechs Zuständen (Tabelle 7.1), Zahlen gleich `git rev-list --left-right --count` (`sync_overview.rs`), Popover-Plan, Pull-Preview, Fehler als ⚠, Diverged-Diagramm | ☐ |
 | W8-7 Vergleich | zwei-spaltig „nur links/rechts“, Dateiliste, Tausch ⇄, gleiche Zahlen wie `git log a..b`/`b..a` | ☐ |
-| W8-8 KI am Ort | ✨ im Feld streamt ins Feld, `Esc` stellt wieder her; Zustimmung je Ziel nie übersprungen (Test: ohne Bestätigung kein Netz, Mock zählt Aufrufe); „Explain“ im Inspektor; Pro-Hängepunkte (`group: "ai"`, `panels` → Reiter) funktionieren im Dev-Harness mit `?addons=demo`; **ohne Zusatz rendert der Kern keine Spur von Pro** (Test auf Text und Rollen) | ☐ |
+| W8-8 KI am Ort | ✨ im Feld streamt ins Feld, `Esc` stellt wieder her; Zustimmung je Aufruf nie übersprungen (Test: ohne Bestätigung kein Netz, Mock zählt Aufrufe); „Explain“ im Inspektor; Pro-Hängepunkte (`group: "ai"`, `panels` → Reiter) funktionieren im Dev-Harness mit `?addons=demo`; **ohne Zusatz rendert der Kern keine Spur von Pro** (Test auf Text und Rollen) | ☐ |
 | W8-9 Visualisierungen | V1–V15 je Rendertest und Textform; Zahlen der Statistik gegen echtes `git`; Budgets `viz_branch_map`, `stats_activity`; Kit-Tests | ☐ |
-| W8-10 Gestaltung | Bildschirmfotos aller Hauptansichten hell und dunkel im Anhang der Welle, axe-core ohne schwere Befunde, alle Aktionen per Tastatur (Tab-Reihenfolge-Test), `prefers-reduced-motion` | ☐ |
+| W8-10 Gestaltung | Bildschirmfotos aller Hauptansichten hell und dunkel im Anhang der Welle, eigene Prüfung von Rollen, Namen und Kontrast ohne Befund (kein axe-core), alle Aktionen per Tastatur (Tab-Reihenfolge-Test), `prefers-reduced-motion` | ☐ |
 | W8-11 Erster Start | `w8-shell`: Startbildschirm mit Recents, URL aus Zwischenablage, „Use AI?“ Vorgabe aus | ☐ |
 | W8-12 Sicherheitsnetz unverändert | alle bisherigen Tests (`undo_all`, `wave2_gate`, `wave3_gate`, `wave4_gate`, `commit_keystrokes`, …) bleiben grün; jede neue Schreib-Aktion hat Plan, Sicherungspunkt, Undo | ☐ |
 | W8-13 Kit-Verträglichkeit | Kit-Tests grün; RequestTailor baut und besteht seine E2E gegen jeden Kit-Tag der Welle (Vorführung durch den Projektverantwortlichen vor dem Zeiger-Anheben) | ☐ |
@@ -435,15 +472,7 @@ Branch-Karte (V1), Radar als Bild (V5), Zeitleiste (V6), Diff-Minimap (V8), Date
 
 ## 16. Offene Entscheidungen für den Projektverantwortlichen
 
-1. **Kürzel ⌘B** für den Branch-Schnellwechsel (Alternative ⌘⇧B; in VS Code/JetBrains belegt ⌘B die Seitenleiste). Vorschlag: ⌘B = Branches, ⌘\\ = Seitenleiste.
-2. **Commit-Box in die Änderungsansicht** (statt Seitenleiste) und Entfall des Mini-Graphs der Seitenleiste: das ist der tiefste Eingriff und bricht die Ähnlichkeit zur Seitenleiste von RequestTailor; die Kit-Komponente `GitPanel` bleibt für RequestTailor unverändert. Zustimmung nötig.
-3. **Datei-Aktivität (V9) und „Commits je Autor“ (V10) in Free**, obwohl Pro „Hotspots im Code“ und „Wissensinseln“ bewirbt. Vorschlag: Free zeigt Rohzahlen aus dem lokalen Log ohne Bewertung (keine Mischung mit Komplexität, keine Personen-Rangliste, keine Wissensinseln), Pro bleibt die Auswertung. Fairness-Garantie (Prinzip 8): einmal in Free, nie hinter die Schranke.
-4. **Sofort-Senden der KI nach der ersten Zustimmung** je Ziel (Einstellung „Ask before each call“ aus): Vorschlag Standard **an** für den ersten Monat und für Überschreibungen immer an; die Entscheidung berührt Prinzip 4.
-5. **Terminal einschalten per Frage** beim ersten Strg+` (ändert die Welle-7-Entscheidung „standardmäßig aus, nur in den Einstellungen“).
-6. **axe-core als Dev-Abhängigkeit** (MPL-2.0 ist nicht auf der Allowlist; wenn sie fehlt, bleibt der Kontrast-/Rollen-Test eigener Code) – Ausnahmen entscheidet der Projektverantwortliche, kein Agent.
-7. **Pull Requests in der Seitenleiste in Free** (T-18): hängt davon ab, ob das Kit `review.list` ohne Zusatz anbietet; sonst bleibt der Punkt ◐ und die Liste kommt später.
-8. **`wave8/back`:** Reihenfolge der Merges (Vorschlag: `back` zuerst, dann S0, damit A und B den echten Speicher verbrauchen) und die Namen seines Navigationsspeichers.
-9. **Rolle von RequestTailor:** Soll RequestTailor die neuen Kit-Komponenten (Kontextleiste, Palette) übernehmen oder bei `GitPanel` bleiben? Die Welle ist so geschnitten, dass beides geht.
+Die Entscheidungen 1 bis 9 der ersten Fassung sind getroffen (Abschnitt 2.1). Offen bleibt nur, was aus dem Bau entsteht; ein Strang trägt hier ein, was er nicht selbst entscheiden darf.
 
 ---
 

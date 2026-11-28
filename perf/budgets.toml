@@ -78,3 +78,35 @@ max = 2000
 description = "p95 frame time while scrolling the diff of a 10 MB file"
 unit = "ms"
 max = 20
+
+# Wave 8 (interface commit). Start values from docs/wellen/welle-8.md, section 14; each strand
+# removes `pending` in the commit that adds its measurement.
+[metrics.palette_open]
+description = "Command palette: key press until the first result is drawn (500 commands, median of 9)"
+unit = "ms"
+max = 50
+pending = "8, B"
+
+[metrics.branch_switcher]
+description = "Branch switcher: time per key press while filtering 5 000 refs (p95)"
+unit = "ms"
+max = 16
+pending = "8, B"
+
+[metrics.sync_popover]
+description = "Sync popover: click until drawn with 1 000 incoming and outgoing commits (capped to 200, median of 9)"
+unit = "ms"
+max = 100
+pending = "8, D"
+
+[metrics.stats_activity]
+description = "Activity statistics of a repository with 100 000 commits (release, background, median of 5)"
+unit = "ms"
+max = 1500
+pending = "8, E"
+
+[metrics.viz_branch_map]
+description = "Branch map with 500 branches until drawn (median of 9)"
+unit = "ms"
+max = 200
+pending = "8, E"
