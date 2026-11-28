@@ -89,3 +89,30 @@ test("W5-4 without an add-on there is no panel button, no suggestion and the sho
   const names = await page.getByRole("navigation", { name: "Settings pages" }).getByRole("button").allTextContents();
   expect(names).not.toContain("Demo add-on");
 });
+
+async function draft(page: import("@playwright/test").Page) {
+  await page.getByTestId("git-form-actions").getByRole("button", { name: "More commit message actions" }).click();
+  await page.getByRole("menuitem", { name: "Demo: draft a commit message" }).click();
+}
+
+test("F1 an add-on prefills the commit message; typed text is never overwritten", async ({ page }) => {
+  await page.goto("/?open=1&identity=1&addons=demo");
+  await page.getByTestId("git-all-changes").click();
+  const message = page.getByTestId("git-message");
+  await expect(message).toHaveValue("");
+  await draft(page);
+  await expect(message).toHaveValue("feat: drafted by the demo add-on");
+
+  // What the user typed stays: the draft is dropped, not merged in.
+  await message.fill("my own words");
+  await draft(page);
+  await expect(message).toHaveValue("my own words");
+  await message.fill("");
+  await expect(message).toHaveValue("");
+});
+
+test("F1 without an add-on the commit form is not prefilled", async ({ page }) => {
+  await page.goto("/?open=1&identity=1");
+  await page.getByTestId("git-all-changes").click();
+  await expect(page.getByTestId("git-message")).toHaveValue("");
+});

@@ -33,6 +33,10 @@ export const demoAddon: AppAddons = {
   extensions: ({ app }) => [
     {
       id: "demo-addon",
+      // Offers a message to the commit form through the app; the form decides whether to show it.
+      commitFormActions: () => [
+        { id: "demo-draft", label: "Demo: draft a commit message", icon: "spark", run: () => void app.setCommitDraft("feat: drafted by the demo add-on") },
+      ],
       gitActions: (_ctx, target) =>
         target.kind === "changes"
           ? [

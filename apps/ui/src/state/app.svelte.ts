@@ -34,6 +34,9 @@ export class AppState {
   settingsOpen = $state(false);
   /** The page `openSettings` asked for; `null`: the page of the URL hash or the first. */
   settingsPage = $state<string | null>(null);
+  /** A commit message an add-on asked the commit form to show (`setCommitDraft`); the form takes it
+   *  once, and only into an empty field. Belongs to the repository that was active when it was set. */
+  commitDraft = $state<{ text: string; seq: number } | null>(null);
   #seq = 0;
   readonly activeTab: RepoTab | null = $derived(this.set.tabs.find((t) => t.id === this.set.active) ?? null);
 
@@ -55,6 +58,27 @@ export class AppState {
   openSettings = (pageId?: string): void => {
     this.settingsPage = pageId ?? null;
     this.settingsOpen = true;
+  };
+
+  /** Offers `text` to the commit form of the active repository. The form shows it only while its
+   *  message field is empty and never overwrites what the user typed (the draft is then dropped).
+   *  A draft that no form has taken yet stays; a second one keeps the first unless `replace` is
+   *  set. An empty `text` withdraws a pending draft. Returns whether `text` is now the pending draft. */
+  setCommitDraft = (text: string, options: { replace?: boolean } = {}): boolean => {
+    if (text.trim() === "") {
+      this.commitDraft = null;
+      return false;
+    }
+    if (this.commitDraft && !options.replace) return false;
+    this.commitDraft = { text, seq: ++this.#seq };
+    return true;
+  };
+
+  /** The commit form took the draft (or had no use for it). */
+  takeCommitDraft = (): string | null => {
+    const draft = this.commitDraft;
+    this.commitDraft = null;
+    return draft?.text ?? null;
   };
 
   closeSettings = (): void => {
@@ -101,7 +125,9 @@ export class AppState {
 
   async #run(call: () => Promise<RepoSet>): Promise<void> {
     try {
+      const before = this.set.active;
       this.set = await call();
+      if (this.set.active !== before) this.commitDraft = null;
       this.error = null;
     } catch (e) {
       this.error = BackendError.from(e).message;
