@@ -443,7 +443,9 @@ fn d4_the_commit_template_of_the_file_wins_over_commit_template() {
     git(&f.work, &["config", "commit.template", "own.txt"]);
     let key = rpt_app::sync::COMMIT_TEMPLATE_TEXT;
     assert_eq!(
-        rpt_app::sync::config(&f.work, key, None).unwrap().as_deref(),
+        rpt_app::sync::config(&f.work, key, None)
+            .unwrap()
+            .as_deref(),
         Some("from git config\n")
     );
     write(&f.work, ".github/commit_template.txt", "from the team\n");
@@ -452,13 +454,17 @@ fn d4_the_commit_template_of_the_file_wins_over_commit_template() {
         "version: 1\ntemplates:\n  commit: .github/commit_template.txt\n",
     );
     assert_eq!(
-        rpt_app::sync::config(&f.work, key, None).unwrap().as_deref(),
+        rpt_app::sync::config(&f.work, key, None)
+            .unwrap()
+            .as_deref(),
         Some("from the team\n")
     );
     // A template that is named but missing falls back, and the page says so.
     std::fs::remove_file(f.work.join(".github/commit_template.txt")).unwrap();
     assert_eq!(
-        rpt_app::sync::config(&f.work, key, None).unwrap().as_deref(),
+        rpt_app::sync::config(&f.work, key, None)
+            .unwrap()
+            .as_deref(),
         Some("from git config\n")
     );
     let state = Team.rules(&f.work).unwrap();

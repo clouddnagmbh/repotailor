@@ -111,7 +111,12 @@ fn d5_sparse_set_cone_equals_git_and_undo_restores_files_and_config() {
     assert!(!t.ours.join("c/z").exists() && t.ours.join("a/x").exists());
     assert_eq!(s.sparse(&t.ours).unwrap(), cone(&["a/b", "d"]));
     // RepoTailor's own reads agree: nothing changed, nothing deleted.
-    assert!(rpt_app::git::read::status(&t.ours).unwrap().files.is_empty());
+    assert!(
+        rpt_app::git::read::status(&t.ours)
+            .unwrap()
+            .files
+            .is_empty()
+    );
 
     // Another cone: folders come back and go.
     git(&t.theirs, &["sparse-checkout", "set", "--cone", "c"]);
@@ -178,7 +183,10 @@ fn d5_local_changes_in_a_folder_that_would_go_block() {
             },
         )
         .unwrap_err();
-    assert!(matches!(err, rpt_app::AppError::Unsupported { .. }), "{err}");
+    assert!(
+        matches!(err, rpt_app::AppError::Unsupported { .. }),
+        "{err}"
+    );
     git(
         &t.theirs,
         &["sparse-checkout", "set", "--no-cone", "/*.txt"],

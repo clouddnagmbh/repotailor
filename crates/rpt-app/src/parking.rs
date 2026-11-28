@@ -472,7 +472,9 @@ fn read_settings(env: &Env) -> Result<ParkingSettings, AppError> {
         .map_err(|e| AppError::invalid(format!("cannot read .git/repotailor/config: {e}")))?;
     let enabled = file
         .boolean("parking.enabled")
-        .map_err(|e| AppError::invalid(format!("[parking] enabled in .git/repotailor/config: {e}")))?
+        .map_err(|e| {
+            AppError::invalid(format!("[parking] enabled in .git/repotailor/config: {e}"))
+        })?
         .unwrap_or(true);
     Ok(ParkingSettings { enabled })
 }

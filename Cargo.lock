@@ -3230,151 +3230,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "rpt-app"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "bytes",
- "futures-core",
- "gix",
- "rpt-hosts",
- "rpt-plugin-sdk",
- "rpt-plugins",
- "rpt-terminal",
- "regex",
- "saphyr",
- "serde",
- "serde_json",
- "sha2 0.11.2",
- "similar",
- "tempfile",
- "thiserror 2.0.21",
- "tk-ai",
- "tk-git",
- "tk-git-types",
- "tk-net",
- "tk-plugin-host",
- "tk-review",
- "tk-scan",
- "tk-secrets",
- "tokio",
-]
-
-[[package]]
-name = "rpt-cli"
-version = "0.1.0"
-dependencies = [
- "rpt-app",
- "rpt-sign",
- "lexopt",
- "serde",
- "serde_json",
- "tempfile",
- "tk-scan",
-]
-
-[[package]]
-name = "rpt-desktop"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "rpt-app",
- "rpt-sign",
- "rpt-ssh",
- "rpt-terminal",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-single-instance",
- "tempfile",
-]
-
-[[package]]
-name = "rpt-hosts"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "bytes",
- "serde_json",
- "tk-net",
- "tk-review",
- "tk-secrets",
- "tokio",
- "url",
- "web-time",
-]
-
-[[package]]
-name = "rpt-plugin-sdk"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "rpt-plugins"
-version = "0.1.0"
-dependencies = [
- "rpt-plugin-sdk",
- "serde",
- "serde_json",
- "tk-git-types",
- "tk-plugin-host",
- "wat",
-]
-
-[[package]]
-name = "rpt-sign"
-version = "0.1.0"
-dependencies = [
- "gix-config",
- "rpt-app",
- "serde_json",
- "signature 2.2.0",
- "ssh-encoding 0.2.0",
- "ssh-key 0.6.7",
- "tempfile",
- "tk-git",
- "tk-git-types",
- "tk-secrets",
-]
-
-[[package]]
-name = "rpt-ssh"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "futures",
- "rpt-app",
- "hmac 0.12.1",
- "log",
- "rand 0.10.4",
- "russh",
- "serde",
- "serde_json",
- "sha1 0.10.7",
- "tk-git",
- "tk-git-types",
- "tk-secrets",
- "tokio",
- "zeroize",
-]
-
-[[package]]
-name = "rpt-terminal"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "rpt-app",
- "portable-pty",
- "serde",
- "tempfile",
-]
-
-[[package]]
 name = "gtk"
 version = "0.18.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5938,6 +5793,151 @@ dependencies = [
  "libc",
  "untrusted",
  "windows-sys 0.52.0",
+]
+
+[[package]]
+name = "rpt-app"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "bytes",
+ "futures-core",
+ "gix",
+ "regex",
+ "rpt-hosts",
+ "rpt-plugin-sdk",
+ "rpt-plugins",
+ "rpt-terminal",
+ "saphyr",
+ "serde",
+ "serde_json",
+ "sha2 0.11.2",
+ "similar",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tk-ai",
+ "tk-git",
+ "tk-git-types",
+ "tk-net",
+ "tk-plugin-host",
+ "tk-review",
+ "tk-scan",
+ "tk-secrets",
+ "tokio",
+]
+
+[[package]]
+name = "rpt-cli"
+version = "0.1.0"
+dependencies = [
+ "lexopt",
+ "rpt-app",
+ "rpt-sign",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tk-scan",
+]
+
+[[package]]
+name = "rpt-desktop"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "rpt-app",
+ "rpt-sign",
+ "rpt-ssh",
+ "rpt-terminal",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-single-instance",
+ "tempfile",
+]
+
+[[package]]
+name = "rpt-hosts"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "bytes",
+ "serde_json",
+ "tk-net",
+ "tk-review",
+ "tk-secrets",
+ "tokio",
+ "url",
+ "web-time",
+]
+
+[[package]]
+name = "rpt-plugin-sdk"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "rpt-plugins"
+version = "0.1.0"
+dependencies = [
+ "rpt-plugin-sdk",
+ "serde",
+ "serde_json",
+ "tk-git-types",
+ "tk-plugin-host",
+ "wat",
+]
+
+[[package]]
+name = "rpt-sign"
+version = "0.1.0"
+dependencies = [
+ "gix-config",
+ "rpt-app",
+ "serde_json",
+ "signature 2.2.0",
+ "ssh-encoding 0.2.0",
+ "ssh-key 0.6.7",
+ "tempfile",
+ "tk-git",
+ "tk-git-types",
+ "tk-secrets",
+]
+
+[[package]]
+name = "rpt-ssh"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "futures",
+ "hmac 0.12.1",
+ "log",
+ "rand 0.10.4",
+ "rpt-app",
+ "russh",
+ "serde",
+ "serde_json",
+ "sha1 0.10.7",
+ "tk-git",
+ "tk-git-types",
+ "tk-secrets",
+ "tokio",
+ "zeroize",
+]
+
+[[package]]
+name = "rpt-terminal"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "portable-pty",
+ "rpt-app",
+ "serde",
+ "tempfile",
 ]
 
 [[package]]

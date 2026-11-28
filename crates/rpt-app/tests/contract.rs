@@ -32,7 +32,9 @@ use rpt_app::hosts::{DetectedHost, HostConfig};
 use rpt_app::lease::{ForcePushPlan, ForcePushRequest, ProtectedBranches};
 use rpt_app::lfs::{LfsProgress, LfsStatus};
 use rpt_app::lockfile::RegeneratePlan;
-use rpt_app::maintenance::{BranchReport, CleanupRequest, HealthReport, LargeFileQuery, LargeFiles};
+use rpt_app::maintenance::{
+    BranchReport, CleanupRequest, HealthReport, LargeFileQuery, LargeFiles,
+};
 use rpt_app::open::DeepLink;
 use rpt_app::oplog::{Operation, OperationResult, Recovery, RecoveryChoice};
 use rpt_app::parking::{ParkedChanges, ParkingSettings, SwitchOutcome};

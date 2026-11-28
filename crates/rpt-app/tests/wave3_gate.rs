@@ -974,7 +974,10 @@ fn w3_5_only_git_formats_and_refs_repotailor() {
         }
         // The stack and flow metadata is readable with plain git.
         if let Ok(text) = std::fs::read_to_string(k.dir.join(".git/repotailor/config")) {
-            let out = git_out(&k.dir, &["config", "-f", ".git/repotailor/config", "--list"]);
+            let out = git_out(
+                &k.dir,
+                &["config", "-f", ".git/repotailor/config", "--list"],
+            );
             assert!(
                 out.status.success(),
                 "{who}: .git/repotailor/config is no Git config:\n{text}"

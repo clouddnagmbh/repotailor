@@ -15,8 +15,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Arc, Once};
 
-use rpt_app::lfs::{self, LfsPointer, pointer, store};
 use lfs_support::*;
+use rpt_app::lfs::{self, LfsPointer, pointer, store};
 use sync_fixture::{fixture, git, read, write, writer};
 
 const ATTRIBUTES: &str = "*.bin filter=lfs diff=lfs merge=lfs -text\n";

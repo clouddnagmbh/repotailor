@@ -14,9 +14,9 @@ use std::path::{Path, PathBuf};
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD;
+use hmac::{Hmac, Mac};
 use rpt_app::AppError;
 use rpt_app::ssh::KnownHost;
-use hmac::{Hmac, Mac};
 use russh::keys::PublicKey;
 
 use crate::config::matches_patterns;

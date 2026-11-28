@@ -40,7 +40,9 @@ fn w8_12_no_wave_8_command_writes_without_a_class() {
             .split("export const READ_ONLY")
             .nth(1)
             .is_some_and(|rest| rest.contains(&format!("\"{name}\"")));
-        let class = rpt_app::undo::WRITE_COMMANDS.iter().any(|(c, _)| *c == name);
+        let class = rpt_app::undo::WRITE_COMMANDS
+            .iter()
+            .any(|(c, _)| *c == name);
         assert!(
             read_only || class,
             "{name} is neither READ_ONLY nor in WRITE_COMMANDS"

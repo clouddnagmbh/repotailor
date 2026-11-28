@@ -110,7 +110,9 @@ impl SshService for LocalSsh {
     fn import_key(&self, path: &str) -> Result<SshKey, AppError> {
         let source = Path::new(path);
         let key = KeyFile::read(source).ok_or_else(|| {
-            AppError::invalid(format!("{path} is not a private SSH key RepoTailor can use"))
+            AppError::invalid(format!(
+                "{path} is not a private SSH key RepoTailor can use"
+            ))
         })?;
         if let Some(existing) = keys::scan(&self.env.ssh_dir)
             .into_iter()

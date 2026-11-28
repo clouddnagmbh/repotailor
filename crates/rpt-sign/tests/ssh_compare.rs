@@ -93,8 +93,12 @@ fn an_encrypted_key_is_opened_with_the_passphrase_from_the_keychain() {
         .unwrap()
         .fingerprint(ssh_key::HashAlg::Sha256)
         .to_string();
-    tk_secrets::SecretStore::set(&*w.secrets, &rpt_sign::passphrase_slot(&fp), "correct horse")
-        .unwrap();
+    tk_secrets::SecretStore::set(
+        &*w.secrets,
+        &rpt_sign::passphrase_slot(&fp),
+        "correct horse",
+    )
+    .unwrap();
     let oid = w.commit(&repo, "a.txt", "a\n", "unlocked").unwrap();
     let (ok, out) = w.git_try(&["verify-commit", &oid]);
     assert!(ok, "{out}");
