@@ -29,6 +29,10 @@ export class AppState {
   reloadCount = $state(0);
   /** The dialog the Git views have open, if any. */
   dialog = $state<OpenDialog | null>(null);
+  /** The settings view is open. */
+  settingsOpen = $state(false);
+  /** The page `openSettings` asked for; `null`: the page of the URL hash or the first. */
+  settingsPage = $state<string | null>(null);
   #seq = 0;
   readonly activeTab: RepoTab | null = $derived(this.set.tabs.find((t) => t.id === this.set.active) ?? null);
 
@@ -42,6 +46,18 @@ export class AppState {
     await this.#run(() => this.backend.tabs.list());
     this.ready = true;
   }
+
+  /** Opens the settings view, on page `pageId` if given (the same as ⌘/Ctrl+, and `#settings/<id>`);
+   *  also for pages that add-ons bring (`AppAddons.settingsPages`). An unknown id shows the first page. */
+  openSettings = (pageId?: string): void => {
+    this.settingsPage = pageId ?? null;
+    this.settingsOpen = true;
+  };
+
+  closeSettings = (): void => {
+    this.settingsOpen = false;
+    this.settingsPage = null;
+  };
 
   pick = () => this.#run(() => this.backend.tabs.pick());
   open = (path: string) => this.#run(() => this.backend.tabs.open(path));

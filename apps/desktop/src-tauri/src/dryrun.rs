@@ -141,8 +141,16 @@ fn config_dir<R: Runtime>(app: &AppHandle<R>) -> Option<PathBuf> {
         .or_else(|| app.path().app_config_dir().ok())
 }
 
-/// Runs `f` on the dry-run service for the active tab, on a blocking thread.
-pub(crate) async fn with_service<R: Runtime, T: Send + 'static>(
+/// Runs `f` on the app's dry-run service for the active tab, on a blocking thread.
+///
+/// The service is the one the `dryrun_*` commands use: its state (`Arc<DryRuns>`) is managed by
+/// the app on first use, so an add-on that plans a dry run here and one that accepts it through
+/// the commands (or the other way round) see the same runs. `writes` says whether `f` may write
+/// (accepting a run writes, planning does not); the service writes through the app's writer
+/// ([`crate::sync::write`] rules: profile, signing, credentials, activity guard). Dry runs of
+/// other repositories are dropped when another tab became active. Fails with `not-found` when no
+/// tab is open.
+pub async fn with_service<R: Runtime, T: Send + 'static>(
     tabs: &Tabs,
     app: &AppHandle<R>,
     writes: bool,

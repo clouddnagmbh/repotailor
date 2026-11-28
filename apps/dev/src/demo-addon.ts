@@ -34,7 +34,10 @@ export const demoAddon: AppAddons = {
       id: "demo-addon",
       gitActions: (_ctx, target) =>
         target.kind === "changes"
-          ? [{ id: "demo-note", label: "Demo: note these changes", icon: "spark", inline: true, run: () => void (app.error = `Demo action on ${target.paths.length} file(s)`) }]
+          ? [
+              { id: "demo-note", label: "Demo: note these changes", icon: "spark", inline: true, run: () => void (app.error = `Demo action on ${target.paths.length} file(s)`) },
+              { id: "demo-settings", label: "Demo: open its settings", icon: "spark", inline: true, run: () => app.openSettings("demo") },
+            ]
           : [],
     },
   ],

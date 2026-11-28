@@ -34,4 +34,17 @@ describe("AppState", () => {
     await app.cycle(-1);
     expect(app.activeTab?.id).toBe(C);
   });
+
+  it("opens the settings on a page, also on an unknown one, and closes them", () => {
+    const app = new AppState(new MockBackend());
+    expect(app.settingsOpen).toBe(false);
+    app.openSettings("sync");
+    expect(app.settingsOpen).toBe(true);
+    expect(app.settingsPage).toBe("sync");
+    app.openSettings();
+    expect(app.settingsPage).toBeNull();
+    expect(app.settingsOpen).toBe(true);
+    app.closeSettings();
+    expect(app.settingsOpen).toBe(false);
+  });
 });

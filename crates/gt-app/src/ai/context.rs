@@ -93,7 +93,7 @@ fn raw_text(d: &GitDiff) -> String {
 }
 
 /// Cuts `text` to at most `max` bytes at a line boundary.
-fn cut_lines(text: &str, max: usize) -> (&str, bool) {
+pub fn cut_lines(text: &str, max: usize) -> (&str, bool) {
     if text.len() <= max {
         return (text, false);
     }
@@ -146,7 +146,7 @@ fn files_json(files: &[File], secrets: &mut Vec<String>) -> (Value, bool) {
     (Value::Array(out), cut)
 }
 
-fn scan_text(path: &str, text: &str, secrets: &mut Vec<String>) {
+pub fn scan_text(path: &str, text: &str, secrets: &mut Vec<String>) {
     for (_, values) in scanner().scan_values(path, text) {
         secrets.extend(values);
     }

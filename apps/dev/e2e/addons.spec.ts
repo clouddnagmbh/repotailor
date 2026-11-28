@@ -36,6 +36,15 @@ test("W5-2 the demo add-on adds an action in the changes, a settings page and a 
   await expect(page.getByTestId("demo-page")).toContainText("Backend: mock");
 });
 
+test("W5-2 an add-on action opens its own settings page with openSettings", async ({ page }) => {
+  await page.goto("/?open=1&addons=demo");
+  await page.getByTestId("git-all-changes").click();
+  await page.getByRole("button", { name: "Demo: open its settings" }).click();
+  await expect(page.getByTestId("settings")).toBeVisible();
+  await expect(page.getByTestId("demo-page")).toContainText("Backend: mock");
+  await expect(page).toHaveURL(/#settings\/demo$/);
+});
+
 test("W5-4 without an add-on there is no panel button, no suggestion and the shortcut does nothing", async ({ page }) => {
   await page.goto("/?open=1&identity=1");
   await expect(page.getByTestId("repository-view")).toBeVisible();

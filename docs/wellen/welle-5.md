@@ -21,6 +21,7 @@ Dieses Dokument entsteht vor dem Code (Arbeitsregel 3). Status: ☐ offen · ◐
 3. **Quelle für Rebase-Pläne.** `RebasePlanSource { id; title; propose(request: RebaseRequest, todo: RebaseTodo): Promise<RebasePlanProposal> }`, `RebasePlanProposal { todo: RebaseTodo; notes: string[] }`. Der Rebase-Editor zeigt je Quelle eine Schaltfläche („Suggest: <title>“); ein Vorschlag ersetzt nur die Zeilen des Editors (zurück mit „Reset“), nichts läuft ohne „Start“; Vorher-Nachher ist die vorhandene Vorschau (`RebaseApi.preview`). Ein Vorschlag mit unbekannten Commits oder einem Commit doppelt wird abgelehnt und gezeigt, nicht übernommen.
 4. **Seitenleiste für Zusätze.** `AssistantPanel { id; title; icon; component: Component<{ app: AppState }> }`. Die Hülle zeigt rechts eine einklappbare Leiste mit einem Reiter je Panel; ohne Panels gibt es weder Leiste noch Schaltfläche (Free sieht keinen Unterschied). Kürzel ⌘/Strg+Shift+A schaltet sie, wenn es Panels gibt.
 5. **Keine Pro-Platzhalter.** Weder Kennungen noch Texte noch leere Menüeinträge für fremde Funktionen; Tests prüfen, dass die App ohne Zusätze keinen der neuen Punkte sichtbar macht.
+6. **KI-Ziel eines Zusatzes.** `gt_app::ai::install_provider_override` (einmal je Prozess): ein Zusatz kann die KI-Aufrufe über einen eigenen `tk_ai::AiProvider` leiten (`tk_ai::execute_on`, Kit `v0.5.0`). Die Vorschau nennt das Ziel; Maskierung, Richtlinie und Bestätigung bleiben, ohne Override ändert sich nichts. Dazu `PromptTask`/`run_task` als allgemeiner Weg für KI-Aufgaben.
 
 ## Abnahme
 
@@ -31,6 +32,7 @@ Dieses Dokument entsteht vor dem Code (Arbeitsregel 3). Status: ☐ offen · ◐
 | W5-3 Rebase-Quelle | `apps/ui/src/rebase/source.test.ts` (Übernahme, Ablehnung bei fremdem oder doppeltem Commit, Reset), `apps/dev/e2e/rebase.spec.ts` ergänzt (Vorschlag aus der Demo-Quelle, Vorschau, Start, Undo). | ☑ |
 | W5-4 Nichts sichtbar ohne Zusatz | `apps/dev/e2e/addons.spec.ts`: ohne `?addons` keine Panel-Schaltfläche, kein „Suggest“, kein Kürzel. `node scripts/release/public-ready.mjs` grün. | ☑ |
 | W5-5 Gate | `scripts/check-all.sh` grün; Vorführung von Hand: Desktop-App ohne Zusätze unverändert. | ◐ (check-all grün auf `ca65b89`, 125 Playwright; Vorführung von Hand offen) |
+| W5-6 KI-Ziel | `crates/gt-app/tests/ai_override.rs` (`w5_6_an_addon_can_route_ai_calls_through_its_own_provider`): ohne aktiven Override der eingerichtete Weg; mit Override erreicht der Aufruf den Anbieter des Zusatzes, die Vorschau nennt das Ziel, Geheimnisse sind maskiert, jeder Aufruf braucht seine Vorschau, Richtlinie (Team-Datei, Gerät) sperrt weiter; allgemeiner `run_task` mit Prüfung der Antwort. Kit: `tk-ai` `execute_on` (Maskierung, Abbruch). | ☑ |
 
 ## Bewusst ausgelassen
 

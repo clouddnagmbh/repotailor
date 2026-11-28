@@ -20,7 +20,7 @@
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -33,7 +33,7 @@ use tk_secrets::{SecretSlot, SecretStore};
 
 use crate::AppError;
 
-mod context;
+pub mod context;
 mod settings;
 
 /// `<config>/ai.json`.
@@ -148,7 +148,6 @@ pub trait AiService: Send + Sync {
     fn set_device_opt_out(&self, worktree: &Path, off: bool) -> Result<(), AppError>;
     /// Exactly what `run` would send, masked; nothing leaves.
     fn preview(&self, worktree: &Path, task: &AiTask) -> Result<AiPreview, AppError>;
-    /// Remembers that the first-use preview of `profile` was confirmed.
     fn confirm_preview(&self, profile: &str) -> Result<(), AppError>;
     /// Runs `task`; `on` gets every event as it arrives. Refused while a required preview is
     /// not confirmed, or when the policy says off.
@@ -160,6 +159,78 @@ pub trait AiService: Send + Sync {
         on: &dyn Fn(&AiEvent),
     ) -> Result<AiTaskResult, AppError>;
     fn cancel(&self, id: &str) -> Result<(), AppError>;
+}
+
+// ---- a generic task ---------------------------------------------------------------------------
+
+/// A check of the raw answer; `Err(why)` makes the call fail with that reason.
+pub type AnswerCheck<'a> = &'a (dyn Fn(&str) -> Result<(), String> + 'a);
+
+/// Any prompt run through the path of the Free tasks: masking (findings of `tk-scan` in the
+/// context and every stored secret), the preview that must be confirmed, the policy (device off,
+/// `.gittailor.yml`), a provider override, cancel and events. The caller supplies the prompt
+/// (its own `sources`, in the format of `tk_ai::prompts`) and the context, and parses the answer.
+#[derive(Clone)]
+pub struct PromptTask<'a> {
+    pub sources: tk_ai::prompts::Sources,
+    /// The id of the prompt in `sources`.
+    pub prompt: &'a str,
+    /// Values for the `<<name>>` places of the prompt.
+    pub vars: Vec<(String, String)>,
+    /// What the user sees as the reason of the call.
+    pub purpose: String,
+    /// The user turn of the call.
+    pub message: String,
+    /// The context; appended to the system prompt (see [`context`] for diff and commit context).
+    pub blocks: Vec<ContextBlock>,
+    /// Values found in the context text that must never leave the device
+    /// ([`context::Built::secrets`], [`context::scan_text`]); added to the stored secrets.
+    pub secrets: Vec<String>,
+    pub max_tokens: u32,
+    /// Runs on the raw answer; a failure is `AppError::Invalid` ("The answer could not be used").
+    pub check: Option<AnswerCheck<'a>>,
+}
+
+/// The raw answer of a [`PromptTask`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PromptAnswer {
+    pub prompt: PromptRef,
+    /// The answer as the model wrote it.
+    pub text: String,
+    pub usage: Option<AiUsage>,
+}
+
+// ---- a provider of an add-on ------------------------------------------------------------------
+
+/// Where calls go while a [`ProviderOverride`] is active; shown in the preview the user confirms.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AiDestination {
+    pub name: String,
+    pub model: String,
+}
+
+/// An add-on's own route for AI calls. While `destination` is `Some`, calls go to `provider`
+/// instead of the profile the user configured, and no key is asked for. Masking, the policy and
+/// the confirmation of the preview stay as they are.
+pub trait ProviderOverride: Send + Sync {
+    /// Where calls go now; `None`: not active, the user's configured provider serves them.
+    fn destination(&self) -> Option<AiDestination>;
+    /// The provider for one call; `None` as `destination`.
+    fn provider(&self) -> Option<Box<dyn tk_ai::AiProvider>>;
+}
+
+static OVERRIDE: OnceLock<Arc<dyn ProviderOverride>> = OnceLock::new();
+
+/// Installs the process-wide override. Only the first call succeeds.
+pub fn install_provider_override(o: Arc<dyn ProviderOverride>) -> Result<(), AppError> {
+    OVERRIDE.set(o).map_err(|_| AppError::Invalid {
+        message: "an AI provider override is already installed".into(),
+    })
+}
+
+/// The destination of the active override, if any.
+pub fn provider_destination() -> Option<AiDestination> {
+    OVERRIDE.get().and_then(|o| o.destination())
 }
 
 // ---- the prompts -------------------------------------------------------------------------------
@@ -306,7 +377,11 @@ pub type NativeAi = Ai<NativeTransport>;
 /// What a prepared task is: the settings it ran under and the call.
 struct Ready {
     settings: tk_ai::AiSettings,
-    prepared: tk_ai::Prepared,
+    call: tk_ai::AiCall,
+    secrets: Vec<String>,
+    /// The configured profile; `None` while an override serves the call.
+    profile: Option<tk_ai::AiProfile>,
+    destination: Option<AiDestination>,
     /// Context the model sees about the task, for tests and the preview.
     prompt: tk_ai::prompts::Prompt,
 }
@@ -319,13 +394,13 @@ struct Source {
 }
 
 impl AiContextSource for Source {
-    type Scope = AiTask;
+    type Scope = ();
 
     fn allowed(&self) -> bool {
         self.allowed
     }
 
-    fn context(&self, _scope: &AiTask) -> Result<Vec<ContextBlock>, AiError> {
+    fn context(&self, _scope: &()) -> Result<Vec<ContextBlock>, AiError> {
         Ok(self.blocks.clone())
     }
 
@@ -366,9 +441,9 @@ impl<T: Transport> Ai<T> {
         self.get(&tk_ai::key_slot(SECRET_SPACE, profile.config.provider))
     }
 
-    /// Every secret value in scope: all AI keys, and the HTTPS credentials and review tokens of
+    /// Every secret value in scope (a task masks its call with them): all AI keys, and the HTTPS credentials and review tokens of
     /// the hosts of the repository's remotes.
-    fn stored_secrets(
+    pub fn stored_secrets(
         &self,
         worktree: &Path,
         settings: &tk_ai::AiSettings,
@@ -408,65 +483,236 @@ impl<T: Transport> Ai<T> {
     }
 
     /// Settings, policy, context and call of `task`; nothing is masked or sent yet.
-    fn prepare(&self, worktree: &Path, id: &str, task: &AiTask) -> Result<Ready, AppError> {
+    fn prepare(&self, worktree: &Path, id: &str, task: &PromptTask) -> Result<Ready, AppError> {
         let policy = self.policy_of(worktree)?;
         if policy.file_off || policy.device_off {
             return Err(app_error(AiError::OptedOut));
         }
-        let settings = settings::load(&self.settings_path())?
-            .ok_or_else(|| app_error(AiError::NotConfigured))?;
-        let prompt = prompt(id_of(task))
-            .ok_or_else(|| AppError::invalid(format!("the prompt {} is missing", id_of(task))))?;
-        let built = context::build(worktree, task)?;
+        let destination = provider_destination();
+        let settings = match (settings::load(&self.settings_path())?, &destination) {
+            (Some(s), _) => s,
+            (None, Some(_)) => tk_ai::AiSettings::default(),
+            (None, None) => return Err(app_error(AiError::NotConfigured)),
+        };
+        let prompt = tk_ai::prompts::get(task.sources, task.prompt)
+            .ok_or_else(|| AppError::invalid(format!("the prompt {} is missing", task.prompt)))?;
         let mut secrets = self.stored_secrets(worktree, &settings)?;
-        secrets.extend(built.secrets);
+        secrets.extend(task.secrets.iter().cloned());
+        secrets.retain(|s| !s.is_empty());
         secrets.sort();
         secrets.dedup();
+        let vars: Vec<(&str, &str)> = task
+            .vars
+            .iter()
+            .map(|(k, v)| (k.as_str(), v.as_str()))
+            .collect();
         let source = Source {
             allowed: true,
-            blocks: built.blocks,
+            blocks: task.blocks.clone(),
             secrets,
         };
-        let system = tk_ai::prompts::render(SOURCES, prompt.id, &[("what", &built.what)]);
         let request = AiRequest {
             id: id.to_owned(),
-            purpose: purpose(task).to_owned(),
+            purpose: task.purpose.clone(),
             profile: Some(tk_ai::ROLE_FAST.to_owned()),
-            system,
-            messages: vec![AiMessage::text(
-                AiRole::User,
-                match task {
-                    AiTask::CommitMessage { .. } => "Write the commit message.",
-                    AiTask::Explain { .. } => "Explain these changes.",
-                },
-            )],
-            scope: task.clone(),
+            system: tk_ai::prompts::render(task.sources, prompt.id, &vars),
+            messages: vec![AiMessage::text(AiRole::User, &task.message)],
+            scope: (),
             tools: Vec::new(),
             json: None,
-            max_tokens: Some(max_tokens(task)),
+            max_tokens: Some(task.max_tokens),
         };
+        if destination.is_some() {
+            return Ok(Ready {
+                settings,
+                call: tk_ai::request_call(&request, &source.blocks),
+                secrets: source.secrets,
+                profile: None,
+                destination,
+                prompt,
+            });
+        }
         let prepared =
             tk_ai::prepare_request(&source, Some(&settings), &request).map_err(app_error)?;
         Ok(Ready {
             settings,
-            prepared,
+            call: prepared.call,
+            secrets: prepared.secrets,
+            profile: Some(prepared.profile),
+            destination: None,
             prompt,
         })
     }
 
     fn preview_of(ready: &Ready) -> Result<AiPreview, AppError> {
-        tk_ai::preview(
-            &ready.settings,
-            &ready.prepared.profile,
-            ready.prepared.call.clone(),
-            &ready.prepared.secrets,
-        )
-        .map_err(app_error)
+        if let (None, Some(d)) = (&ready.profile, &ready.destination) {
+            // The preview names where the call goes; the endpoint line carries the name too.
+            let raw = serde_json::to_string(&ready.call).unwrap_or_default();
+            let call = tk_ai::mask_call(ready.call.clone(), &ready.secrets).map_err(app_error)?;
+            let json = serde_json::to_string(&call).unwrap_or_default();
+            let count = |t: &str| t.matches("***").count() as u32;
+            return Ok(AiPreview {
+                profile: d.name.clone(),
+                provider: AiProviderKind::OpenaiCompatible,
+                model: d.model.clone(),
+                endpoint: d.name.clone(),
+                masked: count(&json).saturating_sub(count(&raw)),
+                bytes: json.len() as u64,
+                required: ready.settings.must_preview(&d.name),
+                call,
+            });
+        }
+        let profile = ready
+            .profile
+            .as_ref()
+            .ok_or_else(|| app_error(AiError::NotConfigured))?;
+        tk_ai::preview(&ready.settings, profile, ready.call.clone(), &ready.secrets)
+            .map_err(app_error)
+    }
+
+    /// The preview of any task: the masked call, and where it goes.
+    pub fn preview_task(&self, worktree: &Path, task: &PromptTask) -> Result<AiPreview, AppError> {
+        let ready = self.prepare(worktree, "", task)?;
+        let preview = Self::preview_of(&ready)?;
+        self.shown().insert(Self::digest(&preview));
+        Ok(preview)
+    }
+
+    /// Runs any task through the one path: policy, masking, the preview the user confirmed,
+    /// the provider, cancel (`cancel(id)`) and events. Returns the raw answer.
+    pub fn run_task(
+        &self,
+        worktree: &Path,
+        id: &str,
+        task: &PromptTask,
+        on: &dyn Fn(&AiEvent),
+    ) -> Result<PromptAnswer, AppError> {
+        if id.trim().is_empty() {
+            return Err(AppError::invalid("a call needs an id"));
+        }
+        let ready = self.prepare(worktree, id, task)?;
+        let shown = Self::preview_of(&ready)?;
+        // Nothing leaves before the user saw exactly this call, as often as the settings ask.
+        // An override has no profile to confirm once, so there each call needs its preview.
+        let id_of_target = shown.profile.clone();
+        if ready.settings.must_preview(&id_of_target) {
+            let seen = (ready.profile.is_none() || ready.settings.preview == AiPreviewMode::Always)
+                && self.shown().remove(&Self::digest(&shown));
+            if !seen {
+                return Err(AppError::invalid(
+                    "Show what will be sent and confirm it before the call.",
+                ));
+            }
+        }
+        let secrets = ready.secrets.clone();
+        let (cancel, _guard) = self.calls.start(id);
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()?;
+        let delta = |delta| on(&AiEvent::Delta { delta });
+        let reply = match &ready.profile {
+            Some(profile) => {
+                let key = self.key_for(profile)?;
+                if profile.config.provider.needs_key() && key.is_none() {
+                    return Err(app_error(AiError::NoKey));
+                }
+                runtime.block_on(tk_ai::execute(
+                    &self.transport,
+                    profile,
+                    key,
+                    false,
+                    shown.call,
+                    &secrets,
+                    &cancel,
+                    &delta,
+                ))
+            }
+            None => match OVERRIDE.get().and_then(|o| o.provider()) {
+                Some(provider) => runtime.block_on(tk_ai::execute_on(
+                    provider.as_ref(),
+                    shown.call,
+                    &secrets,
+                    &cancel,
+                    &delta,
+                )),
+                None => Err(AiError::NotConfigured),
+            },
+        };
+        let mask = |s: String| tk_ai::redact(&s, &secrets);
+        let reply = match reply {
+            Ok(r) if r.stop == tk_ai::AiStop::Refusal => {
+                Err(AiError::Provider("the model declined to answer".into()))
+            }
+            Ok(r) if r.text.trim().is_empty() => {
+                Err(AiError::Answer("the answer was empty".into()))
+            }
+            Ok(r) => match task.check.map(|c| c(&r.text)) {
+                Some(Err(why)) => Err(AiError::Answer(why)),
+                _ => Ok(r),
+            },
+            other => other,
+        };
+        match reply {
+            Ok(reply) => {
+                on(&AiEvent::Done {
+                    reply: reply.clone(),
+                });
+                Ok(PromptAnswer {
+                    prompt: PromptRef {
+                        id: ready.prompt.id.to_owned(),
+                        version: ready.prompt.version,
+                    },
+                    text: reply.text,
+                    usage: reply.usage,
+                })
+            }
+            Err(error) => {
+                on(&AiEvent::Error {
+                    error: error.clone(),
+                });
+                let e = app_error(error);
+                Err(match e {
+                    AppError::Io { message } => AppError::Io {
+                        message: mask(message),
+                    },
+                    AppError::Invalid { message } => AppError::Invalid {
+                        message: mask(message),
+                    },
+                    other => other,
+                })
+            }
+        }
+    }
+
+    /// The generic task of one of the two Free tasks.
+    fn free_task(worktree: &Path, task: &AiTask) -> Result<PromptTask<'static>, AppError> {
+        let built = context::build(worktree, task)?;
+        Ok(PromptTask {
+            sources: SOURCES,
+            prompt: id_of(task),
+            vars: vec![("what".to_owned(), built.what)],
+            purpose: purpose(task).to_owned(),
+            message: match task {
+                AiTask::CommitMessage { .. } => "Write the commit message.",
+                AiTask::Explain { .. } => "Explain these changes.",
+            }
+            .to_owned(),
+            blocks: built.blocks,
+            secrets: built.secrets,
+            max_tokens: max_tokens(task),
+            check: None,
+        })
     }
 
     fn digest(preview: &AiPreview) -> String {
+        // The destination is part of what the user saw: a preview of one target never confirms
+        // a call to another.
         let json = serde_json::to_string(&preview.call).unwrap_or_default();
-        hex(&Sha256::digest(json.as_bytes()))
+        let seen = format!(
+            "{}\n{}\n{}\n{json}",
+            preview.profile, preview.model, preview.endpoint
+        );
+        hex(&Sha256::digest(seen.as_bytes()))
     }
 
     fn shown(&self) -> std::sync::MutexGuard<'_, HashSet<String>> {
@@ -555,10 +801,7 @@ impl<T: Transport + Send + Sync> AiService for Ai<T> {
     }
 
     fn preview(&self, worktree: &Path, task: &AiTask) -> Result<AiPreview, AppError> {
-        let ready = self.prepare(worktree, "", task)?;
-        let preview = Self::preview_of(&ready)?;
-        self.shown().insert(Self::digest(&preview));
-        Ok(preview)
+        self.preview_task(worktree, &Self::free_task(worktree, task)?)
     }
 
     fn confirm_preview(&self, profile: &str) -> Result<(), AppError> {
@@ -582,90 +825,24 @@ impl<T: Transport + Send + Sync> AiService for Ai<T> {
         if id.trim().is_empty() {
             return Err(AppError::invalid("a call needs an id"));
         }
-        let ready = self.prepare(worktree, id, task)?;
-        let shown = Self::preview_of(&ready)?;
-        // Nothing leaves before the user saw exactly this call, as often as the settings ask.
-        if ready.settings.must_preview(&ready.prepared.profile.id) {
-            let seen = ready.settings.preview == AiPreviewMode::Always
-                && self.shown().remove(&Self::digest(&shown));
-            if !seen {
-                return Err(AppError::invalid(
-                    "Show what will be sent and confirm it before the call.",
-                ));
-            }
-        }
-        let profile = ready.prepared.profile.clone();
-        let key = self.key_for(&profile)?;
-        if profile.config.provider.needs_key() && key.is_none() {
-            return Err(app_error(AiError::NoKey));
-        }
-        let secrets = ready.prepared.secrets.clone();
-        let (cancel, _guard) = self.calls.start(id);
-        let runtime = tokio::runtime::Builder::new_current_thread()
-            .enable_all()
-            .build()?;
-        let reply = runtime.block_on(tk_ai::execute(
-            &self.transport,
-            &profile,
-            key,
-            false,
-            shown.call,
-            &secrets,
-            &cancel,
-            &|delta| on(&AiEvent::Delta { delta }),
-        ));
-        let mask = |s: String| tk_ai::redact(&s, &secrets);
-        let reply = match reply {
-            Ok(r) if r.stop == tk_ai::AiStop::Refusal => {
-                Err(AiError::Provider("the model declined to answer".into()))
-            }
-            Ok(r) if r.text.trim().is_empty() => {
-                Err(AiError::Answer("the answer was empty".into()))
-            }
-            other => other,
-        };
-        match reply {
-            Ok(reply) => {
-                on(&AiEvent::Done {
-                    reply: reply.clone(),
-                });
-                let (text, commit_message) = match task {
-                    AiTask::CommitMessage { .. } => {
-                        let m = split_message(&reply.text);
-                        let text = match &m.body {
-                            Some(b) => format!("{}\n\n{b}", m.subject),
-                            None => m.subject.clone(),
-                        };
-                        (text, Some(m))
-                    }
-                    AiTask::Explain { .. } => (reply.text.trim().to_owned(), None),
+        let answer = self.run_task(worktree, id, &Self::free_task(worktree, task)?, on)?;
+        let (text, commit_message) = match task {
+            AiTask::CommitMessage { .. } => {
+                let m = split_message(&answer.text);
+                let text = match &m.body {
+                    Some(b) => format!("{}\n\n{b}", m.subject),
+                    None => m.subject.clone(),
                 };
-                Ok(AiTaskResult {
-                    prompt: PromptRef {
-                        id: ready.prompt.id.to_owned(),
-                        version: ready.prompt.version,
-                    },
-                    text,
-                    commit_message,
-                    usage: reply.usage,
-                })
+                (text, Some(m))
             }
-            Err(error) => {
-                on(&AiEvent::Error {
-                    error: error.clone(),
-                });
-                let e = app_error(error);
-                Err(match e {
-                    AppError::Io { message } => AppError::Io {
-                        message: mask(message),
-                    },
-                    AppError::Invalid { message } => AppError::Invalid {
-                        message: mask(message),
-                    },
-                    other => other,
-                })
-            }
-        }
+            AiTask::Explain { .. } => (answer.text.trim().to_owned(), None),
+        };
+        Ok(AiTaskResult {
+            prompt: answer.prompt,
+            text,
+            commit_message,
+            usage: answer.usage,
+        })
     }
 
     fn cancel(&self, id: &str) -> Result<(), AppError> {
