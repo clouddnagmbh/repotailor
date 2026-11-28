@@ -34,6 +34,10 @@ The installers contain the `gittailor` command. Every file is listed with its SH
 `SHA256SUMS` on the release page. GitTailor never checks for updates by itself: update with
 `brew upgrade --cask gittailor`, `winget upgrade CloudDNA.GitTailor` or a new download.
 
+Links open the app: [Clone in GitTailor](gittailor://clone?url=https%3A%2F%2Fgithub.com%2Fclouddnagmbh%2Fgittailor-sample.git)
+fills in the clone dialog (nothing is cloned until you confirm), `gittailor://open?path=<folder>` and
+`gittailor open <folder>` open a folder as a tab.
+
 Documentation: [`website/docs/`](website/docs/) (also published on the website).
 
 ## Principles

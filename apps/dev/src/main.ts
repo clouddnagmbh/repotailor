@@ -111,6 +111,10 @@ async function prepare(): Promise<void> {
     backend.git.remoteCommit({ "README.md": `${readme}Theirs.\n` }, "Their line");
   }
 }
+// Wave 7, strand D: a link that arrives before the window listens (`?link=<url>`), and later ones.
+const link = params.get("link");
+if (link) backend.open.receive(link);
+(window as unknown as { gtOpenLink: (url: string) => void }).gtOpenLink = (url) => backend.open.receive(url);
 if (params.get("outside") === "1") {
   (window as unknown as { gtCommitOutside: () => Promise<void> }).gtCommitOutside = () =>
     backend.undo.outside(() => void backend.git.localCommit({ "outside.txt": "from the command line\n" }, "On the command line", "Ada Lovelace"));

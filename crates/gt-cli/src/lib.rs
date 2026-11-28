@@ -284,12 +284,7 @@ pub fn run_io(
         return mcp::serve(&repo, input, stdout, stderr);
     }
     if command.name == "open" {
-        let _ = writeln!(
-            stderr,
-            "gittailor: {}",
-            gt_app::AppError::coming(7, command.strand, "`gittailor open`")
-        );
-        return EXIT_USAGE;
+        return open_folder(&inv, stdout, stderr);
     }
     cmd::execute(
         &inv,
@@ -300,6 +295,68 @@ pub fn run_io(
             err: stderr,
         },
     )
+}
+
+/// What `gittailor open <path>` runs: the system's URL opener on the `gittailor://open` link of
+/// the folder, so the installed app is started with it or, if it runs, gets it through its single
+/// instance. `Err` is the refusal in plain words. Nothing is started here.
+pub fn open_plan(path: &str, cwd: &std::path::Path) -> Result<(String, Vec<String>), String> {
+    let absolute = std::path::absolute(cwd.join(path)).map_err(|e| format!("{path}: {e}"))?;
+    if !absolute.is_dir() {
+        return Err(format!("{} is not a folder", absolute.display()));
+    }
+    let link = gt_app::open::open_link(&absolute.to_string_lossy());
+    Ok(gt_app::open::open_command(
+        gt_app::hooks::Platform::current(),
+        &link,
+    ))
+}
+
+/// `gittailor open <path> [--launch no]`: starts GitTailor with the folder or tells the running
+/// one. `--launch no` only prints the command (what the tests and scripts look at).
+fn open_folder(inv: &Invocation, stdout: &mut dyn Write, stderr: &mut dyn Write) -> i32 {
+    let usage = |stderr: &mut dyn Write, why: &str| {
+        let _ = writeln!(stderr, "gittailor: {why}\nUsage: {}", cmd::usage("open"));
+        EXIT_USAGE
+    };
+    let [path] = inv.args.as_slice() else {
+        return usage(stderr, "open needs exactly one folder");
+    };
+    let mut launch = true;
+    for (name, value) in &inv.options {
+        match (name.as_str(), value.as_str()) {
+            ("launch", "no") => launch = false,
+            ("launch", "yes") => launch = true,
+            _ => return usage(stderr, &format!("unknown option --{name} {value}")),
+        }
+    }
+    let cwd = inv
+        .global
+        .repo
+        .clone()
+        .or_else(|| std::env::current_dir().ok())
+        .unwrap_or_else(|| std::path::PathBuf::from("."));
+    let (program, args) = match open_plan(path, &cwd) {
+        Ok(plan) => plan,
+        Err(why) => {
+            let _ = writeln!(stderr, "gittailor: {why}");
+            return EXIT_REFUSED;
+        }
+    };
+    if !launch {
+        let _ = writeln!(stdout, "{program} {}", args.join(" "));
+        return EXIT_OK;
+    }
+    match std::process::Command::new(&program).args(&args).status() {
+        Ok(status) if status.success() => EXIT_OK,
+        Ok(_) | Err(_) => {
+            let _ = writeln!(
+                stderr,
+                "gittailor: GitTailor could not be started with the folder (is the app installed?)"
+            );
+            EXIT_REFUSED
+        }
+    }
 }
 
 #[cfg(test)]
@@ -340,10 +397,44 @@ mod tests {
     }
 
     #[test]
-    fn open_names_its_strand_until_it_lands() {
-        let (code, _, err) = run_str(&["open", "."]);
-        assert_eq!(code, EXIT_USAGE);
-        assert!(err.contains("wave 7, strand D"), "{err}");
+    fn open_builds_the_system_command_and_never_starts_the_app_with_launch_no() {
+        let dir = std::env::temp_dir();
+        let path = dir.to_string_lossy().into_owned();
+        let (code, out, err) = run_str(&["open", &path, "--launch", "no"]);
+        assert_eq!(code, EXIT_OK, "{err}");
+        let link = gt_app::open::open_link(&path);
+        let (program, args) = open_plan(&path, &dir).unwrap();
+        assert_eq!(out.trim(), format!("{program} {}", args.join(" ")));
+        assert!(args.contains(&link), "{out}");
+        assert_eq!(
+            gt_app::open::parse_link(&link).unwrap(),
+            gt_app::open::DeepLink::Open { path }
+        );
+    }
+
+    #[test]
+    fn open_takes_a_relative_folder_from_the_current_one_and_refuses_what_is_no_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir(dir.path().join("my repo")).unwrap();
+        std::fs::write(dir.path().join("f.txt"), "x").unwrap();
+        let (_, args) = open_plan("my repo", dir.path()).unwrap();
+        assert!(args.iter().any(|a| a.contains("my%20repo")), "{args:?}");
+        assert!(
+            open_plan("f.txt", dir.path())
+                .unwrap_err()
+                .contains("not a folder")
+        );
+        assert!(open_plan("missing", dir.path()).is_err());
+        let (code, _, err) = run_str(&["open", "/definitely/not/here", "--launch", "no"]);
+        assert_eq!(code, EXIT_REFUSED);
+        assert!(err.contains("not a folder"), "{err}");
+    }
+
+    #[test]
+    fn open_wants_one_folder_and_knows_only_launch() {
+        assert_eq!(run_str(&["open"]).0, EXIT_USAGE);
+        assert_eq!(run_str(&["open", "a", "b"]).0, EXIT_USAGE);
+        assert_eq!(run_str(&["open", "/", "--bogus", "1"]).0, EXIT_USAGE);
     }
 
     #[test]

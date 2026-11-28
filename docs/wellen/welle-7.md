@@ -42,8 +42,8 @@ Dieses Dokument entsteht vor dem Code (Arbeitsregel 3). Status: ☐ offen · ◐
 | B-1 Datei | Version 1 → 2, Version 3 = Fehler ohne Überschreiben, atomar | ☐ |
 | B-2 Verhalten | Gruppe anlegen, umbenennen, Repos verschieben, öffnen, schließen; Schnellwechsel filtert | ☐ |
 | C-1 Tasten | Kit-Tests je Liste; in Textfeldern wirkungslos; aus = wirkungslos | ☐ |
-| D-1 Links | `gittailor://open`, `gittailor://clone` (Prüfung der URL, Bestätigung), Einzelinstanz, CLI `open` | ☐ |
-| D-2 System | macOS-Dienst und Windows-Kontextmenü in der Paketierung; Vorführung von Hand | ☐ |
+| D-1 Links | `gittailor://open`, `gittailor://clone` (Prüfung der URL, Bestätigung), Einzelinstanz, CLI `open`: `gt-app` `tests/open.rs` (Tabellen, Warteschlange, Argumente, Befehl), `gt-desktop` `tests/open.rs` (Warteschlange und Ereignis durch IPC), `gt-cli` (`open_*` in `lib.rs`), `apps/dev/e2e/open.spec.ts` | ☑ |
+| D-2 System | `Info.plist` (URL-Schema, Dokumenttyp Ordner) und Windows-Einträge (`packaging/windows/hooks.nsh`) in der Paketierung: `scripts/release/open-entries.test.mjs`; Vorführung von Hand auf signierten Builds steht aus (kein macOS-Dienst `NSServices`, siehe CLAUDE.md) | ◐ |
 | E-1 Notebooks | Struktur-Diff eines Notebooks gegen erwartete Knoten | ☐ |
 | E-2 Lockfile | Konflikt in `package-lock.json` und `Cargo.lock` gelöst durch Neuerzeugen (mit installiertem `npm`/`cargo` im Test), Undo exakt, Fehlschlag ändert nichts | ☐ |
 | W7 Gate | `scripts/check-all.sh` grün; Lückenliste aus KONZEPT leer bis auf tree-sitter | ☐ |

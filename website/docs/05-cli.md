@@ -47,3 +47,18 @@ A command that writes prints its plan and asks for confirmation. Use `--yes` in 
 ## As a commit-msg hook
 
 `gittailor rules check --message-file "$1"` works as a `commit-msg` hook and in a CI job.
+
+## Open in GitTailor and links
+
+`gittailor open <folder>` starts GitTailor with the folder as a tab, or tells the running app to open it. The installers add "Open in GitTailor" to the context menu of folders and of the folder background on Windows, and a folder is offered as a document in the Finder's *Open With* on macOS.
+
+Links work from web pages, issues and chats:
+
+- `gittailor://open?path=<absolute folder>` opens the folder as a tab.
+- `gittailor://clone?url=<address>` opens the clone dialog with the address filled in. Nothing is cloned until you confirm, and you choose the target folder. Only `https://`, `ssh://` and `git@host:path` addresses are accepted, without credentials in them.
+
+Percent-encode the parameter. A "Clone in GitTailor" link for a repository on GitHub:
+
+```html
+<a href="gittailor://clone?url=https%3A%2F%2Fgithub.com%2Facme%2Fapp.git">Clone in GitTailor</a>
+```

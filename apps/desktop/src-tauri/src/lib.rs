@@ -59,6 +59,13 @@ fn config_dir(app: &tauri::App) -> PathBuf {
 
 pub fn builder() -> tauri::Builder<tauri::Wry> {
     tauri::Builder::default()
+        // First, as the plugin asks: a second start hands its command line to the running app
+        // (links, "Open with" folders; wave 7, strand D) and ends. It brings no window API.
+        .plugin(tauri_plugin_single_instance::init(|app, args, cwd| {
+            let cwd = std::path::PathBuf::from(cwd);
+            open::handle_args(app, args.get(1..).unwrap_or_default(), Some(&cwd));
+        }))
+        .plugin(open::plugin())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let home = app.path().home_dir().ok();
@@ -95,6 +102,8 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             ai::setup(app.handle());
             // Wave 7: the terminal's sessions (strand A).
             terminal::setup(app.handle());
+            // Wave 7: the links and folders this start was given (strand D).
+            open::setup(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
