@@ -21,7 +21,7 @@ test("opening a repository shows its Git panel in the sidebar", async ({ page })
 
 test("the graph shows the commits of the repository with its branches", async ({ page }) => {
   await page.goto("/?open=1");
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   await expect(view(page, "graph")).toBeVisible();
   const summaries = page.getByTestId("graph-summary");
   await expect(summaries.filter({ hasText: "Initial commit" })).toHaveCount(1);
@@ -31,20 +31,20 @@ test("the graph shows the commits of the repository with its branches", async ({
 
 test("the changes view lists the working tree changes and shows the diff of one", async ({ page }) => {
   await page.goto("/?open=1");
-  await page.getByTestId("git-all-changes").click();
-  await expect(view(page, "changes")).toBeVisible();
+  // Wave 8: the changes are the default of the main area, no view to open.
+  await expect(page.getByTestId("changes-workspace")).toBeVisible();
   const rows = page.getByTestId("changes-row");
   await expect(rows).toHaveCount(3);
   await expect(rows.and(page.locator('[data-path="/README.md"]'))).toHaveAttribute("data-state", "modified");
   await expect(rows.and(page.locator('[data-path="/src/new.txt"]'))).toHaveAttribute("data-state", "untracked");
   await expect(rows.and(page.locator('[data-path="/docs/blocked.txt"]'))).toHaveAttribute("data-state", "deleted");
   await rows.and(page.locator('[data-path="/README.md"]')).click();
-  await expect(page.getByTestId("changes-detail")).toContainText("(edited here)");
+  await expect(page.getByTestId("inline-diff")).toContainText("(edited here)");
 });
 
 test("the file tree lists the files and opens one", async ({ page }) => {
   await page.goto("/?open=1");
-  await page.getByTestId("git-tool-gt-files").click();
+  await page.getByTestId("place-files").click();
   await expect(view(page, "file")).toBeVisible();
   await expect(entry(page, "/docs")).toHaveAttribute("data-kind", "dir");
   await expect(entry(page, "/src")).toHaveAttribute("data-kind", "dir");
@@ -58,7 +58,7 @@ test("the file tree lists the files and opens one", async ({ page }) => {
 
 test("blame of a file shows its lines with the commits that changed them", async ({ page }) => {
   await page.goto("/?open=1");
-  await page.getByTestId("git-tool-gt-files").click();
+  await page.getByTestId("place-files").click();
   await entry(page, "/README.md").click();
   await page.getByTestId("repository-view").getByRole("button", { name: "Blame" }).click();
   await expect(page.getByTestId("blame-view")).toHaveAttribute("data-path", "/README.md");
@@ -69,7 +69,7 @@ test("blame of a file shows its lines with the commits that changed them", async
 
 test("the kit's file history opens from the file menu", async ({ page }) => {
   await page.goto("/?open=1");
-  await page.getByTestId("git-tool-gt-files").click();
+  await page.getByTestId("place-files").click();
   await entry(page, "/README.md").click();
   await page.getByTestId("file-extension-actions").getByRole("button", { name: "More file actions" }).click();
   await page.getByRole("menuitem", { name: "File history" }).click();
@@ -78,8 +78,8 @@ test("the kit's file history opens from the file menu", async ({ page }) => {
 
 test("switching tabs closes the open Git view", async ({ page }) => {
   await page.goto("/?open=2");
-  await page.getByTestId("git-all-changes").click();
-  await expect(view(page, "changes")).toBeVisible();
+  await page.getByTestId("place-history").click();
+  await expect(view(page, "graph")).toBeVisible();
   await page.getByRole("tab", { name: "gittailor" }).click();
   // The opened view belongs to its tab; the other repository shows its default view.
   await expect(page.getByTestId("default-view")).toBeVisible();

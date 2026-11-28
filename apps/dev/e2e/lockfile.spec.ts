@@ -8,12 +8,12 @@
 
 import { expect, test, type Page } from "@playwright/test";
 
+import { pullIntoConflict } from "./support/sync";
+
 async function intoConflict(page: Page, query: string) {
   await page.goto(`/?open=1&identity=1&scenario=clean&${query}`);
-  await expect(page.getByTestId("git-panel")).toBeVisible();
-  await page.getByTestId("git-sync-menu").click();
-  await page.getByRole("menuitem", { name: "Pull" }).click();
-  await page.getByTestId("git-resolve").click();
+  await expect(page.getByTestId("sync-cluster")).toBeVisible();
+  await pullIntoConflict(page);
   const file = page.getByTestId("merge-file");
   await expect(file).toHaveAttribute("data-path", "package-lock.json");
   await file.getByTestId("merge-by-line").click();
@@ -37,7 +37,7 @@ test("E-2 the conflict view offers to regenerate the lockfile and shows the comm
   await page.getByTestId("lockfile-close").click();
   await expect(dialog).toHaveCount(0);
   // The file is resolved: the merge only needs its commit.
-  await expect(page.getByTestId("git-merging")).toContainText("Commit to finish the merge");
+  await expect(page.getByTestId("merge-files-done")).toBeVisible();
 });
 
 test("E-2 a failing command shows its output and leaves the conflict", async ({ page }) => {
@@ -53,14 +53,12 @@ test("E-2 a failing command shows its output and leaves the conflict", async ({ 
   await expect(page.getByTestId("lockfile-run")).toHaveText(/Run again/);
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByTestId("text-merge")).toBeVisible();
-  await expect(page.getByTestId("git-merging")).toContainText("needs your decision");
+  await expect(page.getByTestId("merge-files")).toBeVisible();
 });
 
 test("E-2 no lockfile, no action", async ({ page }) => {
   await page.goto("/?open=1&identity=1&scenario=clean&incoming=conflict");
-  await page.getByTestId("git-sync-menu").click();
-  await page.getByRole("menuitem", { name: "Pull" }).click();
-  await page.getByTestId("git-resolve").click();
+  await pullIntoConflict(page);
   await page.getByTestId("merge-file").getByTestId("merge-by-line").click();
   await expect(page.getByTestId("text-merge")).toBeVisible();
   await expect(page.getByRole("button", { name: "Regenerate lockfile…" })).toHaveCount(0);

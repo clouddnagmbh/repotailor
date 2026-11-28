@@ -35,14 +35,14 @@ async function top(page: Page, n: number): Promise<string[]> {
 
 /** The graph reads the repository when it opens: another view first, so it is a fresh one. */
 async function showGraph(page: Page) {
-  await page.getByTestId("git-tool-gt-files").click();
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-files").click();
+  await page.getByTestId("place-history").click();
   await expect(page.getByTestId("graph-row").first()).toBeVisible();
 }
 
 async function openGraph(page: Page, query = "") {
   await page.goto(`/?open=1&identity=1${query}`);
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   await expect(page.getByTestId("graph-row").first()).toBeVisible();
 }
 
@@ -161,8 +161,8 @@ test("A-9 autosquash folds a fixup! commit into its target", async ({ page }) =>
   await page.getByTestId("git-file-check").nth(2).uncheck();
   await page.getByTestId("git-message").fill(`fixup! ${A}`);
   await page.getByTestId("git-commit").click();
-  await expect(page.getByTestId("git-log-row").first()).toContainText(`fixup! ${A}`);
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
+  await expect(page.getByTestId("graph-row").first()).toContainText(`fixup! ${A}`);
   await graphRow(page, A).first().click({ button: "right" });
   await page.getByRole("menuitem", { name: "Interactive rebase from here…" }).click();
   await expect(subjects(page)).toHaveText([A, B, `fixup! ${A}`]);
@@ -267,7 +267,7 @@ test("A-9 a reword without a message asks for it when it gets there", async ({ p
 
 test("A-9 pull with rebase stops on a conflict; skip, continue and abort", async ({ page }) => {
   await page.goto("/?open=1&identity=1&incoming=conflict");
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   // The mock shows "Their line" too, before the fetch: a commit on the server nothing points to yet.
   const before = await top(page, 4);
   expect(before).toEqual(["Their line", "Our line", B, A]);

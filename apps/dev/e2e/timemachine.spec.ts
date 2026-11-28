@@ -74,7 +74,7 @@ test("A-8 after an interrupted operation the timeline asks: back or keep", async
 test("A-8 the graph shows the question too, and keep logs it as interrupted", async ({ page }) => {
   await page.goto("/?open=1&recovery=1");
   await expect(page.locator(timeline)).toBeVisible();
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   // The shell shows one hint at a time: earlier ones (the profile's) are dismissed first.
   const hint = page.locator('[data-testid="extension-git-hint"][data-view="graph"]');
   for (let i = 0; i < 5; i++) {

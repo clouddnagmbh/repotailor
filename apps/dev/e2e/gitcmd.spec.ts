@@ -20,7 +20,7 @@ async function openDialog(page: Page) {
 
 test("A-7 paste a Git command: explanation, plan, run, then ⌘/Ctrl+Z", async ({ page }) => {
   await page.goto("/?open=1");
-  const branch = page.getByTestId("git-branch");
+  const branch = page.getByTestId("branch-button");
   const before = (await branch.textContent())?.trim() ?? "";
   const dialog = await openDialog(page);
   await dialog.getByTestId("gitcmd-input").fill("git switch -c topic");

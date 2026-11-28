@@ -11,20 +11,21 @@ import { expect, test, type Page } from "@playwright/test";
 const showing = (page: Page, kind: string) => page.locator(`[data-testid="git-view"][data-kind="${kind}"]`);
 
 async function openGraph(page: Page) {
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   await expect(showing(page, "graph")).toBeVisible();
 }
 
 async function openChanges(page: Page) {
-  await page.getByTestId("git-all-changes").click();
+  await page.getByTestId("place-changes").click();
   await expect(showing(page, "changes")).toBeVisible();
 }
 
-const branch = (page: Page) => page.getByTestId("git-branch");
+const branch = (page: Page) => page.getByTestId("branch-button");
 
 async function switchTo(page: Page, name: string) {
   await branch(page).click();
-  await page.getByRole("menuitemcheckbox", { name, exact: true }).click();
+  await page.getByTestId("branch-input").fill(name);
+  await page.keyboard.press("Enter");
   await expect(branch(page)).toContainText(name);
 }
 

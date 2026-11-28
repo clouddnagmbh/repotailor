@@ -10,7 +10,6 @@ const hint = (page: Page) => page.getByTestId("extension-git-hint");
 
 async function openChanges(page: Page) {
   await page.goto("/?open=1");
-  await page.getByTestId("git-all-changes").click();
   await expect(page.getByTestId("changes-row")).toHaveCount(3);
 }
 

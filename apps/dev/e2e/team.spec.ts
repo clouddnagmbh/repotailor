@@ -15,7 +15,6 @@ async function more(page: Page, name: RegExp) {
 }
 // The shell shows one hint at a time; the profile's "Commits as …" comes first, so dismiss it.
 async function changes(page: Page) {
-  await page.getByRole("button", { name: "All changes in the repository" }).click();
   const first = page.getByRole("button", { name: "Dismiss hint" });
   await expect(first).toBeVisible();
   await first.click();

@@ -7,8 +7,9 @@
 // fetch and the pull request live in `sync-actions.ts` (owner strand D). The commit, push, pull
 // and conflict views are the kit's own (`GitPanel`, `GitWizard`, the merge views).
 
-import { openGitWizard, type ExtensionAction, type GitExtension, type GitHost } from "@tailor-kit/git-ui";
+import type { ExtensionAction, GitExtension } from "@tailor-kit/git-ui";
 
+import { registerWorkspace } from "../workspace/register";
 import ConventionalCommitDialog from "./ConventionalCommitDialog.svelte";
 import type { ExtensionDeps } from "./index";
 import { syncStateFor } from "./sync-state.svelte";
@@ -20,7 +21,7 @@ export function commitShortcut(target: Window): () => void {
   const keydown = (e: KeyboardEvent) => {
     if (e.key !== "Enter" || !(mac ? e.metaKey : e.ctrlKey) || e.shiftKey || e.altKey || e.defaultPrevented) return;
     const el = e.target as HTMLElement | null;
-    if (el?.closest("input, textarea, select, [contenteditable='true'], [role='dialog']")) return;
+    if (el?.closest("input:not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable='true'], [role='dialog']")) return;
     const field = target.document.querySelector<HTMLTextAreaElement>('textarea[data-testid="git-message"]');
     if (!field) return;
     e.preventDefault();
@@ -33,10 +34,9 @@ export function commitShortcut(target: Window): () => void {
 export function syncExtension(deps: ExtensionDeps): GitExtension | null {
   const { app } = deps;
   const state = syncStateFor(app);
+  // The default views of the main area (changes while dirty, else the history; wave 8, strand C).
+  registerWorkspace(app);
   if (typeof window !== "undefined") commitShortcut(window);
-  // The kit's dialog openers only use `showDialog`; the views' host is not handed to extensions.
-  const dialogs = { showDialog: (d: Parameters<GitHost["showDialog"]>[0]) => app.showDialog(d) } as unknown as GitHost;
-
   return {
     id: "sync",
     commitFormActions(_ctx, target): readonly ExtensionAction[] {
@@ -65,22 +65,6 @@ export function syncExtension(deps: ExtensionDeps): GitExtension | null {
               component: ConventionalCommitDialog,
               props: { message: target.message.get(), apply: (text: string) => target.message.set(text) },
             }),
-        },
-        {
-          id: "amend",
-          label: "Change last commit…",
-          icon: "history",
-          run: async () => {
-            const message = target.message.get().trim();
-            const done = await openGitWizard(dialogs, {
-              kind: "amend",
-              preset: { ...(message ? { message } : {}), paths: target.staged ? [] : target.paths.map((p) => (p.startsWith("/") ? p : `/${p}`)) },
-            });
-            if (done) {
-              target.message.set("");
-              await app.reload();
-            }
-          },
         },
       );
       return actions;

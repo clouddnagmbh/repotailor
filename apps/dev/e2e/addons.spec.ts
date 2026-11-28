@@ -12,7 +12,6 @@ const toggle = (page: import("@playwright/test").Page) => page.getByTestId("insp
 test("W5-2 the demo add-on adds an action in the changes, a settings page and a panel", async ({ page }) => {
   await page.goto("/?open=1&addons=demo");
 
-  await page.getByTestId("git-all-changes").click();
   // The badge of the action is a pill after its label (kit 0.6.1).
   await expect(page.getByTestId("extension-action-badge")).toHaveText("Demo");
   await page.getByRole("button", { name: "Demo: note these changes" }).click();
@@ -55,7 +54,6 @@ test("W6-11 an add-on's status item shows after the app's own, and nothing witho
 
 test("W5-2 an add-on action opens its own settings page with openSettings", async ({ page }) => {
   await page.goto("/?open=1&addons=demo");
-  await page.getByTestId("git-all-changes").click();
   await page.getByRole("button", { name: "Demo: open its settings" }).click();
   await expect(page.getByTestId("settings")).toBeVisible();
   await expect(page.getByTestId("demo-page")).toContainText("Backend: mock");
@@ -70,12 +68,11 @@ test("W5-4 without an add-on there is no panel button, no suggestion and the sho
   await expect(page.getByTestId("assistant-panel")).toHaveCount(0);
   await expect(page.getByRole("complementary", { name: "Panels" })).toHaveCount(0);
 
-  await page.getByTestId("git-all-changes").click();
-  await expect(page.getByTestId("git-tool-graph")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Demo/ })).toHaveCount(0);
+  await expect(page.getByTestId("place-history")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Demo:/ })).toHaveCount(0);
 
   // The rebase editor shows no "Suggest" button.
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   await expect(page.getByTestId("graph-row").first()).toBeVisible();
   await page
     .getByTestId("graph-row")
@@ -100,7 +97,6 @@ async function draft(page: import("@playwright/test").Page) {
 
 test("F1 an add-on prefills the commit message; typed text is never overwritten", async ({ page }) => {
   await page.goto("/?open=1&identity=1&addons=demo");
-  await page.getByTestId("git-all-changes").click();
   const message = page.getByTestId("git-message");
   await expect(message).toHaveValue("");
   await draft(page);
@@ -116,6 +112,5 @@ test("F1 an add-on prefills the commit message; typed text is never overwritten"
 
 test("F1 without an add-on the commit form is not prefilled", async ({ page }) => {
   await page.goto("/?open=1&identity=1");
-  await page.getByTestId("git-all-changes").click();
   await expect(page.getByTestId("git-message")).toHaveValue("");
 });

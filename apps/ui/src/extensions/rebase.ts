@@ -18,6 +18,7 @@ import type { ExtensionAction, GitExtension } from "@tailor-kit/git-ui";
 import { refName } from "../dryrun/text";
 import { dropActions } from "../rebase/drops";
 import { fromCommit } from "../rebase/model";
+import SquashDialog from "../rebase/SquashDialog.svelte";
 import RebaseEditorView from "../rebase/RebaseEditorView.svelte";
 import RebaseProgressView from "../rebase/RebaseProgressView.svelte";
 import { bindRebase, position, why } from "../rebase/state.svelte";
@@ -33,6 +34,23 @@ export function rebaseExtension(deps: ExtensionDeps): GitExtension | null {
     if (!upstream) return store.fail(new Error(`${branch} has no upstream branch. Use “Rebase onto…” on another branch to choose what to rebase onto.`));
     store.openEditor({ onto: upstream });
   };
+
+  /** Cherry-picks the commits, oldest first; each one is its own operation with a plan and an undo. */
+  async function cherryPickAll(commits: readonly string[]): Promise<void> {
+    const git = deps.app.backend.git;
+    try {
+      for (const commit of [...commits].reverse()) {
+        const action = { action: "cherry-pick" as const, commit };
+        const plan = await git.plan(action);
+        if (plan.blocked) throw new Error(plan.blocked.message);
+        await git.apply(action);
+      }
+      await deps.app.reload();
+    } catch (e) {
+      store.fail(e);
+      await deps.app.reload();
+    }
+  }
 
   return {
     id: "rebase",
@@ -72,6 +90,38 @@ export function rebaseExtension(deps: ExtensionDeps): GitExtension | null {
         case "commit":
           if (store.get(target.repository)) return [];
           return [{ id: "from", label: "Interactive rebase from here…", icon: "commit", run: () => store.openEditor(fromCommit(target.commit)) }];
+        case "commits": {
+          // Wave 8: several commits selected in the graph (Shift+click).
+          if (store.get(target.repository) || target.commits.length < 2) return [];
+          const n = target.commits.length;
+          const commits = target.commits;
+          return [
+            {
+              id: "squash",
+              label: `Squash ${n} commits…`,
+              icon: "commit",
+              run: () =>
+                void deps.app.showDialog({
+                  title: `Squash ${n} commits`,
+                  width: 640,
+                  component: SquashDialog,
+                  props: { backend: deps.app.backend, commits, baseline: () => store.baseline(), done: (out: Parameters<typeof store.settle>[0]) => void store.settle(out) },
+                }),
+            },
+            {
+              id: "cherry-pick",
+              label: `Cherry-pick ${n} commits`,
+              icon: "copy",
+              run: () => void cherryPickAll(commits),
+            },
+            {
+              id: "compare",
+              label: "Compare first and last",
+              icon: "compare",
+              run: () => deps.views.open({ kind: "compare", from: commits[commits.length - 1]!, to: commits[0]! }),
+            },
+          ];
+        }
         default:
           return [];
       }

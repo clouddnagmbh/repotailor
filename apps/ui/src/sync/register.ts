@@ -4,7 +4,9 @@
 // Wave 8, strand D: what the sync cluster puts into the window's regions (shell/regions.ts): the
 // cluster in the `toolbar` (left, after the branch button), the keys Pull, Push and Fetch in
 // `shortcut` and "Compare branches…" in `palette`. A key that has nothing to do right now lets
-// the key through (`false`).
+// the key through (`false`). The Pull key is `git pull`: on a diverged branch it pulls as Git does
+// (merge, or rebase after `pull.rebase`/`branch.<name>.rebase`, decided by the core), with plan and
+// Undo like the popover's "Pull (merge)"; the button keeps opening the picture (table 7.1).
 
 import type { GitViews } from "@tailor-kit/git-ui";
 
@@ -44,7 +46,7 @@ export function registerSync(app: AppState, views: GitViews): void {
     run: () => {
       const s = state();
       if (s === "behind") void store.run("pull");
-      else if (s === "diverged") store.popover = "both";
+      else if (s === "diverged") void store.apply({ action: "pull" }, "resolve");
       else return false;
     },
   });

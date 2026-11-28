@@ -4,7 +4,7 @@
 // Wave 1, gate points B-2 and B-3 on the mock backend (the kit's in-memory repository, scenario
 // `showcase`): the staging view shows the staged and the not staged side of a partly staged file,
 // lines are chosen with the mouse and the keyboard, "commit without staging" is the default, and a
-// discard can be restored.
+// discard can be restored. (Wave 8: there is no staging mode any more; the list stages per file.)
 
 import { expect, test, type Page } from "@playwright/test";
 
@@ -13,8 +13,9 @@ const lines = (page: Page, side: "staged" | "unstaged") => pane(page, side).getB
 
 async function openView(page: Page, path = "/README.md", query = "open=1") {
   await page.goto(`/?${query}`);
-  await page.getByRole("button", { name: "Stage before committing" }).click();
-  await page.getByTestId("staging-file").and(page.locator(`[data-path="${path}"]`)).getByTestId("staging-file-open").click();
+  // Wave 8: "Stage lines…" in the header of the inline diff opens the staging view of the file.
+  await page.getByTestId("changes-row").and(page.locator(`[data-path="${path}"]`)).click();
+  await page.getByTestId("changes-stage-lines").click();
   await expect(page.getByTestId("staging-view")).toBeVisible();
   await expect(page.getByTestId("staging-path")).toHaveText(path);
 }
@@ -34,19 +35,17 @@ test("B-3 without staging is the default: the commit button commits the chosen f
   await expect(page.getByTestId("git-file")).toHaveCount(1);
 });
 
-test("B-2 the staging mode shows a staged state per file and stages a whole file", async ({ page }) => {
+test("B-2 a file can be staged and unstaged from the list; it moves between the groups", async ({ page }) => {
   await page.goto("/?open=1");
-  await page.getByRole("button", { name: "Stage before committing" }).click();
-  const files = page.getByTestId("staging-file");
-  await expect(files).toHaveCount(3);
-  await expect(files.first()).toHaveAttribute("data-stage", "none");
-  await files.first().getByTestId("staging-file-check").check();
-  await expect(files.first()).toHaveAttribute("data-stage", "all");
-  await files.first().getByTestId("staging-file-check").uncheck();
-  await expect(files.first()).toHaveAttribute("data-stage", "none");
-  // And back to the default.
-  await page.getByRole("button", { name: "Commit chosen files without staging" }).click();
-  await expect(page.getByTestId("git-staging")).toHaveCount(0);
+  const row = page.getByTestId("git-file").and(page.locator('[data-path="/README.md"]'));
+  await expect(page.locator('[data-testid="changes-group"][data-group="changes"]')).toBeVisible();
+  await row.hover();
+  await row.getByTestId("changes-stage").click();
+  await expect(page.locator('[data-testid="changes-group"][data-group="staged"]')).toBeVisible();
+  await expect(page.locator('[data-testid="git-file"][data-path="/README.md"]')).toBeVisible();
+  await page.locator('[data-testid="git-file"][data-path="/README.md"]').hover();
+  await page.locator('[data-testid="git-file"][data-path="/README.md"]').getByTestId("changes-stage").click();
+  await expect(page.locator('[data-testid="changes-group"][data-group="staged"]')).toHaveCount(0);
 });
 
 test("B-2 the view shows both sides of a partly staged file; the mouse and the keyboard choose lines", async ({ page }) => {

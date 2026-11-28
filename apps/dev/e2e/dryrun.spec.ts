@@ -13,7 +13,7 @@ const graphRow = (page: Page, summary: string) => page.getByTestId("graph-row").
 
 async function tryReset(page: Page) {
   await page.goto("/?open=1");
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   await graphRow(page, "Extend the library").first().click({ button: "right" });
   await page.getByRole("menuitem", { name: "Try resetting here first…" }).click();
   await expect(preview(page)).toBeVisible();
@@ -36,7 +36,7 @@ test("C-5 try first shows the result graph and the diff, discard changes nothing
 
   await page.getByTestId("dryrun-discard").click();
   await expect(view).toHaveCount(0);
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   await expect(graphRow(page, "Say what the old notes are")).toContainText("main");
 });
 
@@ -45,7 +45,7 @@ test("C-5 accepting the dry run applies it", async ({ page }) => {
   await expect(page.getByTestId("dryrun-graph").getByTestId("graph-row").first()).toBeVisible();
   await page.getByTestId("dryrun-accept").click();
   await expect(preview(page)).toHaveCount(0);
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   await expect(graphRow(page, "Extend the library")).toContainText("main");
   await expect(graphRow(page, "Say what the old notes are")).not.toContainText("main");
 });
