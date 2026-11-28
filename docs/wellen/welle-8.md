@@ -435,7 +435,7 @@ Branch-Karte (V1), Radar als Bild (V5), Zeitleiste (V6), Diff-Minimap (V8), Date
 
 | Punkt | Test | Status |
 | --- | --- | --- |
-| W8-1 Klick-Budget | `w8-*.spec.ts`: jede Zeile der Tabelle 12 hat einen Test mit `input-count`; kein Ziel überschritten | ◐ Strang C grün: T-04, T-06, T-08, T-19, T-21, T-22, T-27, T-30, T-31 (`w8-changes`, `w8-graph`), T-05 (`keystrokes`); übrige Zeilen bei A, B, D, F |
+| W8-1 Klick-Budget | `w8-*.spec.ts`: jede Zeile der Tabelle 12 hat einen Test mit `input-count`; kein Ziel überschritten | ◐ Strang C grün (nach der Zusammenführung mit A und D auf den neuen Wegen; T-19 auf dem Mock mit „diverged“: eine Aktion mehr, siehe CLAUDE.md): T-04, T-06, T-08, T-19, T-21, T-22, T-27, T-30, T-31 (`w8-changes`, `w8-graph`), T-05 (`keystrokes`); übrige Zeilen bei A, B, D, F |
 | W8-2 Zonen | Playwright: Hauptbereich nie leer (schmutzig → Änderungen, sauber → Verlauf), Seitenleiste ohne Formular, Kontextleiste in jeder Ansicht gleich, kein Modal für Diffs (`w8-shell`) | ☑ (Strang A) |
 | W8-3 Palette | ⌘K findet jede Aktion jeder Erweiterung (Test über alle `gitActions` des Mocks), Verlauf, Modi `#`, `@`, `/`, Kürzel-Anzeige; Budget `palette_open`; gebaut in Strang B (`w8-palette.spec.ts`, `collect.test.ts`) | ☑ |
 | W8-4 Branch-Schnellwechsel | ⌘B: Reihenfolge, Suche lokal+remote, ↑↓/parked-Anzeige, Remote-Checkout in einem Schritt, Anlegen; mit echtem `git` verglichen (`crates/gt-app/tests/branches_overview.rs`), 5 000 Refs unter Budget `branch_switcher`; gebaut in Strang B (`w8-branches.spec.ts`; „previous“ aus dem Reflog, die Operation kommt von `back`) | ☑ |

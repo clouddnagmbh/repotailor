@@ -26,7 +26,7 @@ test("D-4 submodules in the sidebar, open one as a tab, commit the new pointer",
   const sidebar = page.getByRole("navigation", { name: "Repository" });
   await expect(tabs(page).nth(1)).toHaveAttribute("title", /~\/src\/gittailor\/kit/);
   await expect(page.getByTestId("git-message")).toBeVisible();
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   await expect(page.locator('[data-testid="git-view"][data-kind="graph"]')).toBeVisible();
   expect(await page.getByTestId("graph-row").count()).toBeGreaterThan(0);
 

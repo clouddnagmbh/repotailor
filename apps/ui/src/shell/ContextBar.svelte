@@ -5,7 +5,7 @@
      strands and add-ons register (the sparkle of the AI strand, for one), the terminal when it
      is switched on, and the inspector. A region with no entries renders nothing. -->
 <script lang="ts">
-  import { getGitHost } from "@tailor-kit/git-ui";
+  import { ExtensionGitActions, getGitHost } from "@tailor-kit/git-ui";
   import { Icon, IconButton } from "@tailor-kit/ui";
   import { onMount } from "svelte";
 
@@ -55,6 +55,13 @@
 
   <span class="spacer"></span>
 
+  {#if app.activeTab}
+    <!-- What extensions offer on the repository (the former panel menu and its inline actions);
+         nothing is rendered when there are none. -->
+    <div class="repo-actions" data-testid="git-repository-actions">
+      <ExtensionGitActions target={{ kind: "repository", repository: app.activeTab.id }} label="Repository actions" variant="ghost" />
+    </div>
+  {/if}
   {#each right as item (item.id)}
     <span class="slot" data-toolbar={item.id}><item.component {app} /></span>
   {/each}
@@ -117,6 +124,10 @@
     white-space: nowrap;
   }
   .slot {
+    display: inline-flex;
+    align-items: center;
+  }
+  .repo-actions {
     display: inline-flex;
     align-items: center;
   }

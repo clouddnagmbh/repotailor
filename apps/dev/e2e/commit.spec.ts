@@ -46,7 +46,7 @@ test("F-2 the Conventional Commit help writes type, scope and breaking change, t
   await expect(message(page)).toHaveValue("feat(auth)!: add the login\n\nWith a form.\n\nBREAKING CHANGE: the old session cookie is gone");
   await page.getByTestId("git-commit").click();
   await expect(page.getByTestId("git-result")).toBeVisible();
-  await expect(page.getByTestId("git-log-row").first()).toContainText("feat(auth)!: add the login");
+  await expect(page.getByTestId("graph-row").first()).toContainText("feat(auth)!: add the login");
 });
 
 test("F-2 a scope with spaces is refused before it reaches the message", async ({ page }) => {
@@ -66,8 +66,10 @@ test("F-2 amend changes the last commit through the wizard, with a backup first"
   await page.getByTestId("git-file-check").nth(2).uncheck();
   await message(page).fill("First try");
   await page.getByTestId("git-commit").click();
-  await expect(page.getByTestId("git-log-row").first()).toContainText("First try");
   await expect(page.getByTestId("git-file")).toHaveCount(1);
+  await page.getByTestId("place-history").click();
+  await expect(page.getByTestId("graph-row").first()).toContainText("First try");
+  await page.getByTestId("place-changes").click();
 
   // The amend takes the files that are checked, and the new message.
   await page.getByTestId("git-file-check").first().check();
@@ -78,6 +80,6 @@ test("F-2 amend changes the last commit through the wizard, with a backup first"
   await expect(page.getByTestId("git-commit")).toContainText("Amend");
   await page.getByTestId("git-commit").click();
   await expect(page.getByTestId("git-result")).toContainText("Amended");
-  await expect(page.getByTestId("git-log-row").first()).toContainText("Second, better try");
+  await expect(page.getByTestId("graph-row").first()).toContainText("Second, better try");
   await expect(page.getByTestId("git-file")).toHaveCount(0);
 });

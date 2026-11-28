@@ -16,6 +16,8 @@
   import SubmodulesSection from "../submodules/SubmodulesSection.svelte";
   import type { AppState } from "../state/app.svelte";
   import EmptyState from "./EmptyState.svelte";
+  import type { ShellViews } from "./nav-controller.svelte";
+  import { showsChanges } from "../workspace/register";
   import { switchBranch } from "./branch-actions";
   import { buildTree, countRefs, filterTree, type TreeNode } from "./ref-tree";
   import SidebarSection from "./SidebarSection.svelte";
@@ -24,7 +26,7 @@
   let { app, ws, tab }: { app: AppState; ws: WorkspaceState; tab: RepoTab } = $props();
 
   const host = getGitHost();
-  const views = getGitViews();
+  const views = getGitViews() as ShellViews;
   const name = (path: string) => path.split(/[/\\]/).filter(Boolean).pop() ?? path;
 
   let query = $state("");
@@ -48,11 +50,14 @@
   const worktrees = $derived(ws.worktrees.filter((w) => !filtering || `${name(w.path)} ${w.branch ?? ""}`.toLowerCase().includes(q)));
   const current = $derived(ws.refs.find((r) => r.kind === "local" && r.current));
 
+  // The two default views of the main area (the changes while there are some, else the history)
+  // are what no open view means; the rows select them by closing the open view.
   const rowOpen = (kind: "changes" | "graph" | "file") => {
     const v = views.current;
-    return v !== null && v.kind === kind && (v.kind !== "file" || v.path === "/");
+    if (v === null) return kind === "changes" ? showsChanges(app) : kind === "graph" ? !showsChanges(app) : false;
+    return v.kind === kind && (v.kind !== "file" || v.path === "/");
   };
-  const openChanges = () => views.open({ kind: "changes" });
+  const openChanges = () => (showsChanges(app) ? views.reset() : views.open({ kind: "changes" }));
   const openHistory = () => views.open({ kind: "graph" });
   const openFiles = () => views.open({ kind: "file", path: "/" });
 

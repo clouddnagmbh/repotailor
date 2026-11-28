@@ -21,7 +21,7 @@ test("opening a repository shows its Git panel in the sidebar", async ({ page })
 
 test("the graph shows the commits of the repository with its branches", async ({ page }) => {
   await page.goto("/?open=1");
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   await expect(view(page, "graph")).toBeVisible();
   const summaries = page.getByTestId("graph-summary");
   await expect(summaries.filter({ hasText: "Initial commit" })).toHaveCount(1);
@@ -44,7 +44,7 @@ test("the changes view lists the working tree changes and shows the diff of one"
 
 test("the file tree lists the files and opens one", async ({ page }) => {
   await page.goto("/?open=1");
-  await page.getByTestId("git-tool-gt-files").click();
+  await page.getByTestId("place-files").click();
   await expect(view(page, "file")).toBeVisible();
   await expect(entry(page, "/docs")).toHaveAttribute("data-kind", "dir");
   await expect(entry(page, "/src")).toHaveAttribute("data-kind", "dir");
@@ -58,7 +58,7 @@ test("the file tree lists the files and opens one", async ({ page }) => {
 
 test("blame of a file shows its lines with the commits that changed them", async ({ page }) => {
   await page.goto("/?open=1");
-  await page.getByTestId("git-tool-gt-files").click();
+  await page.getByTestId("place-files").click();
   await entry(page, "/README.md").click();
   await page.getByTestId("repository-view").getByRole("button", { name: "Blame" }).click();
   await expect(page.getByTestId("blame-view")).toHaveAttribute("data-path", "/README.md");
@@ -69,7 +69,7 @@ test("blame of a file shows its lines with the commits that changed them", async
 
 test("the kit's file history opens from the file menu", async ({ page }) => {
   await page.goto("/?open=1");
-  await page.getByTestId("git-tool-gt-files").click();
+  await page.getByTestId("place-files").click();
   await entry(page, "/README.md").click();
   await page.getByTestId("file-extension-actions").getByRole("button", { name: "More file actions" }).click();
   await page.getByRole("menuitem", { name: "File history" }).click();
@@ -78,7 +78,7 @@ test("the kit's file history opens from the file menu", async ({ page }) => {
 
 test("switching tabs closes the open Git view", async ({ page }) => {
   await page.goto("/?open=2");
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   await expect(view(page, "graph")).toBeVisible();
   await page.getByRole("tab", { name: "gittailor" }).click();
   // The opened view belongs to its tab; the other repository shows its default view.

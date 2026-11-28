@@ -55,11 +55,14 @@ test.describe("click targets", () => {
     await page.getByTestId("git-file-check").nth(2).uncheck();
     await page.getByTestId("git-message").fill("First");
     await page.getByTestId("git-commit").click();
-    await expect(page.getByTestId("git-log-row").first()).toContainText("First");
+    await page.getByTestId("place-history").click();
+    await expect(page.getByTestId("graph-row").first()).toContainText("First");
+    await page.getByTestId("place-changes").click();
     await page.getByTestId("git-file-check").first().check();
     await page.getByTestId("git-message").fill("Name the action");
     await page.getByTestId("git-commit").click();
-    await expect(page.getByTestId("git-log-row").first()).toContainText("Name the action");
+    await page.getByTestId("place-history").click();
+    await expect(page.getByTestId("graph-row").first()).toContainText("Name the action");
     await expect(page.getByTestId("undo-hint-text")).toContainText(/Committed/);
     await inputs.reset();
     await page.getByTestId("undo-hint-undo").click();

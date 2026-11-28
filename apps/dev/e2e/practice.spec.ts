@@ -68,8 +68,7 @@ test("C-4 first-commit played through: commit, push, every task ticked without a
   await expect(task(page, "commit")).toHaveAttribute("data-done", "true");
   await expect(task(page, "push")).toHaveAttribute("data-done", "false");
 
-  await page.getByTestId("git-sync-menu").click();
-  await page.getByRole("menuitem", { name: "Push" }).click();
+  await page.getByTestId("sync-primary").click();
   await openPractice(page);
   await expect(page.getByTestId("practice-count")).toHaveText("3 of 3 done", { timeout: 10_000 });
   await expect(page.getByTestId("practice-finished")).toBeVisible();
@@ -80,7 +79,7 @@ test("C-4 merge-conflict played through: merge, take their side, finish with a c
   await expect(page.getByTestId("practice-count")).toHaveText("0 of 4 done");
 
   // Merge `curry-night` into `main` from the graph.
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   await page.getByTestId("graph-row").filter({ hasText: "Cook curry" }).click({ button: "right" });
   await page.getByRole("menuitem", { name: /^curry-night/ }).click();
   await page.getByRole("menuitem", { name: /^Merge into main/ }).click();
@@ -102,7 +101,7 @@ test("C-4 merge-conflict played through: merge, take their side, finish with a c
   await expect(task(page, "resolve")).toHaveAttribute("data-done", "true");
   await expect(task(page, "finish")).toHaveAttribute("data-done", "false");
 
-  await closeView(page);
+  await page.getByTestId("place-changes").click();
   await page.getByTestId("git-message").fill("Merge curry-night");
   await page.getByTestId("git-commit").click();
   await openPractice(page);

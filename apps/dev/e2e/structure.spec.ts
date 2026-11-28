@@ -11,7 +11,7 @@ import { expect, test, type Page } from "@playwright/test";
 /** The synthetic history of the kit's mock lists `/openapi.yaml` among the files of its second commit. */
 async function openYamlDiff(page: Page, query = "open=1") {
   await page.goto(`/?${query}&graph=40`);
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   // The second commit of the synthetic history lists /openapi.yaml (its files follow from its id).
   await page.getByTestId("graph-row").nth(1).click();
   await page.getByTestId("graph-file").and(page.locator('[data-path="/openapi.yaml"]')).click();

@@ -27,7 +27,7 @@ test("the keyboard page exists and Vim keys are off by default", async ({ page }
 test("on: g g, G and Ctrl+d move the selection in the graph", async ({ page }) => {
   await page.goto("/?open=1");
   await setVim(page, true);
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   const rows = page.getByTestId("graph-row");
   await expect(rows.first()).toBeVisible();
   const total = await rows.count();
@@ -87,7 +87,7 @@ test("on: / finds in the changes list, n goes on", async ({ page }) => {
 
 test("off: the Vim keys do nothing", async ({ page }) => {
   await page.goto("/?open=1");
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   const rows = page.getByTestId("graph-row");
   await expect(rows.first()).toBeVisible();
   await rows.first().click();

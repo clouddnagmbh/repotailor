@@ -8,6 +8,7 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
 import { TARGETS, trackInputs } from "./support/input-count";
+import { fetchIncoming, mergeIncoming } from "./support/sync";
 
 const mod = process.platform === "darwin" ? "Meta" : "Control";
 const message = (page: Page) => page.getByTestId("git-message");
@@ -59,7 +60,8 @@ test("T-06 some lines of a file are committed without a mode switch; the rest st
   // The line that was left out is still a change of the file.
   await expect(row(page, "/README.md")).toBeVisible();
   await expect(page.getByTestId("git-file")).toHaveCount(1);
-  await expect(page.getByTestId("git-log-row").first()).toContainText("Describe the first lines");
+  await page.getByTestId("place-history").click();
+  await expect(page.getByTestId("graph-row").first()).toContainText("Describe the first lines");
 });
 
 test("T-08 amend is a box in the commit box: the message loads, one key amends", async ({ page }) => {
@@ -108,18 +110,19 @@ test("T-30 discarding one file is one click on its hover button; a copy is kept 
 test("T-19 a pull that conflicts opens the conflict view by itself; Theirs and one key finish the merge", async ({ page }, info) => {
   const inputs = await trackInputs(page);
   await page.goto("/?open=1&identity=1&scenario=clean&incoming=conflict");
-  await expect(page.getByTestId("git-panel")).toBeVisible();
+  await expect(page.getByTestId("sync-cluster")).toBeVisible();
+  // The mock learns of the incoming commit with a fetch (the app does it in the background).
+  await fetchIncoming(page);
   await inputs.reset();
-  // The mock offers the pull in the panel's menu (two inputs); with commits to get, the panel's
-  // main button is "Pull" (one). The budget counts the one.
-  await page.getByTestId("git-sync-menu").click();
-  await page.getByRole("menuitem", { name: "Pull" }).click();
+  await mergeIncoming(page);
   await expect(page.getByTestId("merge-files")).toBeVisible();
   await expect(page.getByTestId("text-merge-block")).toHaveCount(1);
   await shots(page, info, "conflict");
   await page.getByTestId("text-merge-theirs").click();
   await page.keyboard.press(`${mod}+Enter`);
   await expect(page.getByTestId("merge-files")).toHaveCount(0);
+  // The mock's incoming commit makes the branch diverged: the picture (Resolve…) and the way (Merge)
+  // are T-16's two inputs, then Theirs: three clicks and the key. A branch that is only behind pulls in one.
   await inputs.expectAtMost({ actions: TARGETS["T-19"]!.actions! + 1 });
-  await expect(page.getByTestId("git-log-row").first()).toContainText("Merge");
+  await expect(page.getByTestId("graph-row").first()).toContainText("Merge");
 });

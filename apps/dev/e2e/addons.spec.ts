@@ -68,11 +68,11 @@ test("W5-4 without an add-on there is no panel button, no suggestion and the sho
   await expect(page.getByTestId("assistant-panel")).toHaveCount(0);
   await expect(page.getByRole("complementary", { name: "Panels" })).toHaveCount(0);
 
-  await expect(page.getByTestId("git-tool-graph")).toBeVisible();
+  await expect(page.getByTestId("place-history")).toBeVisible();
   await expect(page.getByRole("button", { name: /Demo:/ })).toHaveCount(0);
 
   // The rebase editor shows no "Suggest" button.
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   await expect(page.getByTestId("graph-row").first()).toBeVisible();
   await page
     .getByTestId("graph-row")

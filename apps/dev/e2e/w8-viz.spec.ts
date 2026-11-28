@@ -107,7 +107,7 @@ test("V12 and V13 maintenance: age of the branches, large files as areas", async
 
 test("V9 and V14 file tree activity and blame by age", async ({ page }, info) => {
   await page.goto("/?open=1");
-  await page.getByTestId("git-tool-gt-files").click();
+  await page.getByTestId("place-files").click();
   await expect(page.getByTestId("file-tree")).toBeVisible();
   await expect(page.getByTestId("file-activity").first()).toBeAttached();
   await page.getByTestId("tree-entry").filter({ hasText: "README.md" }).first().click();
@@ -119,7 +119,9 @@ test("V9 and V14 file tree activity and blame by age", async ({ page }, info) =>
 
 test("V8 diff minimap: a big diff has a strip with its blocks", async ({ page }, info) => {
   await page.goto("/?open=1&bigdiff=1");
-  await page.getByTestId("git-all-changes").click();
+  await page.getByTestId("place-changes").click();
+  // The workspace does not draw 10 MB line by line: it offers the virtualised diff of the kit.
+  await page.getByTestId("diff-large-open").click();
   await page.locator('[data-testid="changes-row"][data-path="/README.md"]').click();
   await expect(page.getByTestId("text-diff-virtual")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId("diff-minimap")).toBeVisible();

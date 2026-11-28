@@ -26,6 +26,10 @@
   const ticked = $derived(s.ticked);
   const counts = $derived(file ? s.counts[file.path] : undefined);
 
+  /** From this many lines the diff is not drawn line by line (a 10 MB file): the kit's virtualised diff shows it. */
+  const LARGE_LINES = 2000;
+  const large = $derived(unstaged !== null && unstaged.hunks.reduce((n, h) => n + h.lines.length, 0) > LARGE_LINES);
+
   const SIGN = { context: " ", added: "+", removed: "-" } as const;
 
   /** Added and removed lines of a hunk that are ticked, and how many there are. */
@@ -111,6 +115,13 @@
           <p class="muted pad" data-testid="diff-binary">Binary file: it goes into the commit as a whole.</p>
         {:else if unstaged.hunks.length === 0}
           <p class="muted pad">{staged ? "Nothing else changed." : "No line changes."}</p>
+        {:else if large}
+          <div class="note" data-testid="diff-large">
+            <Banner tone="info" title="A large diff">
+              It is too long to choose line by line; the whole file goes into the commit.
+              <Button size="sm" icon="compare" data-testid="diff-large-open" onclick={() => views.open({ kind: "changes" })}>Show it in the large-diff view</Button>
+            </Banner>
+          </div>
         {:else}
           <div class="block" data-testid="diff-unstaged">
             {#if staged}<h3>Not staged</h3>{/if}

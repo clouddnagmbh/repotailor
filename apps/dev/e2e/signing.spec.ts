@@ -10,7 +10,7 @@ import { expect, test } from "@playwright/test";
 
 test("D-5 signature badges in the graph and the commit details", async ({ page }) => {
   await page.goto("/?open=1");
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   await expect(page.getByTestId("graph-row").first()).toBeVisible();
 
   // The graph's hint sums up the newest commits and leads to the signatures view.
@@ -43,7 +43,7 @@ test("D-5 signature badges in the graph and the commit details", async ({ page }
   await expect(details).toHaveCount(0);
 
   // The commit details carry the badge of their commit.
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   await page.getByTestId("graph-row").first().click();
   const commit = page.getByTestId("graph-details");
   await expect(commit.getByRole("button", { name: "Valid signature" })).toBeVisible();

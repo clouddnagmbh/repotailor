@@ -30,7 +30,7 @@ async function rewrittenHint(page: Page) {
 test("B-6 a refused push of a rewritten branch offers force push with lease, with its plan and undo", async ({ page }) => {
   await page.goto(URL);
   // The normal push is refused: the branch and the server went apart.
-  await expect(page.getByTestId("git-diverged")).toBeVisible();
+  await expect(page.getByTestId("sync-cluster")).toHaveAttribute("data-state", "diverged");
   const h = await rewrittenHint(page);
   await expect(h).toContainText("a normal push is refused");
   await h.getByRole("button", { name: "Force push with lease…" }).click();
@@ -46,14 +46,14 @@ test("B-6 a refused push of a rewritten branch offers force push with lease, wit
   await expect(dialog.getByTestId("lease-done")).toContainText("Replaced origin/feature/login");
   await dialog.getByTestId("lease-close").click();
 
-  await expect(page.getByTestId("git-diverged")).toHaveCount(0);
+  await expect(page.getByTestId("sync-cluster")).not.toHaveAttribute("data-state", "diverged");
   await expect(page.getByText("You rewrote feature/login")).toHaveCount(0);
 
   // ⌘/Ctrl+Z puts the server back: the branch and the server are apart again.
   await page.getByTestId("repository-view").click({ position: { x: 5, y: 5 } });
   await page.keyboard.press("ControlOrMeta+z");
   await expect(page.getByTestId("undo-hint-text")).toContainText("Undid:");
-  await expect(page.getByTestId("git-diverged")).toBeVisible();
+  await expect(page.getByTestId("sync-cluster")).toHaveAttribute("data-state", "diverged");
 });
 
 test("B-6 the protected branches page; a protected branch is never force pushed", async ({ page }) => {

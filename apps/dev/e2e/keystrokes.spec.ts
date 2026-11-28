@@ -35,7 +35,7 @@ test("F-8 commit_keystrokes: at most three keys from app start to a commit", asy
   await press(page, `${mod}+Enter`);
 
   await expect(page.getByTestId("git-result")).toBeVisible();
-  await expect(page.getByTestId("git-log-row").first()).toContainText("Describe the change");
+  await expect(page.getByTestId("graph-row").first()).toContainText("Describe the change");
   await expect(page.getByTestId("git-file")).toHaveCount(0);
   expect(keys).toBeLessThanOrEqual(BUDGET);
 

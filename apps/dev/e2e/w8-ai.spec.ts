@@ -150,7 +150,7 @@ test("“Show what is sent” opens the exact call, and Send there sends", async
 test("T-33 explain a commit: the Explain button, then Send; the answer streams and can be copied", async ({ page }) => {
   const inputs = await trackInputs(page);
   await page.goto(READY);
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   await page.getByTestId("graph-row").first().click();
   const explain = page.getByRole("button", { name: /^Explain$/ }).first();
   await expect(explain).toBeVisible();
@@ -214,7 +214,7 @@ test("the settings have no “when to show the preview” choice: every call ask
 
 test("without add-ons the core shows no trace of anything but its own AI", async ({ page }) => {
   await page.goto(READY);
-  await page.getByTestId("git-tool-graph").click();
+  await page.getByTestId("place-history").click();
   await page.getByTestId("graph-row").first().click();
   await expect(page.getByRole("button", { name: /^Explain$/ }).first()).toBeVisible();
   const text = await page.locator("body").innerText();
