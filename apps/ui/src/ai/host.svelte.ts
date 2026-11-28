@@ -11,12 +11,14 @@ import type { Backend } from "../commands/backend";
 import type { AiSettings } from "../commands/types";
 
 export const GT_AI_BRAND: AiBrand = {
-  productName: "GitTailor",
+  productName: "RepoTailor",
   companionCommand: null,
   scopeNoun: "repository",
   fileOffNote: "The team turned AI off for this repository in .gittailor.yml. It cannot be turned on here.",
+  // Every call asks first, in a popover with one Send (wave 8): no "when to show the preview" choice.
+  alwaysPreview: true,
   sentText:
-    "GitTailor sends only what the task needs: the changes you ask about (the lines of the diff, or the commit's message) and the subjects of the latest commits. Secrets are replaced by *** first. You see exactly what is sent before the first call of a provider, and nothing goes anywhere but to the provider you set up.",
+    "RepoTailor sends only what the task needs: the changes you ask about (the lines of the diff, or the commit's message) and the subjects of the latest commits. Secrets are replaced by *** first. You see what is sent before every call, and nothing goes anywhere but to the provider you set up.",
 };
 
 export class AiHostState implements AiHost {

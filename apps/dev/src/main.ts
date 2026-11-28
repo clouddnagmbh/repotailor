@@ -77,6 +77,8 @@ if (params.get("recovery") === "1") backend.timeMachine.seedRecovery();
 if (params.get("rewritten") === "1") backend.lease.seedRewritten();
 const ai = params.get("ai");
 if (ai === "configured" || ai === "off") backend.ai.seed(ai);
+// Wave 8, strand F: how many AI calls the mock really received (a call without "Send" never counts).
+(window as unknown as { gtAiCalls: () => number }).gtAiCalls = () => backend.ai.calls.length;
 const hooks = params.get("hooks");
 if (hooks === "demo" || hooks === "hang") backend.hooks.seed(hooks);
 if (params.get("submodules") === "1") {
