@@ -203,10 +203,24 @@ fn a5_a_hard_kill_during_a_switch_over_5000_files_is_recoverable() {
         }
         let f = many_files(5000);
         let before = seen(&f.dir);
-        // Somewhere in the middle (20 % … 80 % of a full run).
-        let wait = full.mul_f64(0.2 + (rng.next() % 600) as f64 / 1000.0);
+        // Even rounds: somewhere in the middle (20 % … 80 % of a full run). Odd rounds: as soon as
+        // the write-ahead record exists, plus up to 30 % of a full run, so that a kill lands
+        // inside the operation even when load makes the measured time a poor guess.
+        let fraction = (rng.next() % 600) as f64 / 1000.0;
+        let pending = f.dir.join(".git/gittailor/pending.json");
         let mut c = child(&f.dir, "switch", "big", None).spawn().unwrap();
-        std::thread::sleep(wait);
+        if round % 2 == 0 {
+            std::thread::sleep(full.mul_f64(0.2 + fraction));
+        } else {
+            let deadline = Instant::now() + full * 20 + Duration::from_secs(5);
+            while !pending.exists()
+                && Instant::now() < deadline
+                && c.try_wait().unwrap().is_none()
+            {
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            std::thread::sleep(full.mul_f64(fraction / 2.0));
+        }
         let _ = c.kill(); // SIGKILL on Unix, TerminateProcess on Windows
         let status = c.wait().unwrap();
         let log = log();
