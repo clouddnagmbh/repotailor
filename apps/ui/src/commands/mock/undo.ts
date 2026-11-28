@@ -65,6 +65,8 @@ export class MockUndo implements UndoApi {
   #seen: State | null = null;
   #seenText = "";
   #journalTop: string | null = null;
+  /** The tip of the branch when the mock last looked (to name a commit the journal lacks). */
+  #tip: string | null = null;
   #seq = 0;
 
   constructor(git: MockGit) {
@@ -132,6 +134,7 @@ export class MockUndo implements UndoApi {
     const nowText = text(now);
     if (this.#seen === null) {
       this.#journalTop = (await this.#git.lastAction().catch(() => null))?.id ?? null;
+      this.#tip = (await this.#git.log(1).then((l) => l[0]?.oid ?? null).catch(() => null)) ?? null;
       this.#seen = now;
       this.#seenText = nowText;
       return;
@@ -140,7 +143,18 @@ export class MockUndo implements UndoApi {
     const last = await this.#git.lastAction().catch(() => null);
     const fresh = last && last.id !== this.#journalTop ? last : null;
     this.#journalTop = last?.id ?? null;
-    const op = this.#operation(fresh?.action ?? "change", fresh?.summary ?? "Changed the repository.");
+    let action = fresh?.action ?? "change";
+    let summary = fresh?.summary ?? "Changed the repository.";
+    if (!fresh) {
+      // The kit mock journals only some actions; a new tip of the branch is still a commit.
+      const tip = await this.#git.log(1).then((l) => l[0] ?? null).catch(() => null);
+      if (tip && tip.oid !== this.#tip && this.#tip !== null) {
+        action = "commit";
+        summary = `Committed “${tip.summary}” on ${String(this.#core["current"] ?? "the branch")}.`;
+      }
+    }
+    this.#tip = (await this.#git.log(1).then((l) => l[0]?.oid ?? null).catch(() => null)) ?? this.#tip;
+    const op = this.#operation(action, summary);
     this.#log.push({ op, before: this.#seen, after: now });
     this.#seen = now;
     this.#seenText = nowText;

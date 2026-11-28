@@ -7,7 +7,7 @@
 
 import { expect, test } from "@playwright/test";
 
-const toggle = (page: import("@playwright/test").Page) => page.getByTestId("assistant-toggle");
+const toggle = (page: import("@playwright/test").Page) => page.getByTestId("inspector-toggle");
 
 test("W5-2 the demo add-on adds an action in the changes, a settings page and a panel", async ({ page }) => {
   await page.goto("/?open=1&addons=demo");
@@ -21,11 +21,13 @@ test("W5-2 the demo add-on adds an action in the changes, a settings page and a 
   // The panel opens and closes with the button and with the shortcut.
   await expect(page.getByTestId("assistant-panel")).toHaveCount(0);
   await toggle(page).click();
+  await page.getByTestId("inspector-tab-demo").click();
   await expect(page.getByTestId("demo-panel")).toContainText("Repository:");
   await page.keyboard.press("ControlOrMeta+Shift+A");
   await expect(page.getByTestId("assistant-panel")).toHaveCount(0);
   await page.keyboard.press("ControlOrMeta+Shift+A");
-  await expect(page.getByTestId("assistant-tab-demo")).toBeVisible();
+  await expect(page.getByTestId("inspector-tab-demo")).toBeVisible();
+  await expect(page.getByTestId("assistant-panel")).toBeVisible();
   await toggle(page).click();
   await expect(page.getByTestId("assistant-panel")).toHaveCount(0);
 
@@ -42,9 +44,10 @@ test("W6-11 an add-on's status item shows after the app's own, and nothing witho
   await page.goto("/?open=1&addons=demo");
   const item = page.getByTestId("demo-status");
   await expect(item).toContainText("Demo:");
-  // After the undo hint and the LFS indicator: the last child before the backend kind.
-  const order = await page.locator("footer.status").evaluate((f) => [...f.children].map((c) => c.getAttribute("data-testid") ?? c.className));
-  expect(order.indexOf("status-item-demo")).toBeGreaterThan(0);
+  // After the app's own items (undo hint on the left, LFS and terminal on the right), before the backend kind.
+  const order = await page.locator("footer.status .right").evaluate((f) => [...f.children].map((c) => c.getAttribute("data-testid") ?? c.className));
+  expect(order.indexOf("status-item-demo")).toBeGreaterThanOrEqual(0);
+  expect(order[order.length - 1]).toMatch(/^kind/);
   await page.goto("/?open=1");
   await expect(page.getByTestId("repository-view")).toBeVisible();
   await expect(page.getByTestId("demo-status")).toHaveCount(0);
@@ -62,7 +65,7 @@ test("W5-2 an add-on action opens its own settings page with openSettings", asyn
 test("W5-4 without an add-on there is no panel button, no suggestion and the shortcut does nothing", async ({ page }) => {
   await page.goto("/?open=1&identity=1");
   await expect(page.getByTestId("repository-view")).toBeVisible();
-  await expect(toggle(page)).toHaveCount(0);
+  await expect(page.getByTestId("inspector-tab-demo")).toHaveCount(0);
   await page.keyboard.press("ControlOrMeta+Shift+A");
   await expect(page.getByTestId("assistant-panel")).toHaveCount(0);
   await expect(page.getByRole("complementary", { name: "Panels" })).toHaveCount(0);

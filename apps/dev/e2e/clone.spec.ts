@@ -20,7 +20,7 @@ test("clone: address in, a new active tab out, named after the address", async (
   await expect(dialog).toHaveCount(0);
   await expect(tabs(page)).toHaveCount(2);
   await expect(page.getByTestId("repository-view")).toHaveAccessibleName("orders");
-  await expect(page.getByRole("navigation", { name: "Repository" })).toContainText("~/src/orders");
+  await expect(tabs(page).nth(1)).toHaveAttribute("title", /~\/src\/orders/);
 });
 
 test("clone: folder name and parent are honoured", async ({ page }) => {
@@ -32,7 +32,7 @@ test("clone: folder name and parent are honoured", async ({ page }) => {
   await dialog.getByLabel("Folder name").fill("orders-api");
   await dialog.getByRole("button", { name: "Clone", exact: true }).click();
   await expect(page.getByTestId("repository-view")).toHaveAccessibleName("orders-api");
-  await expect(page.getByRole("navigation", { name: "Repository" })).toContainText("~/work/orders-api");
+  await expect(tabs(page).first()).toHaveAttribute("title", /~\/work\/orders-api/);
 });
 
 test("clone: a failure stays in the dialog in plain words and adds no tab", async ({ page }) => {

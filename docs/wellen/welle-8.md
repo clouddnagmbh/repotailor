@@ -436,16 +436,16 @@ Branch-Karte (V1), Radar als Bild (V5), Zeitleiste (V6), Diff-Minimap (V8), Date
 | Punkt | Test | Status |
 | --- | --- | --- |
 | W8-1 Klick-Budget | `w8-*.spec.ts`: jede Zeile der Tabelle 12 hat einen Test mit `input-count`; kein Ziel überschritten | ☐ |
-| W8-2 Zonen | Playwright: Hauptbereich nie leer (schmutzig → Änderungen, sauber → Verlauf), Seitenleiste ohne Formular, Kontextleiste in jeder Ansicht gleich, kein Modal für Diffs (`w8-shell`) | ☐ |
+| W8-2 Zonen | Playwright: Hauptbereich nie leer (schmutzig → Änderungen, sauber → Verlauf), Seitenleiste ohne Formular, Kontextleiste in jeder Ansicht gleich, kein Modal für Diffs (`w8-shell`) | ☑ (Strang A) |
 | W8-3 Palette | ⌘K findet jede Aktion jeder Erweiterung (Test über alle `gitActions` des Mocks), Verlauf, Modi `#`, `@`, `/`, Kürzel-Anzeige; Budget `palette_open` | ☐ |
 | W8-4 Branch-Schnellwechsel | ⌘B: Reihenfolge, Suche lokal+remote, ↑↓/parked-Anzeige, Remote-Checkout in einem Schritt, Anlegen; mit echtem `git` verglichen (`crates/gt-app/tests/branches_overview.rs`), 5 000 Refs unter Budget `branch_switcher` | ☐ |
-| W8-5 Navigation | ⌘[ ⌘], Maustasten, Zurück nach Schließen; „previous branch“ über `wave8/back` (Test dort); Navigation ändert nie das Repository (`.git` byte-gleich) | ☐ |
+| W8-5 Navigation | ⌘[ ⌘], Maustasten, Zurück nach Schließen; „previous branch“ über `wave8/back` (Test dort); Navigation ändert nie das Repository (`.git` byte-gleich) | ☑ (Strang A) |
 | W8-6 Abgleich | Cluster in allen sechs Zuständen (Tabelle 7.1), Zahlen gleich `git rev-list --left-right --count` (`sync_overview.rs`), Popover-Plan, Pull-Preview, Fehler als ⚠, Diverged-Diagramm | ☐ |
 | W8-7 Vergleich | zwei-spaltig „nur links/rechts“, Dateiliste, Tausch ⇄, gleiche Zahlen wie `git log a..b`/`b..a` | ☐ |
 | W8-8 KI am Ort | ✨ im Feld streamt ins Feld, `Esc` stellt wieder her; Zustimmung je Aufruf nie übersprungen (Test: ohne Bestätigung kein Netz, Mock zählt Aufrufe); „Explain“ im Inspektor; Pro-Hängepunkte (`group: "ai"`, `panels` → Reiter) funktionieren im Dev-Harness mit `?addons=demo`; **ohne Zusatz rendert der Kern keine Spur von Pro** (Test auf Text und Rollen) | ☐ |
 | W8-9 Visualisierungen | V1–V15 je Rendertest und Textform; Zahlen der Statistik gegen echtes `git`; Budgets `viz_branch_map`, `stats_activity`; Kit-Tests | ☐ |
-| W8-10 Gestaltung | Bildschirmfotos aller Hauptansichten hell und dunkel im Anhang der Welle, eigene Prüfung von Rollen, Namen und Kontrast ohne Befund (kein axe-core), alle Aktionen per Tastatur (Tab-Reihenfolge-Test), `prefers-reduced-motion` | ☐ |
-| W8-11 Erster Start | `w8-shell`: Startbildschirm mit Recents, URL aus Zwischenablage, „Use AI?“ Vorgabe aus | ☐ |
+| W8-10 Gestaltung | Bildschirmfotos aller Hauptansichten hell und dunkel im Anhang der Welle, eigene Prüfung von Rollen, Namen und Kontrast ohne Befund (kein axe-core), alle Aktionen per Tastatur (Tab-Reihenfolge-Test), `prefers-reduced-motion` | ☑ (Strang A) |
+| W8-11 Erster Start | `w8-shell`: Startbildschirm mit Recents, URL aus Zwischenablage, „Use AI?“ Vorgabe aus | ☑ (Strang A) |
 | W8-12 Sicherheitsnetz unverändert | alle bisherigen Tests (`undo_all`, `wave2_gate`, `wave3_gate`, `wave4_gate`, `commit_keystrokes`, …) bleiben grün; jede neue Schreib-Aktion hat Plan, Sicherungspunkt, Undo | ☐ |
 | W8-13 Kit-Verträglichkeit | Kit-Tests grün; RequestTailor baut und besteht seine E2E gegen jeden Kit-Tag der Welle (Vorführung durch den Projektverantwortlichen vor dem Zeiger-Anheben) | ☐ |
 | W8 Gate | `scripts/check-all.sh` grün auf macOS; Windows-Prüfungen von Hand; Vorführung der Tabelle 12 | ☐ |

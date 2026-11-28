@@ -34,13 +34,15 @@ test("the sidebar lists branches, remotes, tags, stashes and worktrees", async (
   await page.goto("/?open=2");
   const sidebar = page.getByRole("navigation", { name: "Repository" });
   const items = (name: string) => sidebar.getByRole("region", { name }).getByTestId("sidebar-item");
-  await expect(items("Branches").filter({ hasText: "main" }).first()).toContainText("current");
-  await expect(items("Branches").filter({ hasText: "origin/main" })).not.toHaveCount(0);
-  await expect(items("Remotes")).toHaveCount(1);
-  await expect(items("Remotes").first()).toContainText("origin");
+  await expect(items("Branches").filter({ hasText: "main" }).first()).toHaveClass(/current/);
+  // Remote branches sit under their remote in the tree, not among the local branches.
+  await expect(sidebar.getByRole("region", { name: "Remotes" })).toContainText("origin");
+  await expect(sidebar.locator('[data-ref="refs/remotes/origin/main"]')).toHaveCount(1);
+  // Tags start folded; one click opens them.
+  await sidebar.getByRole("region", { name: "Tags" }).getByRole("button", { expanded: false }).first().click();
   await expect(items("Tags").filter({ hasText: "v1.0" })).toHaveCount(1);
-  // The mock scenario has no stash: the section says so instead of vanishing.
-  await expect(sidebar.getByRole("region", { name: "Stashes" })).toContainText("No stashes");
+  // The mock scenario has no stash: the tree shows no empty section.
+  await expect(sidebar.getByRole("region", { name: "Stashes" })).toHaveCount(0);
   const worktrees = items("Worktrees");
   await expect(worktrees).toHaveCount(3);
   await expect(worktrees.nth(0)).toContainText("requesttailor");

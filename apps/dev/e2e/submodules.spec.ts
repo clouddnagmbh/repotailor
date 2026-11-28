@@ -24,7 +24,7 @@ test("D-4 submodules in the sidebar, open one as a tab, commit the new pointer",
   await expect(tabs(page).nth(1)).toHaveText(/kit/);
   await expect(tabs(page).nth(1)).toHaveAttribute("aria-selected", "true");
   const sidebar = page.getByRole("navigation", { name: "Repository" });
-  await expect(sidebar.locator("header").first()).toContainText("~/src/gittailor/kit");
+  await expect(tabs(page).nth(1)).toHaveAttribute("title", /~\/src\/gittailor\/kit/);
   await expect(page.getByTestId("git-message")).toBeVisible();
   await page.getByTestId("git-tool-graph").click();
   await expect(page.locator('[data-testid="git-view"][data-kind="graph"]')).toBeVisible();
