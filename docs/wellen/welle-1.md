@@ -113,23 +113,23 @@ Welle 2 verallgemeinert das Operations-Protokoll; Welle 1 liefert nichts ohne Un
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| E-1 | Auflösung in dieser Rangfolge: Festlegung für das Repository, Remote-Regel, Ordner-Regel, Standardprofil; bei Gleichstand die genauere (längerer Pfad, Host mit Eigentümer vor Host) | `cargo test -p gt-app --test profiles` (Tabelle mit mindestens zwölf Fällen) | ☐ |
-| E-2 | Ein Commit trägt Name und E-Mail des gewählten Profils als Autor und Committer; die globale und die lokale Git-Konfiguration bleiben byte-gleich | `cargo test -p gt-app --test profiles_commit` (temporäres `HOME`) | ☐ |
-| E-3 | Das Profil bestimmt SSH-Schlüssel (A) und Signatur (D) über `ProfileLookup` | Integrationstest mit den Attrappen beider Stränge | ☐ |
-| E-4 | `profiles.json` (Version 1) wird atomar geschrieben, enthält keine Geheimnisse, eine beschädigte oder neuere Datei wird nie überschrieben, die vorige Fassung bleibt als `.bak` | `cargo test -p gt-app --test profiles` | ☐ |
-| E-5 | Passt kein Profil und fehlt eine Git-Identität, fragt das Commit-Formular nach, statt mit einer geratenen zu committen | Playwright `profiles.spec.ts` | ☐ |
-| E-6 | Das Commit-Formular zeigt, als wer committet wird, und erlaubt den Wechsel für diesen Commit | Playwright `profiles.spec.ts` | ☐ |
+| E-1 | Auflösung in dieser Rangfolge: Festlegung für das Repository, Remote-Regel, Ordner-Regel, Standardprofil; bei Gleichstand die genauere (längerer Pfad, Host mit Eigentümer vor Host) | `cargo test -p gt-app --test profiles` (Tabelle mit mindestens zwölf Fällen) | ☑ |
+| E-2 | Ein Commit trägt Name und E-Mail des gewählten Profils als Autor und Committer; die globale und die lokale Git-Konfiguration bleiben byte-gleich | `cargo test -p gt-app --test profiles_commit` (temporäres `HOME`) | ☑ |
+| E-3 | Das Profil bestimmt SSH-Schlüssel (A) und Signatur (D) über `ProfileLookup` | Integrationstest mit den Attrappen beider Stränge | ☑ |
+| E-4 | `profiles.json` (Version 1) wird atomar geschrieben, enthält keine Geheimnisse, eine beschädigte oder neuere Datei wird nie überschrieben, die vorige Fassung bleibt als `.bak` | `cargo test -p gt-app --test profiles` | ☑ |
+| E-5 | Passt kein Profil und fehlt eine Git-Identität, fragt das Commit-Formular nach, statt mit einer geratenen zu committen | Playwright `profiles.spec.ts` | ☑ |
+| E-6 | Das Commit-Formular zeigt, als wer committet wird, und erlaubt den Wechsel für diesen Commit | Playwright `profiles.spec.ts` | ☑ |
 
 ### Strang F – Commit und Sync
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| F-1 | Kit: `GitAction::Commit { message, paths, staged }` mit Plan, Backup-Ref, Journal und Undo (Commit rückgängig: Branch zurück, Dateien bleiben); Tag, Zeiger angehoben | `cargo test -p tk-git commit_action` im Kit | ☐ |
+| F-1 | Kit: `GitAction::Commit { message, paths, staged }` mit Plan, Backup-Ref, Journal und Undo (Commit rückgängig: Branch zurück, Dateien bleiben); Tag, Zeiger angehoben | `cargo test -p tk-git commit_action` im Kit | ☑ |
 | F-2 | Commit-Formular: Nachricht, Vorlage aus `commit.template`, Conventional-Commit-Hilfe (Art, Bereich, Breaking Change); Amend | Playwright `commit.spec.ts` auf dem Mock | ☑ |
 | F-3 | Secret-Scan vor jedem Commit: `CommitScanner` auf Grundlage von `tk-scan`; ein Fund hält den Commit an und zeigt die Stelle | `cargo test -p gt-app --test commit_scan` | ☑ |
 | F-4 | Push (HTTPS und SSH): Plan zeigt die Commits, Fast-forward only; abgelehnter Push nennt in einfachen Worten, dass erst gepullt werden muss; kein Force | `cargo test -p gt-app --test sync` (lokales Remote, bei SSH nach A-1) | ☑ (lokal und über SSH, Connector mit `git` als Server-Seite) |
 | F-5 | Pull: Fast-forward, Merge-Commit, Konflikt; der Konflikt führt in die Konfliktansicht des Kits, der Commit beendet den Merge | `cargo test -p gt-app --test sync`, Playwright `conflict.spec.ts` | ☑ |
-| F-6 | Pull Request anlegen (GitHub) aus der Oberfläche nach dem Push, mit Token aus dem Schlüsselbund; automatisch gegen einen lokalen HTTP-Stub | `cargo test -p gt-app --test pull_request`; von Hand gegen GitHub | ☐ |
+| F-6 | Pull Request anlegen (GitHub) aus der Oberfläche nach dem Push, mit Token aus dem Schlüsselbund; automatisch gegen einen lokalen HTTP-Stub | `cargo test -p gt-app --test pull_request`; von Hand gegen GitHub | ◐ (Stub-Test grün; Vorführung gegen GitHub offen) |
 | F-7 | Undo jeder Aktion dieses Strangs im Test bewiesen (Commit, Amend, Pull-Merge, Branch anlegen und wechseln); Push mit Undo per Lease (Entscheidung 27.11.2026), abgelehnt sobald jemand darauf gepusht hat und auf geschützten Branches | `cargo test -p gt-app --test undo_sync` | ☑ |
 | F-8 | Budget `commit_keystrokes` höchstens 3 | Playwright `keystrokes.spec.ts` (Wiederöffnen des letzten Repositories, Änderungen sichtbar, Nachricht tippen zählt nicht) | ☑ |
 
@@ -137,13 +137,13 @@ Welle 2 verallgemeinert das Operations-Protokoll; Welle 1 liefert nichts ohne Un
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| W1-1 | Vertrag Rust ↔ TypeScript für alle neuen Typen | `cargo test -p gt-app --test contract`, `npm run check -w apps/ui` | ☐ |
-| W1-2 | Jeder neue Befehl ist dreifach registriert und in `COMMANDS`; jeder schreibende steht mit Klasse in `WRITE_COMMANDS` | `npm test -w apps/desktop` (`backend.test.ts`) | ☐ |
-| W1-3 | Kein Pro-Code, keine Lizenzprüfung, keine neue Lizenz außerhalb der Allowlist | `cargo deny --all-features check`, `npm run check:licenses`, `node scripts/check-license-headers.mjs` | ☐ |
-| W1-4 | Keine Telemetrie: Kanarien-Prüfung zeigt Verbindungen nur zum Remote und zum KI-Anbieter des Nutzers (SSH eingeschlossen) | `ci/canary/run.sh` | ☐ |
+| W1-1 | Vertrag Rust ↔ TypeScript für alle neuen Typen | `cargo test -p gt-app --test contract`, `npm run check -w apps/ui` | ☑ |
+| W1-2 | Jeder neue Befehl ist dreifach registriert und in `COMMANDS`; jeder schreibende steht mit Klasse in `WRITE_COMMANDS` | `npm test -w apps/desktop` (`backend.test.ts`) | ☑ |
+| W1-3 | Kein Pro-Code, keine Lizenzprüfung, keine neue Lizenz außerhalb der Allowlist | `cargo deny --all-features check`, `npm run check:licenses`, `node scripts/check-license-headers.mjs` | ☑ |
+| W1-4 | Keine Telemetrie: Kanarien-Prüfung zeigt Verbindungen nur zum Remote und zum KI-Anbieter des Nutzers (SSH eingeschlossen) | `ci/canary/run.sh` | ☑ |
 | W1-5 | **Gate vorgeführt** am RequestTailor-Repo selbst, auf macOS und Windows: per SSH klonen, Branch anlegen, Zeilen stagen, signiert committen, pushen, pullen mit Konflikt, Konflikt lösen, PR auf GitHub anlegen; danach jede dieser Aktionen mit ihrem Undo zurückgenommen (außer Push) | Vorführung von Hand | ☐ |
 | W1-6 | Budgets `commit_keystrokes` (F-8) und `repo_switch` (C-7) gehalten, `pending` aus `perf/budgets.toml` entfernt | `node scripts/check-perf-budgets.mjs --require-all` | ☐ |
-| W1-7 | SSH-Verhalten gegen echtes `git` verglichen (A-2, D-1, D-2, D-3) | die genannten Tests | ☐ |
+| W1-7 | SSH-Verhalten gegen echtes `git` verglichen (A-2, D-1, D-2, D-3) | die genannten Tests | ☑ |
 | W1-8 | CI grün auf macOS und Windows (`ci-ok`) | `.github/workflows/ci.yml` | ☐ |
 
 ## Lizenzen der Kandidaten (geprüft 27.11.2026 mit `cargo deny` und der `deny.toml` dieses Repos auf einem Probe-Crate)

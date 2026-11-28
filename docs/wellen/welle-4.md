@@ -135,79 +135,79 @@ MCP-Werkzeuge (alle lesend): `repo_status`, `log`, `show_commit`, `diff`, `blame
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| A-1 | Zerlegen wie `sh` (einfache und doppelte Anführungszeichen, Backslash, Kommentare); Zeilen, `&&` und `;` ergeben mehrere Befehle; `\|`, `>`, `<`, `$(…)`, Backticks, `git -C`, `-c key=val` und Aliase werden mit Grund abgelehnt; nichts wird je ausgeführt | `cargo test -p gt-app --test gitcmd` | ☐ |
-| A-2 | Jede Form der Tabelle `SUPPORTED` ergibt den erwarteten `CommandStep`, jede ihrer Optionen eine Erklärung in einfachen Worten; eine unbekannte Option nennt genau diese Option | `cargo test -p gt-app --test gitcmd` | ☐ |
-| A-3 | **Vergleich:** für jede Form mit `exact: true` ergibt Ausführen in GitTailor auf einer Kopie dieselben Refs, denselben Index und dieselben Arbeitsdateien wie dieselbe Zeile in echtem `git` auf der anderen Kopie (Fixture mit Branches, Tags, Remote, Stash, Konflikt); jede Form mit `exact: false` nennt den Unterschied in `difference` | `cargo test -p gt-app --test gitcmd_compare` | ☐ |
-| A-4 | Jeder Lauf ist eine Operation mit Schnappschuss davor und Undo; umschreibende Formen (`reset --hard`, `rebase`, `commit --amend`, `branch -D`, `push --force-with-lease`) zeigen vorher den Probelauf; `push --force` ohne Lease wird abgelehnt mit dem Hinweis auf `--force-with-lease` | `cargo test -p gt-app --test gitcmd` | ☐ |
-| A-5 | Rückrichtung: `command_for` kennt jede `GitAction` (erschöpfendes `match`); `parse(command_for(a))` ergibt wieder `a` für alle Aktionen der Fixtures; `Writer::plan` füllt `GitPlan.command` | `cargo test -p gt-app --test gitcmd` | ☐ |
-| A-6 | Kit: der Plan-Dialog zeigt `command` als „Git command“ (kopierbar), ohne `command` nichts | `npm test -w packages/git-ui` im Kit | ☐ |
-| A-7 | Oberfläche: „Paste Git command…“ und eine Zeile `git …` in der Befehlspalette zeigen Erklärung, Plan oder Probelauf, Ausführen, dann ⌘/Strg+Z; Nicht-Unterstütztes erklärt sich und bietet „Copy“ | Playwright `gitcmd.spec.ts` auf dem Mock, Vorführung | ☐ |
+| A-1 | Zerlegen wie `sh` (einfache und doppelte Anführungszeichen, Backslash, Kommentare); Zeilen, `&&` und `;` ergeben mehrere Befehle; `\|`, `>`, `<`, `$(…)`, Backticks, `git -C`, `-c key=val` und Aliase werden mit Grund abgelehnt; nichts wird je ausgeführt | `cargo test -p gt-app --test gitcmd` | ☑ |
+| A-2 | Jede Form der Tabelle `SUPPORTED` ergibt den erwarteten `CommandStep`, jede ihrer Optionen eine Erklärung in einfachen Worten; eine unbekannte Option nennt genau diese Option | `cargo test -p gt-app --test gitcmd` | ☑ |
+| A-3 | **Vergleich:** für jede Form mit `exact: true` ergibt Ausführen in GitTailor auf einer Kopie dieselben Refs, denselben Index und dieselben Arbeitsdateien wie dieselbe Zeile in echtem `git` auf der anderen Kopie (Fixture mit Branches, Tags, Remote, Stash, Konflikt); jede Form mit `exact: false` nennt den Unterschied in `difference` | `cargo test -p gt-app --test gitcmd_compare` | ☑ |
+| A-4 | Jeder Lauf ist eine Operation mit Schnappschuss davor und Undo; umschreibende Formen (`reset --hard`, `rebase`, `commit --amend`, `branch -D`, `push --force-with-lease`) zeigen vorher den Probelauf; `push --force` ohne Lease wird abgelehnt mit dem Hinweis auf `--force-with-lease` | `cargo test -p gt-app --test gitcmd` | ☑ |
+| A-5 | Rückrichtung: `command_for` kennt jede `GitAction` (erschöpfendes `match`); `parse(command_for(a))` ergibt wieder `a` für alle Aktionen der Fixtures; `Writer::plan` füllt `GitPlan.command` | `cargo test -p gt-app --test gitcmd` | ☑ |
+| A-6 | Kit: der Plan-Dialog zeigt `command` als „Git command“ (kopierbar), ohne `command` nichts | `npm test -w packages/git-ui` im Kit | ☑ |
+| A-7 | Oberfläche: „Paste Git command…“ und eine Zeile `git …` in der Befehlspalette zeigen Erklärung, Plan oder Probelauf, Ausführen, dann ⌘/Strg+Z; Nicht-Unterstütztes erklärt sich und bietet „Copy“ | Playwright `gitcmd.spec.ts` auf dem Mock, Vorführung | ◐ (Playwright grün, Vorführung offen) |
 
 ### Strang B – Repo-Pflege
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| B-1 | Kandidaten: gemergt gleich `git branch --merged <standard>`, Upstream gelöscht gleich `: gone]` in `git branch -vv`, alt nach Commit-Zeit der Spitze; geschützte (Welle 3 B und `.gittailor.yml`), ausgecheckte (jeder Worktree) und der aktuelle Branch stehen unter `kept` mit Grund | `cargo test -p gt-app --test maintenance` (Vergleich mit echtem `git`) | ☐ |
-| B-2 | Aufräumen ist eine Operation: Probelauf nennt jeden Branch und seine Commits, die auf keinem anderen liegen; Ausführen löscht genau die gewählten; Undo stellt alle mit derselben Spitze wieder her | `cargo test -p gt-app --test maintenance` | ☐ |
-| B-3 | Große Dateien: jede Blob über der Schwelle, erreichbar von einem Ref außerhalb `refs/gittailor/`, mit Pfad, Größe, erstem Commit, „in HEAD“ und „über LFS“; gleich der Liste aus `git rev-list --objects --all` und `git cat-file --batch-check` | `cargo test -p gt-app --test maintenance` | ☐ |
-| B-4 | Zustandsprüfung: jede Prüfung aus `HEALTH_CHECKS` hat eine Fixture, die sie auslöst, und eine, die es nicht tut; Prüfen ändert kein Byte in `.git` | `cargo test -p gt-app --test maintenance` | ☐ |
-| B-5 | Oberfläche: Ansicht „Repository maintenance“ (Branches, große Dateien, Zustand) mit Probelauf, Aufräumen, ⌘/Strg+Z und den Abhilfen | Playwright `maintenance.spec.ts` auf dem Mock, Vorführung | ☐ |
+| B-1 | Kandidaten: gemergt gleich `git branch --merged <standard>`, Upstream gelöscht gleich `: gone]` in `git branch -vv`, alt nach Commit-Zeit der Spitze; geschützte (Welle 3 B und `.gittailor.yml`), ausgecheckte (jeder Worktree) und der aktuelle Branch stehen unter `kept` mit Grund | `cargo test -p gt-app --test maintenance` (Vergleich mit echtem `git`) | ☑ |
+| B-2 | Aufräumen ist eine Operation: Probelauf nennt jeden Branch und seine Commits, die auf keinem anderen liegen; Ausführen löscht genau die gewählten; Undo stellt alle mit derselben Spitze wieder her | `cargo test -p gt-app --test maintenance` | ☑ |
+| B-3 | Große Dateien: jede Blob über der Schwelle, erreichbar von einem Ref außerhalb `refs/gittailor/`, mit Pfad, Größe, erstem Commit, „in HEAD“ und „über LFS“; gleich der Liste aus `git rev-list --objects --all` und `git cat-file --batch-check` | `cargo test -p gt-app --test maintenance` | ☑ |
+| B-4 | Zustandsprüfung: jede Prüfung aus `HEALTH_CHECKS` hat eine Fixture, die sie auslöst, und eine, die es nicht tut; Prüfen ändert kein Byte in `.git` | `cargo test -p gt-app --test maintenance` | ☑ |
+| B-5 | Oberfläche: Ansicht „Repository maintenance“ (Branches, große Dateien, Zustand) mit Probelauf, Aufräumen, ⌘/Strg+Z und den Abhilfen | Playwright `maintenance.spec.ts` auf dem Mock, Vorführung | ◐ (Playwright grün, Vorführung offen) |
 
 ### Strang C – Übungsgelände
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| C-1 | Jede der sechs Lektionen baut ihr Repository ohne `git` und ohne Netz; `git fsck` sauber; `git status` und `git log --graph --all` zeigen den beschriebenen Anfangszustand | `cargo test -p gt-app --test practice` | ☐ |
-| C-2 | Jede Aufgabe gilt als gelöst, wenn sie mit echtem `git` auf der Kommandozeile gelöst ist, und ebenso, wenn sie mit GitTailors Aktionen gelöst ist; ungelöst bleibt sie offen | `cargo test -p gt-app --test practice` | ☐ |
-| C-3 | Fortschritt in `.git/gittailor/practice.json`; Zurücksetzen ist eine Operation mit Undo; Entfernen legt den Ordner in den Papierkorb und schließt den Tab | `cargo test -p gt-app --test practice` | ☐ |
-| C-4 | Oberfläche: Lektion wählen, Aufgabe mit Hinweis und „So geht es auf der Kommandozeile“, erledigt-Haken ohne Neuladen; die Lektionen `first-commit` und `merge-conflict` ganz durchgespielt | Playwright `practice.spec.ts` auf dem Mock | ☐ |
+| C-1 | Jede der sechs Lektionen baut ihr Repository ohne `git` und ohne Netz; `git fsck` sauber; `git status` und `git log --graph --all` zeigen den beschriebenen Anfangszustand | `cargo test -p gt-app --test practice` | ☑ |
+| C-2 | Jede Aufgabe gilt als gelöst, wenn sie mit echtem `git` auf der Kommandozeile gelöst ist, und ebenso, wenn sie mit GitTailors Aktionen gelöst ist; ungelöst bleibt sie offen | `cargo test -p gt-app --test practice` | ☑ |
+| C-3 | Fortschritt in `.git/gittailor/practice.json`; Zurücksetzen ist eine Operation mit Undo; Entfernen legt den Ordner in den Papierkorb und schließt den Tab | `cargo test -p gt-app --test practice` | ☑ |
+| C-4 | Oberfläche: Lektion wählen, Aufgabe mit Hinweis und „So geht es auf der Kommandozeile“, erledigt-Haken ohne Neuladen; die Lektionen `first-commit` und `merge-conflict` ganz durchgespielt | Playwright `practice.spec.ts` auf dem Mock | ☑ |
 | C-5 | Jede Lektion ist in höchstens 10 Minuten von jemandem ohne Git-Erfahrung lösbar | Vorführung | ☐ |
 
 ### Strang D – Team-Regeln
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| D-1 | Parser: Schema 1 vollständig; unbekannte Schlüssel als Warnung mit Zeile; fehlerhaftes YAML als Problem mit Zeile, die Regeln gelten dann nicht; neuere `version` wird ignoriert mit Hinweis; Lesen ändert nichts | `cargo test -p gt-app --test team` | ☐ |
-| D-2 | Geschützte Branches der Datei kommen hinzu und lassen sich lokal nicht aufheben; Force-Push und Rebase veröffentlichter Commits dort blockiert; `direct_commits: block` blockiert den Commit mit Grund „.gittailor.yml“ | `cargo test -p gt-app --test team` | ☐ |
-| D-3 | Commit-Regeln (Conventional Commits mit Typen und Scopes, Länge, Issue-Muster, Sign-off, Signatur) mit `warn` und `block`; die App, `team_check_commit` und `gittailor rules check` kommen zum selben Ergebnis (Exit-Code 1 bei `block`) | `cargo test -p gt-app --test team`, `cargo test -p gt-app --test team_probe`, `cargo test -p gt-cli` | ☐ (Signatur-Sonde verdrahtet, App und CLI) |
-| D-4 | Vorlagen: die Commit-Vorlage der Datei hat Vorrang vor `commit.template`; die PR-Vorlage füllt „Create pull request…“ | `cargo test -p gt-app --test team` | ☐ |
-| D-5 | Hooks aus der Datei laufen wie Git-Hooks (Reihenfolge, Ausgabe aus Welle 3 F) erst nach Freigabe; ein geänderter Abschnitt braucht eine neue; ohne Freigabe nennt ein Hinweis die Befehle; Klonen und Öffnen führen nie etwas aus | `cargo test -p gt-app --test team` | ☐ |
-| D-6 | Branch-Namen gegen `branches.pattern` (`warn`/`block`) beim Anlegen | `cargo test -p gt-app --test team` | ☐ |
-| D-7 | Oberfläche: Seite „Team rules“ (Regeln, Probleme mit Zeile, Freigabe der Hooks, „Create .gittailor.yml…“), Verstöße im Commit-Formular vor dem Commit | Playwright `team.spec.ts` auf dem Mock | ☐ |
+| D-1 | Parser: Schema 1 vollständig; unbekannte Schlüssel als Warnung mit Zeile; fehlerhaftes YAML als Problem mit Zeile, die Regeln gelten dann nicht; neuere `version` wird ignoriert mit Hinweis; Lesen ändert nichts | `cargo test -p gt-app --test team` | ☑ |
+| D-2 | Geschützte Branches der Datei kommen hinzu und lassen sich lokal nicht aufheben; Force-Push und Rebase veröffentlichter Commits dort blockiert; `direct_commits: block` blockiert den Commit mit Grund „.gittailor.yml“ | `cargo test -p gt-app --test team` | ☑ |
+| D-3 | Commit-Regeln (Conventional Commits mit Typen und Scopes, Länge, Issue-Muster, Sign-off, Signatur) mit `warn` und `block`; die App, `team_check_commit` und `gittailor rules check` kommen zum selben Ergebnis (Exit-Code 1 bei `block`) | `cargo test -p gt-app --test team`, `cargo test -p gt-app --test team_probe`, `cargo test -p gt-cli` | ☑ (Signatur-Sonde verdrahtet, App und CLI) |
+| D-4 | Vorlagen: die Commit-Vorlage der Datei hat Vorrang vor `commit.template`; die PR-Vorlage füllt „Create pull request…“ | `cargo test -p gt-app --test team` | ☑ |
+| D-5 | Hooks aus der Datei laufen wie Git-Hooks (Reihenfolge, Ausgabe aus Welle 3 F) erst nach Freigabe; ein geänderter Abschnitt braucht eine neue; ohne Freigabe nennt ein Hinweis die Befehle; Klonen und Öffnen führen nie etwas aus | `cargo test -p gt-app --test team` | ☑ |
+| D-6 | Branch-Namen gegen `branches.pattern` (`warn`/`block`) beim Anlegen | `cargo test -p gt-app --test team` | ☑ |
+| D-7 | Oberfläche: Seite „Team rules“ (Regeln, Probleme mit Zeile, Freigabe der Hooks, „Create .gittailor.yml…“), Verstöße im Commit-Formular vor dem Commit | Playwright `team.spec.ts` auf dem Mock | ☑ |
 
 ### Strang E – KI-Basis
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| E-1 | Prompts `commit-message` und `explain` als Dateien im Format von `tk_ai::prompts`; eine Änderung des Texts ohne neue `version` lässt einen Test scheitern (Prüfsumme je Version in den Aufzeichnungen) | `cargo test -p gt-app --test ai` | ☐ |
-| E-2 | Aufzeichnungen: je Prompt-Version mindestens fünf Fälle (`tests/ai_recordings/<prompt>-v<n>/`): Repository-Zustand → erwarteter maskierter Aufruf (byte-gleich) → aufgezeichnete Antwort → erwartetes Ergebnis; die Test-Transport-Attrappe lehnt jeden nicht aufgezeichneten Aufruf ab, kein echter KI-Aufruf | `cargo test -p gt-app --test ai` | ☐ |
-| E-3 | Maskierung: Funde von `tk-scan` im Diff und alle Geheimnisse im Bereich (gespeicherte Zugangsdaten, Tokens) verlassen das Gerät nie; die Vorschau zeigt genau den Aufruf; beim ersten Aufruf eines Profils muss sie bestätigt werden | `cargo test -p gt-app --test ai` (gepflanzte Geheimnisse) | ☐ |
-| E-4 | Nichts wird ohne den Nutzer angewandt: die Nachricht landet im Formular, die Erklärung ist Text; kein `ai_*`-Befehl ändert das Repository | `cargo test -p gt-app --test ai`, `npm test -w apps/desktop` | ☐ |
-| E-5 | Alle Anbieter des Kits einstellbar; Schlüssel nur im Schlüsselbund, nie in Dateien, Protokollen oder Fehlern; aus je Gerät und Repository, aus über `ai.enabled: false` | `cargo test -p gt-app --test ai` | ☐ (`ai.enabled: false` Ende zu Ende geprüft) |
+| E-1 | Prompts `commit-message` und `explain` als Dateien im Format von `tk_ai::prompts`; eine Änderung des Texts ohne neue `version` lässt einen Test scheitern (Prüfsumme je Version in den Aufzeichnungen) | `cargo test -p gt-app --test ai` | ☑ |
+| E-2 | Aufzeichnungen: je Prompt-Version mindestens fünf Fälle (`tests/ai_recordings/<prompt>-v<n>/`): Repository-Zustand → erwarteter maskierter Aufruf (byte-gleich) → aufgezeichnete Antwort → erwartetes Ergebnis; die Test-Transport-Attrappe lehnt jeden nicht aufgezeichneten Aufruf ab, kein echter KI-Aufruf | `cargo test -p gt-app --test ai` | ☑ |
+| E-3 | Maskierung: Funde von `tk-scan` im Diff und alle Geheimnisse im Bereich (gespeicherte Zugangsdaten, Tokens) verlassen das Gerät nie; die Vorschau zeigt genau den Aufruf; beim ersten Aufruf eines Profils muss sie bestätigt werden | `cargo test -p gt-app --test ai` (gepflanzte Geheimnisse) | ☑ |
+| E-4 | Nichts wird ohne den Nutzer angewandt: die Nachricht landet im Formular, die Erklärung ist Text; kein `ai_*`-Befehl ändert das Repository | `cargo test -p gt-app --test ai`, `npm test -w apps/desktop` | ☑ |
+| E-5 | Alle Anbieter des Kits einstellbar; Schlüssel nur im Schlüsselbund, nie in Dateien, Protokollen oder Fehlern; aus je Gerät und Repository, aus über `ai.enabled: false` | `cargo test -p gt-app --test ai` | ☑ (`ai.enabled: false` Ende zu Ende geprüft) |
 | E-6 | Netz: mit eingerichtetem Anbieter nur dessen Host, ohne keiner (`check-network.mjs --with-ai` gegen einen Anbieter-Stub auf Loopback) | `node scripts/check-network.mjs --with-ai <url>` (Release-Build) | ☐ |
-| E-7 | Oberfläche: „Suggest message“ im Commit-Formular (Streaming, Abbrechen), „Explain“ an Commit, Diff und Arbeitskopie, Vorschau-Dialog, Seite „AI“ | Playwright `ai.spec.ts` auf dem Mock (aufgezeichnete Antworten), Vorführung mit eigenem Schlüssel | ☐ |
+| E-7 | Oberfläche: „Suggest message“ im Commit-Formular (Streaming, Abbrechen), „Explain“ an Commit, Diff und Arbeitskopie, Vorschau-Dialog, Seite „AI“ | Playwright `ai.spec.ts` auf dem Mock (aufgezeichnete Antworten), Vorführung mit eigenem Schlüssel | ◐ (Playwright grün, Vorführung mit eigenem Schlüssel offen) |
 
 ### Strang F – CLI und MCP
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| F-1 | `gittailor --help`, `--version`, jeder Unterbefehl mit `--help`; Exit-Codes 0 (gut), 1 (abgelehnt oder Regelverstoß), 2 (falscher Aufruf oder nicht verfügbar) | `cargo test -p gt-cli` | ☐ |
-| F-2 | **Parität:** `--json` jedes Unterbefehls ist byte-gleich mit dem serde-JSON derselben `gt-app`-Funktion, die der Tauri-Befehl ruft (Tabelle `PARITY` im Crate) | `cargo test -p gt-cli --test parity` | ☐ |
-| F-3 | Schreiben: Plan im Terminal, Bestätigung oder `--yes`, sonst nichts; jede Schreibaktion ist eine Operation mit Quelle `cli`, sichtbar in der Zeitleiste der App und dort rückgängig zu machen; Identität und Signatur des Profils wie in der App | `cargo test -p gt-cli` | ☐ (Profil und Signatur geschlossen) |
-| F-4 | MCP: `initialize` mit den drei Protokollversionen, `tools/list` (jedes Werkzeug `readOnlyHint: true`, Eingabe-Schema), `tools/call` mit `structuredContent`; Pfade außerhalb des Repositorys abgelehnt; Geheimnisse maskiert; nach jedem Werkzeug ist `.git` byte-gleich | `cargo test -p gt-cli --test mcp` | ☐ |
+| F-1 | `gittailor --help`, `--version`, jeder Unterbefehl mit `--help`; Exit-Codes 0 (gut), 1 (abgelehnt oder Regelverstoß), 2 (falscher Aufruf oder nicht verfügbar) | `cargo test -p gt-cli` | ☑ |
+| F-2 | **Parität:** `--json` jedes Unterbefehls ist byte-gleich mit dem serde-JSON derselben `gt-app`-Funktion, die der Tauri-Befehl ruft (Tabelle `PARITY` im Crate) | `cargo test -p gt-cli --test parity` | ☑ |
+| F-3 | Schreiben: Plan im Terminal, Bestätigung oder `--yes`, sonst nichts; jede Schreibaktion ist eine Operation mit Quelle `cli`, sichtbar in der Zeitleiste der App und dort rückgängig zu machen; Identität und Signatur des Profils wie in der App | `cargo test -p gt-cli` | ☑ (Profil und Signatur geschlossen) |
+| F-4 | MCP: `initialize` mit den drei Protokollversionen, `tools/list` (jedes Werkzeug `readOnlyHint: true`, Eingabe-Schema), `tools/call` mit `structuredContent`; Pfade außerhalb des Repositorys abgelehnt; Geheimnisse maskiert; nach jedem Werkzeug ist `.git` byte-gleich | `cargo test -p gt-cli --test mcp` | ☑ |
 | F-5 | MCP mit einem echten Client (Claude Code oder Claude Desktop, Konfiguration aus der Dokumentation) liest Status, Log und Konflikt-Prognose | Vorführung | ☐ |
-| F-6 | Kein Netz aus CLI und MCP außer dem Git-Host (nur `run` mit `fetch`, `pull`, `push`) und dem KI-Anbieter (`ai`) | `ci/canary/run.sh`, `cargo test -p gt-cli` (Transport-Attrappe) | ☐ |
+| F-6 | Kein Netz aus CLI und MCP außer dem Git-Host (nur `run` mit `fetch`, `pull`, `push`) und dem KI-Anbieter (`ai`) | `ci/canary/run.sh`, `cargo test -p gt-cli` (Transport-Attrappe) | ☑ |
 
 ### Strang G – SAP-Plugins
 
 | Nr. | Abnahmepunkt | Entschieden durch | Status |
 | --- | --- | --- | --- |
-| G-1 | `cds`: `namespace`, `using`, `entity`, `type`, `aspect`, `service`, `extend`, Elemente, Annotationen (`@…`), Assoziationen und Kompositionen als Knoten; reine Umformatierung `reformatted`, verschobene Elemente `moved` | `cargo test` in `plugins/sap` (Fixtures) | ☐ |
-| G-2 | `ui5-view` (`*.view.xml`, `*.fragment.xml`): Baum der Controls mit Adresse über `id` (sonst Pfad), Attribute und Bindungen geändert, Namensräume aufgelöst, Formatierung ignoriert | `cargo test` in `plugins/sap` | ☐ |
-| G-3 | `i18n` (`i18n*.properties`): je Schlüssel hinzugefügt, entfernt, geändert, verschoben; `\uXXXX`, Fortsetzungszeilen und Kommentare richtig | `cargo test` in `plugins/sap` | ☐ |
-| G-4 | `abapgit`: Objekt-Metadaten `*.<typ>.xml` (`asx:abap`/`asx:values`) als Struktur mit sprechenden Namen; ABAP-Quellen `*.abap` als Blöcke (`CLASS`, `METHOD`, `FORM`, `FUNCTION`, `MODULE`), Groß-/Kleinschreibung der Schlüsselwörter und Pretty-Printer-Änderungen `reformatted` | `cargo test` in `plugins/sap` | ☐ |
-| G-5 | API v1 eingehalten (keine Imports, Fuel, Rückfall auf Zeilen-Diff); gebündelt und reproduzierbar; Lizenzen innerhalb der Allowlist | `node scripts/build-plugins.mjs --check`, `cargo deny` in `plugins/sap`, `cargo test -p gt-plugins` | ☐ |
-| G-6 | Oberfläche: SAP-Dateien zeigen „Structure“ als Vorgabe, „Lines“ bleibt wählbar | Playwright `sap.spec.ts` auf dem Mock, Vorführung an einem CAP-, einem UI5- und einem abapGit-Repository | ☐ |
+| G-1 | `cds`: `namespace`, `using`, `entity`, `type`, `aspect`, `service`, `extend`, Elemente, Annotationen (`@…`), Assoziationen und Kompositionen als Knoten; reine Umformatierung `reformatted`, verschobene Elemente `moved` | `cargo test` in `plugins/sap` (Fixtures) | ☑ |
+| G-2 | `ui5-view` (`*.view.xml`, `*.fragment.xml`): Baum der Controls mit Adresse über `id` (sonst Pfad), Attribute und Bindungen geändert, Namensräume aufgelöst, Formatierung ignoriert | `cargo test` in `plugins/sap` | ☑ |
+| G-3 | `i18n` (`i18n*.properties`): je Schlüssel hinzugefügt, entfernt, geändert, verschoben; `\uXXXX`, Fortsetzungszeilen und Kommentare richtig | `cargo test` in `plugins/sap` | ☑ |
+| G-4 | `abapgit`: Objekt-Metadaten `*.<typ>.xml` (`asx:abap`/`asx:values`) als Struktur mit sprechenden Namen; ABAP-Quellen `*.abap` als Blöcke (`CLASS`, `METHOD`, `FORM`, `FUNCTION`, `MODULE`), Groß-/Kleinschreibung der Schlüsselwörter und Pretty-Printer-Änderungen `reformatted` | `cargo test` in `plugins/sap` | ☑ |
+| G-5 | API v1 eingehalten (keine Imports, Fuel, Rückfall auf Zeilen-Diff); gebündelt und reproduzierbar; Lizenzen innerhalb der Allowlist | `node scripts/build-plugins.mjs --check`, `cargo deny` in `plugins/sap`, `cargo test -p gt-plugins` | ☑ |
+| G-6 | Oberfläche: SAP-Dateien zeigen „Structure“ als Vorgabe, „Lines“ bleibt wählbar | Playwright `sap.spec.ts` auf dem Mock, Vorführung an einem CAP-, einem UI5- und einem abapGit-Repository | ◐ (Playwright grün, Vorführung offen) |
 
 ### Strang H – Auslieferung
 

@@ -9,7 +9,7 @@ Each line names where the feature lives and what decides it: a gate point of an 
 it names (☑ all of them green, ◐ some, ☐ none), as of 27.11.2026; it is updated with them. W3-3
 is green when every line is ☑ and the gate demo W3-9 has shown the wave 3 lines by hand.
 
-Status 27.11.2026 (quer gegen die Gate-Dokumente geprüft, keine falsche Verweisung gefunden): every wave 3 line is ☑ or waits only for a hand demo (A-9, B-6, C-6, F-4…F-6, G-4, H-4, listed under "Vorführungen von Hand" in `welle-3.md`). Lines that point to wave 1 and 2 points marked ☐ there (profiles, GitHub/GitLab pull requests, undo, dry run, parking) stay ☐ here until those gate documents are brought up to date; W3-3 is therefore ◐.
+Status 28.11.2026 (quer gegen die Gate-Dokumente geprüft, keine falsche Verweisung gefunden): every wave 3 line is ☑ or waits only for a hand demo (A-9, B-6, C-6, F-4…F-6, G-4, H-4, listed under "Vorführungen von Hand" in `welle-3.md`). Update 28.11.2026: the gate documents of waves 1, 2 and 4 were brought up to date against the passing tests; profiles, undo, parking and the secret scan are now ☑ here, while GitHub/GitLab pull requests (F-6) and the dry run (C-5) wait only for a hand demo. W3-3 stays ◐ until the hand demos are done.
 
 | Area | Feature | Where | Decided by | Status |
 | --- | --- | --- | --- | --- |
@@ -28,8 +28,8 @@ Status 27.11.2026 (quer gegen die Gate-Dokumente geprüft, keine falsche Verweis
 | **Remotes and accounts** | SSH with agent, key generation and import, known hosts | wave 1, A | A-1 … A-8 | ◐ |
 | | HTTPS credentials in the keychain | wave 1, F | F-4 | ☑ |
 | | Several remotes: add, rename, change URL, remove | kit actions (wave 1, F) | F-7, kit wizard tests | ☑ |
-| | Identities per folder or remote (profiles), "commit as" | wave 1, E | E-1 … E-6 | ☐ |
-| | Hosts: GitHub, GitLab | wave 1, F | F-6 | ☐ |
+| | Identities per folder or remote (profiles), "commit as" | wave 1, E | E-1 … E-6 | ☑ |
+| | Hosts: GitHub, GitLab | wave 1, F | F-6 | ◐(F-6 against GitHub by hand) |
 | | Hosts: Bitbucket (Cloud, Data Center), Azure DevOps (Services, Server), Gitea/Forgejo, self-hosted | wave 3, H | H-1 … H-4 | ◐ (H-4 by hand) |
 | **Changes and commit** | Changes without staging (default) and with a staging view | wave 1, B | B-2, B-3 | ☑ |
 | | Stage and unstage files, hunks and single lines | wave 1, B | B-1 | ☑ |
@@ -39,7 +39,7 @@ Status 27.11.2026 (quer gegen die Gate-Dokumente geprüft, keine falsche Verweis
 | | Commit in at most 3 keystrokes from app start | wave 1, F | F-8 | ☑ |
 | | Git hooks run (pre-commit, commit-msg, pre-push, post-*) with visible output | wave 3, F | F-1, F-2, F-4 | ☑ |
 | | Skip hooks once ("--no-verify") | wave 3, F | F-3 | ☑ |
-| | Secret scan before commit and push | wave 1, F; wave 2, F | F-3 (w1), F-1 (w2) | ◐ |
+| | Secret scan before commit and push | wave 1, F; wave 2, F | F-3 (w1), F-1 (w2) | ☑ |
 | **Diff** | Line diff, word diff, side by side or inline | kit viewers (wave 0) | G-10, `git-views.spec.ts` | ◐ |
 | | Image diff | kit viewers (wave 0) | `ImageDiff`, `git-views.spec.ts` | ◐ |
 | | Large files diff smoothly (10 MB) | wave 3, G | G-7 | ☑ |
@@ -51,7 +51,7 @@ Status 27.11.2026 (quer gegen die Gate-Dokumente geprüft, keine falsche Verweis
 | | Commit details with signature badge | wave 1, D | D-5 | ◐ |
 | **Branches and tags** | Create, switch, rename, delete branches; track remote branches | kit actions (wave 1, F) | F-7 | ☑ |
 | | Create, delete, push tags | kit actions (wave 1, F) | F-7, kit wizard tests | ☑ |
-| | Switching branches without stashing (changes parked per branch) | wave 2, E | E-1 … E-5 | ☐ |
+| | Switching branches without stashing (changes parked per branch) | wave 2, E | E-1 … E-5 | ☑ |
 | | Stashes: create (also partial), apply, drop | kit actions (wave 1, F) | F-7, kit wizard tests | ☑ |
 | | Git-Flow: init, start and finish feature, release, hotfix | wave 3, C | C-5 | ☑ |
 | | Stacked branches: stack view, restack after a change below, push the stack, PR chain | wave 3, C | C-1 … C-6 | ◐ |
@@ -67,11 +67,11 @@ Status 27.11.2026 (quer gegen die Gate-Dokumente geprüft, keine falsche Verweis
 | **Push** | Push, publish a new branch, fast-forward only by default | wave 1, F | F-4 | ☑ |
 | | Force push, always with lease (`--force-with-lease`, `--force-if-includes`), with backup | wave 3, B | B-1 … B-3, B-5 | ☑ |
 | | Protected branches (`main`, `release/*` by default, configurable) | wave 3, B | B-4, B-6 | ☑ |
-| **Pull requests** | Create a pull request after pushing | wave 1, F | F-6 | ☐ |
+| **Pull requests** | Create a pull request after pushing | wave 1, F | F-6 | ◐(F-6 against GitHub by hand) |
 | | Pull requests on the new hosts (list, read, comment, review, CI state, create) | wave 3, H | H-2, H-3 | ◐ (H-4 by hand) |
-| **Safety net** | Undo of every action (⌘/Ctrl+Z), redo | wave 2, B | B-1 … B-6 | ☐ |
+| **Safety net** | Undo of every action (⌘/Ctrl+Z), redo | wave 2, B | B-1 … B-6 | ☑ |
 | | Backup before every rewrite; snapshots of uncommitted work; timeline with restore | wave 2, A | A-1 … A-8 | ◐ |
-| | Dry run of rewriting actions (graph and diff before accepting) | wave 2, C | C-1 … C-5 | ☐ |
+| | Dry run of rewriting actions (graph and diff before accepting) | wave 2, C | C-1 … C-5 | ◐(C-5 demo by hand) |
 | | Conflicts shown before they happen (against upstream, main, open PRs) | wave 2, D | D-1 … D-6 | ☑ |
 | **Working with the app** | Command palette, everything by keyboard | wave 0 (kit shell) | G-10 | ◐ |
 | | Light and dark mode | kit styles (wave 0) | G-10 | ◐ |
