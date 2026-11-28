@@ -51,7 +51,6 @@ test("on: g g, G and Ctrl+d move the selection in the graph", async ({ page }) =
 test("on: j and k move the selection in the changes list; typing a message is unaffected", async ({ page }) => {
   await page.goto("/?open=1&identity=1");
   await setVim(page, true);
-  await page.getByTestId("git-all-changes").click();
   const options = page.getByTestId("changes-list").getByRole("option");
   await expect(options.first()).toBeVisible();
   await options.first().click();
@@ -74,7 +73,6 @@ test("on: j and k move the selection in the changes list; typing a message is un
 test("on: / finds in the changes list, n goes on", async ({ page }) => {
   await page.goto("/?open=1&identity=1");
   await setVim(page, true);
-  await page.getByTestId("git-all-changes").click();
   const options = page.getByTestId("changes-list").getByRole("option");
   await expect(options.first()).toBeVisible();
   await options.first().click();

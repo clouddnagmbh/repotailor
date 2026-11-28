@@ -12,12 +12,11 @@ import { expect, test, type Page } from "@playwright/test";
 const URL = "/?open=1&scenario=clean&identity=1&rewritten=1";
 
 function hint(page: Page) {
-  return page.locator('[data-testid="extension-git-hint"][data-view="changes"]');
+  return page.getByTestId("repository-view").locator('[data-testid="extension-git-hint"]');
 }
 
 /** The hint about the rewritten branch (other hints come first and are dismissed). */
 async function rewrittenHint(page: Page) {
-  await page.getByRole("button", { name: "All changes in the repository" }).click();
   const h = hint(page);
   for (let i = 0; i < 5; i++) {
     await expect(h).toBeVisible();

@@ -29,6 +29,7 @@
   import StatusBar from "./StatusBar.svelte";
   import TerminalAsk from "./TerminalAsk.svelte";
   import TerminalDock from "../terminal/TerminalDock.svelte";
+  import { openConflictsIfAny } from "../workspace/conflict-auto";
   import { SUMMARY_REFRESH_MS, WorkspaceState } from "./workspace.svelte";
 
   let { app }: { app: AppState } = $props();
@@ -76,6 +77,13 @@
     if (location.hash.startsWith("#settings")) ws.openSettings();
     const timer = setInterval(() => void ws.refreshSummaries(), SUMMARY_REFRESH_MS);
     return () => clearInterval(timer);
+  });
+
+  // Wave 8, strand C: a pull, merge or rebase that stopped with conflicts opens the conflict view by itself.
+  $effect(() => {
+    void app.reloadCount;
+    void app.activeTab?.id;
+    untrack(() => void openConflictsIfAny(app, views));
   });
 
   // Another repository shows its own views and its own selection: the open one belongs to the tab

@@ -9,8 +9,7 @@ import { expect, test } from "@playwright/test";
 
 test("F-5 the hint, the preview and the rescue", async ({ page }) => {
   await page.goto("/?open=1&identity=1&secrets=1");
-  await page.getByRole("button", { name: "All changes in the repository" }).click();
-  const hint = page.locator('[data-testid="extension-git-hint"][data-view="changes"]');
+  const hint = page.getByTestId("repository-view").locator('[data-testid="extension-git-hint"]');
   // The shell shows one hint at a time; the profile hint comes first and is dismissed once.
   await expect(hint).toContainText("Commits as Ada Lovelace");
   await hint.getByRole("button", { name: "Dismiss hint" }).click();
@@ -32,8 +31,7 @@ test("F-5 the hint, the preview and the rescue", async ({ page }) => {
 test("F-5 a published secret is refused with the advice to revoke it", async ({ page }) => {
   await page.goto("/?open=1&secrets=published");
   // A secret the server has is not what a push sends: no hint.
-  await page.getByRole("button", { name: "All changes in the repository" }).click();
-  await expect(page.locator('[data-testid="git-view"][data-kind="changes"]')).toBeVisible();
+  await expect(page.getByTestId("changes-workspace")).toBeVisible();
   await expect(page.getByText("in commits you have not pushed")).toHaveCount(0);
   // The history scan finds it all the same; the rescue is refused.
   await page.getByRole("button", { name: "More repository actions" }).click();
@@ -47,7 +45,6 @@ test("F-5 a published secret is refused with the advice to revoke it", async ({ 
 
 test("F-5 without a secret there is no hint", async ({ page }) => {
   await page.goto("/?open=1&identity=1");
-  await page.getByRole("button", { name: "All changes in the repository" }).click();
-  await expect(page.locator('[data-testid="git-view"][data-kind="changes"]')).toBeVisible();
+  await expect(page.getByTestId("changes-workspace")).toBeVisible();
   await expect(page.getByText("in commits you have not pushed")).toHaveCount(0);
 });

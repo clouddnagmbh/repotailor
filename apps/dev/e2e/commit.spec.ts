@@ -4,7 +4,7 @@
 // Wave 1, gate point F-2 on the mock backend: the commit form's helpers next to the message. The
 // template of `commit.template` starts the message, the Conventional Commit help writes type,
 // scope and breaking change into it, and "Change last commit" runs the kit's amend wizard (plan,
-// backup ref, undo).
+// backup ref, undo); since wave 8 the amend is the "Amend" box of the commit box.
 
 import { expect, test, type Page } from "@playwright/test";
 
@@ -72,14 +72,12 @@ test("F-2 amend changes the last commit through the wizard, with a backup first"
   // The amend takes the files that are checked, and the new message.
   await page.getByTestId("git-file-check").first().check();
   await message(page).fill("Second, better try");
-  await formAction(page, "Change last commit…");
-  const wizard = page.getByTestId("git-wizard");
-  await expect(wizard).toBeVisible();
-  await expect(page.getByTestId("git-wizard-plan")).toBeVisible();
-  await expect(page.getByTestId("git-wizard-backup")).toBeVisible();
-  await page.getByTestId("git-wizard-confirm").click();
-  await expect(page.getByTestId("git-wizard-done")).toBeVisible();
-  await page.keyboard.press("Escape");
+  // Wave 8: "Amend" is a box in the commit box (it loads the last message, the core plans first).
+  await page.getByTestId("git-amend").check();
+  await message(page).fill("Second, better try");
+  await expect(page.getByTestId("git-commit")).toContainText("Amend");
+  await page.getByTestId("git-commit").click();
+  await expect(page.getByTestId("git-result")).toContainText("Amended");
   await expect(page.getByTestId("git-log-row").first()).toContainText("Second, better try");
   await expect(page.getByTestId("git-file")).toHaveCount(0);
 });

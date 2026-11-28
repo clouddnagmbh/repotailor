@@ -46,6 +46,47 @@ export function withMockStaging(git: MockGit): MockGitWithStaging {
     git.writeWork(backup!.path, backup!.text);
   };
 
+  // The kit's mock never says which files are staged; the changes view groups by it.
+  const workingCopy = git.workingCopy.bind(git);
+  extra.workingCopy = async () => {
+    const copy = await workingCopy();
+    const files = await Promise.all(
+      copy.files.map(async (f) => {
+        if (f.state === "conflicted") return f;
+        const staged = await git.indexDiff(`/${noSlash(f.path)}`, "staged").catch(() => null);
+        if (!staged || (staged.diff.hunks.length === 0 && !staged.diff.binary)) return f;
+        const unstaged = await git.indexDiff(`/${noSlash(f.path)}`, "unstaged").catch(() => null);
+        const left = unstaged ? unstaged.diff.hunks.length > 0 : false;
+        return { ...f, staged: f.state === "untracked" ? ("added" as const) : f.state === "deleted" ? ("deleted" as const) : ("modified" as const), unstaged: left };
+      }),
+    );
+    return { ...copy, files };
+  };
+
+  // The kit's mock commits whole files of the model and refuses a file staged in part. The changes
+  // view commits chosen lines through the index, so the mock commits what the index holds and
+  // leaves the rest of the file as a change, like Git.
+  extra.commitStaged = async (commit) => {
+    const status = await git.status();
+    const picked: { path: string; work: string | null; index: string }[] = [];
+    for (const f of status.files) {
+      const path = `/${f.path}`;
+      const staged = await git.indexDiff(path, "staged");
+      if (staged.diff.hunks.length === 0 && !staged.diff.binary) continue;
+      const work = await git.blob(null, path).then((b) => b.text ?? null, () => null);
+      picked.push({ path: f.path, work, index: staged.diff.binary ? (work ?? "") : await indexTextOf(git, path) });
+    }
+    if (picked.length === 0) throw new BackendError("git", "Nothing is staged.");
+    for (const p of picked) if (p.work !== null && p.work !== p.index) git.writeWork(p.path, p.index);
+    try {
+      const done = await git.commit(commit.message, picked.map((p) => p.path));
+      await git.unstage(picked.map((p) => `/${p.path}`));
+      return done;
+    } finally {
+      for (const p of picked) if (p.work !== null && p.work !== p.index) git.writeWork(p.path, p.work);
+    }
+  };
+
   return extra;
 }
 

@@ -14,6 +14,10 @@ async function openPractice(page: Page) {
   await expect(page.getByTestId("lesson")).toHaveCount(6);
 }
 
+// Wave 8: the practice view takes the main area, the changes (and the commit box) are what it is
+// closed over; the Practice action brings it back, with the ticks up to date.
+const closeView = (page: Page) => page.getByTestId("git-view-close").click();
+
 const task = (page: Page, id: string) => page.locator(`[data-testid="practice-task"][data-task="${id}"]`);
 
 async function startLesson(page: Page, id: string) {
@@ -50,16 +54,15 @@ test("C-4 first-commit played through: commit, push, every task ticked without a
   await openPractice(page);
   await page.locator('[data-testid="lesson"][data-lesson="first-commit"]').getByTestId("lesson-start").click();
   await expect(page.getByTestId("practice-session")).toHaveAttribute("data-lesson", "first-commit");
-  // The practice repository is the active tab; the Git panel shows its one new file.
+  // The practice repository is the active tab; the changes show its one new file.
+  await closeView(page);
   await expect(page.getByTestId("git-file")).toHaveCount(1);
   await expect(page.getByTestId("git-file")).toContainText("shopping-list.txt");
-  await expect(page.getByTestId("practice-task")).toHaveCount(3);
-  await expect(page.getByTestId("practice-count")).toHaveText("0 of 3 done");
-
+  await expect(page.getByTestId("git-file")).toContainText("shopping-list.txt");
   await page.getByTestId("git-message").fill("Add a shopping list");
   await page.getByTestId("git-commit").click();
   await expect(page.getByTestId("git-result")).toBeVisible();
-  // The view is still open: the tick comes on its own.
+  await openPractice(page);
   await expect(page.getByTestId("practice-count")).toHaveText("2 of 3 done", { timeout: 10_000 });
   await expect(task(page, "stage")).toHaveAttribute("data-done", "true");
   await expect(task(page, "commit")).toHaveAttribute("data-done", "true");
@@ -67,6 +70,7 @@ test("C-4 first-commit played through: commit, push, every task ticked without a
 
   await page.getByTestId("git-sync-menu").click();
   await page.getByRole("menuitem", { name: "Push" }).click();
+  await openPractice(page);
   await expect(page.getByTestId("practice-count")).toHaveText("3 of 3 done", { timeout: 10_000 });
   await expect(page.getByTestId("practice-finished")).toBeVisible();
 });
@@ -98,21 +102,27 @@ test("C-4 merge-conflict played through: merge, take their side, finish with a c
   await expect(task(page, "resolve")).toHaveAttribute("data-done", "true");
   await expect(task(page, "finish")).toHaveAttribute("data-done", "false");
 
+  await closeView(page);
   await page.getByTestId("git-message").fill("Merge curry-night");
   await page.getByTestId("git-commit").click();
+  await openPractice(page);
   await expect(page.getByTestId("practice-count")).toHaveText("4 of 4 done", { timeout: 10_000 });
   await expect(page.getByTestId("practice-finished")).toBeVisible();
 });
 
 test("C-4 start over and remove", async ({ page }) => {
   await startLesson(page, "first-commit");
+  await closeView(page);
   await page.getByTestId("git-message").fill("Add a shopping list");
   await page.getByTestId("git-commit").click();
+  await openPractice(page);
   await expect(page.getByTestId("practice-count")).toHaveText("2 of 3 done", { timeout: 10_000 });
   await page.getByTestId("practice-reset").click();
   await expect(page.getByTestId("practice-count")).toHaveText("0 of 3 done", { timeout: 10_000 });
   await expect(page.getByTestId("practice-notice")).toContainText("Undo with");
+  await closeView(page);
   await expect(page.getByTestId("git-file")).toHaveCount(1);
+  await openPractice(page);
   await page.getByTestId("practice-remove").click();
   // The practice tab is closed; the lesson list no longer shows a session.
   await openPractice(page);

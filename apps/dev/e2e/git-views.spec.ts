@@ -31,15 +31,15 @@ test("the graph shows the commits of the repository with its branches", async ({
 
 test("the changes view lists the working tree changes and shows the diff of one", async ({ page }) => {
   await page.goto("/?open=1");
-  await page.getByTestId("git-all-changes").click();
-  await expect(view(page, "changes")).toBeVisible();
+  // Wave 8: the changes are the default of the main area, no view to open.
+  await expect(page.getByTestId("changes-workspace")).toBeVisible();
   const rows = page.getByTestId("changes-row");
   await expect(rows).toHaveCount(3);
   await expect(rows.and(page.locator('[data-path="/README.md"]'))).toHaveAttribute("data-state", "modified");
   await expect(rows.and(page.locator('[data-path="/src/new.txt"]'))).toHaveAttribute("data-state", "untracked");
   await expect(rows.and(page.locator('[data-path="/docs/blocked.txt"]'))).toHaveAttribute("data-state", "deleted");
   await rows.and(page.locator('[data-path="/README.md"]')).click();
-  await expect(page.getByTestId("changes-detail")).toContainText("(edited here)");
+  await expect(page.getByTestId("inline-diff")).toContainText("(edited here)");
 });
 
 test("the file tree lists the files and opens one", async ({ page }) => {
@@ -78,8 +78,8 @@ test("the kit's file history opens from the file menu", async ({ page }) => {
 
 test("switching tabs closes the open Git view", async ({ page }) => {
   await page.goto("/?open=2");
-  await page.getByTestId("git-all-changes").click();
-  await expect(view(page, "changes")).toBeVisible();
+  await page.getByTestId("git-tool-graph").click();
+  await expect(view(page, "graph")).toBeVisible();
   await page.getByRole("tab", { name: "gittailor" }).click();
   // The opened view belongs to its tab; the other repository shows its default view.
   await expect(page.getByTestId("default-view")).toBeVisible();
