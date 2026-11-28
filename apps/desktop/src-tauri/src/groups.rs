@@ -9,6 +9,8 @@
 
 use gt_app::groups::{Groups, GroupsService as _};
 use gt_app::{AppError, RepoSet};
+use std::path::Path;
+
 use tauri::State;
 
 use crate::tabs::Tabs;
@@ -64,16 +66,47 @@ pub fn tabs_groups_remove(id: String, tabs: State<'_, Tabs>) -> Result<RepoSet, 
     tabs.change(|set| Groups.remove(set, &id))
 }
 
-/// Opens every member as a tab (the strand does the opening with the tab operations).
+/// Opens every member as a tab, closed ones included (their working trees are found on disk
+/// like any opened folder). A member that cannot be opened (moved or deleted) is skipped and
+/// stays in the group; only when none could be opened is the first error the answer.
 #[tauri::command]
 pub fn tabs_groups_open(id: String, tabs: State<'_, Tabs>) -> Result<RepoSet, AppError> {
-    Groups.members(&tabs.list(), &id)?;
-    Err(AppError::coming(7, "B", "opening a group"))
+    open_group(&tabs, &id)
 }
 
-/// Closes every open member.
+/// Closes every open member; the group and its members stay.
 #[tauri::command]
 pub fn tabs_groups_close(id: String, tabs: State<'_, Tabs>) -> Result<RepoSet, AppError> {
-    Groups.members(&tabs.list(), &id)?;
-    Err(AppError::coming(7, "B", "closing a group"))
+    close_group(&tabs, &id)
+}
+
+/// `tabs_groups_open` on a [`Tabs`] (also what the IPC test calls).
+pub fn open_group(tabs: &Tabs, id: &str) -> Result<RepoSet, AppError> {
+    let members = Groups.members(&tabs.list(), id)?;
+    let mut first_error = None;
+    let mut opened = 0;
+    for member in &members {
+        match tabs.open(Path::new(member)) {
+            Ok(_) => opened += 1,
+            Err(e) => {
+                first_error.get_or_insert(e);
+            }
+        }
+    }
+    match first_error {
+        Some(e) if opened == 0 => Err(e),
+        _ => Ok(tabs.list()),
+    }
+}
+
+/// `tabs_groups_close` on a [`Tabs`].
+pub fn close_group(tabs: &Tabs, id: &str) -> Result<RepoSet, AppError> {
+    let members = Groups.members(&tabs.list(), id)?;
+    let mut set = tabs.list();
+    for member in &members {
+        if set.tabs.iter().any(|t| &t.id == member) {
+            set = tabs.close(member)?;
+        }
+    }
+    Ok(set)
 }

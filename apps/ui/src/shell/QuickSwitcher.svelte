@@ -8,6 +8,7 @@
 
   import type { RepoTab } from "../commands/types";
   import { gitCommandEntries } from "../gitcmd/open";
+  import { scopeEntries } from "../groups/model";
   import type { AppState } from "../state/app.svelte";
   import { summaryText, type WorkspaceState } from "./workspace.svelte";
 
@@ -53,8 +54,12 @@
 
   /** Wave 4, strand A: "Paste Git command…" (with nothing typed), and a typed line `git …` opens it with that line. */
   const gitEntries = $derived(gitCommandEntries(app, query).map<Entry>((e) => ({ ...e, open: false })));
+  /** Wave 7, strand B: `group:<name> …` (or a chip below) narrows the list to one group. */
+  const scoped = $derived(scopeEntries(entries, query, app.set.groups ?? []));
   const shown = $derived(
-    gitEntries.length > 0 && query.trim() !== "" ? gitEntries : [...fuzzyFilter(entries, query, (e) => `${e.label} ${e.detail}`), ...gitEntries],
+    gitEntries.length > 0 && query.trim() !== ""
+      ? gitEntries
+      : [...fuzzyFilter(scoped.entries, scoped.rest, (e) => `${e.label} ${e.detail}`), ...gitEntries],
   );
   const current = $derived(shown[Math.min(index, shown.length - 1)]);
 
@@ -114,6 +119,22 @@
       {onkeydown}
       {@attach autofocus}
     />
+    {#if (app.set.groups ?? []).length > 0}
+      <div class="chips" role="group" aria-label="Groups">
+        {#each app.set.groups ?? [] as g (g.id)}
+          <button
+            class="chip"
+            data-testid="switcher-group"
+            onmousedown={(e) => e.preventDefault()}
+            aria-pressed={scoped.entries !== entries && query.toLowerCase().startsWith(`group:${g.name.toLowerCase()}`)}
+            onclick={() => {
+              query = `group:${g.name} `;
+              index = 0;
+            }}>{g.name}</button
+          >
+        {/each}
+      </div>
+    {/if}
     <ul id="gt-switcher-list" role="listbox" aria-label="Repositories" bind:this={listEl}>
       {#each shown as entry, i (entry.id)}
         <!-- Options are chosen with the arrow keys in the input (aria-activedescendant). -->
@@ -208,5 +229,22 @@
   }
   .none {
     color: var(--rt-fg-muted);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--rt-space-2);
+    padding: var(--rt-space-2) var(--rt-space-3);
+  }
+  .chip {
+    border: 1px solid var(--rt-border);
+    background: none;
+    color: var(--rt-fg-muted);
+    border-radius: var(--rt-radius-md);
+    padding: 0 var(--rt-space-3);
+  }
+  .chip[aria-pressed="true"] {
+    border-color: var(--rt-accent-solid);
+    color: var(--rt-fg);
   }
 </style>

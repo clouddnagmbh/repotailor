@@ -39,8 +39,8 @@ Dieses Dokument entsteht vor dem Code (Arbeitsregel 3). Status: ☐ offen · ◐
 | A-1 PTY | `crates/gt-terminal/tests`: Shell startet im Arbeitsbaum, Ein- und Ausgabe, Größe ändern, Ende; mehrere Sitzungen | ☐ |
 | A-2 Übereinstimmung | ein `git commit` im Terminal erscheint ohne Zutun in Graph und Änderungen | ☐ |
 | A-3 Oberfläche | Playwright auf dem Mock: aus = nichts sichtbar; an = Bereich, Kürzel, Statuszeile | ☐ |
-| B-1 Datei | Version 1 → 2, Version 3 = Fehler ohne Überschreiben, atomar | ☐ |
-| B-2 Verhalten | Gruppe anlegen, umbenennen, Repos verschieben, öffnen, schließen; Schnellwechsel filtert | ☐ |
+| B-1 Datei | Version 1 → 2, Version 3 = Fehler ohne Überschreiben, atomar | ☑ `crates/gt-app/tests/groups.rs` (`b1_*`), `repos.rs` (Einheitstests), `apps/desktop/src-tauri/tests/groups.rs` |
+| B-2 Verhalten | Gruppe anlegen, umbenennen, Repos verschieben, öffnen, schließen; Schnellwechsel filtert | ☑ `gt-app` `groups` (Einheitstests, `b2_*`), `gt-desktop` `tests/groups.rs` (IPC), `apps/ui/src/groups/rules.test.ts`, `apps/dev/e2e/groups.spec.ts` |
 | C-1 Tasten | Kit-Tests je Liste; in Textfeldern wirkungslos; aus = wirkungslos | ☐ |
 | D-1 Links | `gittailor://open`, `gittailor://clone` (Prüfung der URL, Bestätigung), Einzelinstanz, CLI `open` | ☐ |
 | D-2 System | macOS-Dienst und Windows-Kontextmenü in der Paketierung; Vorführung von Hand | ☐ |

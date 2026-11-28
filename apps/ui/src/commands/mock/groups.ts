@@ -1,16 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The GitTailor Authors
 
-// Mock of `GroupsApi` (wave 7, strand B; interface stub): the set the tabs show (no groups); every
-// change rejects with `unsupported` until the strand fills it in (it uses `MockTabs`, which keeps
-// the groups beside the tabs).
+// Mock of `GroupsApi` (wave 7, strand B): the rules of `gt_app::groups` (apps/ui/src/groups/rules.ts)
+// on the set that `MockTabs` keeps beside the tabs. Opening a group opens its members with the tab
+// operations (a member the mock does not know is skipped; if none opens, the first error is thrown).
 
-import { BackendError, type GroupsApi } from "../backend";
+import {
+  assignRepo,
+  collapseGroup,
+  createGroup,
+  members,
+  removeGroup,
+  renameGroup,
+} from "../../groups/rules";
+import type { GroupsApi } from "../backend";
 import type { MockTabs } from "../mock";
 import type { RepoSet } from "../types";
-
-const notYet = (): Promise<never> =>
-  Promise.reject(new BackendError("unsupported", "Repository groups are not available yet (wave 7, strand B)"));
 
 export class MockGroups implements GroupsApi {
   readonly #tabs: MockTabs;
@@ -22,25 +27,43 @@ export class MockGroups implements GroupsApi {
   list(): Promise<RepoSet> {
     return this.#tabs.list();
   }
-  create(): Promise<RepoSet> {
-    return notYet();
+  async create(name: string, repos: string[]): Promise<RepoSet> {
+    return this.#tabs.change((set) => void createGroup(set, name, repos));
   }
-  rename(): Promise<RepoSet> {
-    return notYet();
+  async rename(id: string, name: string): Promise<RepoSet> {
+    return this.#tabs.change((set) => renameGroup(set, id, name));
   }
-  assign(): Promise<RepoSet> {
-    return notYet();
+  async assign(repo: string, group?: string, to?: number): Promise<RepoSet> {
+    return this.#tabs.change((set) => assignRepo(set, repo, group, to));
   }
-  collapse(): Promise<RepoSet> {
-    return notYet();
+  async collapse(id: string, collapsed: boolean): Promise<RepoSet> {
+    return this.#tabs.change((set) => collapseGroup(set, id, collapsed));
   }
-  remove(): Promise<RepoSet> {
-    return notYet();
+  async remove(id: string): Promise<RepoSet> {
+    return this.#tabs.change((set) => removeGroup(set, id));
   }
-  open(): Promise<RepoSet> {
-    return notYet();
+
+  async open(id: string): Promise<RepoSet> {
+    const ids = members(await this.#tabs.list(), id);
+    let first: unknown;
+    let opened = 0;
+    for (const member of ids) {
+      try {
+        await this.#tabs.open(member);
+        opened++;
+      } catch (e) {
+        first ??= e;
+      }
+    }
+    if (first !== undefined && opened === 0) throw first;
+    return this.#tabs.list();
   }
-  close(): Promise<RepoSet> {
-    return notYet();
+
+  async close(id: string): Promise<RepoSet> {
+    const ids = members(await this.#tabs.list(), id);
+    for (const member of ids) {
+      if ((await this.#tabs.list()).tabs.some((t) => t.id === member)) await this.#tabs.close(member);
+    }
+    return this.#tabs.list();
   }
 }
