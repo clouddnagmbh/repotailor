@@ -22,7 +22,10 @@ use gt_app::git::types::actions::{GitAction, GitActionResult, GitPlan};
 use gt_app::git::types::index::GitStagedCommit;
 use gt_app::git::types::{GitCommit, GitConflict, GitIdentity, GitPullResult, GitResolution};
 use gt_app::profiles::{Profile, ProfileLookup, Profiles};
-use gt_app::sync::{self, NewPullRequest, SecretStore, SignerSource, StoredCredentials, Writer};
+use gt_app::sync::{
+    self, NewPullRequest, NewReviewComment, ReviewRepo, SecretStore, SignerSource,
+    StoredCredentials, Writer,
+};
 use gt_sign::SignEnv;
 use tauri::{AppHandle, Manager as _, Runtime, State};
 
@@ -332,6 +335,15 @@ pub async fn review_delete_token(host: String) -> Result<(), AppError> {
     blocking(move || sync::delete_token(store(), &host)).await
 }
 
+/// The Git host and project of `origin` of the working tree, or the explanation of what is missing.
+fn host_of(p: &Path) -> Result<ReviewRepo, AppError> {
+    sync::review_repo(p)?.ok_or_else(|| {
+        AppError::not_found(
+            "the origin of this repository is on no Git host the app knows (add it under Settings, Hosts)",
+        )
+    })
+}
+
 #[tauri::command]
 pub async fn review_create(
     pull: serde_json::Value,
@@ -340,12 +352,71 @@ pub async fn review_create(
     let pull: NewPullRequest = serde_json::from_value(pull)
         .map_err(|e| AppError::invalid(format!("not a pull request: {e}")))?;
     let made = on_active(&tabs, move |p| {
-        let repo = sync::review_repo(p)?.ok_or_else(|| {
-            AppError::not_found(
-                "the origin of this repository is on no Git host the app knows (add it under Settings, Hosts)",
-            )
-        })?;
+        let repo = host_of(p)?;
         sync::create_pull_request_in(p, &repo, store(), &pull)
+    })
+    .await?;
+    serde_json::to_value(made).map_err(failed)
+}
+
+/// The open pull requests of the Git host of `origin`, with the token from the keychain.
+/// Read-only (undo class: `READ_ONLY`).
+#[tauri::command]
+pub async fn review_list(tabs: State<'_, Tabs>) -> Result<serde_json::Value, AppError> {
+    let pulls = on_active(&tabs, |p| sync::review_list(&host_of(p)?, store())).await?;
+    serde_json::to_value(pulls).map_err(failed)
+}
+
+/// Opens pull request `number` for review: fetches its head into GitTailor's own review ref, no
+/// checkout (`READ_ONLY`: only `refs/gittailor/review/…`, which every open overwrites).
+#[tauri::command]
+pub async fn review_open(
+    number: u64,
+    tabs: State<'_, Tabs>,
+) -> Result<serde_json::Value, AppError> {
+    let session = on_active(&tabs, move |p| {
+        sync::review_open(p, &host_of(p)?, store(), number)
+    })
+    .await?;
+    serde_json::to_value(session).map_err(failed)
+}
+
+/// The comments of pull request `number` (`READ_ONLY`).
+#[tauri::command]
+pub async fn review_comments(
+    number: u64,
+    tabs: State<'_, Tabs>,
+) -> Result<serde_json::Value, AppError> {
+    let comments = on_active(&tabs, move |p| {
+        sync::review_comments(&host_of(p)?, store(), number)
+    })
+    .await?;
+    serde_json::to_value(comments).map_err(failed)
+}
+
+/// The CI status of pull request `number` (`READ_ONLY`).
+#[tauri::command]
+pub async fn review_ci(number: u64, tabs: State<'_, Tabs>) -> Result<serde_json::Value, AppError> {
+    let ci = on_active(&tabs, move |p| {
+        sync::review_ci(&host_of(p)?, store(), number)
+    })
+    .await?;
+    serde_json::to_value(ci).map_err(failed)
+}
+
+/// Posts one line comment on pull request `number`. Outward-facing: others see it on the Git
+/// host and it cannot be taken back from here (undo class `Remote`, like `review_create`), so
+/// only the user's own action in the kit's review view calls it.
+#[tauri::command]
+pub async fn review_comment(
+    number: u64,
+    comment: serde_json::Value,
+    tabs: State<'_, Tabs>,
+) -> Result<serde_json::Value, AppError> {
+    let comment: NewReviewComment = serde_json::from_value(comment)
+        .map_err(|e| AppError::invalid(format!("not a comment: {e}")))?;
+    let made = on_active(&tabs, move |p| {
+        sync::review_comment(&host_of(p)?, store(), number, &comment)
     })
     .await?;
     serde_json::to_value(made).map_err(failed)

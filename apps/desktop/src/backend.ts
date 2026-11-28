@@ -138,6 +138,11 @@ export const WAVE1_COMMANDS = [
   "review_set_token",
   "review_delete_token",
   "review_create",
+  "review_list",
+  "review_open",
+  "review_comments",
+  "review_ci",
+  "review_comment",
 ] as const;
 
 /** Wave 2 (interface commit): the safety net, same rules as `WAVE1_COMMANDS`. */
@@ -363,6 +368,11 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "git_config",
   "review_repo",
   "review_has_token",
+  // Wave 7 follow-up: reading pull requests (`review_open` only writes our own review refs).
+  "review_list",
+  "review_open",
+  "review_comments",
+  "review_ci",
   // Wave 2: reads, and dry runs that live in memory only.
   "tm_timeline",
   "tm_restore_plan",

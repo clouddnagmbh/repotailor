@@ -251,7 +251,10 @@ fn the_settings_are_stored_in_the_config_folder() {
         stored,
         json!({ "enabled": true, "shell": "/bin/zsh", "font_size": 28 })
     );
-    assert_eq!(call(&window, "terminal_settings", json!({})).unwrap(), stored);
+    assert_eq!(
+        call(&window, "terminal_settings", json!({})).unwrap(),
+        stored
+    );
     let file = std::fs::read_to_string(config.join("settings.json")).unwrap();
     assert!(file.contains("\"terminal\""), "{file}");
 }

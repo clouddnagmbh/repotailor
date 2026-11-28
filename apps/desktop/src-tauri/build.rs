@@ -106,6 +106,11 @@ const COMMANDS: &[&str] = &[
     "review_set_token",
     "review_delete_token",
     "review_create",
+    "review_list",
+    "review_open",
+    "review_comments",
+    "review_ci",
+    "review_comment",
     // Wave 2 (interface commit): stubs that answer `unsupported` until their strand lands.
     // Strand A.
     "tm_timeline",

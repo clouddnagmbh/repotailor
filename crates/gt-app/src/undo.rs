@@ -113,6 +113,8 @@ pub const WRITE_COMMANDS: &[(&str, Undo)] = &[
     ("review_set_token", Undo::Inverse),
     ("review_delete_token", Undo::Inverse),
     ("review_create", Undo::Remote),
+    // Wave 7 follow-up: a comment on a pull request lives on the Git host only.
+    ("review_comment", Undo::Remote),
     // ---- Wave 2 (interface commit). Strand A: time machine.
     ("tm_snapshot", Undo::Own),
     ("tm_restore", Undo::Log),

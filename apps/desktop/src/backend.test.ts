@@ -180,6 +180,11 @@ describe("TauriBackend commit and sync (wave 1, strand F)", () => {
     await review.deleteToken("github.com");
     const pull = { title: "t", body: "", head: "x", base: "main", draft: false };
     await review.create(pull);
+    await review.list();
+    await review.open(7);
+    await review.comments(7);
+    await review.ci(7);
+    await review.comment(7, { path: "a.txt", line: 3, body: "Why?" });
     expect(calls).toEqual([
       ["git_plan", { action }],
       ["git_apply", { action }],
@@ -205,6 +210,11 @@ describe("TauriBackend commit and sync (wave 1, strand F)", () => {
       ["review_set_token", { host: "github.com", token: "t" }],
       ["review_delete_token", { host: "github.com" }],
       ["review_create", { pull }],
+      ["review_list", undefined],
+      ["review_open", { number: 7 }],
+      ["review_comments", { number: 7 }],
+      ["review_ci", { number: 7 }],
+      ["review_comment", { number: 7, comment: { path: "a.txt", line: 3, body: "Why?" } }],
     ]);
     for (const [cmd] of calls) expect(COMMANDS).toContain(cmd);
   });
@@ -232,7 +242,8 @@ describe("TauriBackend refuses everything that is not a read", () => {
 
   it("rejects what is not connected with a shell error, never with data", async () => {
     await expect(backend.repositories.summary("/x")).rejects.toMatchObject({ kind: "shell" });
-    await expect(backend.review.list()).rejects.toMatchObject({ kind: "shell" });
+    // Submitting a verdict is not connected (it speaks for the user on the host).
+    await expect(backend.review.submit(1, { verdict: "approve", body: "" })).rejects.toMatchObject({ kind: "shell" });
     await expect(backend.git.treeAt("HEAD")).rejects.toMatchObject({ kind: "shell", message: expect.stringContaining("Not available yet") });
     expect(invoked).toEqual([]);
   });
