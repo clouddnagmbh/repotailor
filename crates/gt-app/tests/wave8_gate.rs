@@ -21,9 +21,6 @@ macro_rules! gate {
 gate! {
     w8_4_branch_list_equals_git: "B", "rows, ahead/behind, order and remote branches equal git for-each-ref and rev-list --left-right --count; 5 000 refs under budget branch_switcher";
     w8_4_branch_list_never_writes: "B", ".git is byte-identical after branches_list (no reflog, no gittailor ref)";
-    w8_6_sync_overview_equals_git: "D", "ahead, behind, base and both lists equal git rev-list --left-right --count, merge-base and git log a..b; touched_both equals the intersection of git diff --name-only";
-    w8_6_sync_overview_is_capped: "D", "1 000 commits per side list 200, ahead keeps the total";
-    w8_6_sync_overview_never_writes: "D", ".git is byte-identical after sync_overview";
 }
 
 /// W8-12 (all strands): the safety net stays as it was. Wave 8 adds no command that changes a

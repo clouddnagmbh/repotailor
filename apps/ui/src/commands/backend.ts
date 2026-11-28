@@ -508,8 +508,10 @@ export interface BranchesApi {
 /** Remote versus local for the sync cluster (wave 8, strand D; Rust: `gt_app::sync_overview`).
  *  Reads only; fetch, pull and push are the actions of `git`. */
 export interface SyncOverviewApi {
-  /** `branch` absent: the checked-out one. */
-  get(branch?: string): Promise<SyncOverview>;
+  /** `branch` absent: the checked-out one. `against` (compare view): any branch or commit
+   *  instead of the upstream; `outgoing` are then the commits only `branch` has, `incoming`
+   *  those only `against` has (`git log against..branch`, `git log branch..against`). */
+  get(branch?: string, against?: string): Promise<SyncOverview>;
 }
 
 /** Local statistics (wave 8, strand E; Rust: `gt_app::stats`). Raw numbers, reads only. */

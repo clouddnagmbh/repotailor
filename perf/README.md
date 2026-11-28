@@ -26,7 +26,7 @@ says what is measured and how. Definitions follow RequestTailor's `perf/README.m
 | `large_diff_frame` | ≤ 20 ms | p95 frame interval, diff of a 10 MB file | wave 3 |
 | `palette_open` | ≤ 50 ms | command palette: key press until the first result (500 commands); pending (wave 8, B) | wave 8 |
 | `branch_switcher` | ≤ 16 ms | branch switcher: p95 per key press, 5 000 refs; pending (wave 8, B) | wave 8 |
-| `sync_popover` | ≤ 100 ms | sync popover: click until drawn, 1 000 commits capped to 200; pending (wave 8, D) | wave 8 |
+| `sync_popover` | ≤ 100 ms | sync popover: click until drawn, 1 000 commits capped to 200 (`sync-popover` part) | wave 8 |
 | `stats_activity` | ≤ 1500 ms | activity statistics (calendar days, weekdays, hours), 100 000 commits, background, shipped service `gt_app::stats::Stats` (`examples/perf_stats.rs`, `scripts/perf/stats.mjs`) | wave 8 |
 | `viz_branch_map` | ≤ 200 ms | the kit's branch map, 500 branches, from the call until one painted frame in Chrome (`apps/dev/viz-map.html`, `e2e-perf/viz-map.measure.ts`, `scripts/perf/viz-map.mjs`) | wave 8 |
 
@@ -121,6 +121,17 @@ to a random place per frame, one page per frame). `large_diff_frame` is the p95 
 all 720 frames; the test also checks that fewer than 200 rows are in the DOM. It measures the view,
 not Git (reading a 10 MB blob is the `blob` command, up to the kit's 16 MiB text limit).
 `GT_PERF_CPU_THROTTLE=4` slows the page's CPU for a slower machine.
+
+## Sync popover (`sync_popover`)
+
+`node scripts/perf/run.mjs --only sync-popover` (`scripts/perf/sync-popover.mjs`, Playwright in
+`apps/dev/e2e-perf/sync-popover.measure.ts`, config `sync-popover.perf.config.ts`, port
+`GT_PERF_SYNC_PORT`, default 48416). The mock backend serves a branch that is 1 000 commits ahead
+of and 1 000 behind its upstream (`?syncbig=1000`; the core caps each list at 200 and keeps the
+totals). The test clicks "Resolve ↓1000 ↑1000…" in the page and stops the clock at the second
+animation frame after both lists (400 rows), the picture and the three ways are in the DOM, so
+style, layout and paint are in the number; median of 9 after one warm-up. It measures the view, not
+Git (the read is `crates/gt-app/tests/sync_overview.rs`).
 
 ## Rebase (`rebase_100`)
 

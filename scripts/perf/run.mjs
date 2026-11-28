@@ -4,7 +4,7 @@
 // Measures the budgets that have a measurement on this machine and writes perf/results.json
 // (and perf/report.json with the details). Then check with scripts/check-perf-budgets.mjs.
 //
-// Usage: node scripts/perf/run.mjs [--only desktop,status,graph,graph-view,switch,keystrokes,snapshot,forecast,rebase,large-diff,stats,viz-map] [--runs N] [--binary PATH] [--check]
+// Usage: node scripts/perf/run.mjs [--only desktop,status,graph,graph-view,switch,keystrokes,snapshot,forecast,rebase,large-diff,stats,viz-map,sync-popover] [--runs N] [--binary PATH] [--check]
 //   desktop   cold_start, idle_memory: the release build of apps/desktop (wave 0, strand G2)
 //   status    git_status_large: 50 000 files, 100 changed, gt_app::git::read (./git.mjs)
 //   graph     git_graph_native: first page of 100 000 commits, gt_app::git::read (./git.mjs)
@@ -19,6 +19,7 @@
 //   forecast  conflict_forecast: the conflict radar's merge in memory, natively (./forecast.mjs; wave 2, strand D)
 //   rebase    rebase_100: a rebase of 100 commits, natively (./rebase.mjs; wave 3, strand A)
 //   large-diff large_diff_frame: scrolling the diff of a 10 MB file (./large-diff.mjs; wave 3, strand G)
+//   sync-popover sync_popover: click until the sync popover is drawn (./sync-popover.mjs; wave 8, strand D)
 // Without --only every part runs. Each part adds its values to perf/results.json.
 // --check runs the budget gate afterwards (`--require-all --release` for the release gates).
 
@@ -35,12 +36,13 @@ import { measureForecast } from "./forecast.mjs";
 import { measureStats } from "./stats.mjs";
 import { measureVizMap } from "./viz-map.mjs";
 import { measureLargeDiff } from "./large-diff.mjs";
+import { measureSyncPopover } from "./sync-popover.mjs";
 import { measureKeystrokes } from "./keystrokes.mjs";
 import { measureRebase } from "./rebase.mjs";
 import { measureSnapshot } from "./snapshot.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
-export const PARTS = ["desktop", "status", "graph", "graph-view", "switch", "keystrokes", "snapshot", "forecast", "rebase", "large-diff", "stats", "viz-map"];
+export const PARTS = ["desktop", "status", "graph", "graph-view", "switch", "keystrokes", "snapshot", "forecast", "rebase", "large-diff", "stats", "viz-map", "sync-popover"];
 
 export function defaultBinary(platform = process.platform) {
   return resolve(ROOT, "target", "release", platform === "win32" ? "gt-desktop.exe" : "gt-desktop");
@@ -117,6 +119,7 @@ async function main() {
     ["large-diff", measureLargeDiff],
     ["stats", measureStats],
     ["viz-map", measureVizMap],
+    ["sync-popover", measureSyncPopover],
   ]) {
     if (!opts.only.includes(part)) continue;
     const r = await measure({ root: ROOT });
