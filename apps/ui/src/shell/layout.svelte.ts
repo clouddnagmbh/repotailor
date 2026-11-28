@@ -20,6 +20,12 @@ export interface ShellSelection extends NavSelection {
 
 export const hasSelection = (s: ShellSelection): boolean => Boolean(s.commit || s.path || s.ref);
 
+export interface SelectOptions {
+  /** `false`: the view that selected shows the details itself (the commit graph), so the
+   *  inspector does not open on its own for this selection. Default `true`. */
+  reveal?: boolean;
+}
+
 interface Stored {
   sidebar?: boolean;
   sidebarWidth?: number;
@@ -49,6 +55,8 @@ export class LayoutState {
   inspectorTab = $state("details");
   /** What the inspector follows. */
   selection = $state<ShellSelection>({});
+  /** Whether the current selection opens the inspector on its own (see `SelectOptions`). */
+  revealSelection = $state(true);
 
   constructor(storage = true) {
     if (!storage) return;
@@ -61,7 +69,7 @@ export class LayoutState {
 
   /** The inspector is shown: by choice, else while something is selected. */
   get inspectorOpen(): boolean {
-    return this.inspectorChoice ?? hasSelection(this.selection);
+    return this.inspectorChoice ?? (this.revealSelection && hasSelection(this.selection));
   }
 
   toggleSidebar = (): void => {
@@ -92,8 +100,9 @@ export class LayoutState {
     this.#save();
   };
 
-  select = (selection: ShellSelection): void => {
+  select = (selection: ShellSelection, options: SelectOptions = {}): void => {
     this.selection = selection;
+    this.revealSelection = options.reveal ?? true;
   };
 
   #save(): void {

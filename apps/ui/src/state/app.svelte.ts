@@ -13,7 +13,7 @@ import type { RepoSet, RepoTab } from "../commands/types";
 import { visibleTabs } from "../groups/model";
 import { MemoryNavHistory } from "../nav/memory";
 import type { NavHistory } from "../nav/types";
-import { LayoutState, type ShellSelection } from "../shell/layout.svelte";
+import { LayoutState, type SelectOptions, type ShellSelection } from "../shell/layout.svelte";
 import { Regions, registerAddons, type RegionName, type RegionTypes } from "../shell/regions";
 
 /** A dialog the Git views asked for; `resolve` answers their `showDialog` call. */
@@ -109,8 +109,8 @@ export class AppState {
     return this.layout.selection;
   }
 
-  select = (selection: ShellSelection): void => {
-    this.layout.select(selection);
+  select = (selection: ShellSelection, options?: SelectOptions): void => {
+    this.layout.select(selection, options);
   };
 
   closeSettings = (): void => {

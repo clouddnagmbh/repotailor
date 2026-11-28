@@ -15,6 +15,18 @@ describe("LayoutState", () => {
     expect(l.inspectorOpen).toBe(false);
   });
 
+  it("does not open the inspector for a selection whose view shows the details itself", () => {
+    const l = new LayoutState(false);
+    l.select({ commit: "abc" }, { reveal: false });
+    expect(l.inspectorOpen).toBe(false);
+    l.toggleInspector("details");
+    expect(l.inspectorOpen).toBe(true);
+    const m = new LayoutState(false);
+    m.select({ commit: "abc" }, { reveal: false });
+    m.select({ ref: "refs/heads/main" });
+    expect(m.inspectorOpen).toBe(true);
+  });
+
   it("keeps a choice of the user over the selection", () => {
     const l = new LayoutState(false);
     l.select({ commit: "abc" });

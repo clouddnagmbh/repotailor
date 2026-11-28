@@ -19,6 +19,7 @@ import { wave1Extensions, wave2Extensions, wave3Extensions, wave4Extensions, wav
 import { assertUnique } from "../addons";
 import { VizState } from "../viz/state.svelte";
 import { keyboardSettings } from "../settings/keys-store.svelte";
+import { graphSelection } from "../shell/graph-selection";
 import type { AppState } from "./app.svelte";
 
 export const RPT_BRAND: GitBrand = {
@@ -105,6 +106,7 @@ export function createGitHost(app: AppState, views: GitViews): GitHost {
       return { vim: keyboardSettings.vim };
     },
     viz: { diffMinimap: true, blameAge: true, fileActivity: (path) => viz.fileActivity(path) },
+    selected: graphSelection(app),
     extensions,
     storage,
     hints: new HintStore(storage),

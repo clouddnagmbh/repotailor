@@ -35,6 +35,14 @@ test("a clean working tree starts in the history, with the graph in the middle",
   await shots(page, info, "history");
 });
 
+test("the commit details show one Blame for a file, not the kit's and the core's", async ({ page }) => {
+  await cleanHistory(page);
+  await rows(page).first().click();
+  const details = page.getByTestId("git-graph");
+  await expect(details.getByRole("button", { name: "File history" })).toBeVisible();
+  await expect(details.getByRole("button", { name: /^Blame$/ })).toHaveCount(1);
+});
+
 test("T-21 squash the tip: select a range, Squash n commits, Before and After, one key", async ({ page }, info) => {
   const inputs = await trackInputs(page);
   await cleanHistory(page);

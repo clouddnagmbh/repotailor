@@ -190,6 +190,20 @@ test("⌘⇧E explains the selection (the open changes when nothing is selected)
   expect(await calls(page)).toBe(1);
 });
 
+test("⌘⇧E explains the commit selected in the graph; the inspector does not open by itself", async ({ page }) => {
+  await page.goto(`${READY}&scenario=clean`);
+  await expect(page.getByTestId("history-main")).toBeVisible();
+  await page.getByTestId("graph-row").first().click();
+  // The graph shows the details itself: no second copy in the inspector.
+  await expect(page.getByTestId("inspector")).toHaveCount(0);
+  await page.keyboard.press(`${mod}+Shift+E`);
+  await expect(consent(page)).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("ai-explain-text")).toContainText("makes the README describe the project");
+  await expect(page.getByTestId("ai-explain-text")).not.toContainText("working copy");
+  expect(await calls(page)).toBe(1);
+});
+
 test("explain can be stopped; the text so far stays", async ({ page }) => {
   await page.goto(READY);
   await page.keyboard.press(`${mod}+Shift+E`);
