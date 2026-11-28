@@ -31,7 +31,7 @@ async function switchTo(page: Page, name: string) {
 // The status bar, the context bar, the palette and the key dispatch are rendered by the shell
 // (strand A and B of wave 8) from `app.regions`; until they are, these four are fixme.
 test.fixme("B-5 after a switch, one click goes back; again goes forth", async ({ page }) => {
-  await page.goto("/?open=1&identity=1&scenario=clean&branches=side");
+  await page.goto("/?open=1&identity=1&scenario=clean&localbranches=side");
   await expect(branch(page)).toContainText("main");
   // Nothing to go back to before the first switch.
   await expect(page.getByTestId("back-hint")).toHaveCount(0);
@@ -48,7 +48,7 @@ test.fixme("B-5 after a switch, one click goes back; again goes forth", async ({
 });
 
 test("B-5 the shortcut and the repository action go back", async ({ page }) => {
-  await page.goto("/?open=1&identity=1&scenario=clean&branches=side");
+  await page.goto("/?open=1&identity=1&scenario=clean&localbranches=side");
   await switchTo(page, "side");
   const mod = process.platform === "darwin" ? "Meta" : "Control";
   await page.keyboard.press(`${mod}+Shift+B`);

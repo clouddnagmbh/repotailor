@@ -3,7 +3,9 @@
 
 import { describe, expect, it } from "vitest";
 
-import { SHORTCUTS, matchShortcut, shortcut, shortcutLabel } from "./shortcuts";
+import { Regions } from "./shell/regions";
+import type { AppState } from "./state/app.svelte";
+import { SHORTCUTS, dispatchShortcut, matchShortcut, shortcut, shortcutLabel } from "./shortcuts";
 
 const ev = (key: string, m: Partial<Record<"metaKey" | "ctrlKey" | "altKey" | "shiftKey", boolean>> = {}) => ({
   key,
@@ -42,5 +44,44 @@ describe("the shortcut table", () => {
     expect(shortcutLabel("push", true)).toBe("⌥⌘↑");
     expect(shortcutLabel("push", false)).toBe("Ctrl+Alt+↑");
     expect(shortcutLabel("unknown", true)).toBe("");
+  });
+});
+
+describe("dispatching a key to the shortcut region", () => {
+  const key = (k: string, m: Partial<Record<"metaKey" | "ctrlKey" | "altKey" | "shiftKey", boolean>> = {}, target: unknown = null) => {
+    const calls: string[] = [];
+    const e = { ...ev(k, m), target, isComposing: false, preventDefault: () => calls.push("prevent"), stopPropagation: () => calls.push("stop") };
+    return { e: e as unknown as KeyboardEvent, calls };
+  };
+  const setup = () => {
+    const ran: string[] = [];
+    const regions = new Regions();
+    const app = { regions } as unknown as AppState;
+    regions.register("shortcut", { id: "palette", run: () => void ran.push("palette") });
+    regions.register("shortcut", { id: "branch-switcher", run: () => (ran.push("branches"), false) });
+    return { app, ran };
+  };
+
+  it("runs the entry of the matching id and takes the key", () => {
+    const { app, ran } = setup();
+    const { e, calls } = key("k", { metaKey: true });
+    expect(dispatchShortcut(app, e, true)).toBe(true);
+    expect(ran).toEqual(["palette"]);
+    expect(calls).toEqual(["prevent", "stop"]);
+  });
+
+  it("lets the key through when the entry says there is nothing to do, or nothing matches", () => {
+    const { app, ran } = setup();
+    expect(dispatchShortcut(app, key("b", { metaKey: true }).e, true)).toBe(false);
+    expect(ran).toEqual(["branches"]);
+    expect(dispatchShortcut(app, key("x", { metaKey: true }).e, true)).toBe(false);
+    expect(dispatchShortcut(app, key("k", { ctrlKey: true }).e, true)).toBe(false);
+    expect(dispatchShortcut({ regions: new Regions() } as unknown as AppState, key("k", { metaKey: true }).e, true)).toBe(false);
+  });
+
+  it("uses Ctrl on Windows", () => {
+    const { app, ran } = setup();
+    expect(dispatchShortcut(app, key("k", { ctrlKey: true }).e, false)).toBe(true);
+    expect(ran).toEqual(["palette"]);
   });
 });

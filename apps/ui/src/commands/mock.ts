@@ -47,6 +47,7 @@ import type { RepoSet, RepoTab } from "./types";
 /** Working trees the mock knows, by path. A path inside one opens it (like `find_worktree`). */
 /** For the dev harness (strand F): the mock's Git configuration and the host of its origin. */
 export { MOCK_GIT_CONFIG, MOCK_REMOTE_HOST } from "@tailor-kit/git-ui/mock";
+export { MockBranches } from "./mock/branches";
 
 export const MOCK_REPOSITORIES: readonly RepoTab[] = [
   { id: "/Users/dev/src/gittailor", name: "gittailor", location: "~/src/gittailor", linked: false },
@@ -215,7 +216,10 @@ export class MockBackend implements Backend {
   readonly open = new MockOpen();
   readonly lockfile = new MockLockfile(() => this.git);
   readonly back: MockBack;
-  readonly branches = new MockBranches();
+  readonly branches = new MockBranches(
+    () => this.git,
+    () => this.parking,
+  );
   readonly syncOverview = new MockSyncOverview(() => this.git);
   readonly stats = new MockStats(() => this.git);
 

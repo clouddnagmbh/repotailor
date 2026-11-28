@@ -66,7 +66,7 @@ export function createGitHost(app: AppState, views: GitViews): GitHost {
     ...wave3Extensions({ app, views }),
     ...wave4Extensions({ app, views }),
     ...wave7Extensions({ app, views }),
-    ...wave8Extensions({ app, views }),
+    ...wave8Extensions({ app, views, host: () => host }),
     // Add-ons come last; a repeated id is an error at start, never a silent override.
     ...(app.addons.extensions?.({ app, views }) ?? []),
   ];

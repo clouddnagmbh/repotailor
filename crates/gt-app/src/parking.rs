@@ -566,6 +566,12 @@ fn list_parked(env: &Env) -> Result<Vec<ParkedChanges>, AppError> {
     Ok(out)
 }
 
+/// The parked changes of the working tree at `worktree`, newest first. Reads only; the branch
+/// switcher (wave 8) shows them as a dot (a read-only entry that needs no writer or log).
+pub fn parked_in(worktree: &Path) -> Result<Vec<ParkedChanges>, AppError> {
+    list_parked(&Env::open(worktree)?)
+}
+
 fn parked_for(env: &Env, branch: &str) -> Result<Option<ParkedChanges>, AppError> {
     env.parked_id(branch)?
         .map(|id| describe(env, branch, id))

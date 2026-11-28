@@ -45,6 +45,8 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
   both("open-repository", "Open repository", "Mod+o", "existing"),
 ];
 
+import type { AppState } from "./state/app.svelte";
+
 export function shortcut(id: string): ShortcutDef | undefined {
   return SHORTCUTS.find((s) => s.id === id);
 }
@@ -81,4 +83,35 @@ export function shortcutLabel(id: string, mac: boolean): string {
   const key = names[p.key] ?? (p.key.length === 1 ? p.key.toUpperCase() : p.key);
   if (mac) return `${p.ctrl ? "⌃" : ""}${p.alt ? "⌥" : ""}${p.shift ? "⇧" : ""}${p.mod ? "⌘" : ""}${key}`;
   return [p.ctrl && "Ctrl", p.alt && "Alt", p.shift && "Shift", key].filter(Boolean).join("+");
+}
+
+const isMac = (): boolean => typeof navigator !== "undefined" && /Mac/.test(navigator.platform);
+
+function inTextField(target: EventTarget | null): boolean {
+  if (typeof HTMLElement === "undefined" || !(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable || target instanceof HTMLTextAreaElement) return true;
+  return target instanceof HTMLInputElement && !["checkbox", "radio", "button", "submit", "range"].includes(target.type);
+}
+
+/** The one key line of the window (`AppShell` calls it first in its key handler): finds the
+ *  entry of the `shortcut` region whose `SHORTCUTS` id matches the key and runs it. A key with a
+ *  modifier works inside text fields, a bare key never does. An entry that returns `false` lets
+ *  the key through (nothing to do right now). Returns whether a shortcut took the key. */
+export function dispatchShortcut(app: AppState, e: KeyboardEvent, mac: boolean = isMac()): boolean {
+  if (e.isComposing) return false;
+  const entries = app.regions.entries("shortcut", app);
+  if (entries.length === 0) return false;
+  const typing = inTextField(e.target);
+  for (const entry of entries) {
+    const def = shortcut(entry.id);
+    if (!def || !matchShortcut(e, mac, def)) continue;
+    const spec = mac ? def.mac : def.win;
+    const bare = !/(^|\+)(Mod|Ctrl|Alt)\+/.test(spec);
+    if (typing && bare) continue;
+    if (entry.run(app) === false) continue;
+    e.preventDefault();
+    e.stopPropagation();
+    return true;
+  }
+  return false;
 }

@@ -6,7 +6,7 @@
 // shared line and the interface commit has already put every strand in it. An extension returns
 // `null` until its strand lands.
 
-import type { GitExtension, GitViews } from "@tailor-kit/git-ui";
+import type { GitExtension, GitHost, GitViews } from "@tailor-kit/git-ui";
 
 import type { AppState } from "../state/app.svelte";
 import { aiExtension } from "./ai";
@@ -47,6 +47,10 @@ import { vizExtension } from "./viz";
 export interface ExtensionDeps {
   app: AppState;
   views: GitViews;
+  /** The window's `GitHost`, read lazily (it is built from the extensions, so it does not exist
+   *  yet when they are made). Set for the wave 8 extensions (the palette lists what every
+   *  extension offers, the branch switcher opens the wizards); absent in tests of one extension. */
+  host?: () => GitHost;
 }
 
 export function wave1Extensions(deps: ExtensionDeps): GitExtension[] {

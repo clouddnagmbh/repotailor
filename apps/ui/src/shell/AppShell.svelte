@@ -8,6 +8,7 @@
 
   import MergeFilesView from "../extensions/MergeFilesView.svelte";
   import type { AppState } from "../state/app.svelte";
+  import { dispatchShortcut } from "../shortcuts";
   import { createGitHost } from "../state/git-host";
   import SettingsView from "../settings/SettingsView.svelte";
   import CloneDialog from "./CloneDialog.svelte";
@@ -69,6 +70,8 @@
   // Shortcuts of the shell: ⌘O / Ctrl+O opens, ⌘P / Ctrl+P switches repository, ⌘, / Ctrl+,
   // opens the settings, ⌘1…9 / Ctrl+1…9 picks a tab, Ctrl+Tab and Ctrl+Shift+Tab cycle.
   function keydown(e: KeyboardEvent) {
+    // Keys of the `SHORTCUTS` table that other parts registered (⌘K, ⌘B, …), through `regions.ts`.
+    if (dispatchShortcut(app, e)) return;
     const mod = mac ? e.metaKey : e.ctrlKey;
     if (panels.length > 0 && mod && e.shiftKey && !e.altKey && e.key.toLowerCase() === "a") {
       e.preventDefault();

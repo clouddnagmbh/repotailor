@@ -29,17 +29,22 @@
 //   ?features=a,b    the feature ids the mock switch answers `true` for (wave 5)
 //   ?addons=demo     installs the demo add-on of this harness (src/demo-addon.ts): an action in the changes, a
 //                     settings page, a panel and a rebase plan source (wave 5); never part of the app
-//   ?branches=a,b     local branches at the current commit (wave 8: something to go back from)
+//   ?localbranches=a,b  local branches at the current commit (wave 8: something to go back from)
 //   ?syncbig=<n>      the checked-out branch is n commits ahead and n behind (the `sync_popover` measurement, wave 8)
 //   ?syncfail=1       the next fetch fails ("Network is unreachable"), the cluster shows a warning (wave 8)
+//   ?commands=<n>    n made-up palette commands from an add-on (the `palette_open` measurement uses 500)
+//   ?branches=<a,b>   the branch switcher's data (wave 8, strand B): `clean` commits the working changes (so a
+//                     switch is not blocked, the kit's mock knows nothing of parking), `remote` adds remote
+//                     branches without a local one (feature/search, feature/payments), `parked` parks three
+//                     files on feature/auth, `<n>` adds n made-up branches (the `branch_switcher` budget)
 //   ?rewritten=1      feature/login was pushed and then rewritten here: a normal push is refused (wave 3, strand B)
 
 import { mount } from "svelte";
-import { BackendError, startApp } from "@gittailor/ui";
+import { BackendError, startApp, type AppAddons } from "@gittailor/ui";
 import ToolbarShim from "./ToolbarShim.svelte";
 import { installBigDiff } from "./bigdiff";
 import { demoAddon } from "./demo-addon";
-import { MOCK_GIT_CONFIG, MOCK_REMOTE_HOST, MOCK_REPOSITORIES, MockBackend, type MockOptions } from "@gittailor/ui/mock";
+import { MOCK_GIT_CONFIG, MOCK_REMOTE_HOST, MOCK_REPOSITORIES, MockBackend, MockBranches, type MockOptions } from "@gittailor/ui/mock";
 import { overrideSettingsPages } from "@gittailor/ui/settings";
 
 const params = new URLSearchParams(location.search);
@@ -119,9 +124,25 @@ if (params.get("parked") === "1") {
   backend.parking.branchesExist(["main", "feature/login"]);
 }
 async function prepare(): Promise<void> {
+  for (const what of (params.get("branches") ?? "").split(",").filter((w) => w !== "")) {
+    if (what === "clean") {
+      await backend.git.setIdentity({ name: "Ada Lovelace", email: "ada@example.org" });
+      const status = await backend.git.status();
+      await backend.git.commit("Save work", status.files.map((f) => f.path));
+    } else if (what === "remote") {
+      backend.git.remoteCommit({ "search.md": "Search\n" }, "Add the search page", "feature/search");
+      backend.git.remoteCommit({ "payments.md": "Payments\n" }, "Add payments", "feature/payments");
+      await backend.git.apply({ action: "fetch" });
+    } else if (what === "parked") {
+      const files = ["/src/auth.ts", "/src/session.ts", "/README.md"];
+      backend.parking.seed([{ branch: "feature/auth", worktree: "main", reference: "refs/gittailor/parked/main/feature%2Fauth", commit: "c0ffee".repeat(6) + "c0ff", base: "bad0ff".repeat(6) + "bad0", time: 1_790_000_000, files, orphaned: false }]);
+    } else if (/^\d+$/.test(what)) {
+      backend.branches.seed(MockBranches.synthetic(Number(what), Math.floor(Date.now() / 1000)));
+    }
+  }
   const secrets = params.get("secrets");
   if (secrets === "1" || secrets === "published") backend.secrets.seed(secrets === "1" ? "outgoing" : "published");
-  for (const name of params.get("branches")?.split(",").filter(Boolean) ?? []) await backend.git.createBranch(name, false);
+  for (const name of params.get("localbranches")?.split(",").filter(Boolean) ?? []) await backend.git.createBranch(name, false);
   if (params.get("identity") === "1") await backend.git.setIdentity({ name: "Ada Lovelace", email: "ada@example.org" });
   if (params.get("review") === "github") {
     await backend.review.setHosts([{ host: MOCK_REMOTE_HOST, kind: "github", api: `https://${MOCK_REMOTE_HOST}/api/v3` }]);
@@ -146,8 +167,22 @@ if (params.get("outside") === "1") {
   (window as unknown as { gtCommitOutside: () => Promise<void> }).gtCommitOutside = () =>
     backend.undo.outside(() => void backend.git.localCommit({ "outside.txt": "from the command line\n" }, "On the command line", "Ada Lovelace"));
 }
+// `?commands=<n>` adds n palette commands from an add-on (the `palette_open` measurement: 500).
+const commands = Number(params.get("commands") ?? 0);
+const filler: AppAddons | undefined =
+  commands > 0
+    ? {
+        paletteCommands: Array.from({ length: commands }, (_, i) => ({
+          id: `filler-${i}`,
+          title: `Filler command ${i} ${["alpha", "beta", "gamma", "delta"][i % 4]}`,
+          group: `Group ${i % 12}`,
+          run: () => {},
+        })),
+      }
+    : undefined;
+
 void prepare().then(() => {
-  const app = startApp(document.getElementById("app")!, backend, params.get("addons") === "demo" ? demoAddon : undefined);
+  const app = startApp(document.getElementById("app")!, backend, params.get("addons") === "demo" ? demoAddon : filler);
   (window as unknown as { gtApp: typeof app }).gtApp = app;
   // Until the shell has its context bar (wave 8, strand A), the toolbar region is drawn here.
   setTimeout(() => {

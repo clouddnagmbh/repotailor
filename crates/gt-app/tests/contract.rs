@@ -1154,7 +1154,7 @@ fn wave8_fixtures() -> Vec<(&'static str, &'static str, Value)> {
                 })),
                 via::<BranchOverview>(json!({
                     "name": "feature/login", "kind": "local", "upstream": "origin/feature/login", "ahead": 2, "behind": 1,
-                    "parked": 3, "last_commit": { "unix": 1_699_900_000, "author": "Grace Hopper" }, "current": false
+                    "parked": 3, "last_commit": { "unix": 1_699_900_000, "author": "Grace Hopper" }, "current": false, "previous": true
                 })),
                 via::<BranchOverview>(json!({
                     "name": "origin/feature/search", "kind": "remote", "ahead": 0, "behind": 0,

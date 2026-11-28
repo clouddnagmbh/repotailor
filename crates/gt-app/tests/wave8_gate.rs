@@ -19,8 +19,6 @@ macro_rules! gate {
 }
 
 gate! {
-    w8_4_branch_list_equals_git: "B", "rows, ahead/behind, order and remote branches equal git for-each-ref and rev-list --left-right --count; 5 000 refs under budget branch_switcher";
-    w8_4_branch_list_never_writes: "B", ".git is byte-identical after branches_list (no reflog, no gittailor ref)";
 }
 
 /// W8-12 (all strands): the safety net stays as it was. Wave 8 adds no command that changes a
