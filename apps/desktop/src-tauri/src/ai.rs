@@ -53,8 +53,21 @@ impl SecretStore for Keychain {
     }
 }
 
+/// The secrets of this device (AI keys, credentials and tokens of the remotes), for masking the
+/// summary of a failed operation before it is logged.
+struct StoredSecrets;
+
+impl gt_app::mask::SecretSource for StoredSecrets {
+    fn secrets(&self, worktree: &Path) -> Vec<String> {
+        let Ok(ai) = service() else { return Vec::new() };
+        let settings = ai.settings().ok().flatten().unwrap_or_default();
+        ai.stored_secrets(worktree, &settings).unwrap_or_default()
+    }
+}
+
 /// Where the AI settings live and how events go out (the window, or a test's collector). Once.
 pub fn setup_with(config_dir: &Path, emit: Emit) {
+    gt_app::mask::install_secret_source(Arc::new(StoredSecrets));
     let _ = SHELL.set(Shell {
         config_dir: config_dir.to_path_buf(),
         emit,

@@ -22,6 +22,7 @@ use gt_app::oplog::OperationSource;
 use serde_json::{Map, Value, json};
 
 use crate::mask::Masker;
+use gt_app::mask::SECRET_ENV;
 use crate::reads;
 
 /// Newest first; the client's version is taken when listed, else the newest.
@@ -219,17 +220,6 @@ impl<'a> Registry<'a> {
             .map(|(i, t)| (self.providers[*i].as_ref(), t))
     }
 }
-
-/// The environment variables whose values are treated as known secrets (masked in every output).
-const SECRET_ENV: &[&str] = &[
-    "GITHUB_TOKEN",
-    "GH_TOKEN",
-    "GITLAB_TOKEN",
-    "ANTHROPIC_API_KEY",
-    "OPENAI_API_KEY",
-    "GOOGLE_API_KEY",
-    "MISTRAL_API_KEY",
-];
 
 fn prop(kind: &str, description: &str) -> Value {
     json!({ "type": kind, "description": description })

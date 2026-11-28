@@ -17,6 +17,7 @@ pub mod hosts;
 pub mod lease;
 pub mod lfs;
 pub mod maintenance;
+pub mod mask;
 pub mod oplog;
 pub mod parking;
 pub mod plugins;
