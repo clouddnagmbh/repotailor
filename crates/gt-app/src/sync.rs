@@ -38,7 +38,10 @@ use tk_git_types::{
     CommitScanner, GitCommit, GitConflict, GitError, GitIdentity, GitPullResult, GitResolution,
 };
 use tk_review::ReviewError;
-pub use tk_review::{NewPullRequest, PullRequest, ReviewRepo};
+pub use tk_review::{
+    CiStatus, NewPullRequest, NewReviewComment, PullRequest, ReviewComment, ReviewRepo,
+    ReviewSession,
+};
 pub use tk_scan::Finding;
 pub use tk_secrets::{SecretError, SecretSlot, SecretStore};
 
@@ -806,4 +809,153 @@ pub fn create_pull_request(
             .await
             .map_err(|e| review_error(e, &repo.host))
     })
+}
+
+// ---- reviewing pull requests (wave 7 follow-up) ------------------------------------------------------
+
+/// The longest text of a comment sent to a Git host.
+const MAX_COMMENT_BYTES: usize = 64 * 1024;
+
+/// What a call to a Git host's review API needs: the user's token, the kit's transport and a
+/// small runtime for the provider's futures.
+struct ReviewSessionParts {
+    token: String,
+    transport: tk_net::transport::native::NativeTransport,
+    runtime: tokio::runtime::Runtime,
+}
+
+fn review_parts(repo: &ReviewRepo, store: &dyn SecretStore) -> Result<ReviewSessionParts> {
+    let token = store
+        .get(&tk_review::token_slot(&repo.host))
+        .map_err(secret_error)?
+        .filter(|t| !t.trim().is_empty())
+        .ok_or_else(|| AppError::GitAuth {
+            message: repo.host.clone(),
+        })?;
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?;
+    let transport =
+        tk_net::transport::native::NativeTransport::new().map_err(|e| AppError::Git {
+            message: format!("the Git host could not be reached: {e}"),
+        })?;
+    Ok(ReviewSessionParts {
+        token,
+        transport,
+        runtime,
+    })
+}
+
+/// The open pull requests of `repo`, most recently updated first (read-only). Like the other
+/// review calls it runs its own small runtime: call it on a blocking thread.
+pub fn review_list(repo: &ReviewRepo, store: &dyn SecretStore) -> Result<Vec<PullRequest>> {
+    let parts = review_parts(repo, store)?;
+    let provider = crate::hosts::provider(&parts.transport, repo, &parts.token);
+    parts
+        .runtime
+        .block_on(provider.list())
+        .map_err(|e| review_error(e, &repo.host))
+}
+
+/// Opens pull request `number` for review: asks the host for it, then fetches its head (and the
+/// tip of its target branch) into GitTailor's own review refs, `refs/gittailor/review/<host kind>/<n>`
+/// and its base ref, like `tk_git::review::Repo::fetch_review`. No checkout, no branch, no
+/// working file changes; both refs are ours and are overwritten by the next open. Read-only for
+/// the user's repository.
+pub fn review_open(
+    worktree: &Path,
+    repo: &ReviewRepo,
+    store: &dyn SecretStore,
+    number: u64,
+) -> Result<ReviewSession> {
+    let parts = review_parts(repo, store)?;
+    let provider = crate::hosts::provider(&parts.transport, repo, &parts.token);
+    // The same provider answers `head_ref`: hosts without a ref per pull request name the source
+    // branch of the pull request read last.
+    let (pull, remote_head) = parts
+        .runtime
+        .block_on(async {
+            let pull = provider.get(number).await?;
+            let remote_head = provider.head_ref(number);
+            Ok((pull, remote_head))
+        })
+        .map_err(|e| review_error(e, &repo.host))?;
+    let creds = tk_git::review::TokenCredentials {
+        host: &repo.host,
+        kind: repo.kind,
+        token: &parts.token,
+    };
+    let git = crate::git::open(worktree)?;
+    let fetched = git.fetch_review(repo.kind, number, &remote_head, &pull.target, &creds)?;
+    Ok(ReviewSession {
+        pull,
+        head_ref: fetched.head_ref,
+        merge_base: fetched.merge_base,
+    })
+}
+
+/// The comments of pull request `number` (read-only).
+pub fn review_comments(
+    repo: &ReviewRepo,
+    store: &dyn SecretStore,
+    number: u64,
+) -> Result<Vec<ReviewComment>> {
+    let parts = review_parts(repo, store)?;
+    let provider = crate::hosts::provider(&parts.transport, repo, &parts.token);
+    parts
+        .runtime
+        .block_on(provider.comments(number))
+        .map_err(|e| review_error(e, &repo.host))
+}
+
+/// The CI status of the head of pull request `number` (read-only).
+pub fn review_ci(repo: &ReviewRepo, store: &dyn SecretStore, number: u64) -> Result<CiStatus> {
+    let parts = review_parts(repo, store)?;
+    let provider = crate::hosts::provider(&parts.transport, repo, &parts.token);
+    parts
+        .runtime
+        .block_on(async {
+            let pull = provider.get(number).await?;
+            provider.ci(&pull).await
+        })
+        .map_err(|e| review_error(e, &repo.host))
+}
+
+/// Posts one line comment on pull request `number`, at its head. **Outward-facing**: it is
+/// visible to others on the Git host and cannot be taken back from here (undo class `Remote`),
+/// so only the user's own action in the review view may call it, never a background job or an
+/// add-on on its own. A leading `/` of the path (our repository-relative form) is dropped, the
+/// host's paths have none. The text must not be empty and at most 64 KiB.
+pub fn review_comment(
+    repo: &ReviewRepo,
+    store: &dyn SecretStore,
+    number: u64,
+    comment: &NewReviewComment,
+) -> Result<ReviewComment> {
+    let path = comment.path.trim().trim_start_matches('/');
+    if comment.body.trim().is_empty() {
+        return Err(AppError::invalid("a comment needs some text"));
+    }
+    if comment.body.len() > MAX_COMMENT_BYTES {
+        return Err(AppError::invalid("the comment is too long"));
+    }
+    if path.is_empty() || comment.line == 0 {
+        return Err(AppError::invalid(
+            "a comment needs a file and a line (lines start at 1)",
+        ));
+    }
+    let comment = NewReviewComment {
+        path: path.to_owned(),
+        line: comment.line,
+        body: comment.body.clone(),
+    };
+    let parts = review_parts(repo, store)?;
+    let provider = crate::hosts::provider(&parts.transport, repo, &parts.token);
+    parts
+        .runtime
+        .block_on(async {
+            let pull = provider.get(number).await?;
+            provider.comment(&pull, &comment).await
+        })
+        .map_err(|e| review_error(e, &repo.host))
 }

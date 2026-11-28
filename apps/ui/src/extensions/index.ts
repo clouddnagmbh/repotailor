@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The GitTailor Authors
 
-// The Git extensions of waves 1 to 4 and 7, one per strand, handed to the kit's views through the extension
+// The Git extensions of waves 1 to 4, 7 and 8, one per strand, handed to the kit's views through the extension
 // point (`GitHost.extensions`). Each strand owns exactly its own file here; this list is the only
 // shared line and the interface commit has already put every strand in it. An extension returns
 // `null` until its strand lands.
@@ -11,6 +11,7 @@ import type { GitExtension, GitViews } from "@tailor-kit/git-ui";
 import type { AppState } from "../state/app.svelte";
 import { aiExtension } from "./ai";
 import { backExtension } from "./back";
+import { branchesExtension } from "./branches";
 import { dryRunExtension } from "./dryrun";
 import { gitCommandExtension } from "./gitcmd";
 import { groupsExtension } from "./groups";
@@ -21,6 +22,7 @@ import { lfsExtension } from "./lfs";
 import { lockfileExtension } from "./lockfile";
 import { maintenanceExtension } from "./maintenance";
 import { openExtension } from "./open";
+import { paletteExtension } from "./palette";
 import { parkingExtension } from "./parking";
 import { practiceExtension } from "./practice";
 import { profilesExtension } from "./profiles";
@@ -35,10 +37,12 @@ import { stagingExtension } from "./staging";
 import { structureExtension } from "./structure";
 import { submodulesExtension } from "./submodules";
 import { syncExtension } from "./sync";
+import { syncActionsExtension } from "./sync-actions";
 import { teamExtension } from "./team";
 import { terminalExtension } from "./terminal";
 import { timeMachineExtension } from "./timemachine";
 import { undoExtension } from "./undo";
+import { vizExtension } from "./viz";
 
 export interface ExtensionDeps {
   app: AppState;
@@ -53,6 +57,8 @@ export function wave1Extensions(deps: ExtensionDeps): GitExtension[] {
     signingExtension(deps),
     profilesExtension(deps),
     syncExtension(deps),
+    // The pull request half of the former `sync` extension (wave 8, strand D owns the file).
+    syncActionsExtension(deps),
   ].filter((e): e is GitExtension => e !== null);
 }
 
@@ -93,11 +99,6 @@ export function wave4Extensions(deps: ExtensionDeps): GitExtension[] {
   ].filter((e): e is GitExtension => e !== null);
 }
 
-/** Wave 8: Back to the previous branch. */
-export function wave8Extensions(deps: ExtensionDeps): GitExtension[] {
-  return [backExtension(deps)].filter((e): e is GitExtension => e !== null);
-}
-
 /** Wave 7: Free complete (strands A, B, D, E; C is the kit's key handling and has no extension). */
 export function wave7Extensions(deps: ExtensionDeps): GitExtension[] {
   return [
@@ -106,4 +107,10 @@ export function wave7Extensions(deps: ExtensionDeps): GitExtension[] {
     openExtension(deps),
     lockfileExtension(deps),
   ].filter((e): e is GitExtension => e !== null);
+}
+
+/** Wave 8: the new window (strands B and E; A, C, D and F work through `regions.ts` and their
+ *  existing extension files: `sync.ts` and `staging.ts` (C), `sync-actions.ts` (D), `ai.ts` (F)). */
+export function wave8Extensions(deps: ExtensionDeps): GitExtension[] {
+  return [paletteExtension(deps), branchesExtension(deps), vizExtension(deps), backExtension(deps)].filter((e): e is GitExtension => e !== null);
 }

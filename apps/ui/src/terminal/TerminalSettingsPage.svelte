@@ -1,18 +1,28 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Copyright 2026 The GitTailor Authors -->
-<!-- Settings "Terminal" (wave 7, strand A): the built-in terminal is off by default. These
-     choices belong to this window (browser storage), not to the repository. -->
+<!-- Settings "Terminal" (wave 7, strand A): the built-in terminal is off by default. The choices
+     are stored in `<config>/settings.json` like the other pages, not in the repository. -->
 <script lang="ts">
   import type { Backend } from "../commands/backend";
-  import { MAX_FONT_SIZE, MIN_FONT_SIZE, saveTerminalSettings, terminalSettings } from "./terminal-state.svelte";
+  import {
+    loadTerminalSettings,
+    MAX_FONT_SIZE,
+    MIN_FONT_SIZE,
+    saveTerminalSettings,
+    terminalSettings,
+    terminalSettingsStatus,
+  } from "./terminal-state.svelte";
 
-  // The page keeps its choices in this window; the backend is not needed.
-  let {}: { backend: Backend } = $props();
+  let { backend }: { backend: Backend } = $props();
+  $effect(() => void loadTerminalSettings(backend));
 
 </script>
 
 <section data-testid="settings-terminal">
   <h2>Terminal</h2>
+  {#if terminalSettingsStatus.error}
+    <p class="hint" role="alert">{terminalSettingsStatus.error}</p>
+  {/if}
   <label class="check">
     <input type="checkbox" checked={terminalSettings.enabled} onchange={(e) => saveTerminalSettings({ enabled: e.currentTarget.checked })} />
     <span>Built-in terminal</span>

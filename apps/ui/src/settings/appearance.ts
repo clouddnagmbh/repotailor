@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 The GitTailor Authors
+
+// Wave 8, strand A: the settings page "Appearance" (light, dark or system; density).
+// `null` until the strand lands.
+
+import type { SettingsPage } from "./pages";
+
+export const page: SettingsPage | null = null;

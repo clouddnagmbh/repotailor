@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" width="720" height="520" font-family="-apple-system,Helvetica,Arial,sans-serif">
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="60" y="20" width="600" height="44" rx="6" fill="#fff" stroke="#c99a00"/><text x="68" y="47.0" text-anchor="left" font-size="14"  fill="#2b2a27">Cmd+B   > fea|</text>
+<rect x="60" y="74" width="600" height="40" rx="6" fill="#f4f1ea" stroke="#8a8478"/><text x="68" y="99.0" text-anchor="left" font-size="14"  fill="#2b2a27">previous  main</text>
+<text x="640" y="99" text-anchor="end" font-size="12" fill="#555">up to date  </text>
+<rect x="60" y="118" width="600" height="40" rx="6" fill="#fbe9b0" stroke="#8a8478"/><text x="68" y="143.0" text-anchor="left" font-size="14"  fill="#2b2a27">feature/login</text>
+<text x="640" y="143" text-anchor="end" font-size="12" fill="#555">v0 ^2  parked 3 files</text>
+<rect x="60" y="162" width="600" height="40" rx="6" fill="#f4f1ea" stroke="#8a8478"/><text x="68" y="187.0" text-anchor="left" font-size="14"  fill="#2b2a27">feature/auth   +origin</text>
+<text x="640" y="187" text-anchor="end" font-size="12" fill="#555">v1 ^0  </text>
+<rect x="60" y="206" width="600" height="40" rx="6" fill="#f4f1ea" stroke="#8a8478"/><text x="68" y="231.0" text-anchor="left" font-size="14"  fill="#2b2a27">origin/feature/payments  (remote)</text>
+<text x="640" y="231" text-anchor="end" font-size="12" fill="#555">creates tracking branch  </text>
+<rect x="60" y="250" width="600" height="40" rx="6" fill="#f4f1ea" stroke="#8a8478"/><text x="68" y="275.0" text-anchor="left" font-size="14"  fill="#2b2a27">release/1.4</text>
+<text x="640" y="275" text-anchor="end" font-size="12" fill="#555">v12 ^0   stale 41d  </text>
+<rect x="60" y="294" width="600" height="40" rx="6" fill="#f4f1ea" stroke="#8a8478"/><text x="68" y="319.0" text-anchor="left" font-size="14"  fill="#2b2a27">+ Create branch 'fea' from main</text>
+<text x="640" y="319" text-anchor="end" font-size="12" fill="#555">Enter  </text>
+<text x="60" y="360" font-size="13" fill="#444">Enter = switch (parks changes automatically, plan shown inline). Cmd+Enter = new window/worktree.</text><text x="60" y="382" font-size="13" fill="#444">Recent first, then local, then remote. Fuzzy on name and author. Remote pick creates the tracking branch in one step.</text></svg>

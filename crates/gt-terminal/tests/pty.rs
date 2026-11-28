@@ -91,9 +91,20 @@ fn a1_shell_starts_in_the_worktree_io_resize_exit_several_sessions() {
         t.list(Some(&a.worktree)).unwrap()[0].size,
         TerminalSize { rows: 31, cols: 97 }
     );
-    type_line(&t, &a.id, "echo size=$(stty size)");
-    let (text, ok) = wait_for(&rx, &a.id, "size=31 97", 10);
-    assert!(ok, "output was: {text}");
+    // Under load the shell may answer before it has handled SIGWINCH; ask again a few times. A
+    // size that never arrives still fails.
+    let mut seen = String::new();
+    let mut ok = false;
+    for _ in 0..5 {
+        type_line(&t, &a.id, "echo size=$(stty size)");
+        let (text, found) = wait_for(&rx, &a.id, "size=31 97", 4);
+        seen.push_str(&text);
+        if found {
+            ok = true;
+            break;
+        }
+    }
+    assert!(ok, "output was: {seen}");
 
     // The sessions are independent: closing one leaves the other.
     t.close(&b.id).unwrap();

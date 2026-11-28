@@ -270,6 +270,9 @@ struct SettingsFile {
     version: u32,
     #[serde(default)]
     sync: SyncSettings,
+    /// The built-in terminal's choices (wave 7); absent until the page saved once.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    terminal: Option<TerminalSettings>,
     /// Keys of other parts of the app stay as they are.
     #[serde(flatten)]
     other: BTreeMap<String, serde_json::Value>,
@@ -283,6 +286,7 @@ fn read_settings(config_dir: &Path) -> Result<SettingsFile, AppError> {
             return Ok(SettingsFile {
                 version: SETTINGS_VERSION,
                 sync: SyncSettings::default(),
+                terminal: None,
                 other: BTreeMap::new(),
             });
         }
@@ -334,6 +338,57 @@ impl SyncSettings {
             serde_json::to_string_pretty(&file).map_err(|e| AppError::invalid(e.to_string()))?;
         write_atomic(&config_dir.join(SETTINGS_FILE), &json)?;
         Ok(file.sync)
+    }
+}
+
+/// Sizes of the terminal font the page offers.
+pub const TERMINAL_MIN_FONT_SIZE: u32 = 9;
+pub const TERMINAL_MAX_FONT_SIZE: u32 = 28;
+
+/// The choices of the built-in terminal (settings page `terminal`), the `terminal` key of
+/// `settings.json`. Off by default.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TerminalSettings {
+    pub enabled: bool,
+    /// The program to run instead of `$SHELL`; empty = the user's shell.
+    pub shell: String,
+    pub font_size: u32,
+}
+
+impl Default for TerminalSettings {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            shell: String::new(),
+            font_size: 13,
+        }
+    }
+}
+
+impl TerminalSettings {
+    /// What was stored; `None` while nothing was (the app then looks for the choices an older
+    /// version kept in the window). A damaged or newer file is an error and is never overwritten.
+    pub fn load(config_dir: &Path) -> Result<Option<Self>, AppError> {
+        Ok(read_settings(config_dir)?.terminal)
+    }
+
+    /// Stores `self` (font size within the offered range, shell trimmed) and answers what was
+    /// stored. Other keys of the file stay.
+    pub fn save(&self, config_dir: &Path) -> Result<Self, AppError> {
+        let mut file = read_settings(config_dir)?;
+        file.version = SETTINGS_VERSION;
+        let stored = Self {
+            enabled: self.enabled,
+            shell: self.shell.trim().to_owned(),
+            font_size: self
+                .font_size
+                .clamp(TERMINAL_MIN_FONT_SIZE, TERMINAL_MAX_FONT_SIZE),
+        };
+        file.terminal = Some(stored.clone());
+        let json =
+            serde_json::to_string_pretty(&file).map_err(|e| AppError::invalid(e.to_string()))?;
+        write_atomic(&config_dir.join(SETTINGS_FILE), &json)?;
+        Ok(stored)
     }
 }
 

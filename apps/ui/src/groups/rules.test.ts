@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import { MOCK_REPOSITORIES, MockBackend } from "../commands/mock";
 import type { RepoSet } from "../commands/types";
-import { barItems, parseGroupQuery, scopeEntries } from "./model";
+import { barItems, parseGroupQuery, scopeEntries, visibleTabs } from "./model";
 import { assignRepo, collapseGroup, createGroup, members, MAX_NAME, removeGroup, renameGroup } from "./rules";
 
 const [A, B, C] = MOCK_REPOSITORIES.map((r) => r.id) as [string, string, string];
@@ -108,6 +108,15 @@ describe("tab bar layout and switcher scope", () => {
     const folded = s();
     collapseGroup(folded, folded.groups![0]!.id, true);
     expect(barItems(folded).map((i) => i.kind)).toEqual(["tab", "group", "group", "tab"]);
+  });
+
+  it("visibleTabs is the on-screen order: ungrouped first, then groups, collapsed ones skipped", () => {
+    const x: RepoSet = { tabs: [tab(A), tab(B), tab(C)], active: A };
+    expect(visibleTabs(x).map((t) => t.id)).toEqual([A, B, C]);
+    const g = createGroup(x, "Work", [A, B]);
+    expect(visibleTabs(x).map((t) => t.id)).toEqual([C, A, B]);
+    collapseGroup(x, g, true);
+    expect(visibleTabs(x).map((t) => t.id)).toEqual([C]);
   });
 
   it("group: filters the entries by group, with the rest left for the fuzzy filter", () => {

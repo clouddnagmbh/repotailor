@@ -106,6 +106,11 @@ const COMMANDS: &[&str] = &[
     "review_set_token",
     "review_delete_token",
     "review_create",
+    "review_list",
+    "review_open",
+    "review_comments",
+    "review_ci",
+    "review_comment",
     // Wave 2 (interface commit): stubs that answer `unsupported` until their strand lands.
     // Strand A.
     "tm_timeline",
@@ -211,6 +216,8 @@ const COMMANDS: &[&str] = &[
     "features_enabled",
     // Wave 7 (interface commit): stubs that answer `unsupported` until their strand lands.
     // Strand A: the built-in terminal.
+    "terminal_settings",
+    "terminal_set_settings",
     "terminal_spawn",
     "terminal_list",
     "terminal_write",
@@ -235,6 +242,15 @@ const COMMANDS: &[&str] = &[
     // Wave 8: Back.
     "git_previous_branch",
     "git_switch_back",
+    // Wave 8 (interface commit): stubs that answer `unsupported` until their strand lands.
+    // Strand B: the branch switcher.
+    "branches_list",
+    // Strand D: remote versus local.
+    "sync_overview",
+    // Strand E: local statistics.
+    "stats_activity",
+    "stats_authors",
+    "stats_churn",
     // Wave 4 (interface commit): stubs that answer `unsupported` until their strand lands.
     // Strand A.
     "gitcmd_parse",

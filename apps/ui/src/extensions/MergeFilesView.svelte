@@ -9,6 +9,11 @@
   import { getGitHost, getGitViews, openGitWizard, type GitResolution } from "@tailor-kit/git-ui";
   import { Banner, Button } from "@tailor-kit/ui";
 
+  import { conflictBannersFor, type ConflictBannerContent } from "../addons";
+  import type { AppState } from "../state/app.svelte";
+
+  let { app }: { app: AppState } = $props();
+
   const host = getGitHost();
   const views = getGitViews();
 
@@ -30,6 +35,19 @@
   $effect(() => {
     void host.reloadCount;
     void load();
+  });
+
+  // Notes of add-ons per conflicted file (none without add-ons).
+  let notes = $state<Record<string, { id: string; content: ConflictBannerContent }[]>>({});
+  $effect(() => {
+    const sources = app.addons.conflictBanners ?? [];
+    const paths = files ?? [];
+    if (sources.length === 0) return;
+    let live = true;
+    void Promise.all(paths.map(async (p) => [p, await conflictBannersFor(sources, app, p)] as const)).then((all) => {
+      if (live) notes = Object.fromEntries(all);
+    });
+    return () => (live = false);
   });
 
   async function resolve(path: string, resolution: GitResolution) {
@@ -68,6 +86,16 @@
             <Button size="sm" variant="secondary" data-testid="merge-use-ours" disabled={busy !== null} onclick={() => resolve(path, "ours")}>Keep mine</Button>
             <Button size="sm" variant="secondary" data-testid="merge-use-theirs" disabled={busy !== null} onclick={() => resolve(path, "theirs")}>Take theirs</Button>
           </span>
+          {#each notes[path] ?? [] as note (note.id)}
+            <div class="note" data-testid="conflict-banner" data-banner={note.id}>
+              <Banner tone={note.content.tone === "warning" ? "warn" : "info"}>
+                {note.content.text}
+                {#each (note.content.actions ?? []).slice(0, 2) as action (action.label)}
+                  <Button size="sm" data-testid="conflict-banner-action" onclick={() => void Promise.resolve(action.run()).catch((e) => (error = e instanceof Error ? e.message : String(e)))}>{action.label}</Button>
+                {/each}
+              </Banner>
+            </div>
+          {/each}
         </li>
       {/each}
     </ul>
@@ -95,6 +123,7 @@
   }
   li {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--rt-space-3);
@@ -104,6 +133,9 @@
   }
   .path {
     font: var(--rt-font-mono, 12px monospace);
+  }
+  .note {
+    flex-basis: 100%;
   }
   .buttons {
     display: flex;

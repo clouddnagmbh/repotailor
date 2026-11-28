@@ -7,11 +7,13 @@
 // shell; when a command in it moved `.git`, the core says so (`changed`) and the app reloads, so
 // the command line and the app agree.
 
-import { BackendError } from "../commands/backend";
-import type { TerminalEvent, TerminalSession } from "../commands/types";
+import { BackendError, type Backend } from "../commands/backend";
+import type { TerminalEvent, TerminalSession, TerminalSettings as WireSettings } from "../commands/types";
 import type { AppState } from "../state/app.svelte";
 
-const KEY = "gittailor.terminal";
+/** Where an older version kept the choices: this window's `localStorage`. Read once to bring them
+ *  over into `<config>/settings.json`, then removed. */
+export const LEGACY_KEY = "gittailor.terminal";
 export const DEFAULT_FONT_SIZE = 13;
 export const MIN_FONT_SIZE = 9;
 export const MAX_FONT_SIZE = 28;
@@ -24,36 +26,101 @@ export interface TerminalSettings {
   fontSize: number;
 }
 
-function load(): TerminalSettings {
-  const fallback = { enabled: false, shell: "", fontSize: DEFAULT_FONT_SIZE };
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<TerminalSettings> | null;
-    if (!raw || typeof raw !== "object") return fallback;
-    return {
-      enabled: raw.enabled === true,
-      shell: typeof raw.shell === "string" ? raw.shell : "",
-      fontSize: clampFont(raw.fontSize),
-    };
-  } catch {
-    return fallback;
-  }
-}
+const defaults = (): TerminalSettings => ({ enabled: false, shell: "", fontSize: DEFAULT_FONT_SIZE });
 
 export function clampFont(n: unknown): number {
   const v = typeof n === "number" && Number.isFinite(n) ? Math.round(n) : DEFAULT_FONT_SIZE;
   return Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, v));
 }
 
-/** The settings of this browser or window (a per-viewer convenience, so `localStorage`). */
-export const terminalSettings: TerminalSettings = $state(load());
-
-export function saveTerminalSettings(patch: Partial<TerminalSettings>): void {
-  Object.assign(terminalSettings, patch, patch.fontSize === undefined ? {} : { fontSize: clampFont(patch.fontSize) });
+/** What an older version stored in the window, or `null`. */
+export function readLegacySettings(): TerminalSettings | null {
   try {
-    localStorage.setItem(KEY, JSON.stringify($state.snapshot(terminalSettings)));
+    const raw = JSON.parse(localStorage.getItem(LEGACY_KEY) ?? "null") as Partial<TerminalSettings> | null;
+    if (!raw || typeof raw !== "object") return null;
+    return {
+      enabled: raw.enabled === true,
+      shell: typeof raw.shell === "string" ? raw.shell : "",
+      fontSize: clampFont(raw.fontSize),
+    };
   } catch {
-    // Without storage the choice holds until the window closes.
+    return null;
   }
+}
+
+function forgetLegacy(): void {
+  try {
+    localStorage.removeItem(LEGACY_KEY);
+  } catch {
+    // Nothing to remove without storage.
+  }
+}
+
+const fromWire = (w: WireSettings): TerminalSettings => ({ enabled: w.enabled, shell: w.shell, fontSize: clampFont(w.font_size) });
+
+/** The settings of the app: kept in `<config>/settings.json` through the backend (like the other
+ *  settings pages), read by [`loadTerminalSettings`] when the shell starts. */
+export const terminalSettings: TerminalSettings = $state(defaults());
+/** Why the last read or write of the settings failed (a damaged file); `null` when it worked. */
+export const terminalSettingsStatus = $state<{ error: string | null }>({ error: null });
+
+let bound: Backend | null = null;
+let touched = false;
+const loading = new WeakMap<Backend, Promise<void>>();
+
+/** Reads the stored settings once per backend. Nothing stored yet: the choices an older version
+ *  kept in this window are taken over, stored, and the old key is removed. */
+export function loadTerminalSettings(backend: Backend, legacy: () => TerminalSettings | null = readLegacySettings): Promise<void> {
+  bound = backend;
+  let p = loading.get(backend);
+  if (!p) {
+    p = (async () => {
+      try {
+        const stored = await backend.terminal.settings();
+        if (stored) {
+          if (!touched) Object.assign(terminalSettings, fromWire(stored));
+        } else {
+          const old = legacy();
+          if (old) {
+            if (!touched) Object.assign(terminalSettings, old);
+            await persist(backend);
+            forgetLegacy();
+          }
+        }
+        terminalSettingsStatus.error = null;
+      } catch (e) {
+        terminalSettingsStatus.error = BackendError.from(e).message;
+      }
+    })();
+    loading.set(backend, p);
+  }
+  return p;
+}
+
+async function persist(backend: Backend): Promise<void> {
+  const s = $state.snapshot(terminalSettings);
+  const stored = await backend.terminal.setSettings({ enabled: s.enabled, shell: s.shell, font_size: s.fontSize });
+  Object.assign(terminalSettings, fromWire(stored));
+}
+
+/** Applies a choice at once and stores it in the config folder. */
+export function saveTerminalSettings(patch: Partial<TerminalSettings>): void {
+  touched = true;
+  Object.assign(terminalSettings, patch, patch.fontSize === undefined ? {} : { fontSize: clampFont(patch.fontSize) });
+  const backend = bound;
+  if (!backend) return;
+  persist(backend).then(
+    () => (terminalSettingsStatus.error = null),
+    (e) => (terminalSettingsStatus.error = BackendError.from(e).message),
+  );
+}
+
+/** Test seam: forgets the bound backend and the defaults, as at a fresh start. */
+export function resetTerminalSettings(): void {
+  bound = null;
+  touched = false;
+  Object.assign(terminalSettings, defaults());
+  terminalSettingsStatus.error = null;
 }
 
 export function toBase64(text: string): string {

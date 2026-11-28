@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Copyright 2026 The GitTailor Authors -->
 <script lang="ts">
-  import NavButtons from "../navigation/NavButtons.svelte";
   import { GroupsController } from "../groups/controller.svelte";
   import GroupMenu, { type Menu } from "../groups/GroupMenu.svelte";
   import { barItems } from "../groups/model";
@@ -115,7 +114,6 @@
   </div>
   <button class="open" aria-label="Open repository" title="Open repository (⌘O / Ctrl+O)" onclick={app.pick}>+</button>
   <span class="spacer"></span>
-  <NavButtons {app} />
   <button class="open" aria-label="Clone repository" title="Clone repository" onclick={onclone}>⇣</button>
   <button class="open" aria-label="Settings" title="Settings (⌘, / Ctrl+,)" onclick={ws.openSettings}>⚙</button>
 </div>

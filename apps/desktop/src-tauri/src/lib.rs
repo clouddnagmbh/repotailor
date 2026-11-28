@@ -21,6 +21,7 @@ pub mod lfs;
 pub mod lockfile;
 pub mod maintenance;
 pub mod open;
+pub mod overview;
 pub mod parking;
 pub mod perf;
 pub mod plugins;
@@ -34,6 +35,7 @@ pub mod signing;
 pub mod ssh;
 pub mod stacks;
 pub mod staging;
+pub mod stats;
 pub mod submodules;
 pub mod sync;
 pub mod tabs;
@@ -198,6 +200,11 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             sync::review_set_token,
             sync::review_delete_token,
             sync::review_create,
+            sync::review_list,
+            sync::review_open,
+            sync::review_comments,
+            sync::review_ci,
+            sync::review_comment,
             timemachine::tm_timeline,
             timemachine::tm_snapshot,
             timemachine::tm_restore_plan,
@@ -284,6 +291,8 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             hosts::hosts_remove,
             hosts::hosts_detect,
             features::features_enabled,
+            terminal::terminal_settings,
+            terminal::terminal_set_settings,
             terminal::terminal_spawn,
             terminal::terminal_list,
             terminal::terminal_write,
@@ -304,6 +313,12 @@ pub fn builder() -> tauri::Builder<tauri::Wry> {
             lockfile::lockfile_regenerate,
             back::git_previous_branch,
             back::git_switch_back,
+            // Wave 8 (interface commit).
+            overview::branches_list,
+            overview::sync_overview,
+            stats::stats_activity,
+            stats::stats_authors,
+            stats::stats_churn,
             gitcmd::gitcmd_parse,
             gitcmd::gitcmd_plan,
             gitcmd::gitcmd_run,

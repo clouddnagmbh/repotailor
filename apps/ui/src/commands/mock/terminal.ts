@@ -7,7 +7,7 @@
 // relation to a real shell.
 
 import { BackendError, type TerminalApi } from "../backend";
-import type { TerminalEvent, TerminalSession, TerminalSize } from "../types";
+import type { TerminalEvent, TerminalSession, TerminalSettings, TerminalSize } from "../types";
 
 const PROMPT = "$ ";
 
@@ -16,8 +16,23 @@ export class MockTerminal implements TerminalApi {
   #handlers = new Set<(event: TerminalEvent) => void>();
   #lines = new Map<string, string>();
   #seq = 0;
+  #settings: TerminalSettings | null = null;
 
   constructor(private readonly worktree: () => string | null = () => "/demo/app") {}
+
+  async settings(): Promise<TerminalSettings | null> {
+    return this.#settings && { ...this.#settings };
+  }
+
+  async setSettings(settings: TerminalSettings): Promise<TerminalSettings> {
+    // The same rules as `gt_app::workspace::TerminalSettings::save`.
+    this.#settings = {
+      enabled: settings.enabled,
+      shell: settings.shell.trim(),
+      font_size: Math.min(28, Math.max(9, Math.round(settings.font_size))),
+    };
+    return { ...this.#settings };
+  }
 
   async spawn(size: TerminalSize, shell?: string): Promise<TerminalSession> {
     const worktree = this.worktree();

@@ -8,6 +8,8 @@
 // one checked out, or it was deleted (the core refuses that with the branch's name, so the
 // button would only complain).
 
+import { untrack } from "svelte";
+
 import { BackendError } from "../commands/backend";
 import type { PreviousBranch } from "../commands/types";
 import type { AppState } from "../state/app.svelte";
@@ -20,7 +22,17 @@ export class BackController {
   /** The core's reason when going back was refused. */
   refused = $state<string | null>(null);
 
-  constructor(readonly app: AppState) {}
+  constructor(readonly app: AppState) {
+    // A switch ends in a reload and another repository has its own previous branch; this holds
+    // whether or not the hint is on screen, because the shortcut and the action need it too.
+    $effect.root(() => {
+      $effect(() => {
+        void app.reloadCount;
+        void app.set.active;
+        untrack(() => void this.refresh());
+      });
+    });
+  }
 
   /** "Back to main", "Back to 1a2b3c4 (detached)". */
   get label(): string | null {

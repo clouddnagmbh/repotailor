@@ -16,6 +16,7 @@
 //! really writes them.
 
 use gt_app::ai::{AiPolicy, AiPreview, AiSettings, AiTask, AiTaskEvent, AiTaskResult};
+use gt_app::branches_overview::BranchOverview;
 use gt_app::dryrun::DryRun;
 use gt_app::flow::{FlowConfig, FlowRequest};
 use gt_app::git::types::actions::{GitRemote, GitStash, GitUndoEntry};
@@ -46,15 +47,17 @@ use gt_app::ssh::{
     HostKeyDecision, HostKeyPrompt, KnownHost, SshAgentStatus, SshKey, SshKeyRequest,
 };
 use gt_app::stacks::{StackList, StackPullRequest};
+use gt_app::stats::{ActivityStats, AuthorStats, ChurnStats, StatsQuery};
 use gt_app::submodules::{
     SparseCheckout, SubmoduleAdd, SubmoduleInfo, SubmoduleUpdate, WorktreeAdd,
 };
+use gt_app::sync_overview::SyncOverview;
 use gt_app::team::{RuleViolation, TeamRules, TeamRulesState};
 use gt_app::timemachine::{
     RestorePoint, Snapshot, TimeMachineSettings, TimelinePage, TimelineQuery,
 };
 use gt_app::undo::UndoState;
-use gt_app::workspace::{CloneRequest, FetchIssue, SyncSettings, WorktreeInfo};
+use gt_app::workspace::{CloneRequest, FetchIssue, SyncSettings, TerminalSettings, WorktreeInfo};
 use gt_app::{AppError, RepoSet, RepoTab};
 use gt_terminal::{TerminalEvent, TerminalSession, TerminalSpawn};
 use serde::Serialize;
@@ -115,6 +118,7 @@ fn fixtures() -> Vec<(&'static str, &'static str, Value)> {
     all.extend(wave4_fixtures());
     all.extend(wave7_fixtures());
     all.extend(wave8_fixtures());
+    all.extend(wave8_back_fixtures());
     all
 }
 
@@ -1019,8 +1023,8 @@ fn wave3_fixtures() -> Vec<(&'static str, &'static str, Value)> {
     ]
 }
 
-/// Wave 8: Back (the previous branch).
-fn wave8_fixtures() -> Vec<(&'static str, &'static str, Value)> {
+/// Wave 8, "back": the previous branch.
+fn wave8_back_fixtures() -> Vec<(&'static str, &'static str, Value)> {
     vec![
         (
             "previousBranch",
@@ -1068,6 +1072,11 @@ fn wave7_fixtures() -> Vec<(&'static str, &'static str, Value)> {
             via::<RepoGroup>(json!({
                 "id": "g-1700003000000", "name": "Client work", "repos": ["/Users/me/src/app"], "collapsed": false
             })),
+        ),
+        (
+            "terminalSettings",
+            "TerminalSettings",
+            via::<TerminalSettings>(json!({ "enabled": true, "shell": "/bin/zsh", "font_size": 14 })),
         ),
         (
             "terminalSpawn",
@@ -1125,6 +1134,83 @@ fn wave7_fixtures() -> Vec<(&'static str, &'static str, Value)> {
                 "path": "/Cargo.lock", "kind": "cargo",
                 "command": ["cargo", "generate-lockfile", "--offline"], "cwd": "/Users/me/src/app",
                 "overridden": true
+            })),
+        ),
+    ]
+}
+
+/// Wave 8 (interface commit): the branch switcher, remote versus local and local statistics.
+fn wave8_fixtures() -> Vec<(&'static str, &'static str, Value)> {
+    let commit = |id: &str, summary: &str, author: &str, unix: i64| json!({ "id": id, "summary": summary, "author": author, "unix": unix });
+    vec![
+        (
+            "branchOverviews",
+            "BranchOverview[]",
+            serde_json::to_value(vec![
+                via::<BranchOverview>(json!({
+                    "name": "main", "kind": "local", "upstream": "origin/main", "ahead": 0, "behind": 0,
+                    "last_used": 1_700_000_000, "last_commit": { "unix": 1_699_990_000, "author": "Ada Lovelace" },
+                    "current": true
+                })),
+                via::<BranchOverview>(json!({
+                    "name": "feature/login", "kind": "local", "upstream": "origin/feature/login", "ahead": 2, "behind": 1,
+                    "parked": 3, "last_commit": { "unix": 1_699_900_000, "author": "Grace Hopper" }, "current": false
+                })),
+                via::<BranchOverview>(json!({
+                    "name": "origin/feature/search", "kind": "remote", "ahead": 0, "behind": 0,
+                    "last_commit": { "unix": 1_699_800_000, "author": "Grace Hopper" }, "current": false
+                })),
+            ])
+            .unwrap(),
+        ),
+        (
+            "syncOverview",
+            "SyncOverview",
+            via::<SyncOverview>(json!({
+                "branch": "main", "upstream": "origin/main", "ahead": 2, "behind": 3,
+                "incoming": [commit(OID_C, "Fix the login redirect", "Grace Hopper", 1_699_999_000)],
+                "outgoing": [commit(OID_B, "Rename the config key", "Ada Lovelace", 1_699_999_500)],
+                "base": OID_A, "touched_both": ["/src/login.rs"], "fetched_at": 1_699_999_988
+            })),
+        ),
+        (
+            "syncOverviewNoUpstream",
+            "SyncOverview",
+            via::<SyncOverview>(json!({
+                "branch": "feature/x", "ahead": 0, "behind": 0, "incoming": [], "outgoing": [], "touched_both": []
+            })),
+        ),
+        (
+            "statsQuery",
+            "StatsQuery",
+            via::<StatsQuery>(json!({ "path": "/src", "since": 1_690_000_000, "until": 1_700_000_000 })),
+        ),
+        ("statsQueryAll", "StatsQuery", via::<StatsQuery>(json!({}))),
+        (
+            "activityStats",
+            "ActivityStats",
+            via::<ActivityStats>(json!({
+                "total": 9, "days": [{ "day": "2023-11-13", "commits": 4 }, { "day": "2023-11-14", "commits": 5 }],
+                "weekdays": [4, 5, 0, 0, 0, 0, 0],
+                "hours": [0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                "first": 1_699_900_000, "last": 1_700_000_000
+            })),
+        ),
+        (
+            "authorStats",
+            "AuthorStats",
+            via::<AuthorStats>(json!({
+                "total": 9, "authors": [
+                    { "name": "Ada Lovelace", "email": "ada@example.org", "commits": 6 },
+                    { "name": "Grace Hopper", "email": "grace@example.org", "commits": 3 }
+                ]
+            })),
+        ),
+        (
+            "churnStats",
+            "ChurnStats",
+            via::<ChurnStats>(json!({
+                "files": [{ "path": "/src/lib.rs", "commits": 6, "added": 140, "removed": 52, "last_change": 1_699_999_000 }]
             })),
         ),
     ]

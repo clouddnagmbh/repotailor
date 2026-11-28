@@ -6,13 +6,13 @@
   import { Icon } from "@tailor-kit/ui";
   import { onMount, untrack } from "svelte";
 
-  import NavigationHost from "../navigation/NavigationHost.svelte";
   import MergeFilesView from "../extensions/MergeFilesView.svelte";
   import type { AppState } from "../state/app.svelte";
   import { createGitHost } from "../state/git-host";
   import SettingsView from "../settings/SettingsView.svelte";
   import CloneDialog from "./CloneDialog.svelte";
   import QuickSwitcher from "./QuickSwitcher.svelte";
+  import { visibleTabs } from "../groups/model";
   import RepoTabs from "./RepoTabs.svelte";
   import Sidebar from "./Sidebar.svelte";
   import StatusBar from "./StatusBar.svelte";
@@ -83,7 +83,7 @@
       e.preventDefault();
       ws.openSettings();
     } else if (mod && /^[1-9]$/.test(e.key)) {
-      const tab = app.set.tabs[Number(e.key) - 1];
+      const tab = visibleTabs(app.set)[Number(e.key) - 1];
       if (tab) {
         e.preventDefault();
         void app.activate(tab.id);
@@ -96,8 +96,6 @@
 </script>
 
 <svelte:window onkeydown={keydown} />
-<!-- Wave 8: the history of the views of each tab (back and forward). -->
-<NavigationHost {app} {views} />
 
 <div class="shell">
   <RepoTabs {app} {ws} onclone={openClone} />
@@ -119,7 +117,7 @@
           <GitViewHost {views} titles={{ merge: "Resolve conflicts" }} icons={{ merge: "merge" }}>
             <!-- The views the kit leaves to the product: "merge" lists the conflicted files (strand F). -->
             {#snippet hostView(view)}
-              {#if view.kind === "merge"}<MergeFilesView />{/if}
+              {#if view.kind === "merge"}<MergeFilesView {app} />{/if}
             {/snippet}
           </GitViewHost>
         {:else}

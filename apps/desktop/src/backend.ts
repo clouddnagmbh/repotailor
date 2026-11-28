@@ -39,6 +39,9 @@ import { groupsApi } from "./wave7/groups";
 import { lockfileApi } from "./wave7/lockfile";
 import { openApi } from "./wave7/open";
 import { terminalApi } from "./wave7/terminal";
+import { branchesApi } from "./wave8/branches";
+import { statsApi } from "./wave8/stats";
+import { syncOverviewApi } from "./wave8/sync";
 
 /** The read operations of the real Git core (`gt_app::git::read`), one command each. They act on
  *  the active tab; wave 0 has no command that writes. */
@@ -139,6 +142,11 @@ export const WAVE1_COMMANDS = [
   "review_set_token",
   "review_delete_token",
   "review_create",
+  "review_list",
+  "review_open",
+  "review_comments",
+  "review_ci",
+  "review_comment",
 ] as const;
 
 /** Wave 2 (interface commit): the safety net, same rules as `WAVE1_COMMANDS`. */
@@ -294,6 +302,8 @@ export const WAVE5_COMMANDS = ["features_enabled"] as const;
 /** Wave 7: Free complete. Strand A the terminal, B repository groups, D links, E lockfiles. */
 export const WAVE7_COMMANDS = [
   // Strand A: the built-in terminal.
+  "terminal_settings",
+  "terminal_set_settings",
   "terminal_spawn",
   "terminal_list",
   "terminal_write",
@@ -317,8 +327,21 @@ export const WAVE7_COMMANDS = [
   "lockfile_regenerate",
 ] as const;
 
-/** Wave 8: Back (the previous branch, one click). */
-export const WAVE8_COMMANDS = ["git_previous_branch", "git_switch_back"] as const;
+/** Wave 8: the interface of the new window. Strand B the branch switcher, D remote versus local,
+ *  E local statistics. All of them only read. */
+export const WAVE8_COMMANDS = [
+  // Strand B.
+  "branches_list",
+  // Strand D.
+  "sync_overview",
+  // Strand E.
+  "stats_activity",
+  "stats_authors",
+  "stats_churn",
+  // Back (strand `back`): the previous branch and the switch to it.
+  "git_previous_branch",
+  "git_switch_back",
+] as const;
 
 export const COMMANDS = [
   "tabs_list",
@@ -366,6 +389,11 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "git_config",
   "review_repo",
   "review_has_token",
+  // Wave 7 follow-up: reading pull requests (`review_open` only writes our own review refs).
+  "review_list",
+  "review_open",
+  "review_comments",
+  "review_ci",
   // Wave 2: reads, and dry runs that live in memory only.
   "tm_timeline",
   "tm_restore_plan",
@@ -429,10 +457,12 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "ai_cancel",
   // Wave 5: the feature switch only answers.
   "features_enabled",
-  // Wave 7: the terminal is the user'"'"'s own shell and GitTailor writes nothing through it (its
-  // input, size and end are not repository operations); the group list, link parsing, the
+  // Wave 7: the terminal is the user's own shell and GitTailor writes nothing through it (its
+  // input, size and end are not repository operations, and its settings are read here and written
+  // as `Inverse`); the group list, link parsing, the
   // pending-link queue and the lockfile plans only answer. The group writes, `tabs_groups_*`, and
   // `lockfile_regenerate` are in `WRITE_COMMANDS` (gt-app, undo.rs).
+  "terminal_settings",
   "terminal_spawn",
   "terminal_list",
   "terminal_write",
@@ -445,6 +475,12 @@ export const READ_ONLY: ReadonlySet<string> = new Set([
   "lockfile_plan",
   // Wave 8: the previous branch only answers; `git_switch_back` is in `WRITE_COMMANDS` (gt-app).
   "git_previous_branch",
+  // Wave 8: the overviews and statistics read refs, the reflog and the log, nothing else.
+  "branches_list",
+  "sync_overview",
+  "stats_activity",
+  "stats_authors",
+  "stats_churn",
 ]);
 
 export type Command = (typeof COMMANDS)[number];
@@ -527,6 +563,9 @@ export class TauriBackend implements Backend {
   readonly open: Backend["open"];
   readonly lockfile: Backend["lockfile"];
   readonly back: Backend["back"];
+  readonly branches: Backend["branches"];
+  readonly syncOverview: Backend["syncOverview"];
+  readonly stats: Backend["stats"];
   readonly git: Backend["git"];
   readonly repositories = refusing<Backend["repositories"]>("repositories", {}, ["openPath"]);
   readonly review: Backend["review"];
@@ -568,6 +607,9 @@ export class TauriBackend implements Backend {
     this.open = openApi(call);
     this.lockfile = lockfileApi(call);
     this.back = backApi(call);
+    this.branches = branchesApi(call);
+    this.syncOverview = syncOverviewApi(call);
+    this.stats = statsApi(call);
     this.tabs = {
       list: () => call("tabs_list"),
       pick: () => call("tabs_pick"),
