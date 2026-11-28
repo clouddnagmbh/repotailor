@@ -50,7 +50,19 @@ Dieses Dokument entsteht vor dem Code (Arbeitsregel 3). Status: ☐ offen · ◐
 | D-2 System | `Info.plist` (URL-Schema, Dokumenttyp Ordner) und Windows-Einträge (`packaging/windows/hooks.nsh`) in der Paketierung: `scripts/release/open-entries.test.mjs`; Vorführung von Hand auf signierten Builds steht aus (kein macOS-Dienst `NSServices`, siehe CLAUDE.md) | ◐ |
 | E-1 Notebooks | Struktur-Diff eines Notebooks gegen erwartete Knoten: `plugins/structure/tests/notebook.rs`, mit dem gebauten wasm `crates/gt-plugins/tests/plugins.rs` (`the_bundled_structure_plugin_diffs_notebooks`), Ansicht `apps/ui/src/structure/tree.test.ts` | ☑ |
 | E-2 Lockfile | Konflikt in `package-lock.json` und `Cargo.lock` gelöst durch Neuerzeugen (echtes `npm`/`cargo`, ohne sie übersprungen mit Hinweis), Undo exakt, Fehlschlag ändert nichts: `crates/gt-app/tests/lockfile.rs`; Oberfläche `apps/dev/e2e/lockfile.spec.ts` | ☑ |
-| W7 Gate | `scripts/check-all.sh` grün; Lückenliste aus KONZEPT leer bis auf tree-sitter | ☐ |
+| W7 Gate | `scripts/check-all.sh` grün; die Lückenliste aus KONZEPT ist leer bis auf tree-sitter (offene Entscheidung, siehe unten) und den macOS-Dienst „Open in GitTailor“ (`NSServices`, Notiz bei D-2) | ◐ offen bis Strang C (C-1) gemergt ist; ohne C ist die Liste um die Vim-Tasten länger |
+
+## Folgepunkte (zweite Runde)
+
+Kleine Punkte, die beim Zusammenführen der Stränge auffielen. Jeder hat seinen Commit und seinen Test; sie ändern nur allgemein formulierte Erweiterungspunkte und Einstellungen, nichts Bezahltes.
+
+| Punkt | Inhalt | Test | Status |
+| --- | --- | --- | --- |
+| F1 Nachrichtenentwurf | Zusätze können die Commit-Nachricht vorbelegen: `AppState.setCommitDraft(text, { replace })`; das Formular zeigt ihn nur in ein leeres Feld und überschreibt nie, was getippt wurde | `apps/ui/src/state/app.test.ts`, `apps/dev/e2e/addons.spec.ts` (`?addons=demo`) | ☑ |
+| F2 Review im Desktop | `review_list`, `review_open` (Kopf in `refs/gittailor/review/…`, kein Checkout), `review_comments`, `review_ci` lesend; `review_comment` nach außen sichtbar, Klasse `Remote`, nur aus der Aktion des Nutzers in der Ansicht des Kits; `submit` bleibt abgelehnt | `crates/gt-app/tests/review.rs`, `apps/desktop/src-tauri/tests/review.rs`, `apps/desktop/src/backend.test.ts` | ☑ |
+| F3 Konflikt-Hinweise | `AppAddons.conflictBanners`: Text und bis zu zwei Knöpfe unter einer Konfliktdatei in der Liste „Resolve conflicts“; ohne Zusatz nichts. Der Zeilen-Editor des Kits kennt keinen Dateipfad in seinem Hinweis-Ziel und zeigt sie nicht | `apps/ui/src/addons.test.ts`, `apps/dev/e2e/conflict.spec.ts` | ☑ |
+| F4 Terminal-Einstellungen | `<config>/settings.json` (Schlüssel `terminal`) statt `localStorage`; der alte Schlüssel wird einmal übernommen und entfernt | `crates/gt-app/tests/workspace.rs`, `apps/desktop/src-tauri/tests/terminal.rs`, `terminal-state.test.ts`, `apps/dev/e2e/terminal.spec.ts` | ☑ |
+| F5 Tab-Reihenfolge | ⌘/Strg+1…9 und Strg+Tab folgen der Reihenfolge der Leiste (ohne Gruppe zuerst, dann die Gruppen, eingeklappte übersprungen) | `apps/ui/src/groups/rules.test.ts`, `state/app.test.ts`, `apps/dev/e2e/groups.spec.ts` | ☑ |
 
 ## Bewusst ausgelassen
 
