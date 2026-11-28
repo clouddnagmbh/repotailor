@@ -9,6 +9,6 @@ import type { Call } from "../backend";
 
 export function syncOverviewApi(call: Call): SyncOverviewApi {
   return {
-    get: (branch) => call("sync_overview", { branch: branch ?? null }),
+    get: (branch, against) => call("sync_overview", { branch: branch ?? null, against: against ?? null }),
   };
 }

@@ -97,7 +97,6 @@ pending = "8, B"
 description = "Sync popover: click until drawn with 1 000 incoming and outgoing commits (capped to 200, median of 9)"
 unit = "ms"
 max = 100
-pending = "8, D"
 
 [metrics.stats_activity]
 description = "Activity statistics of a repository with 100 000 commits (release, background, median of 5)"

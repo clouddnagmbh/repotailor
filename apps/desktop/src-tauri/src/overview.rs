@@ -30,14 +30,16 @@ pub async fn branches_list(tabs: State<'_, Tabs>) -> Result<Vec<BranchOverview>,
     blocking(tabs.active_path()?, |p| Branches.list(p)).await
 }
 
-/// Strand D: the state of `branch` (`null`: the checked-out one) against its upstream.
+/// Strand D: the state of `branch` (`null`: the checked-out one) against its upstream, or
+/// against `against` (the compare view).
 #[tauri::command]
 pub async fn sync_overview(
     branch: Option<String>,
+    against: Option<String>,
     tabs: State<'_, Tabs>,
 ) -> Result<SyncOverview, AppError> {
     blocking(tabs.active_path()?, move |p| {
-        SyncOverviews.overview(p, branch.as_deref())
+        SyncOverviews.overview_against(p, branch.as_deref(), against.as_deref())
     })
     .await
 }

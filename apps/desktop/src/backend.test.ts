@@ -603,8 +603,8 @@ describe("wave 3 interface (strands A to H)", () => {
     await backend.stats.churn({});
     expect(calls).toEqual([
       ["branches_list", undefined],
-      ["sync_overview", { branch: null }],
-      ["sync_overview", { branch: "feature/x" }],
+      ["sync_overview", { branch: null, against: null }],
+      ["sync_overview", { branch: "feature/x", against: null }],
       ["stats_activity", { query: {} }],
       ["stats_authors", { query: { path: "/src", since: 1 } }],
       ["stats_churn", { query: {} }],

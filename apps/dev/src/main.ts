@@ -29,9 +29,13 @@
 //   ?features=a,b    the feature ids the mock switch answers `true` for (wave 5)
 //   ?addons=demo     installs the demo add-on of this harness (src/demo-addon.ts): an action in the changes, a
 //                     settings page, a panel and a rebase plan source (wave 5); never part of the app
+//   ?syncbig=<n>      the checked-out branch is n commits ahead and n behind (the `sync_popover` measurement, wave 8)
+//   ?syncfail=1       the next fetch fails ("Network is unreachable"), the cluster shows a warning (wave 8)
 //   ?rewritten=1      feature/login was pushed and then rewritten here: a normal push is refused (wave 3, strand B)
 
-import { startApp } from "@gittailor/ui";
+import { mount } from "svelte";
+import { BackendError, startApp } from "@gittailor/ui";
+import ToolbarShim from "./ToolbarShim.svelte";
 import { installBigDiff } from "./bigdiff";
 import { demoAddon } from "./demo-addon";
 import { MOCK_GIT_CONFIG, MOCK_REMOTE_HOST, MOCK_REPOSITORIES, MockBackend, type MockOptions } from "@gittailor/ui/mock";
@@ -65,6 +69,15 @@ const features = params.get("features");
 if (features) options.features = features.split(",").filter((f) => f !== "");
 
 const backend = new MockBackend(options);
+if (params.get("syncfail") === "1") {
+  const apply = backend.git.apply.bind(backend.git);
+  backend.git.apply = async (action) => {
+    if (action.action === "fetch") throw new BackendError("git", "Network is unreachable");
+    return apply(action);
+  };
+}
+// The mock backend itself, for tests that set a state up before the task they count.
+(window as unknown as { gtMock: MockBackend }).gtMock = backend;
 const bigdiff = Number(params.get("bigdiff") ?? 0);
 if (bigdiff > 0) installBigDiff(backend, bigdiff);
 if (params.get("readme") === "multi") {
@@ -74,6 +87,8 @@ if (params.get("template") === "1") {
   MOCK_GIT_CONFIG.set("gittailor.commit.templatetext", "Subject in a few words\n\n# Why is this change needed?\nWhy:\n");
 }
 if (params.get("recovery") === "1") backend.timeMachine.seedRecovery();
+const syncbig = Number(params.get("syncbig") ?? 0);
+if (syncbig > 0) backend.syncOverview.big = syncbig;
 if (params.get("rewritten") === "1") backend.lease.seedRewritten();
 const ai = params.get("ai");
 if (ai === "configured" || ai === "off") backend.ai.seed(ai);
@@ -127,4 +142,11 @@ if (params.get("outside") === "1") {
   (window as unknown as { gtCommitOutside: () => Promise<void> }).gtCommitOutside = () =>
     backend.undo.outside(() => void backend.git.localCommit({ "outside.txt": "from the command line\n" }, "On the command line", "Ada Lovelace"));
 }
-void prepare().then(() => startApp(document.getElementById("app")!, backend, params.get("addons") === "demo" ? demoAddon : undefined));
+void prepare().then(() => {
+  const app = startApp(document.getElementById("app")!, backend, params.get("addons") === "demo" ? demoAddon : undefined);
+  (window as unknown as { gtApp: typeof app }).gtApp = app;
+  // Until the shell has its context bar (wave 8, strand A), the toolbar region is drawn here.
+  setTimeout(() => {
+    if (!document.querySelector('[data-testid="context-bar"]')) mount(ToolbarShim, { target: document.body, props: { app } });
+  }, 0);
+});

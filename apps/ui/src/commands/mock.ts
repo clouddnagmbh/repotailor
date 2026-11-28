@@ -214,7 +214,7 @@ export class MockBackend implements Backend {
   readonly open = new MockOpen();
   readonly lockfile = new MockLockfile(() => this.git);
   readonly branches = new MockBranches();
-  readonly syncOverview = new MockSyncOverview();
+  readonly syncOverview = new MockSyncOverview(() => this.git);
   readonly stats = new MockStats();
 
   constructor(options: MockOptions = {}) {
