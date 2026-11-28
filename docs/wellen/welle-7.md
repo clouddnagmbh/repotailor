@@ -41,7 +41,7 @@ Dieses Dokument entsteht vor dem Code (Arbeitsregel 3). Status: ☐ offen · ◐
 | A-3 Oberfläche | Playwright auf dem Mock: aus = nichts sichtbar; an = Bereich, Kürzel, Statuszeile | ☐ |
 | B-1 Datei | Version 1 → 2, Version 3 = Fehler ohne Überschreiben, atomar | ☐ |
 | B-2 Verhalten | Gruppe anlegen, umbenennen, Repos verschieben, öffnen, schließen; Schnellwechsel filtert | ☐ |
-| C-1 Tasten | Kit-Tests je Liste; in Textfeldern wirkungslos; aus = wirkungslos | ☐ |
+| C-1 Tasten | Kit-Tests je Liste; in Textfeldern wirkungslos; aus = wirkungslos (Kit `keys/vim.test.ts`, `apps/dev/e2e/vim.spec.ts`; Staging-Liste und Rebase-Editor fehlen noch) | ◐ |
 | D-1 Links | `gittailor://open`, `gittailor://clone` (Prüfung der URL, Bestätigung), Einzelinstanz, CLI `open` | ☐ |
 | D-2 System | macOS-Dienst und Windows-Kontextmenü in der Paketierung; Vorführung von Hand | ☐ |
 | E-1 Notebooks | Struktur-Diff eines Notebooks gegen erwartete Knoten | ☐ |
