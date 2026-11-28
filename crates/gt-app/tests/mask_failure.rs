@@ -49,13 +49,32 @@ fn a_failed_operation_never_logs_a_secret() {
     assert!(err.to_string().contains("no such file"), "{err}");
 
     let ops = timemachine::operation_log().list(dir, None, 5).unwrap();
-    let failed = ops.iter().find(|o| o.summary.starts_with("failed")).unwrap();
-    assert!(failed.summary.contains("no such file"), "{}", failed.summary);
+    let failed = ops
+        .iter()
+        .find(|o| o.summary.starts_with("failed"))
+        .unwrap();
+    assert!(
+        failed.summary.contains("no such file"),
+        "{}",
+        failed.summary
+    );
     assert!(failed.summary.contains("***"), "{}", failed.summary);
     assert!(!failed.summary.contains("a1B2c3D4e5"), "{}", failed.summary);
-    assert!(!failed.summary.contains("stored-secret-9917"), "{}", failed.summary);
+    assert!(
+        !failed.summary.contains("stored-secret-9917"),
+        "{}",
+        failed.summary
+    );
 
     // A success is written as it is.
-    let (_, ok) = undo::record(dir, "w6-note", "Plain", None, |_| Ok(()), |_| "Added a note".into()).unwrap();
+    let (_, ok) = undo::record(
+        dir,
+        "w6-note",
+        "Plain",
+        None,
+        |_| Ok(()),
+        |_| "Added a note".into(),
+    )
+    .unwrap();
     assert_eq!(ok.unwrap().summary, "Added a note");
 }
