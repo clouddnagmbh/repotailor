@@ -8,7 +8,7 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
 import { TARGETS, trackInputs } from "./support/input-count";
-import { fetchIncoming, mergeIncoming } from "./support/sync";
+import { fetchIncoming, pullByKey } from "./support/sync";
 
 const mod = process.platform === "darwin" ? "Meta" : "Control";
 const message = (page: Page) => page.getByTestId("git-message");
@@ -114,15 +114,14 @@ test("T-19 a pull that conflicts opens the conflict view by itself; Theirs and o
   // The mock learns of the incoming commit with a fetch (the app does it in the background).
   await fetchIncoming(page);
   await inputs.reset();
-  await mergeIncoming(page);
+  await pullByKey(page);
   await expect(page.getByTestId("merge-files")).toBeVisible();
   await expect(page.getByTestId("text-merge-block")).toHaveCount(1);
   await shots(page, info, "conflict");
   await page.getByTestId("text-merge-theirs").click();
   await page.keyboard.press(`${mod}+Enter`);
   await expect(page.getByTestId("merge-files")).toHaveCount(0);
-  // The mock's incoming commit makes the branch diverged: the picture (Resolve…) and the way (Merge)
-  // are T-16's two inputs, then Theirs: three clicks and the key. A branch that is only behind pulls in one.
-  await inputs.expectAtMost({ actions: TARGETS["T-19"]!.actions! + 1 });
+  // Pull is one key (`git pull` merges the diverged branch), Theirs one click, ⌘Enter one key.
+  await inputs.expectAtMost(TARGETS["T-19"]!);
   await expect(page.getByTestId("graph-row").first()).toContainText("Merge");
 });

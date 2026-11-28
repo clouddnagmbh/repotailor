@@ -24,3 +24,8 @@ export async function pullIntoConflict(page: Page) {
   await fetchIncoming(page);
   await mergeIncoming(page);
 }
+
+/** `git pull` from the keyboard (⌘/Ctrl+Alt+↓): on a diverged branch it merges like Git, one key. */
+export async function pullByKey(page: Page) {
+  await page.keyboard.press(`${process.platform === "darwin" ? "Meta" : "Control"}+Alt+ArrowDown`);
+}

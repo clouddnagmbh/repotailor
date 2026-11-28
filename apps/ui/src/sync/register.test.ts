@@ -15,6 +15,7 @@ async function window(scenario: "clean" | "behind" | "diverged") {
   const tabs = MOCK_REPOSITORIES.slice(0, 1).map((t) => ({ ...t }));
   const backend = new MockBackend({ scenario, initial: { tabs, active: tabs[0]!.id } });
   const app = new AppState(backend);
+  await backend.git.setIdentity({ name: "Ada Lovelace", email: "ada@example.org" });
   await app.init();
   const opened: unknown[] = [];
   const views = { open: (v: unknown) => opened.push(v) } as unknown as GitViews;
@@ -42,7 +43,7 @@ describe("registerSync", () => {
     expect(key("fetch").run(app)).not.toBe(false);
   });
 
-  it("Pull and Push work on what the state asks for; diverged opens the popover", async () => {
+  it("Pull and Push work on what the state asks for; on a diverged branch Pull merges like git pull, Push opens the popover", async () => {
     const behind = await window("behind");
     const run = (w: Awaited<ReturnType<typeof window>>, id: string) => w.app.regions.entries("shortcut", w.app).find((e) => e.id === id)!.run(w.app);
     expect(run(behind, "push")).toBe(false);
@@ -52,9 +53,17 @@ describe("registerSync", () => {
     expect(behind.store.problem).toBeNull();
     expect(behind.store.overview?.behind).toBe(0);
 
+    const pushing = await window("diverged");
+    run(pushing, "push");
+    expect(pushing.store.popover).toBe("both");
+
     const diverged = await window("diverged");
     run(diverged, "pull");
-    expect(diverged.store.popover).toBe("both");
+    await new Promise((r) => setTimeout(r, 50));
+    await diverged.store.refresh();
+    expect(diverged.store.problem).toBeNull();
+    expect(diverged.store.popover).toBeNull();
+    expect(diverged.store.overview?.behind).toBe(0);
   });
 
   it("the compare door opens the view with both sides", async () => {
