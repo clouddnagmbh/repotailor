@@ -40,6 +40,14 @@ describe("add-ons", () => {
     expect(() => ids({ extensions: () => [{ id: "x" }, { id: "x" }] })).toThrow(/“x” is used twice/);
   });
 
+  it("status items are kept for the status bar, and an id used twice is an error at start", () => {
+    const item = { id: "s", component: (() => {}) as never };
+    const addons: AppAddons = { statusItems: [item] };
+    expect(new AppState(new MockBackend(), addons).addons.statusItems).toEqual([item]);
+    expect(new AppState(new MockBackend()).addons.statusItems).toBeUndefined();
+    expect(() => new AppState(new MockBackend(), { statusItems: [item, item] })).toThrow(/status item id “s” is used twice/);
+  });
+
   it("the app state keeps the add-ons for the views", () => {
     const addons: AppAddons = { settingsPages: [], panels: [] };
     expect(new AppState(new MockBackend(), addons).addons).toBe(addons);

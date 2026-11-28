@@ -20,6 +20,10 @@
   <UndoHint {app} />
   <!-- Wave 3, strand E: a running LFS transfer. -->
   <LfsStatus {app} />
+  <!-- Wave 6 follow-up: the status items of add-ons; nothing is rendered without any. -->
+  {#each app.addons.statusItems ?? [] as item (item.id)}
+    <span class="addon-item" data-testid="status-item-{item.id}"><item.component {app} /></span>
+  {/each}
   {#if app.backend.kind === "mock"}
     <span class="kind">mock backend</span>
   {/if}
@@ -39,6 +43,10 @@
   }
   .error {
     color: var(--rt-danger);
+  }
+  .addon-item {
+    display: inline-flex;
+    align-items: center;
   }
   .kind {
     font-family: var(--rt-font-mono);

@@ -237,6 +237,7 @@ fn w5_6_an_addon_can_route_ai_calls_through_its_own_provider() {
             secrets: vec!["extra-secret-value".into()],
             max_tokens: 64,
             check,
+            max_context_bytes: None,
         }
     }
     ai.preview_task(root, &task(None)).unwrap();

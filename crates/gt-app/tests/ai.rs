@@ -1024,7 +1024,8 @@ fn e5_off_on_this_device_for_one_repository() {
         r.ai.policy(&root).unwrap(),
         AiPolicy {
             file_off: false,
-            device_off: false
+            device_off: false,
+            max_context_bytes: None,
         }
     );
 
@@ -1037,7 +1038,8 @@ fn e5_off_on_this_device_for_one_repository() {
         r.ai.policy(&root).unwrap(),
         AiPolicy {
             file_off: false,
-            device_off: true
+            device_off: true,
+            max_context_bytes: None,
         }
     );
     let text = std::fs::read_to_string(&config).unwrap();
@@ -1108,7 +1110,8 @@ fn e5_the_team_file_turns_ai_off_for_the_repository() {
         r.ai.policy(&root).unwrap(),
         AiPolicy {
             file_off: true,
-            device_off: false
+            device_off: false,
+            max_context_bytes: None,
         }
     );
     let task = AiTask::Explain {

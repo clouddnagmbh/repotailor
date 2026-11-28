@@ -371,6 +371,14 @@ impl GitOperationLog {
         summary: &str,
         interrupted: bool,
     ) -> Result<Operation, AppError> {
+        // An error text can carry a path or a URL with a secret (product principle 4).
+        let masked;
+        let summary = if summary.starts_with("failed") {
+            masked = crate::mask::mask_failure(worktree, summary);
+            masked.as_str()
+        } else {
+            summary
+        };
         let repo = crate::git::open(worktree)?;
         let settings = crate::timemachine::load_settings(worktree)?;
         let state = repo.capture_working_state(&tk_git::state::CaptureOptions {

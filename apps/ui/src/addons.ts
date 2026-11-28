@@ -31,6 +31,15 @@ export interface AppAddons {
   /** Offered as "Suggest: <title>" in the rebase editor. */
   rebasePlanSources?: RebasePlanSource[];
   panels?: AssistantPanel[];
+  /** Small items in the status bar, after the app's own; none: nothing is added. */
+  statusItems?: StatusItem[];
+}
+
+/** One item an add-on shows in the status bar (a short text, a small indicator). */
+export interface StatusItem {
+  /** Unique among the status items. */
+  id: string;
+  component: Component<{ app: AppState }>;
 }
 
 /** Throws if an id occurs twice in `ids`, naming what it is. */

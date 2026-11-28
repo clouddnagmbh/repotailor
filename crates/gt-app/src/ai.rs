@@ -97,6 +97,11 @@ pub struct AiPolicy {
     pub file_off: bool,
     /// Turned off on this device for this repository.
     pub device_off: bool,
+    /// At most this many bytes of context go into a call (a [`PolicySource`] can set it; the
+    /// smaller of every limit wins, see [`merge_policy`] and [`PromptTask::max_context_bytes`]).
+    /// Not part of the kit's shape: left out of the JSON while unset.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_context_bytes: Option<usize>,
 }
 
 /// Which prompt file answered.
@@ -189,6 +194,10 @@ pub struct PromptTask<'a> {
     pub max_tokens: u32,
     /// Runs on the raw answer; a failure is `AppError::Invalid` ("The answer could not be used").
     pub check: Option<AnswerCheck<'a>>,
+    /// At most this many bytes of `blocks` go into the call, cut at a line boundary like
+    /// [`MAX_CONTEXT_BYTES`]; the smaller of this, `MAX_CONTEXT_BYTES` and the limit of the
+    /// policy ([`AiPolicy::max_context_bytes`]) wins. `None`: only the other two.
+    pub max_context_bytes: Option<usize>,
 }
 
 /// The raw answer of a [`PromptTask`].
@@ -198,6 +207,80 @@ pub struct PromptAnswer {
     /// The answer as the model wrote it.
     pub text: String,
     pub usage: Option<AiUsage>,
+}
+
+// ---- embeddings -------------------------------------------------------------------------------
+
+/// How many texts go into one request of a provider (the lowest limit of the kit's providers).
+pub const EMBED_BATCH: usize = 100;
+/// How many masked texts the preview shows, and how long each is.
+pub const EMBED_SAMPLE: usize = 3;
+pub const EMBED_SAMPLE_CHARS: usize = 200;
+
+/// What [`Ai::embed_task`] would send, masked; nothing leaves. The preview the user confirms
+/// first, like [`AiPreview`] of a call.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EmbedPreview {
+    /// Where the texts go: the profile, or the name of the override's destination.
+    pub profile: String,
+    /// The embedding model.
+    pub model: String,
+    /// Scheme, host and path of the endpoint, or the destination's name; never a key.
+    pub endpoint: String,
+    /// What the user is told the vectors are for.
+    pub purpose: String,
+    /// How many texts.
+    pub count: u32,
+    /// Size of all texts after masking.
+    pub bytes: u64,
+    /// How many secret occurrences masking replaced.
+    pub masked: u32,
+    /// The first masked texts, cut short.
+    pub sample: Vec<String>,
+    /// The settings ask for this preview to be confirmed before the call; always true for an
+    /// override.
+    pub required: bool,
+}
+
+/// The vectors of [`Ai::embed_task`], one per text, in order.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EmbedAnswer {
+    pub vectors: Vec<Vec<f32>>,
+    /// The embedding model that made them.
+    pub model: String,
+}
+
+/// What an embedding call is prepared with.
+struct EmbedReady {
+    preview: EmbedPreview,
+    /// The masked texts, exactly what goes out.
+    texts: Vec<String>,
+    secrets: Vec<String>,
+    /// The profile and its settings; `None` while an override serves the call.
+    profile: Option<tk_ai::AiProfile>,
+    embedder: Option<Box<dyn tk_ai::AiProvider>>,
+}
+
+/// `blocks` within `limit` bytes of context: a block that does not fit is cut at a line boundary
+/// (and says so), the ones after it are left out.
+fn limit_blocks(blocks: &[ContextBlock], limit: usize) -> Vec<ContextBlock> {
+    let mut left = limit;
+    let mut out = Vec::new();
+    for block in blocks {
+        if block.json.len() <= left {
+            left -= block.json.len();
+            out.push(block.clone());
+            continue;
+        }
+        let (kept, _) = context::cut_lines(&block.json, left);
+        if !kept.is_empty() {
+            let mut b = block.clone();
+            b.json = format!("{kept}\n(cut: the context is limited)");
+            out.push(b);
+        }
+        break;
+    }
+    out
 }
 
 // ---- a provider of an add-on ------------------------------------------------------------------
@@ -217,6 +300,24 @@ pub trait ProviderOverride: Send + Sync {
     fn destination(&self) -> Option<AiDestination>;
     /// The provider for one call; `None` as `destination`.
     fn provider(&self) -> Option<Box<dyn tk_ai::AiProvider>>;
+    /// [`ProviderOverride::destination`] for a call about `worktree` (`None`: not about a
+    /// repository). The core asks this one; the default is the answer for every repository.
+    fn destination_for(&self, worktree: Option<&Path>) -> Option<AiDestination> {
+        let _ = worktree;
+        self.destination()
+    }
+    /// [`ProviderOverride::provider`] for a call about `worktree`.
+    fn provider_for(&self, worktree: Option<&Path>) -> Option<Box<dyn tk_ai::AiProvider>> {
+        let _ = worktree;
+        self.provider()
+    }
+    /// The provider that turns text into vectors ([`Ai::embed_task`]) while the override is
+    /// active for `worktree`. The default is `None`: embeddings are refused then, because the
+    /// configured profile must not serve what the override took over.
+    fn embedder_for(&self, worktree: Option<&Path>) -> Option<Box<dyn tk_ai::AiProvider>> {
+        let _ = worktree;
+        None
+    }
 }
 
 static OVERRIDE: OnceLock<Arc<dyn ProviderOverride>> = OnceLock::new();
@@ -228,9 +329,14 @@ pub fn install_provider_override(o: Arc<dyn ProviderOverride>) -> Result<(), App
     })
 }
 
-/// The destination of the active override, if any.
+/// The destination of the active override, if any, for no particular repository.
 pub fn provider_destination() -> Option<AiDestination> {
-    OVERRIDE.get().and_then(|o| o.destination())
+    provider_destination_for(None)
+}
+
+/// The destination of the active override for calls about `worktree`, if any.
+pub fn provider_destination_for(worktree: Option<&Path>) -> Option<AiDestination> {
+    OVERRIDE.get().and_then(|o| o.destination_for(worktree))
 }
 
 // ---- a further policy source ------------------------------------------------------------------
@@ -258,6 +364,10 @@ pub fn merge_policy(base: AiPolicy, extra: Option<AiPolicy>) -> AiPolicy {
     AiPolicy {
         file_off: base.file_off || extra.file_off,
         device_off: base.device_off || extra.device_off,
+        max_context_bytes: match (base.max_context_bytes, extra.max_context_bytes) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        },
     }
 }
 
@@ -333,6 +443,19 @@ pub fn split_message(text: &str) -> CommitMessageSuggestion {
     CommitMessageSuggestion {
         subject: unquote(first),
         body: (!body.is_empty()).then(|| body.to_owned()),
+    }
+}
+
+/// `e` with every secret masked out of its message.
+fn mask_app(e: AppError, secrets: &[String]) -> AppError {
+    match e {
+        AppError::Io { message } => AppError::Io {
+            message: tk_ai::redact(&message, secrets),
+        },
+        AppError::Invalid { message } => AppError::Invalid {
+            message: tk_ai::redact(&message, secrets),
+        },
+        other => other,
     }
 }
 
@@ -507,6 +630,7 @@ impl<T: Transport> Ai<T> {
         let base = AiPolicy {
             file_off: !crate::team::ai_allowed(worktree),
             device_off: settings::device_off(worktree)?,
+            max_context_bytes: None,
         };
         Ok(merge_policy(
             base,
@@ -520,7 +644,7 @@ impl<T: Transport> Ai<T> {
         if policy.file_off || policy.device_off {
             return Err(app_error(AiError::OptedOut));
         }
-        let destination = provider_destination();
+        let destination = provider_destination_for(Some(worktree));
         let settings = match (settings::load(&self.settings_path())?, &destination) {
             (Some(s), _) => s,
             (None, Some(_)) => tk_ai::AiSettings::default(),
@@ -538,9 +662,18 @@ impl<T: Transport> Ai<T> {
             .iter()
             .map(|(k, v)| (k.as_str(), v.as_str()))
             .collect();
+        let limit = [
+            Some(MAX_CONTEXT_BYTES),
+            task.max_context_bytes,
+            policy.max_context_bytes,
+        ]
+        .into_iter()
+        .flatten()
+        .min()
+        .unwrap_or(MAX_CONTEXT_BYTES);
         let source = Source {
             allowed: true,
-            blocks: task.blocks.clone(),
+            blocks: limit_blocks(&task.blocks, limit),
             secrets,
         };
         let request = AiRequest {
@@ -659,7 +792,7 @@ impl<T: Transport> Ai<T> {
                     &delta,
                 ))
             }
-            None => match OVERRIDE.get().and_then(|o| o.provider()) {
+            None => match OVERRIDE.get().and_then(|o| o.provider_for(Some(worktree))) {
                 Some(provider) => runtime.block_on(tk_ai::execute_on(
                     provider.as_ref(),
                     shown.call,
@@ -716,6 +849,193 @@ impl<T: Transport> Ai<T> {
         }
     }
 
+    /// Policy, masking and destination of an embedding call; nothing is sent.
+    fn prepare_embed(
+        &self,
+        worktree: &Path,
+        texts: &[String],
+        purpose: &str,
+    ) -> Result<EmbedReady, AppError> {
+        let policy = self.policy_of(worktree)?;
+        if policy.file_off || policy.device_off {
+            return Err(app_error(AiError::OptedOut));
+        }
+        if texts.is_empty() {
+            return Err(AppError::invalid("there is nothing to embed"));
+        }
+        let destination = provider_destination_for(Some(worktree));
+        let stored = settings::load(&self.settings_path())?;
+        let settings = match (&stored, &destination) {
+            (Some(s), _) => s.clone(),
+            (None, Some(_)) => tk_ai::AiSettings::default(),
+            (None, None) => return Err(app_error(AiError::NotConfigured)),
+        };
+        // Everything that must not leave: stored secrets and what the scanner finds in the texts.
+        let mut secrets = self.stored_secrets(worktree, &settings)?;
+        for (i, t) in texts.iter().enumerate() {
+            context::scan_text(&format!("embed-{i}"), t, &mut secrets);
+        }
+        secrets.retain(|s| !s.is_empty());
+        secrets.sort();
+        secrets.dedup();
+        let masked_texts: Vec<String> = texts.iter().map(|t| tk_ai::redact(t, &secrets)).collect();
+        let count = |t: &str| t.matches("***").count() as u32;
+        let masked = masked_texts
+            .iter()
+            .zip(texts)
+            .map(|(m, raw)| count(m).saturating_sub(count(raw)))
+            .sum();
+        let sample = masked_texts
+            .iter()
+            .take(EMBED_SAMPLE)
+            .map(|t| t.chars().take(EMBED_SAMPLE_CHARS).collect())
+            .collect();
+        let bytes = masked_texts.iter().map(|t| t.len() as u64).sum();
+        let (profile, embedder, name, model, endpoint, required) = match destination {
+            Some(d) => {
+                // An active override took the calls over: only its own embedder may serve them.
+                let embedder = OVERRIDE
+                    .get()
+                    .and_then(|o| o.embedder_for(Some(worktree)))
+                    .ok_or_else(|| AppError::unsupported("embeddings with this provider"))?;
+                (None, Some(embedder), d.name.clone(), d.model, d.name, true)
+            }
+            None => {
+                let profile = tk_ai::resolve(Some(&settings), None)
+                    .map_err(app_error)?
+                    .clone();
+                let model = profile
+                    .config
+                    .embedding_model
+                    .clone()
+                    .filter(|m| !m.trim().is_empty())
+                    .ok_or_else(|| {
+                        AppError::unsupported(format!(
+                            "the AI profile {} has no embedding model",
+                            profile.id
+                        ))
+                    })?;
+                let endpoint = tk_ai::request_url(&profile.config, true)
+                    .map(|u| tk_ai::endpoint_of(&u))
+                    .unwrap_or_default();
+                let required = settings.must_preview(&profile.id);
+                (
+                    Some(profile.clone()),
+                    None,
+                    profile.id.clone(),
+                    model,
+                    endpoint,
+                    required,
+                )
+            }
+        };
+        Ok(EmbedReady {
+            preview: EmbedPreview {
+                profile: name,
+                model,
+                endpoint,
+                purpose: purpose.to_owned(),
+                count: texts.len() as u32,
+                bytes,
+                masked,
+                sample,
+                required,
+            },
+            texts: masked_texts,
+            secrets,
+            profile,
+            embedder,
+        })
+    }
+
+    fn embed_digest(preview: &EmbedPreview, texts: &[String]) -> String {
+        let seen = format!(
+            "embed\n{}\n{}\n{}\n{}",
+            preview.profile,
+            preview.model,
+            preview.endpoint,
+            serde_json::to_string(texts).unwrap_or_default()
+        );
+        hex(&Sha256::digest(seen.as_bytes()))
+    }
+
+    /// What [`Ai::embed_task`] would send for `texts`, masked: how many, how large, where to
+    /// and a sample. Showing it is what confirms exactly this call; nothing leaves.
+    pub fn embed_preview(
+        &self,
+        worktree: &Path,
+        texts: &[String],
+        purpose: &str,
+    ) -> Result<EmbedPreview, AppError> {
+        let ready = self.prepare_embed(worktree, texts, purpose)?;
+        self.shown()
+            .insert(Self::embed_digest(&ready.preview, &ready.texts));
+        Ok(ready.preview)
+    }
+
+    /// Vectors for `texts` on the one path of the AI calls: the policy (device off,
+    /// `.gittailor.yml`, a policy source), masking (the scanner's findings and every stored
+    /// secret), the preview the user confirmed ([`Ai::embed_preview`], as often as the settings
+    /// ask and for every call of an override), the embedding model of the profile and a provider
+    /// override ([`ProviderOverride::embedder_for`]; without one, embeddings are refused while
+    /// an override is active).
+    pub fn embed_task(
+        &self,
+        worktree: &Path,
+        texts: &[String],
+        purpose: &str,
+    ) -> Result<EmbedAnswer, AppError> {
+        let ready = self.prepare_embed(worktree, texts, purpose)?;
+        if ready.preview.required
+            && !self
+                .shown()
+                .remove(&Self::embed_digest(&ready.preview, &ready.texts))
+        {
+            return Err(AppError::invalid(
+                "Show what will be sent and confirm it before the call.",
+            ));
+        }
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()?;
+        let cancel = tk_ai::CancelToken::default();
+        let built;
+        let provider: &dyn tk_ai::AiProvider = match (&ready.embedder, &ready.profile) {
+            (Some(p), _) => p.as_ref(),
+            (None, Some(profile)) => {
+                let key = self.key_for(profile)?;
+                if profile.config.provider.needs_key() && key.is_none() {
+                    return Err(app_error(AiError::NoKey));
+                }
+                built = tk_ai::provider(&self.transport, &profile.config, key, false)
+                    .map_err(|e| mask_app(app_error(e), &ready.secrets))?;
+                built.as_ref()
+            }
+            (None, None) => return Err(app_error(AiError::NotConfigured)),
+        };
+        let mut vectors = Vec::with_capacity(ready.texts.len());
+        for batch in ready.texts.chunks(EMBED_BATCH) {
+            let got = runtime
+                .block_on(tk_ai::execute_embed_on(
+                    provider,
+                    batch.to_vec(),
+                    &ready.secrets,
+                    &cancel,
+                ))
+                .map_err(|e| mask_app(app_error(e), &ready.secrets))?;
+            if got.len() != batch.len() {
+                return Err(AppError::invalid(
+                    "the provider answered with a different number of vectors",
+                ));
+            }
+            vectors.extend(got);
+        }
+        Ok(EmbedAnswer {
+            vectors,
+            model: ready.preview.model,
+        })
+    }
+
     /// The generic task of one of the two Free tasks.
     fn free_task(worktree: &Path, task: &AiTask) -> Result<PromptTask<'static>, AppError> {
         let built = context::build(worktree, task)?;
@@ -733,6 +1053,7 @@ impl<T: Transport> Ai<T> {
             secrets: built.secrets,
             max_tokens: max_tokens(task),
             check: None,
+            max_context_bytes: None,
         })
     }
 

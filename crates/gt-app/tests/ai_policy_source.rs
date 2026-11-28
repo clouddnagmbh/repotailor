@@ -88,10 +88,12 @@ fn repo(parent: &Path, name: &str) -> PathBuf {
 const OFF: AiPolicy = AiPolicy {
     file_off: true,
     device_off: false,
+    max_context_bytes: None,
 };
 const ON: AiPolicy = AiPolicy {
     file_off: false,
     device_off: false,
+    max_context_bytes: None,
 };
 
 #[test]
@@ -102,10 +104,12 @@ fn merging_can_only_add_restrictions() {
         AiPolicy {
             file_off: false,
             device_off: true,
+            max_context_bytes: None,
         },
         AiPolicy {
             file_off: true,
             device_off: true,
+            max_context_bytes: None,
         },
     ];
     for base in all {
@@ -175,7 +179,8 @@ fn a_source_can_forbid_and_never_allow() {
         ai.policy(&free).unwrap(),
         AiPolicy {
             file_off: false,
-            device_off: true
+            device_off: true,
+            max_context_bytes: None,
         }
     );
 
@@ -185,13 +190,15 @@ fn a_source_can_forbid_and_never_allow() {
         AiPolicy {
             file_off: true,
             device_off: false,
+            max_context_bytes: None,
         },
     );
     assert_eq!(
         ai.policy(&free).unwrap(),
         AiPolicy {
             file_off: true,
-            device_off: true
+            device_off: true,
+            max_context_bytes: None,
         }
     );
     rules.0.lock().unwrap().clear();
