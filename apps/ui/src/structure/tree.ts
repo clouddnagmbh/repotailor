@@ -35,3 +35,27 @@ export const CHANGE_LABEL: Record<StructureChange, string> = {
   moved: "moved",
   reformatted: "reformatted",
 };
+
+/** The nodes without the ones a plugin marked `hidden` (a notebook's outputs); a changed node
+ *  that is left with nothing to show disappears, as one that only changed layout does. */
+export function withoutHidden(nodes: StructureNode[]): StructureNode[] {
+  const out: StructureNode[] = [];
+  for (const node of nodes) {
+    if (node.hidden) continue;
+    const children = node.children ? withoutHidden(node.children) : undefined;
+    const hadChildren = (node.children?.length ?? 0) > 0;
+    if (node.change === "changed" && hadChildren && (children?.length ?? 0) === 0 && node.before === undefined && node.after === undefined) continue;
+    out.push(children ? { ...node, children } : node);
+  }
+  return out;
+}
+
+/** How many hidden nodes there are (for "Show outputs (3)"). */
+export function countHidden(nodes: StructureNode[]): number {
+  let n = 0;
+  for (const node of nodes) {
+    if (node.hidden) n++;
+    if (node.children) n += countHidden(node.children);
+  }
+  return n;
+}

@@ -165,6 +165,10 @@ pub struct TeamRules {
     pub hooks: Vec<TeamHook>,
     #[serde(default)]
     pub ai: AiRules,
+    /// The command that regenerates a conflicted lockfile, by kind (`lockfiles:`; wave 7,
+    /// strand E). The program and its arguments; run only after the user confirmed them.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub lockfiles: crate::lockfile::LockfileOverrides,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -275,6 +279,15 @@ fn load(worktree: &Path) -> Result<Loaded, AppError> {
 /// The rules in force, or `None` (no file, or an error keeps it from applying).
 fn active(worktree: &Path) -> Result<Option<TeamRules>, AppError> {
     Ok(load(worktree)?.parsed.rules)
+}
+
+/// The `lockfiles` commands of the rules in force; none without a file that applies.
+pub(crate) fn lockfile_overrides(worktree: &Path) -> crate::lockfile::LockfileOverrides {
+    active(worktree)
+        .ok()
+        .flatten()
+        .map(|r| r.lockfiles)
+        .unwrap_or_default()
 }
 
 /// SHA-256 of the `hooks` section as the rules read it (so comments and spacing do not count).
@@ -691,6 +704,17 @@ fn render(rules: &TeamRules) -> Result<String, AppError> {
         o.push_str("# Commands that run like Git hooks, but only after each person approved exactly this section.\nhooks:\n");
         for h in &rules.hooks {
             o.push_str(&format!("  {}: {}\n", h.hook, yaml_list(&h.run)));
+        }
+        o.push('\n');
+    }
+    if !rules.lockfiles.is_empty() {
+        o.push_str("# The command that regenerates a conflicted lockfile (run only after each person confirmed it).\nlockfiles:\n");
+        for (kind, command) in &rules.lockfiles {
+            let name = serde_json::to_value(kind)
+                .ok()
+                .and_then(|v| v.as_str().map(str::to_owned))
+                .unwrap_or_default();
+            o.push_str(&format!("  {name}: {}\n", yaml_list(command)));
         }
         o.push('\n');
     }

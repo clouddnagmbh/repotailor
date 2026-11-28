@@ -39,6 +39,7 @@ fn bare(change: C, label: &str, addr: &str) -> StructureNode {
         before: None,
         after: None,
         children: Vec::new(),
+        hidden: false,
     }
 }
 

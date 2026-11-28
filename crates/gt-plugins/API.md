@@ -66,7 +66,7 @@ Reply: `{"ok": <answer>}` or `{"error": "plain words"}`.
 
 - diff answer: `{"nodes": [StructureNode]}`; a node is `{"change": "unchanged" | "added" |
   "removed" | "changed" | "moved" | "reformatted", "label", "address", "old": {"start","end"},
-  "new": {"start","end"}, "before", "after", "children": [...]}`. `address` is a stable
+  "new": {"start","end"}, "before", "after", "children": [...], "hidden": true}`; `hidden` is optional (absent = `false`): detail the view only shows on request, such as a notebook's outputs. `address` is a stable
   JSON-pointer-like path; `reformatted` marks a node whose layout changed and nothing else (the
   view hides it with "ignore formatting"); `moved` carries both line ranges.
 - merge answer: `{"merged": "text" | null, "conflicts": ["plain words per conflicted part"],

@@ -414,3 +414,39 @@ fn the_bundled_sap_plugin_claims_sap_files_and_diffs_them() {
     assert!(reason.contains("invalid XML"), "{reason}");
     let _ = std::fs::remove_dir_all(root);
 }
+
+/// Wave 7, E-1: the built `structure` wasm claims `*.ipynb`, shows cells with their source line
+/// by line and hides the outputs (`hidden`), and the node survives the wire.
+#[test]
+fn the_bundled_structure_plugin_diffs_notebooks() {
+    let (r, _root) = registry("notebook", gt_plugins::bundled::modules());
+    let d = r.differs("/analysis/model.ipynb");
+    assert_eq!(
+        (d[0].plugin.as_str(), d[0].differ.id.as_str()),
+        ("structure", "notebook")
+    );
+    let nb = |src: &str, count: u32, out: &str| {
+        format!(
+            r#"{{"cells":[{{"id":"a","cell_type":"code","metadata":{{}},"source":[{src}],"execution_count":{count},"outputs":[{{"output_type":"stream","name":"stdout","text":["{out}"]}}]}}],"metadata":{{"kernelspec":{{"name":"python3"}}}},"nbformat":4,"nbformat_minor":5}}"#
+        )
+    };
+    let DiffOutcome::Nodes { nodes, .. } = r.diff(
+        "structure",
+        "notebook",
+        "/model.ipynb",
+        Some(&nb("\"x = 1\\n\",\"y = 2\"", 1, "a")),
+        Some(&nb("\"x = 1\\n\",\"y = 3\"", 2, "b")),
+    ) else {
+        panic!("the structure plugin failed: {:?}", r.take_notices());
+    };
+    assert_eq!(nodes.len(), 1);
+    assert_eq!(nodes[0].label, "cell 1 (code)");
+    let lines: Vec<_> = nodes[0].children.iter().filter(|c| !c.hidden).collect();
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0].label, "line 2");
+    assert_eq!(lines[0].after.as_deref(), Some("y = 3"));
+    let hidden: Vec<_> = nodes[0].children.iter().filter(|c| c.hidden).collect();
+    assert_eq!(hidden.len(), 1);
+    assert_eq!(hidden[0].label, "outputs changed");
+    assert_eq!(nodes[0].change, StructureChange::Changed);
+}

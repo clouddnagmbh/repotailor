@@ -24,7 +24,5 @@ gate! {
     b1_repositories_json_v1_to_v2_v3_is_an_error_atomic: "B", "version 1 reads, written as 2; version 3 refused and never overwritten";
     b2_group_create_rename_assign_open_close_and_quick_switcher_filter: "B", "a repository in at most one group; open/close act on the members";
     d1_links_open_clone_single_instance_and_cli_open: "D", "gittailor://open and gittailor://clone (URL check, confirmation), queue before the window listens";
-    e1_notebook_structure_diff_equals_the_expected_nodes: "E", "cells as nodes; outputs and execution counts summarized and hidden by default";
-    e2_lockfile_conflicts_are_solved_by_regenerating_with_exact_undo: "E", "package-lock.json and Cargo.lock; failure changes nothing; undo byte for byte";
     w7_every_log_command_is_one_operation_with_snapshot_and_undo: "W7", "lockfile_regenerate over WRITE_COMMANDS; groups are Inverse";
 }

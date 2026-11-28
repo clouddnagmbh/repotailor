@@ -200,7 +200,7 @@ export class MockBackend implements Backend {
   readonly terminal = new MockTerminal();
   readonly groups: MockGroups;
   readonly open = new MockOpen();
-  readonly lockfile = new MockLockfile();
+  readonly lockfile = new MockLockfile(() => this.git);
 
   constructor(options: MockOptions = {}) {
     this.features = new MockFeatures(options.features);

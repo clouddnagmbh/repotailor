@@ -296,6 +296,7 @@ pub fn parse(text: &str) -> Parsed {
         templates: TemplateRules::default(),
         hooks: Vec::new(),
         ai: AiRules::default(),
+        lockfiles: Default::default(),
     };
     for (key, k, v) in &top {
         match key.as_str() {
@@ -306,6 +307,7 @@ pub fn parse(text: &str) -> Parsed {
             "templates" => templates(&mut w, v, &mut rules.templates),
             "hooks" => hooks(&mut w, v, &mut rules.hooks),
             "ai" => ai(&mut w, v, &mut rules.ai),
+            "lockfiles" => lockfiles(&mut w, v, &mut rules.lockfiles),
             other => w.warn(line(k), format!("unknown key `{other}`; ignored")),
         }
     }
@@ -475,6 +477,66 @@ fn ai(w: &mut Walk, node: &MarkedYamlOwned, out: &mut AiRules) {
                 }
             }
             other => w.warn(line(k), format!("unknown key `ai.{other}`; ignored")),
+        }
+    }
+}
+
+/// `lockfiles:` maps a lockfile kind (`npm`, `cargo`, `yarn`, `pnpm`, `poetry`, `composer`,
+/// `bundler`) to the command that regenerates it: a list of words, or one text split like a
+/// shell would, without ever running one (pipes, redirections, variables and the like are
+/// errors).
+fn lockfiles(w: &mut Walk, node: &MarkedYamlOwned, out: &mut crate::lockfile::LockfileOverrides) {
+    use crate::lockfile::LockfileKind;
+    let Some(entries) = w.mapping(node, "lockfiles") else {
+        return;
+    };
+    for (key, k, v) in entries {
+        let Some(kind) = LockfileKind::ALL.into_iter().find(|kind| {
+            serde_json::to_value(kind)
+                .ok()
+                .and_then(|n| n.as_str().map(str::to_owned))
+                .as_deref()
+                == Some(key.as_str())
+        }) else {
+            w.warn(line(k), format!("unknown lockfile kind `{key}`; ignored"));
+            continue;
+        };
+        let what = format!("lockfiles.{key}");
+        let words = match &v.data {
+            YamlDataOwned::Sequence(_) => w.strings(v, &what),
+            _ => match scalar(v) {
+                Some(Scalar::Str(text)) => {
+                    let segments = crate::gitcmd::shell::split(&text);
+                    match segments.as_slice() {
+                        [one] if one.problem.is_none() => Some(one.words.clone()),
+                        [one] => {
+                            let why = one.problem.clone().unwrap_or_default();
+                            w.error(
+                                Some(line(v)),
+                                format!("`{what}` is run without a shell: {why}"),
+                            );
+                            None
+                        }
+                        _ => {
+                            w.error(Some(line(v)), format!("`{what}` must be one command"));
+                            None
+                        }
+                    }
+                }
+                _ => {
+                    w.error(Some(line(v)), format!("`{what}` must be a command"));
+                    None
+                }
+            },
+        };
+        match words {
+            Some(words) if words.iter().any(|x| x.trim().is_empty()) || words.is_empty() => {
+                w.error(Some(line(v)), format!("`{what}` must be a command"));
+            }
+            Some(words) => {
+                out.insert(kind, words);
+            }
+            None => {}
         }
     }
 }

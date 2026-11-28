@@ -9,7 +9,7 @@
   import type { StructureDiff } from "../commands/types";
   import { structureBackend } from "./holder";
   import StructureTree from "./StructureTree.svelte";
-  import { count, withoutFormatting } from "./tree";
+  import { count, countHidden, withoutFormatting, withoutHidden } from "./tree";
 
   let {
     path,
@@ -26,6 +26,7 @@
   let result = $state<StructureDiff | null>(null);
   let error = $state<string | null>(null);
   let ignoreFormatting = $state(true);
+  let showHidden = $state(false);
 
   $effect(() => {
     result = null;
@@ -39,7 +40,9 @@
       );
   });
 
-  const nodes = $derived(result ? (ignoreFormatting ? withoutFormatting(result.nodes) : result.nodes) : []);
+  const visible = $derived(result ? (showHidden ? result.nodes : withoutHidden(result.nodes)) : []);
+  const nodes = $derived(ignoreFormatting ? withoutFormatting(visible) : visible);
+  const hidden = $derived(result ? countHidden(result.nodes) : 0);
   const reformatted = $derived(result ? count(result.nodes, "reformatted") : 0);
 </script>
 
@@ -62,6 +65,12 @@
         <input type="checkbox" bind:checked={ignoreFormatting} data-testid="structure-ignore-formatting" />
         Ignore formatting{reformatted > 0 ? ` (${reformatted})` : ""}
       </label>
+      {#if hidden > 0}
+        <label class="check hidden-toggle">
+          <input type="checkbox" bind:checked={showHidden} data-testid="structure-show-hidden" />
+          Show outputs ({hidden})
+        </label>
+      {/if}
     </div>
     {#if nodes.length === 0}
       <p class="notice" data-testid="structure-empty">No structural changes.</p>
@@ -92,6 +101,9 @@
     gap: var(--rt-space-2);
     align-items: center;
     margin-left: auto;
+  }
+  .hidden-toggle {
+    margin-left: 0;
   }
   .notice {
     margin: 0;

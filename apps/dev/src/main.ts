@@ -15,6 +15,8 @@
 //   ?scenario=<name>  the state of the mock repository (`MockGit.scenario`, default `showcase`)
 //   ?identity=1       a name and email for commits are set (as if the Git configuration had them)
 //   ?template=1       `commit.template` names a template (strand F)
+//   ?lockfile=conflict|fail  a local and a remote commit change package-lock.json, so the next pull
+//                           stops on it; `fail`: the regeneration command fails (the file stays)
 //   ?incoming=conflict  a local commit and a commit on origin change the same line of README.md
 //   ?secrets=1|published  a secret in unpublished commits (the rescue wizard) or in published ones (refused)
 //   ?review=github    origin's host is a GitHub the review part knows (pull requests)
@@ -109,6 +111,12 @@ async function prepare(): Promise<void> {
     const readme = await backend.git.show("HEAD", "README.md");
     backend.git.localCommit({ "README.md": `${readme}Ours.\n` }, "Our line", "Ada Lovelace");
     backend.git.remoteCommit({ "README.md": `${readme}Theirs.\n` }, "Their line");
+  }
+  const lockfile = params.get("lockfile");
+  if (lockfile === "conflict" || lockfile === "fail") {
+    backend.git.localCommit({ "package-lock.json": '{\n  "name": "demo",\n  "packages": { "a": "1.0.0" }\n}\n' }, "Lock a", "Ada Lovelace");
+    backend.git.remoteCommit({ "package-lock.json": '{\n  "name": "demo",\n  "packages": { "b": "2.0.0" }\n}\n' }, "Lock b");
+    if (lockfile === "fail") backend.lockfile.fail = "npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/b";
   }
 }
 if (params.get("outside") === "1") {
