@@ -9,6 +9,7 @@
   import { DialogHost, Resizer } from "@tailor-kit/shell";
   import { onDestroy, onMount, untrack } from "svelte";
 
+  import { REVEAL_EVENT } from "../ai/controller.svelte";
   import MergeFilesView from "../extensions/MergeFilesView.svelte";
   import { visibleTabs } from "../groups/model";
   import type { AppState } from "../state/app.svelte";
@@ -76,7 +77,19 @@
   onMount(() => {
     if (location.hash.startsWith("#settings")) ws.openSettings();
     const timer = setInterval(() => void ws.refreshSummaries(), SUMMARY_REFRESH_MS);
-    return () => clearInterval(timer);
+    // A part that wants its inspector tab seen (the AI's "Explain") asks with REVEAL_EVENT; the
+    // shell opens the inspector on that tab when it holds one, else the asker shows a dialog.
+    const reveal = (e: Event) => {
+      const tab = (e as CustomEvent<{ tab?: string }>).detail?.tab;
+      if (!tab || !app.region("inspector").some((t) => t.id === tab)) return;
+      e.preventDefault();
+      app.layout.showInspector(tab);
+    };
+    window.addEventListener(REVEAL_EVENT, reveal);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener(REVEAL_EVENT, reveal);
+    };
   });
 
   // Wave 8, strand C: a pull, merge or rebase that stopped with conflicts opens the conflict view by itself.

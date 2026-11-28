@@ -11,14 +11,11 @@ import { TARGETS, trackInputs } from "./support/input-count";
 
 const mod = process.platform === "darwin" ? "Meta" : "Control";
 const calls = (page: Page) => page.evaluate(() => (window as unknown as { gtAiCalls: () => number }).gtAiCalls());
-// The sparkle of the commit box (slot `assist`, drawn by strand C's box). Until that box is there, the
-// kit's form offers the same action in its "More commit message actions" menu (one more click), and the
-// click budget of T-07 is only asserted when the box's sparkle is on screen.
+// The sparkle of the commit box (slot `assist` of the region `commit-box`, drawn by strand C's box).
 const box = (page: Page) => page.getByTestId("ai-suggest");
 async function sparkle(page: Page): Promise<void> {
-  if (await box(page).isVisible()) return box(page).click();
-  await page.getByRole("button", { name: "More commit message actions" }).click();
-  await page.getByRole("menuitem", { name: "Suggest message" }).click();
+  await expect(box(page)).toBeVisible();
+  await box(page).click();
 }
 const consent = (page: Page) => page.getByTestId("ai-consent");
 const message = (page: Page) => page.getByTestId("git-message");
@@ -43,8 +40,7 @@ test("T-07 the sparkle suggests a message: one click, Enter in the popover, the 
   await expect(page.getByTestId("ai-task")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Use message" })).toHaveCount(0);
   expect(await calls(page)).toBe(1);
-  if (await box(page).isVisible()) await inputs.expectAtMost(TARGETS["T-07"]!);
-  else test.info().annotations.push({ type: "pending", description: "T-07 budget: asserted once the commit box draws the sparkle (strand C)" });
+  await inputs.expectAtMost(TARGETS["T-07"]!);
 });
 
 test("the answer streams into the field word by word", async ({ page }) => {
@@ -162,6 +158,26 @@ test("T-33 explain a commit: the Explain button, then Send; the answer streams a
   await expect(page.getByTestId("ai-explain-copy")).toBeVisible();
   // Open + Send: decision 4 keeps the consent of every call, so the single click of the table is the opening one.
   await inputs.expectAtMost({ actions: 2 });
+  // The answer is in the inspector's tab "Explain", not in a dialog.
+  await expect(page.getByTestId("inspector-tab-explain")).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("inspector").getByTestId("ai-explain-text")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("the sparkle of the context bar opens the palette with the AI actions only", async ({ page }) => {
+  await page.goto(READY);
+  await expect(page.getByTestId("git-file")).toHaveCount(3);
+  await page.getByTestId("ai-toolbar").click();
+  const palette = page.getByTestId("palette");
+  await expect(palette).toHaveAccessibleName("AI actions");
+  const rows = palette.getByTestId("palette-option");
+  await expect(rows.first()).toBeVisible();
+  const names = await rows.allTextContents();
+  expect(names.length).toBeGreaterThan(0);
+  expect(names.every((n) => /explain|suggest|message|AI/i.test(n))).toBe(true);
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(palette).toHaveAccessibleName("Command palette");
 });
 
 test("⌘⇧E explains the selection (the open changes when nothing is selected)", async ({ page }) => {

@@ -115,7 +115,7 @@
           onclick={() => void run(row)}
           onpointermove={() => ctl.hover(i)}
         >
-          <span class="icon"><Icon name={row.icon ?? (row.ai ? "spark" : "chevron")} size="sm" /></span>
+          <span class="icon"><Icon name={row.icon ?? (row.ai ? "spark" : "chevron-right")} size="sm" /></span>
           <span class="title">
             {#each runs(row.title, ctl.parsed.rest) as r, n (n)}{#if r.hit}<mark>{r.text}</mark>{:else}{r.text}{/if}{/each}
             {#if row.badge}<span class="badge">{row.badge}</span>{/if}

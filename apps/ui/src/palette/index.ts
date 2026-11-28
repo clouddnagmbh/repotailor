@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The GitTailor Authors
 
+import { PALETTE_EVENT } from "../ai/controller.svelte";
 import type { AppState } from "../state/app.svelte";
 import CommandPaletteView from "./CommandPalette.svelte";
 import { Palette, type PaletteDeps } from "./controller.svelte";
@@ -16,10 +17,16 @@ export function paletteFor(app: AppState, deps: PaletteDeps): Palette {
     p.bind(deps);
     return p;
   }
-  p = new Palette(app, deps);
-  palettes.set(app, p);
-  mountOverlay(CommandPaletteView, { ctl: p });
-  return p;
+  const palette = new Palette(app, deps);
+  palettes.set(app, palette);
+  mountOverlay(CommandPaletteView, { ctl: palette });
+  // The sparkle of the context bar asks for the AI actions only (strand F, PALETTE_EVENT).
+  if (typeof window !== "undefined") window.addEventListener(PALETTE_EVENT, (e) => {
+    const group = (e as CustomEvent<{ group?: string }>).detail?.group;
+    e.preventDefault();
+    palette.show(group === "ai" ? { only: "ai" } : {});
+  });
+  return palette;
 }
 
 /** Opens the palette; `only: "ai"` lists just the AI actions (what the sparkle of the context

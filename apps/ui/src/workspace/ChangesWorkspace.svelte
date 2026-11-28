@@ -55,7 +55,7 @@
     <div class="note"><Skeleton lines={5} label="Reading the changes" /></div>
   {:else}
     <div class="left">
-      <ExtensionGitHint target={hint} />
+      <div class="hint"><ExtensionGitHint target={hint} /></div>
       {#if operation}
         <div class="op" data-testid="changes-operation">
           <Banner tone={s.conflicted.length > 0 ? "danger" : "info"} title={s.conflicted.length > 0 ? `A ${operation.replace("-", " ")} needs your decision` : `A ${operation.replace("-", " ")} is almost done`}>
@@ -78,6 +78,17 @@
 </div>
 
 <style>
+  /* The column is narrow: the hint's buttons go under its text instead of squeezing it. */
+  .hint :global(.rt-banner) {
+    flex-wrap: wrap;
+  }
+  .hint :global(.rt-banner .content) {
+    flex: 1 1 calc(100% - 3rem);
+  }
+  .hint :global(.rt-banner .actions) {
+    flex-wrap: wrap;
+    margin: var(--rt-space-1) 0 0 calc(16px + var(--rt-space-4));
+  }
   .workspace {
     display: grid;
     grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
