@@ -5,7 +5,7 @@
      health of the repository with the way out of every finding. Cleaning up is one operation:
      ⌘/Ctrl+Z brings every branch back. Large files and health only read. -->
 <script lang="ts">
-  import type { ExtensionGitViewProps } from "@tailor-kit/git-ui";
+  import { AgeStrip, Treemap, type AgeItem, type ExtensionGitViewProps, type TreemapCell } from "@tailor-kit/git-ui";
   import { Badge, Banner, Button, EmptyState, Spinner } from "@tailor-kit/ui";
 
   import { fixLabel, type MaintenanceStore, reasonText, size } from "./state.svelte";
@@ -17,6 +17,34 @@
     void store?.reloaded;
     void store?.refresh();
   });
+
+  // The graphics (wave 8, strand E): how old the branches that can go are (V12), and the large files
+  // of the history as areas (V13).
+  const ages = $derived<AgeItem[]>(
+    (store?.branches?.candidates ?? []).map((c) => ({
+      id: c.name,
+      label: c.name,
+      days: Math.max(0, Math.floor((Date.now() / 1000 - c.time) / 86_400)),
+      state: c.reasons[0] ? reasonText(c.reasons[0]) : undefined,
+    })),
+  );
+  const extension = (path: string) => {
+    const name = path.split("/").pop() ?? path;
+    const dot = name.lastIndexOf(".");
+    return dot > 0 ? name.slice(dot) : "no extension";
+  };
+  const cells = $derived<TreemapCell[]>(
+    (store?.large?.blobs ?? []).map((b) => ({
+      id: b.oid + b.path,
+      label: b.path.split("/").pop() ?? b.path,
+      size: b.size,
+      value: size(b.size),
+      group: extension(b.path),
+      detail: `${b.path}, first in ${b.commit.slice(0, 7)}${b.in_head ? ", in HEAD" : ", history only"}`,
+    })),
+  );
+  let pickedBlob = $state<string | null>(null);
+  const pickedInfo = $derived(cells.find((c) => c.id === pickedBlob) ?? null);
 
   const branchesWord = (n: number) => (n === 1 ? "1 branch" : `${n} branches`);
   const kept = { protected: "protected", current: "checked out here", "checked-out": "checked out in another working tree" } as const;
@@ -42,6 +70,9 @@
       {#if report.candidates.length === 0}
         <EmptyState icon="branch" title="Nothing to tidy up" text="No branch is merged, orphaned or old." />
       {:else}
+        <section class="picture" aria-label="Age of the branches that can go" data-testid="maint-ages">
+          <AgeStrip items={ages} />
+        </section>
         <ul class="branches" data-testid="maint-branches">
           {#each report.candidates as c (c.name)}
             <li data-testid="maint-branch" data-branch={c.name}>
@@ -91,6 +122,10 @@
       {#if large.blobs.length === 0}
         <EmptyState icon="file" title="No large files" text="Nothing in the history is over the limit." />
       {:else}
+        <section class="picture" aria-label="Largest files as areas" data-testid="maint-treemap">
+          <Treemap items={cells} unit="size" selected={pickedBlob} onselect={(id) => (pickedBlob = id)} />
+          <p class="muted small" data-testid="maint-treemap-read" aria-live="polite">{pickedInfo ? `${pickedInfo.detail}, ${pickedInfo.value}` : "Click an area to see the file."}</p>
+        </section>
         <table data-testid="maint-large">
           <thead><tr><th>File</th><th>Size</th><th>First in</th><th></th></tr></thead>
           <tbody>
@@ -147,6 +182,7 @@
   .branches li, .findings li { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
   .findings li { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
   .plan ul { list-style: disc; padding-left: 1.25rem; }
+  .picture { padding: 0.75rem; border: 1px solid var(--rt-border); border-radius: var(--rt-radius-lg); background: var(--rt-surface-2); }
   .row { display: flex; gap: 0.5rem; align-items: center; }
   .name { font-family: var(--rt-font-mono, monospace); }
   table { border-collapse: collapse; width: 100%; }

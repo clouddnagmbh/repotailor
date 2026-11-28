@@ -214,6 +214,7 @@
     "allow-stats-activity",
     "allow-stats-authors",
     "allow-stats-churn",
+    "allow-stats-cancel",
     "allow-gitcmd-parse",
     "allow-gitcmd-plan",
     "allow-gitcmd-run",

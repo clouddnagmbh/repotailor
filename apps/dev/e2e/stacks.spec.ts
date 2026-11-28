@@ -17,12 +17,12 @@ async function openView(page: import("@playwright/test").Page) {
 
 test("C-6 the stack from the top down, what needs a restack, restack after a preview", async ({ page }) => {
   await openView(page);
-  const rows = page.getByTestId("stack-branch");
+  const rows = page.getByTestId("stack-node");
   await expect(rows).toHaveCount(3);
   // The top of the stack first.
-  await expect(rows.nth(0)).toHaveAttribute("data-branch", "feature/docs");
-  await expect(rows.nth(2)).toHaveAttribute("data-branch", "feature/api");
-  await expect(page.getByTestId("needs-restack")).toHaveCount(2);
+  await expect(rows.nth(0)).toHaveAttribute("data-id", "feature/docs");
+  await expect(rows.nth(2)).toHaveAttribute("data-id", "feature/api");
+  await expect(page.getByTestId("stack-node-restack")).toHaveCount(2);
 
   await page.getByTestId("stack-restack").click();
   const plan = page.getByTestId("restack-plan");
@@ -30,7 +30,7 @@ test("C-6 the stack from the top down, what needs a restack, restack after a pre
   await expect(plan.getByTestId("restack-ref")).toHaveCount(2);
   await plan.getByTestId("restack-go").click();
   await expect(page.getByTestId("stacks-notice")).toContainText("Restacked 2 branches");
-  await expect(page.getByTestId("needs-restack")).toHaveCount(0);
+  await expect(page.getByTestId("stack-node-restack")).toHaveCount(0);
   await expect(page.getByTestId("stack-restack")).toHaveCount(0);
 });
 
@@ -51,8 +51,8 @@ test("C-6 a new branch on top of the stack", async ({ page }) => {
   await page.getByTestId("stack-new-name").fill("feature/extra");
   await page.getByTestId("stack-new-parent").selectOption("feature/docs");
   await page.getByTestId("stack-new").click();
-  await expect(page.getByTestId("stack-branch")).toHaveCount(4);
-  await expect(page.getByTestId("stack-branch").first()).toHaveAttribute("data-branch", "feature/extra");
+  await expect(page.getByTestId("stack-node")).toHaveCount(4);
+  await expect(page.getByTestId("stack-node").first()).toHaveAttribute("data-id", "feature/extra");
 });
 
 test("C-6 Git-Flow: set up, start and finish", async ({ page }) => {

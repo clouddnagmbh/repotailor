@@ -12,5 +12,6 @@ export function statsApi(call: Call): StatsApi {
     activity: (query) => call("stats_activity", { query: query ?? {} }),
     authors: (query) => call("stats_authors", { query: query ?? {} }),
     churn: (query) => call("stats_churn", { query: query ?? {} }),
+    cancel: () => call("stats_cancel"),
   };
 }

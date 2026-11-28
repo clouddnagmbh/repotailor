@@ -251,6 +251,7 @@ const COMMANDS: &[&str] = &[
     "stats_activity",
     "stats_authors",
     "stats_churn",
+    "stats_cancel",
     // Wave 4 (interface commit): stubs that answer `unsupported` until their strand lands.
     // Strand A.
     "gitcmd_parse",

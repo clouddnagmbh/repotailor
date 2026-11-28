@@ -7,6 +7,7 @@
      be taken back the same way). After a crash the interrupted operation is offered here too. -->
 <script lang="ts">
   import { Banner, Button } from "@tailor-kit/ui";
+  import { TimeAxis, type TimeMark } from "@tailor-kit/git-ui";
   import type { GitDiff } from "@tailor-kit/git-ui/types";
 
   import { BackendError } from "../commands/backend";
@@ -32,12 +33,22 @@
   let busy = $state(false);
 
   const describe = (e: unknown) => BackendError.from(e).message;
-  /** Oldest first, for the slider. */
-  const ordered = $derived([...entries].reverse());
   const current = $derived(entries.find((e) => entryKey(e) === selected) ?? null);
-  const index = $derived(current ? ordered.indexOf(current) : ordered.length - 1);
   const point = $derived<RestorePoint | null>(current ? pointOf(current, before) : null);
   const recovery = $derived(repository ? recoveryOf(repository) : null);
+  // The axis (wave 8, strand E, V6): a mark per entry, its height the number of files it changed.
+  const marks = $derived<TimeMark[]>(
+    entries.map((e) => ({
+      id: entryKey(e),
+      time: e.time,
+      kind: e.kind,
+      amount: e.kind === "snapshot" ? e.files.length : (e.files?.length ?? 0),
+      label: entryTitle(e),
+      muted: e.kind === "operation" && e.stale !== undefined,
+    })),
+  );
+  let hover = $state<string | null>(null);
+  const hovered = $derived(entries.find((e) => entryKey(e) === hover) ?? null);
 
   async function load(): Promise<void> {
     try {
@@ -98,8 +109,8 @@
     before = false;
   }
 
-  function slide(value: number): void {
-    const e = ordered[value];
+  function pickKey(key: string): void {
+    const e = entries.find((x) => entryKey(x) === key);
     if (e) pick(e);
   }
 
@@ -171,18 +182,16 @@
   {#if entries.length === 0}
     <p class="muted">No points yet. A snapshot is taken every few minutes while something changes, and before every action.</p>
   {:else}
-    <label class="slider">
-      <span class="muted">{current ? when(current.time) : ""}</span>
-      <input
-        type="range"
-        aria-label="Point in time"
-        min="0"
-        max={ordered.length - 1}
-        step="1"
-        value={index}
-        oninput={(e) => slide(Number(e.currentTarget.value))}
-      />
-    </label>
+    <div class="axis" data-testid="timeline-axis">
+      <TimeAxis {marks} {selected} onselect={pickKey} onpreview={(id) => (hover = id)} />
+      <p class="axis-read muted" data-testid="timeline-hover" aria-live="polite">
+        {#if hovered}
+          <strong>{entryTitle(hovered)}</strong> · {when(hovered.time)} · {entryDetail(hovered)}
+        {:else if current}
+          <strong>{entryTitle(current)}</strong> · {when(current.time)} · {entryDetail(current)}
+        {/if}
+      </p>
+    </div>
 
     <div class="body">
       <ol class="list" aria-label="Timeline">
@@ -312,13 +321,14 @@
     color: var(--rt-fg-muted);
     margin: var(--rt-space-2) 0 0;
   }
-  .slider {
+  .axis {
     display: flex;
     flex-direction: column;
     gap: var(--rt-space-2);
   }
-  .slider input {
-    width: 100%;
+  .axis-read {
+    min-height: 18px;
+    margin: 0;
   }
   .body {
     display: grid;

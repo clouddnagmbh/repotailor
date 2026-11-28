@@ -17,6 +17,7 @@ import { HintStore, type Command, type ShellStorage } from "@tailor-kit/shell";
 
 import { wave1Extensions, wave2Extensions, wave3Extensions, wave4Extensions, wave7Extensions, wave8Extensions } from "../extensions";
 import { assertUnique } from "../addons";
+import { VizState } from "../viz/state.svelte";
 import { keyboardSettings } from "../settings/keys-store.svelte";
 import type { AppState } from "./app.svelte";
 
@@ -57,6 +58,7 @@ function coreExtension(views: GitViews): GitExtension {
 
 export function createGitHost(app: AppState, views: GitViews): GitHost {
   const storage = memoryStorage();
+  const viz = new VizState(app);
   const all = [
     coreExtension(views),
     ...wave1Extensions({ app, views }),
@@ -102,6 +104,7 @@ export function createGitHost(app: AppState, views: GitViews): GitHost {
     get keyboard() {
       return { vim: keyboardSettings.vim };
     },
+    viz: { diffMinimap: true, blameAge: true, fileActivity: (path) => viz.fileActivity(path) },
     extensions,
     storage,
     hints: new HintStore(storage),

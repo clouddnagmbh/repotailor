@@ -29,6 +29,8 @@ tokio = { version = "1", features = ["rt", "net", "time"] }
 # already in the tree.
 sha2 = "0.11"
 base64 = "0.22"
+# Wave 8, strand E: line counts of the churn statistics (already in the tree through tk-git).
+similar = "3"
 
 # Wave 3, strand G: the WASM plugins (structure diff, lock file mergers).
 gt-plugin-sdk = { path = "../gt-plugin-sdk" }

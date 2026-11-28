@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The GitTailor Authors
 
-//! Wave 8 (interface), strand E: local statistics (`gt_app::stats::StatsService`). All three only
-//! read (`READ_ONLY`). The body runs on a blocking thread and passes a cancel flag; strand E wires
-//! the flag to the window (a closed view cancels), the interface passes one that is never set.
+//! Wave 8, strand E: local statistics (`gt_app::stats::StatsService`). All of them only read
+//! (`READ_ONLY`). A call runs on a blocking thread with a cancel flag: a newer call of the same
+//! kind stops the older one (the path filter changed), and `stats_cancel` stops every run (the
+//! view closed). A stopped call rejects with "cancelled", which the view ignores.
 
-use std::sync::atomic::AtomicBool;
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, LazyLock, Mutex};
 
 use gt_app::AppError;
 use gt_app::stats::{ActivityStats, AuthorStats, ChurnStats, Stats, StatsQuery, StatsService as _};
@@ -13,11 +16,36 @@ use tauri::State;
 
 use crate::tabs::Tabs;
 
+/// The flag of the newest run of each kind.
+static RUNS: LazyLock<Mutex<HashMap<&'static str, Arc<AtomicBool>>>> =
+    LazyLock::new(Default::default);
+
+/// Registers a new run of `kind`; the run before it of the same kind is stopped.
+fn begin(kind: &'static str) -> Arc<AtomicBool> {
+    let flag = Arc::new(AtomicBool::new(false));
+    let mut runs = RUNS.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(old) = runs.insert(kind, flag.clone()) {
+        old.store(true, Ordering::Relaxed);
+    }
+    flag
+}
+
+/// Stops every run that is still going.
+fn cancel_all() {
+    let mut runs = RUNS.lock().unwrap_or_else(|e| e.into_inner());
+    for flag in runs.values() {
+        flag.store(true, Ordering::Relaxed);
+    }
+    runs.clear();
+}
+
 async fn blocking<T: Send + 'static>(
+    kind: &'static str,
     path: std::path::PathBuf,
     f: impl FnOnce(&std::path::Path, &AtomicBool) -> Result<T, AppError> + Send + 'static,
 ) -> Result<T, AppError> {
-    tauri::async_runtime::spawn_blocking(move || f(&path, &AtomicBool::new(false)))
+    let flag = begin(kind);
+    tauri::async_runtime::spawn_blocking(move || f(&path, &flag))
         .await
         .map_err(|e| AppError::Git {
             message: format!("Reading failed: {e}"),
@@ -29,7 +57,7 @@ pub async fn stats_activity(
     query: StatsQuery,
     tabs: State<'_, Tabs>,
 ) -> Result<ActivityStats, AppError> {
-    blocking(tabs.active_path()?, move |p, c| {
+    blocking("activity", tabs.active_path()?, move |p, c| {
         Stats.activity(p, &query, c)
     })
     .await
@@ -40,10 +68,42 @@ pub async fn stats_authors(
     query: StatsQuery,
     tabs: State<'_, Tabs>,
 ) -> Result<AuthorStats, AppError> {
-    blocking(tabs.active_path()?, move |p, c| Stats.authors(p, &query, c)).await
+    blocking("authors", tabs.active_path()?, move |p, c| {
+        Stats.authors(p, &query, c)
+    })
+    .await
 }
 
 #[tauri::command]
 pub async fn stats_churn(query: StatsQuery, tabs: State<'_, Tabs>) -> Result<ChurnStats, AppError> {
-    blocking(tabs.active_path()?, move |p, c| Stats.churn(p, &query, c)).await
+    blocking("churn", tabs.active_path()?, move |p, c| {
+        Stats.churn(p, &query, c)
+    })
+    .await
+}
+
+/// The view closed: stop what is still computing.
+#[tauri::command]
+pub async fn stats_cancel() -> Result<(), AppError> {
+    cancel_all();
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_newer_run_of_a_kind_stops_the_older_and_cancel_stops_all() {
+        let a = begin("t-activity");
+        let b = begin("t-activity");
+        let c = begin("t-churn");
+        assert!(
+            a.load(Ordering::Relaxed),
+            "the older run of the kind is stopped"
+        );
+        assert!(!b.load(Ordering::Relaxed) && !c.load(Ordering::Relaxed));
+        cancel_all();
+        assert!(b.load(Ordering::Relaxed) && c.load(Ordering::Relaxed));
+    }
 }

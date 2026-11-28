@@ -1210,7 +1210,8 @@ fn wave8_fixtures() -> Vec<(&'static str, &'static str, Value)> {
             "churnStats",
             "ChurnStats",
             via::<ChurnStats>(json!({
-                "files": [{ "path": "/src/lib.rs", "commits": 6, "added": 140, "removed": 52, "last_change": 1_699_999_000 }]
+                "files": [{ "path": "/src/lib.rs", "commits": 6, "added": 140, "removed": 52, "last_change": 1_699_999_000 }],
+                "truncated": true
             })),
         ),
     ]

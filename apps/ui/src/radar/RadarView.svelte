@@ -6,10 +6,11 @@
      way. "Try the merge…" opens the merge as a dry run (strand C's view `dryrun/preview`, with the
      action in `props.action`). Everything here is computed in memory; nothing is merged. -->
 <script lang="ts">
-  import type { ExtensionGitViewProps } from "@tailor-kit/git-ui";
+  import { RadarMatrix, type ExtensionGitViewProps } from "@tailor-kit/git-ui";
   import { Badge, Banner, Button, EmptyState, Spinner } from "@tailor-kit/ui";
 
   import type { ConflictForecast } from "../commands/types";
+  import { radarMatrix } from "./matrix";
   import { type RadarStore, summary, targetLabel, targetName } from "./radar-state.svelte";
 
   let { repository, props }: ExtensionGitViewProps = $props();
@@ -18,6 +19,17 @@
   const tryMerge = $derived(props.tryMerge as ((f: ConflictForecast) => void) | undefined);
   const radar = $derived(store?.get(repository) ?? null);
   const error = $derived(store?.errors[repository]);
+  const matrix = $derived(radar ? radarMatrix(radar.forecasts) : null);
+  let picked = $state<{ path: string; column: string } | null>(null);
+  const pickedNote = $derived.by(() => {
+    if (!picked || !matrix) return null;
+    const row = matrix.rows.find((r) => r.path === picked!.path);
+    const col = matrix.columns.find((c) => c.id === picked!.column);
+    const state = row?.cells[picked.column];
+    if (!row || !col || !state) return null;
+    const what = state === "conflict" ? `collides in ${row.notes?.[picked.column] ?? "some lines"}` : state === "local" ? "has local changes in the way" : "merges cleanly";
+    return `${row.path.replace(/^\//, "")} with ${col.label}: ${what}.`;
+  });
   const when = $derived(radar && radar.computed > 0 ? new Date(radar.computed * 1000).toLocaleTimeString() : null);
 
   function tone(f: ConflictForecast): "danger" | "warn" | "ok" | "neutral" {
@@ -55,6 +67,12 @@
       text="This branch has no upstream, there is no default branch here and no pull request head has been fetched."
     />
   {:else}
+    {#if matrix && matrix.rows.length > 0}
+      <section class="matrix" aria-label="Files by the other side of the merge" data-testid="radar-picture">
+        <RadarMatrix columns={matrix.columns} rows={matrix.rows} onselect={(path, column) => (picked = { path, column })} />
+        <p class="picked muted" data-testid="radar-picked" aria-live="polite">{pickedNote ?? "Click a cell to see the lines."}</p>
+      </section>
+    {/if}
     <ul class="forecasts" data-testid="radar-forecasts">
       {#each radar.forecasts as f (f.reference)}
         <li class="forecast" data-testid="radar-forecast" data-target={f.target.kind} data-conflicts={f.conflicts}>
@@ -116,6 +134,17 @@
   }
   .muted {
     color: var(--rt-fg-muted);
+  }
+  .matrix {
+    margin: 0 var(--rt-space-5) var(--rt-space-4);
+    padding: var(--rt-space-4);
+    border: 1px solid var(--rt-border);
+    border-radius: var(--rt-radius-lg);
+    background: var(--rt-surface-2);
+  }
+  .picked {
+    margin: var(--rt-space-3) 0 0;
+    min-height: 18px;
   }
   .forecasts {
     list-style: none;
