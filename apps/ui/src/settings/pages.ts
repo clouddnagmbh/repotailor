@@ -3,7 +3,7 @@
 
 // The pages of the settings view, one per strand that has settings. Strand C builds the view and
 // the menu entry that show them; strands A, D and E of wave 1, A and E of wave 2, B, F, G and H of
-// wave 3 and D and E of wave 4 each own their page file and nothing else here. A page is `null` until its strand lands, and the view hides it.
+// wave 3 D and E of wave 4 and A and C of wave 7 each own their page file and nothing else here. A page is `null` until its strand lands, and the view hides it.
 
 import type { Component } from "svelte";
 
@@ -11,6 +11,7 @@ import type { Backend } from "../commands/backend";
 import { page as ai } from "./ai";
 import { page as hooks } from "./hooks";
 import { page as hosts } from "./hosts";
+import { page as keys } from "./keys";
 import { page as parking } from "./parking";
 import { page as plugins } from "./plugins";
 import { page as profiles } from "./profiles";
@@ -19,6 +20,7 @@ import { page as signing } from "./signing";
 import { page as ssh } from "./ssh";
 import { page as sync } from "./sync";
 import { page as team } from "./team";
+import { page as terminal } from "./terminal";
 import { page as timemachine } from "./timemachine";
 
 export interface SettingsPage {
@@ -51,6 +53,8 @@ export function settingsPages(): SettingsPage[] {
     hosts,
     team,
     ai,
+    terminal,
+    keys,
   ].filter(
     (p): p is SettingsPage => p !== null,
   );

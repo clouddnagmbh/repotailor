@@ -25,11 +25,14 @@ use gt_app::git::types::history::{GitBlame, GitHistoryPage, GitHistoryQuery, Git
 use gt_app::git::types::plumbing::GitCommitDetails;
 use gt_app::git::types::{GitBranch, GitCommit, GitDiff, GitFileCommit, GitStatus};
 use gt_app::gitcmd::{CommandParse, CommandPlan, CommandStep};
+use gt_app::groups::RepoGroup;
 use gt_app::hooks::{ExternalTool, HookEnvironment, HookInfo, HookOutput, HookRun, OpenTarget};
 use gt_app::hosts::{DetectedHost, HostConfig};
 use gt_app::lease::{ForcePushPlan, ForcePushRequest, ProtectedBranches};
 use gt_app::lfs::{LfsProgress, LfsStatus};
+use gt_app::lockfile::RegeneratePlan;
 use gt_app::maintenance::{BranchReport, CleanupRequest, HealthReport, LargeFileQuery, LargeFiles};
+use gt_app::open::DeepLink;
 use gt_app::oplog::{Operation, OperationResult, Recovery, RecoveryChoice};
 use gt_app::parking::{ParkedChanges, ParkingSettings, SwitchOutcome};
 use gt_app::plugins::{DifferChoice, PluginInfo, StructureDiff, StructureDiffRequest};
@@ -53,6 +56,7 @@ use gt_app::timemachine::{
 use gt_app::undo::UndoState;
 use gt_app::workspace::{CloneRequest, FetchIssue, SyncSettings, WorktreeInfo};
 use gt_app::{AppError, RepoSet, RepoTab};
+use gt_terminal::{TerminalEvent, TerminalSession, TerminalSpawn};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -109,6 +113,7 @@ fn fixtures() -> Vec<(&'static str, &'static str, Value)> {
     all.extend(wave2_fixtures());
     all.extend(wave3_fixtures());
     all.extend(wave4_fixtures());
+    all.extend(wave7_fixtures());
     all
 }
 
@@ -1008,6 +1013,97 @@ fn wave3_fixtures() -> Vec<(&'static str, &'static str, Value)> {
             via::<DetectedHost>(json!({
                 "kind": "azure", "host": "dev.azure.com", "api": "https://dev.azure.com/acme",
                 "project": "acme/app/app", "has_token": false
+            })),
+        ),
+    ]
+}
+
+/// Wave 7 (interface commit): the built-in terminal, repository groups, "open in GitTailor" links
+/// and regenerating lockfiles.
+fn wave7_fixtures() -> Vec<(&'static str, &'static str, Value)> {
+    let session = json!({
+        "id": "t-1700003000-1", "worktree": "/Users/me/src/app", "shell": "/bin/zsh",
+        "size": { "rows": 24, "cols": 80 }, "started": 1_700_003_000
+    });
+    vec![
+        (
+            "repoSetWithGroups",
+            "RepoSet",
+            via::<RepoSet>(json!({
+                "tabs": [
+                    { "id": "/Users/me/src/app", "name": "app", "location": "~/src/app", "linked": false }
+                ],
+                "active": "/Users/me/src/app",
+                "groups": [
+                    { "id": "g-1700003000000", "name": "Client work",
+                      "repos": ["/Users/me/src/app", "/Users/me/src/closed"], "collapsed": true },
+                    { "id": "g-1700003000001", "name": "Libraries", "repos": [] }
+                ]
+            })),
+        ),
+        (
+            "repoGroup",
+            "RepoGroup",
+            via::<RepoGroup>(json!({
+                "id": "g-1700003000000", "name": "Client work", "repos": ["/Users/me/src/app"], "collapsed": false
+            })),
+        ),
+        (
+            "terminalSpawn",
+            "TerminalSpawn",
+            via::<TerminalSpawn>(json!({
+                "worktree": "/Users/me/src/app", "shell": "/bin/fish", "size": { "rows": 30, "cols": 120 }
+            })),
+        ),
+        (
+            "terminalSpawnDefault",
+            "TerminalSpawn",
+            via::<TerminalSpawn>(json!({ "worktree": "/Users/me/src/app", "size": { "rows": 24, "cols": 80 } })),
+        ),
+        ("terminalSession", "TerminalSession", via::<TerminalSession>(session.clone())),
+        (
+            "terminalSessionExited",
+            "TerminalSession",
+            via::<TerminalSession>({
+                let mut v = session;
+                v["exited"] = json!(0);
+                v
+            }),
+        ),
+        (
+            "terminalEvents",
+            "TerminalEvent[]",
+            serde_json::to_value(vec![
+                via::<TerminalEvent>(json!({ "kind": "output", "session": "t-1700003000-1", "data": "aGVsbG8K" })),
+                via::<TerminalEvent>(json!({ "kind": "exit", "session": "t-1700003000-1", "code": 0 })),
+                via::<TerminalEvent>(json!({ "kind": "changed", "session": "t-1700003000-1" })),
+            ])
+            .unwrap(),
+        ),
+        (
+            "deepLinks",
+            "DeepLink[]",
+            serde_json::to_value(vec![
+                via::<DeepLink>(json!({ "kind": "open", "path": "/Users/me/src/app" })),
+                via::<DeepLink>(json!({ "kind": "clone", "url": "https://github.com/clouddnagmbh/gittailor-sample.git" })),
+            ])
+            .unwrap(),
+        ),
+        (
+            "regeneratePlan",
+            "RegeneratePlan",
+            via::<RegeneratePlan>(json!({
+                "path": "/web/package-lock.json", "kind": "npm",
+                "command": ["npm", "install", "--package-lock-only"], "cwd": "/Users/me/src/app/web"
+            })),
+        ),
+        (
+            "regeneratePlanOverridden",
+            "RegeneratePlan",
+            via::<RegeneratePlan>(json!({
+                "path": "/Cargo.lock", "kind": "cargo",
+                "command": ["cargo", "generate-lockfile", "--offline"], "cwd": "/Users/me/src/app",
+                "overridden": true
             })),
         ),
     ]

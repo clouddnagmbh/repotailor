@@ -44,6 +44,9 @@ regex = "1"
 
 [dev-dependencies]
 tempfile = "3"
+# Wave 7: the contract test serializes the terminal's types, which live in `gt-terminal` (a
+# dev-dependency cycle is allowed; `gt-terminal` depends on this crate for `AppError`).
+gt-terminal = { path = "../gt-terminal" }
 # Wave 4, strand E: the recorded-answer transport of the AI tests (both already in the tree).
 bytes = "1"
 futures-core = "0.3"

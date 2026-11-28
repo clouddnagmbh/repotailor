@@ -126,6 +126,13 @@ pub const COMMANDS: &[Subcommand] = &[
         false,
         "Serve the read-only MCP server over stdio",
     ),
+    // Wave 7, strand D: starts the app or notifies the running one; opens, never writes.
+    sub(
+        "open",
+        "D",
+        false,
+        "Open a folder in GitTailor (starts it or tells the running one)",
+    ),
     sub("version", "F", false, "Print the version"),
     sub("help", "F", false, "Print this help"),
 ];
@@ -276,6 +283,14 @@ pub fn run_io(
         gt_app::oplog::set_source(gt_app::oplog::OperationSource::Mcp);
         return mcp::serve(&repo, input, stdout, stderr);
     }
+    if command.name == "open" {
+        let _ = writeln!(
+            stderr,
+            "gittailor: {}",
+            gt_app::AppError::coming(7, command.strand, "`gittailor open`")
+        );
+        return EXIT_USAGE;
+    }
     cmd::execute(
         &inv,
         command.name,
@@ -322,6 +337,13 @@ mod tests {
         let (code, _, err) = run_str(&["ai", "commit-message"]);
         assert_eq!(code, EXIT_USAGE);
         assert!(err.contains("wave 4, strand E"), "{err}");
+    }
+
+    #[test]
+    fn open_names_its_strand_until_it_lands() {
+        let (code, _, err) = run_str(&["open", "."]);
+        assert_eq!(code, EXIT_USAGE);
+        assert!(err.contains("wave 7, strand D"), "{err}");
     }
 
     #[test]

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 The GitTailor Authors
 
-// The Git extensions of waves 1 to 4, one per strand, handed to the kit's views through the extension
+// The Git extensions of waves 1 to 4 and 7, one per strand, handed to the kit's views through the extension
 // point (`GitHost.extensions`). Each strand owns exactly its own file here; this list is the only
 // shared line and the interface commit has already put every strand in it. An extension returns
 // `null` until its strand lands.
@@ -12,11 +12,14 @@ import type { AppState } from "../state/app.svelte";
 import { aiExtension } from "./ai";
 import { dryRunExtension } from "./dryrun";
 import { gitCommandExtension } from "./gitcmd";
+import { groupsExtension } from "./groups";
 import { hooksExtension } from "./hooks";
 import { hostsExtension } from "./hosts";
 import { leaseExtension } from "./lease";
 import { lfsExtension } from "./lfs";
+import { lockfileExtension } from "./lockfile";
 import { maintenanceExtension } from "./maintenance";
+import { openExtension } from "./open";
 import { parkingExtension } from "./parking";
 import { practiceExtension } from "./practice";
 import { profilesExtension } from "./profiles";
@@ -32,6 +35,7 @@ import { structureExtension } from "./structure";
 import { submodulesExtension } from "./submodules";
 import { syncExtension } from "./sync";
 import { teamExtension } from "./team";
+import { terminalExtension } from "./terminal";
 import { timeMachineExtension } from "./timemachine";
 import { undoExtension } from "./undo";
 
@@ -85,5 +89,15 @@ export function wave4Extensions(deps: ExtensionDeps): GitExtension[] {
     practiceExtension(deps),
     teamExtension(deps),
     aiExtension(deps),
+  ].filter((e): e is GitExtension => e !== null);
+}
+
+/** Wave 7: Free complete (strands A, B, D, E; C is the kit's key handling and has no extension). */
+export function wave7Extensions(deps: ExtensionDeps): GitExtension[] {
+  return [
+    terminalExtension(deps),
+    groupsExtension(deps),
+    openExtension(deps),
+    lockfileExtension(deps),
   ].filter((e): e is GitExtension => e !== null);
 }

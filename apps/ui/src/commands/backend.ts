@@ -27,6 +27,7 @@ import type {
   CommandStep,
   CommitFinding,
   ConflictRadar,
+  DeepLink,
   DetectedHost,
   DifferChoice,
   DryRun,
@@ -68,6 +69,7 @@ import type {
   RebaseTodo,
   Recovery,
   RecoveryChoice,
+  RegeneratePlan,
   RepoSet,
   RepoTab,
   RescueRequest,
@@ -91,6 +93,9 @@ import type {
   SyncSettings,
   TeamRules,
   TeamRulesState,
+  TerminalEvent,
+  TerminalSession,
+  TerminalSize,
   TimelinePage,
   TimelineQuery,
   TimeMachineSettings,
@@ -418,6 +423,61 @@ export interface FeaturesApi {
   enabled(feature: string): Promise<boolean>;
 }
 
+/** The built-in terminal (wave 7, strand A; Rust: `gt_terminal::TerminalService`). Acts on the
+ *  active tab. The terminal is the user's own shell: nothing of it is a GitTailor write. */
+export interface TerminalApi {
+  /** Starts the user's shell in the working tree of the active tab. */
+  spawn(size: TerminalSize, shell?: string): Promise<TerminalSession>;
+  /** The sessions of a working tree, or of all without `worktree`. */
+  list(worktree?: string): Promise<TerminalSession[]>;
+  /** Keystrokes or pasted text; `data` is base64. */
+  write(session: string, data: string): Promise<void>;
+  resize(session: string, size: TerminalSize): Promise<void>;
+  close(session: string): Promise<void>;
+  /** Output, exits and changes of `.git` of every session (the Tauri event `terminal://event`);
+   *  returns the way to stop listening. */
+  onEvent(handler: (event: TerminalEvent) => void): () => void;
+}
+
+/** Repository groups (wave 7, strand B; Rust: `gt_app::groups::GroupsService`). Every answer is
+ *  the whole `RepoSet`, like the tab operations. */
+export interface GroupsApi {
+  /** The set with its groups (same as `tabs.list()`). */
+  list(): Promise<RepoSet>;
+  create(name: string, repos: string[]): Promise<RepoSet>;
+  rename(id: string, name: string): Promise<RepoSet>;
+  /** Moves `repo` into `group` (at `to`), or out of every group without `group`. */
+  assign(repo: string, group?: string, to?: number): Promise<RepoSet>;
+  collapse(id: string, collapsed: boolean): Promise<RepoSet>;
+  /** Deletes the group only; its repositories stay as they are. */
+  remove(id: string): Promise<RepoSet>;
+  /** Opens every member as a tab. */
+  open(id: string): Promise<RepoSet>;
+  /** Closes every open member. */
+  close(id: string): Promise<RepoSet>;
+}
+
+/** "Open in GitTailor" and `gittailor://` links (wave 7, strand D; Rust: `gt_app::open`). A link
+ *  only asks the app to show something; the clone dialog is filled in, never confirmed. */
+export interface OpenApi {
+  parseLink(link: string): Promise<DeepLink>;
+  /** The calls that arrived before the window listened; the queue is emptied. */
+  takePending(): Promise<DeepLink[]>;
+  /** Calls that arrive while the app runs (the Tauri event `open://link`); returns the way to
+   *  stop listening. */
+  onLink(handler: (link: DeepLink) => void): () => void;
+}
+
+/** Lockfile conflicts solved by regenerating (wave 7, strand E; Rust:
+ *  `gt_app::lockfile::LockfileService`). */
+export interface LockfileApi {
+  /** The conflicted lockfiles of the active repository, each with its plan. */
+  conflicted(): Promise<RegeneratePlan[]>;
+  plan(path: string): Promise<RegeneratePlan>;
+  /** Runs the plan the user confirmed, as the operation `lockfile-regenerate`. */
+  regenerate(plan: RegeneratePlan): Promise<OperationResult>;
+}
+
 export interface Backend extends GitHostBackend {
   /** "tauri" or "mock", for diagnostics only. */
   readonly kind: "tauri" | "mock";
@@ -446,6 +506,10 @@ export interface Backend extends GitHostBackend {
   readonly team: TeamRulesApi;
   readonly ai: AiApi;
   readonly features: FeaturesApi;
+  readonly terminal: TerminalApi;
+  readonly groups: GroupsApi;
+  readonly open: OpenApi;
+  readonly lockfile: LockfileApi;
 }
 
 const APP_ERROR_KINDS: readonly AppError["kind"][] = ["not-found", "invalid", "io", "git", "git-auth", "unsupported"];

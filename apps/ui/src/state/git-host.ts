@@ -15,7 +15,7 @@ import {
 } from "@tailor-kit/git-ui";
 import { HintStore, type Command, type ShellStorage } from "@tailor-kit/shell";
 
-import { wave1Extensions, wave2Extensions, wave3Extensions, wave4Extensions } from "../extensions";
+import { wave1Extensions, wave2Extensions, wave3Extensions, wave4Extensions, wave7Extensions } from "../extensions";
 import { assertUnique } from "../addons";
 import type { AppState } from "./app.svelte";
 
@@ -62,6 +62,7 @@ export function createGitHost(app: AppState, views: GitViews): GitHost {
     ...wave2Extensions({ app, views }),
     ...wave3Extensions({ app, views }),
     ...wave4Extensions({ app, views }),
+    ...wave7Extensions({ app, views }),
     // Add-ons come last; a repeated id is an error at start, never a silent override.
     ...(app.addons.extensions?.({ app, views }) ?? []),
   ];

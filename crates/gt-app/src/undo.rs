@@ -189,6 +189,17 @@ pub const WRITE_COMMANDS: &[(&str, Undo)] = &[
     ("ai_delete_profile_key", Undo::Inverse),
     ("ai_set_device_opt_out", Undo::Inverse),
     ("ai_confirm_preview", Undo::Inverse),
+    // Wave 7 (interface commit). Strand B: repository groups live in `repositories.json` next to
+    // the tabs; the opposite command undoes each (open ↔ close, create ↔ remove).
+    ("tabs_groups_create", Undo::Inverse),
+    ("tabs_groups_rename", Undo::Inverse),
+    ("tabs_groups_assign", Undo::Inverse),
+    ("tabs_groups_collapse", Undo::Inverse),
+    ("tabs_groups_remove", Undo::Inverse),
+    ("tabs_groups_open", Undo::Inverse),
+    ("tabs_groups_close", Undo::Inverse),
+    // Strand E: a lockfile written again is one operation with a snapshot before it.
+    ("lockfile_regenerate", Undo::Log),
 ];
 
 /// What `UndoApi.state` answers for the active repository.
