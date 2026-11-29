@@ -9,7 +9,7 @@
 import type { GitApi } from "@tailor-kit/git-ui/api";
 
 import { BackendError, type LockfileApi } from "../backend";
-import type { LockfileKind, Operation, OperationResult, RegeneratePlan } from "../types";
+import type { LockfileKind, LockfileOutput, Operation, OperationResult, RegeneratePlan } from "../types";
 
 const FILES: Record<string, LockfileKind> = {
   "package-lock.json": "npm",
@@ -39,6 +39,10 @@ export class MockLockfile implements LockfileApi {
   /** The commands that ran, for the tests. */
   readonly ran: string[][] = [];
 
+  /** Pause between the output chunks of a regeneration, in ms (the tests set it to 0). */
+  chunkDelay = 150;
+  readonly #handlers = new Set<(output: LockfileOutput) => void>();
+
   constructor(private readonly git: () => GitApi) {}
 
   async conflicted(): Promise<RegeneratePlan[]> {
@@ -55,6 +59,18 @@ export class MockLockfile implements LockfileApi {
     return plan;
   }
 
+  onOutput(handler: (output: LockfileOutput) => void): () => void {
+    this.#handlers.add(handler);
+    return () => this.#handlers.delete(handler);
+  }
+
+  async #print(path: string, lines: string[]): Promise<void> {
+    for (const line of lines) {
+      if (this.chunkDelay > 0) await new Promise((r) => setTimeout(r, this.chunkDelay));
+      for (const h of this.#handlers) h({ path, data: `${line}\n` });
+    }
+  }
+
   async regenerate(plan: RegeneratePlan): Promise<OperationResult> {
     const fresh = await this.plan(plan.path);
     if (fresh.command.join(" ") !== plan.command.join(" ")) {
@@ -62,6 +78,7 @@ export class MockLockfile implements LockfileApi {
     }
     const rel = plan.path.slice(1);
     const command = plan.command.join(" ");
+    await this.#print(plan.path, this.fail !== null ? this.fail.split("\n") : ["npm info using npm", "npm info resolving dependencies", "added 2 packages in 1s"]);
     if (this.fail !== null) {
       throw new BackendError("git", `\`${command}\` did not regenerate ${rel}: it ended with exit code 1. The file is as it was.\n\n${this.fail}`);
     }

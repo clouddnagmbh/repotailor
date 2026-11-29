@@ -31,7 +31,7 @@ use rpt_app::hooks::{ExternalTool, HookEnvironment, HookInfo, HookOutput, HookRu
 use rpt_app::hosts::{DetectedHost, HostConfig};
 use rpt_app::lease::{ForcePushPlan, ForcePushRequest, ProtectedBranches};
 use rpt_app::lfs::{LfsProgress, LfsStatus};
-use rpt_app::lockfile::RegeneratePlan;
+use rpt_app::lockfile::{LockfileOutput, RegeneratePlan};
 use rpt_app::maintenance::{
     BranchReport, CleanupRequest, HealthReport, LargeFileQuery, LargeFiles,
 };
@@ -1137,6 +1137,11 @@ fn wave7_fixtures() -> Vec<(&'static str, &'static str, Value)> {
                 "command": ["cargo", "generate-lockfile", "--offline"], "cwd": "/Users/me/src/app",
                 "overridden": true
             })),
+        ),
+        (
+            "lockfileOutput",
+            "LockfileOutput",
+            via::<LockfileOutput>(json!({ "path": "/package-lock.json", "data": "added 2 packages\n" })),
         ),
     ]
 }

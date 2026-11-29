@@ -34,6 +34,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
@@ -156,6 +157,22 @@ pub const TIMEOUT: Duration = Duration::from_secs(600);
 /// How much of the command's output is kept (the end of it).
 const KEEP_OUTPUT: usize = 16 * 1024;
 
+/// The Tauri event that carries the output of a running regeneration ([`LockfileOutput`]).
+pub const OUTPUT_EVENT: &str = "lockfile://output";
+
+/// A piece of the command's output while it runs ([`OUTPUT_EVENT`]): whole lines in the order
+/// they were printed (standard output and error merged), masked like every text that leaves the
+/// core. A line that never ends is sent when the command ends or after 4 KiB.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LockfileOutput {
+    /// Repository-relative path of the lockfile being regenerated (`RegeneratePlan.path`).
+    pub path: String,
+    pub data: String,
+}
+
+/// Receives the masked pieces of output while the command runs.
+pub type OutputSink = Arc<dyn Fn(&str) + Send + Sync>;
+
 /// The lockfile service.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Lockfiles;
@@ -243,7 +260,21 @@ impl LockfileService for Lockfiles {
         worktree: &Path,
         plan: &RegeneratePlan,
     ) -> Result<OperationResult, AppError> {
-        regenerate(worktree, plan, TIMEOUT)
+        regenerate(worktree, plan, TIMEOUT, None)
+    }
+}
+
+impl Lockfiles {
+    /// [`LockfileService::regenerate`] that hands the output to `on_output` while the command
+    /// runs: whole lines, in print order, masked (scanner findings, secrets of the environment
+    /// and of the keychain). The result, its message and the kept tail are the same as without.
+    pub fn regenerate_with(
+        &self,
+        worktree: &Path,
+        plan: &RegeneratePlan,
+        on_output: OutputSink,
+    ) -> Result<OperationResult, AppError> {
+        regenerate(worktree, plan, TIMEOUT, Some(on_output))
     }
 }
 
@@ -251,7 +282,9 @@ fn regenerate(
     worktree: &Path,
     plan: &RegeneratePlan,
     timeout: Duration,
+    on_output: Option<OutputSink>,
 ) -> Result<OperationResult, AppError> {
+    let masker = crate::mask::masker(worktree);
     // Only a command RepoTailor would plan itself runs: the plan the caller sends is checked
     // against a fresh one (so a changed `.repotailor.yml` or a forged request is refused).
     let fresh = Lockfiles.plan(worktree, &plan.path)?;
@@ -289,6 +322,7 @@ fn regenerate(
     };
     let failed = |why: String, output: &str| {
         restore(&original);
+        let output = masker.text(output);
         let mut message =
             format!("`{command}` did not regenerate {rel}: {why}. The file is as it was.");
         if !output.trim().is_empty() {
@@ -301,7 +335,11 @@ fn regenerate(
         std::fs::create_dir_all(parent)?;
     }
     std::fs::write(&file, start)?;
-    let ran = match run_command(&plan.command, &cwd, timeout) {
+    let sink: Option<OutputSink> = on_output.map(|out| {
+        let masker = masker.clone();
+        Arc::new(move |piece: &str| out(&masker.text(piece))) as OutputSink
+    });
+    let ran = match run_command(&plan.command, &cwd, timeout, sink) {
         Ok(r) => r,
         Err(why) => return Err(failed(why, "")),
     };
@@ -347,7 +385,7 @@ fn regenerate(
     let mut message = format!("{summary}. It is staged as the resolution.");
     if !ran.output.trim().is_empty() {
         message.push_str("\n\n");
-        message.push_str(ran.output.trim_end());
+        message.push_str(masker.text(&ran.output).trim_end());
     }
     Ok(OperationResult {
         message,
@@ -439,7 +477,12 @@ fn resolve(program: &str, path: &std::ffi::OsStr) -> PathBuf {
     p.to_owned()
 }
 
-fn run_command(command: &[String], cwd: &Path, timeout: Duration) -> Result<Ran, String> {
+fn run_command(
+    command: &[String],
+    cwd: &Path,
+    timeout: Duration,
+    live: Option<OutputSink>,
+) -> Result<Ran, String> {
     use std::io::Read as _;
     use std::sync::{Arc, Mutex};
 
@@ -468,9 +511,23 @@ fn run_command(command: &[String], cwd: &Path, timeout: Duration) -> Result<Ran,
     let sink = Arc::clone(&buffer);
     let thread = std::thread::spawn(move || {
         let mut chunk = [0u8; 8192];
+        // Bytes of a line that has not ended yet.
+        let mut pending: Vec<u8> = Vec::new();
         while let Ok(n) = reader.read(&mut chunk) {
             if n == 0 {
                 break;
+            }
+            if let Some(live) = &live {
+                pending.extend_from_slice(&chunk[..n]);
+                let cut = pending
+                    .iter()
+                    .rposition(|b| *b == b'\n' || *b == b'\r')
+                    .map(|i| i + 1)
+                    .or((pending.len() >= 4096).then_some(pending.len()));
+                if let Some(cut) = cut {
+                    let piece: Vec<u8> = pending.drain(..cut).collect();
+                    live(&String::from_utf8_lossy(&piece));
+                }
             }
             let mut b = sink.lock().unwrap_or_else(|e| e.into_inner());
             b.extend_from_slice(&chunk[..n]);
@@ -478,6 +535,11 @@ fn run_command(command: &[String], cwd: &Path, timeout: Duration) -> Result<Ran,
                 let cut = b.len() - KEEP_OUTPUT;
                 b.drain(..cut);
             }
+        }
+        if let Some(live) = &live
+            && !pending.is_empty()
+        {
+            live(&String::from_utf8_lossy(&pending));
         }
     });
     let started = Instant::now();
@@ -544,17 +606,18 @@ mod tests {
             &sh("echo one; echo two >&2; echo three; exit 4"),
             &dir,
             TIMEOUT,
+            None,
         )
         .unwrap();
         assert_eq!((r.code, r.timed_out), (Some(4), false));
         assert_eq!(r.output, "one\ntwo\nthree\n");
         assert_eq!(r.problem().unwrap(), "it ended with exit code 4");
-        let r = run_command(&sh("sleep 30"), &dir, Duration::from_millis(200)).unwrap();
+        let r = run_command(&sh("sleep 30"), &dir, Duration::from_millis(200), None).unwrap();
         assert!(r.timed_out && r.problem().unwrap().contains("did not finish"));
-        let e = run_command(&["no-such-program-gt7".to_owned()], &dir, TIMEOUT).unwrap_err();
+        let e = run_command(&["no-such-program-gt7".to_owned()], &dir, TIMEOUT, None).unwrap_err();
         assert!(e.contains("could not be started"), "{e}");
         // A long output keeps its end.
-        let r = run_command(&sh("seq 1 50000"), &dir, TIMEOUT).unwrap();
+        let r = run_command(&sh("seq 1 50000"), &dir, TIMEOUT, None).unwrap();
         assert!(r.output.ends_with("50000\n") && r.output.len() <= KEEP_OUTPUT + 8);
     }
 }
