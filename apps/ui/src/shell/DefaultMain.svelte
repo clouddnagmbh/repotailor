@@ -23,7 +23,9 @@
   $effect(() => {
     const dirty = ws.changes > 0;
     void app.set.active;
-    untrack(() => (fallback.current = dirty ? { kind: "changes" } : { kind: "graph" }));
+    untrack(() => {
+      fallback.current = dirty ? { kind: "changes" } : { kind: "graph" };
+    });
   });
 </script>
 
