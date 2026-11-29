@@ -186,14 +186,20 @@ export function highlight(ws: readonly string[], name: string): number[] {
 }
 
 /** What typing offers to start a new branch from, in the order ⇥ cycles: the branch you are on,
- *  the commit selected in the window (if any), then the branches the query matches. */
-export function startPoints(current: string | null, selectedCommit: string | undefined, matching: readonly SwitcherRow[]): string[] {
+ *  the commit selected in the window (if any, and not just the tip of that branch, `currentTip`),
+ *  then the branches the query matches. */
+export function startPoints(
+  current: string | null,
+  selectedCommit: string | undefined,
+  matching: readonly SwitcherRow[],
+  currentTip: string | null = null,
+): string[] {
   const out: string[] = [];
   const add = (s: string | null | undefined) => {
     if (s && !out.includes(s)) out.push(s);
   };
   add(current ?? "HEAD");
-  add(selectedCommit);
+  if (selectedCommit !== currentTip) add(selectedCommit);
   for (const r of matching) {
     if (r.kind === "create" || r.kind === "tag") continue;
     add(r.target);

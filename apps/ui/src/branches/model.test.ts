@@ -128,6 +128,8 @@ describe("creating", () => {
     const m = toRows([row("a"), row("b")], NOW);
     expect(startPoints("main", "abc123", m)).toEqual(["main", "abc123", "a", "b"]);
     expect(startPoints(null, undefined, m)).toEqual(["HEAD", "a", "b"]);
+    // The tip of the current branch (what a graph selects by default) is that branch already.
+    expect(startPoints("main", "abc123", m, "abc123")).toEqual(["main", "a", "b"]);
     expect(startPoints("a", undefined, m)).toEqual(["a", "b"]);
   });
 });

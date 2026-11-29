@@ -43,6 +43,8 @@ export class BranchSwitcher {
 
   #overviews = $state.raw<BranchOverview[]>([]);
   #tags = $state.raw<string[]>([]);
+  /** The commit the checked-out branch points at (a graph selects it by default). */
+  #currentTip = $state<string | null>(null);
   #deps: SwitcherDeps;
   #planSeq = 0;
   #planCache = new Map<string, { text: string; blocked: boolean } | null>();
@@ -68,7 +70,7 @@ export class BranchSwitcher {
   /** Name of the checked-out branch, `null` when detached or unknown. */
   readonly currentName = $derived(this.#overviews.find((o) => o.current)?.name ?? null);
   /** Start points ⇥ cycles through (first: the current branch). */
-  readonly starts = $derived.by(() => startPoints(this.currentName, this.app.nav.current?.selection.commit, this.filtered.rows));
+  readonly starts = $derived.by(() => startPoints(this.currentName, this.app.nav.current?.selection.commit, this.filtered.rows, this.#currentTip));
   readonly start = $derived(this.starts[this.startIndex % Math.max(1, this.starts.length)] ?? "HEAD");
   readonly create = $derived(createRow(this.query, this.#branchRows, this.start, refNameProblem));
   /** What is listed: the matches, then the row that creates the branch. */
@@ -107,6 +109,7 @@ export class BranchSwitcher {
       const [overviews, refs] = await Promise.all([this.app.backend.branches.list(), this.app.backend.git.refs()]);
       this.#overviews = overviews;
       this.#tags = refs.filter((r) => r.kind === "tag").map((r) => r.name);
+      this.#currentTip = refs.find((r) => r.current)?.target ?? null;
     } catch (e) {
       this.error = e instanceof Error ? e.message : String(e);
     } finally {
