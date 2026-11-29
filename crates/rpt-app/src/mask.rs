@@ -44,6 +44,11 @@ pub fn install_secret_source(source: Arc<dyn SecretSource>) -> bool {
 /// The summary of a failed operation without any secret: the scanner's findings, the secrets of
 /// the environment and the installed source (`failed: <error>` stays readable around the `***`).
 pub fn mask_failure(worktree: &Path, summary: &str) -> String {
+    masker(worktree).text(summary)
+}
+
+/// A [`Masker`] with the secrets of the environment and the installed source for `worktree`.
+pub fn masker(worktree: &Path) -> Masker {
     let mut secrets: Vec<String> = SECRET_ENV
         .iter()
         .filter_map(|n| std::env::var(n).ok())
@@ -51,7 +56,7 @@ pub fn mask_failure(worktree: &Path, summary: &str) -> String {
     if let Some(source) = SOURCE.get() {
         secrets.extend(source.secrets(worktree));
     }
-    Masker::new(secrets).text(summary)
+    Masker::new(secrets)
 }
 
 /// Masks strings of JSON values.

@@ -666,6 +666,13 @@ export interface HookRun {
   cancelled: boolean;
 }
 
+/** One piece of the Tauri event `lockfile://output`: whole lines of the running command, masked. */
+export interface LockfileOutput {
+  /** Repository-relative path of the lockfile being regenerated. */
+  path: string;
+  data: string;
+}
+
 /** One line of the Tauri event `hooks://output`. */
 export interface HookOutput {
   run: string;

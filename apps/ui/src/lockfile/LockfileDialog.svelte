@@ -6,6 +6,7 @@
      lockfile), runs it only after the button was pressed, and shows what it printed. When it fails
      the file is as it was. The result is one operation; undo (⌘/Ctrl+Z) brings the conflict back. -->
 <script lang="ts">
+  import { tick } from "svelte";
   import type { GitDialogProps } from "@tailor-kit/git-ui";
   import { Button } from "@tailor-kit/ui";
 
@@ -22,6 +23,24 @@
   let failed = $state(false);
   let done = $state(false);
   let busy = $state(false);
+  /** What the command printed so far, while it runs. */
+  let live = $state("");
+  let box = $state<HTMLPreElement | null>(null);
+  /** False once the user scrolled up from the end: the live output then stays where it is. */
+  let follow = true;
+
+  function onScroll() {
+    if (box) follow = box.scrollHeight - box.scrollTop - box.clientHeight < 24;
+  }
+
+  $effect(() => {
+    // Subscribed for the whole life of the dialog; only a running command prints.
+    return cfg.backend.lockfile.onOutput((o) => {
+      if (!busy || o.path !== plan?.path) return;
+      live += o.data;
+      if (follow) void tick().then(() => box && (box.scrollTop = box.scrollHeight));
+    });
+  });
 
   $effect(() => {
     void cfg.backend.lockfile.plan(cfg.path).then(
@@ -33,6 +52,8 @@
   async function run() {
     if (!plan) return;
     busy = true;
+    live = "";
+    follow = true;
     output = null;
     failed = false;
     try {
@@ -72,7 +93,10 @@
       </dl>
       <p class="hint">Nothing runs until you press the button. The command may download package information, as it does in a terminal. If it fails, the file stays as it is.</p>
     {/if}
-    {#if output !== null}
+    {#if busy}
+      <p class="label" data-testid="lockfile-running">Running <code>{commandLine(plan.command)}</code>…</p>
+      <pre class="output" bind:this={box} onscroll={onScroll} data-testid="lockfile-live" role="log" aria-live="off">{live}</pre>
+    {:else if output !== null}
       <p class="label">{failed ? "It did not work" : "Done"}</p>
       <pre class="output" class:bad={failed} data-testid="lockfile-output" role={failed ? "alert" : "status"}>{output}</pre>
     {/if}

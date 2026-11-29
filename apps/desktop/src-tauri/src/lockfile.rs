@@ -9,9 +9,11 @@
 use std::path::Path;
 
 use rpt_app::AppError;
-use rpt_app::lockfile::{LockfileService as _, Lockfiles, RegeneratePlan};
+use rpt_app::lockfile::{
+    LockfileOutput, LockfileService as _, Lockfiles, OUTPUT_EVENT, RegeneratePlan,
+};
 use rpt_app::oplog::OperationResult;
-use tauri::{AppHandle, Manager as _, Runtime, State};
+use tauri::{AppHandle, Emitter as _, Manager as _, Runtime, State};
 
 use crate::repos::Workspace;
 use crate::tabs::Tabs;
@@ -57,5 +59,17 @@ pub async fn lockfile_regenerate<R: Runtime>(
     let busy = app
         .try_state::<Workspace>()
         .map(|ws| ws.activity().begin(&wt.to_string_lossy()));
-    blocking(wt, busy, move |p| Lockfiles.regenerate(p, &plan)).await
+    // The output goes out as the event `lockfile://output` while the command runs.
+    let handle = app.clone();
+    let path = plan.path.clone();
+    let sink: rpt_app::lockfile::OutputSink = std::sync::Arc::new(move |data: &str| {
+        let _ = handle.emit(
+            OUTPUT_EVENT,
+            LockfileOutput {
+                path: path.clone(),
+                data: data.to_owned(),
+            },
+        );
+    });
+    blocking(wt, busy, move |p| Lockfiles.regenerate_with(p, &plan, sink)).await
 }

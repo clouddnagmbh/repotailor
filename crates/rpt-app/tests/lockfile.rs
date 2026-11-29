@@ -382,6 +382,57 @@ fn e2_the_command_runs_on_ours_and_its_result_is_staged() {
     assert!(log.count(w) >= 1);
 }
 
+/// The output arrives while the command runs, in print order, and without the secret.
+#[cfg(unix)]
+#[test]
+fn e2_the_output_arrives_live_in_order_and_masked() {
+    use std::sync::{Arc, Mutex};
+    use std::time::Instant;
+
+    let _log = undo_support::log();
+    let m = merge(
+        |w| write(w, "package-lock.json", "base\n"),
+        |w| write(w, "package-lock.json", "ours\n"),
+        |w| write(w, "package-lock.json", "theirs\n"),
+    );
+    let w = &m.work;
+    let token = format!("ghp_{}", "1A2b3C4d5E6f7G8h9I0jKlMnOpQrStUvWxYz");
+    override_with(
+        w,
+        &format!(
+            "\"sh -c 'echo first; sleep 1; echo token {token}; echo err >&2; sleep 1; echo last; echo regenerated > package-lock.json'\""
+        ),
+    );
+    let plan = Lockfiles.plan(w, "/package-lock.json").unwrap();
+    let seen: Arc<Mutex<Vec<(Instant, String)>>> = Arc::default();
+    let sink = {
+        let seen = Arc::clone(&seen);
+        Arc::new(move |data: &str| seen.lock().unwrap().push((Instant::now(), data.to_owned())))
+    };
+    let r = Lockfiles.regenerate_with(w, &plan, sink).unwrap();
+    let ended = Instant::now();
+    let seen = seen.lock().unwrap();
+    let all: String = seen.iter().map(|(_, d)| d.as_str()).collect();
+    assert_eq!(all.replace("***", "<m>"), "first\ntoken <m>\nerr\nlast\n");
+    // (The command line itself carries the token here, as a test double; the output must not.)
+    assert!(!all.contains(&token), "{all}");
+    assert!(
+        !r.message.contains(&format!("\ntoken {token}")),
+        "{}",
+        r.message
+    );
+    // The first line was there long before the command ended, the last one right before.
+    let first = seen.first().unwrap().0;
+    assert!(
+        ended.duration_since(first).as_millis() >= 1500,
+        "the first chunk came at the end"
+    );
+    assert!(seen.len() >= 3, "{seen:?}");
+    // The result is the same as without a sink.
+    assert!(r.message.contains("last"), "{}", r.message);
+    assert_eq!(read(w, "package-lock.json"), "regenerated\n");
+}
+
 #[test]
 fn e2_only_the_planned_command_of_a_conflicted_lockfile_runs() {
     undo_support::log();

@@ -48,6 +48,7 @@ import type {
   HookEnvironment,
   HookInfo,
   HookOutput,
+  LockfileOutput,
   HookRun,
   HostConfig,
   HostKeyDecision,
@@ -490,6 +491,9 @@ export interface LockfileApi {
   plan(path: string): Promise<RegeneratePlan>;
   /** Runs the plan the user confirmed, as the operation `lockfile-regenerate`. */
   regenerate(plan: RegeneratePlan): Promise<OperationResult>;
+  /** The output of a running `regenerate`, whole lines as they are printed (Tauri event
+   *  `lockfile://output`, `LockfileOutput`); returns the unsubscribe function. */
+  onOutput(handler: (output: LockfileOutput) => void): () => void;
 }
 
 /** "Back" (wave 8; Rust: `rpt_app::back`). */
