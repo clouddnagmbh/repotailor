@@ -58,3 +58,26 @@ test("G-6 the plugins page lists the bundled plugins and switches one off", asyn
   // A built-in plugin has no Remove.
   await expect(structure.getByRole("button", { name: "Remove" })).toHaveCount(0);
 });
+
+test("the daily changes view offers the structure diff of a changed data file, too", async ({ page }) => {
+  await page.goto("/?open=1&identity=1&scenario=clean");
+  await page.evaluate(async () => {
+    const w = window as unknown as {
+      rptMock: { git: { localCommit(f: Record<string, string>, m: string, a: string): string; writeWork(p: string, s: string): void } };
+      rptApp: { reload(): Promise<void> | void };
+    };
+    w.rptMock.git.localCommit({ "config.json": '{ "name": "demo", "port": 8080 }\n' }, "Add the config", "Ada Lovelace");
+    w.rptMock.git.writeWork("config.json", '{ "name": "demo", "port": 9090, "debug": true }\n');
+    await w.rptApp.reload();
+  });
+  await expect(page.getByTestId("changes-workspace")).toBeVisible();
+  await page.getByTestId("changes-workspace").getByText("config.json").first().click();
+  const picker = page.getByTestId("inline-diff").getByTestId("editor-picker");
+  await expect(picker).toBeVisible();
+  await picker.getByTestId("editor-extension").click();
+  await expect(page.getByTestId("structure-diff")).toBeVisible();
+  // Back to the own diff, with its line checkboxes.
+  await picker.getByTestId("editor-builtin").click();
+  await expect(page.getByTestId("structure-diff")).toHaveCount(0);
+  await expect(page.getByTestId("diff-unstaged")).toBeVisible();
+});

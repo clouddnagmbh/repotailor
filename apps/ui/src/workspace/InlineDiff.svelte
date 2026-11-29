@@ -10,6 +10,7 @@
   import type { GitDiff } from "@tailor-kit/git-ui/types";
   import { Banner, Button, EmptyState, Skeleton } from "@tailor-kit/ui";
   import { getGitViews } from "@tailor-kit/git-ui";
+  import FileEditorSwitch from "@tailor-kit/git-ui/extension/FileEditorSwitch.svelte";
 
   import { lineKey } from "../staging/model";
   import { openStagingView } from "../staging/state.svelte";
@@ -90,6 +91,9 @@
     {:else if s.diff.error}
       <div class="note"><Banner tone="danger">{s.diff.error}</Banner></div>
     {:else}
+      <!-- An extension's diff editor for this file (the plugin's "Structure", an add-on's) can be
+           chosen above the diff, as in the kit's views; the own diff stays the default. -->
+      <FileEditorSwitch path={file.path} from="HEAD" to={null}>
       {#if staged}
         <div class="block" data-testid="diff-staged">
           <h3>Staged <span class="muted">in the index; goes into the commit</span></h3>
@@ -167,6 +171,7 @@
       {#if !staged && !unstaged}
         <p class="muted pad">There is no diff to show for this file.</p>
       {/if}
+      </FileEditorSwitch>
     {/if}
   {/if}
 </section>
