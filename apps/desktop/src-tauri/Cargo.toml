@@ -6,7 +6,7 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
-# Lets build scripts of crates that depend on this one (the repotailor-pro distribution) read the
+# Lets build scripts of crates that depend on this one (the Pro distribution) read the
 # command list and the capabilities folder (`DEP_RPT_DESKTOP_COMMANDS`, `DEP_RPT_DESKTOP_CAPABILITIES`).
 links = "rpt-desktop"
 

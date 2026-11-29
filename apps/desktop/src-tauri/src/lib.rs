@@ -3,7 +3,7 @@
 
 //! The RepoTailor desktop app: a Tauri 2 shell over `rpt-app`.
 //!
-//! [`builder`] is the whole app without `run`, so a distribution (repotailor-pro) can build its
+//! [`builder`] is the whole app without `run`, so a distribution (such as Pro) can build its
 //! own binary from it: it adds its Tauri plugins with `.plugin(…)` and its state with
 //! `.manage(…)`, and reads the command list and capabilities from `DEP_RPT_DESKTOP_*`.
 

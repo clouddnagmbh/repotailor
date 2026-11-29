@@ -12,7 +12,7 @@ Wichtigste Randbedingungen (CLAUDE.md): Der Kern bleibt Apache 2.0 ohne Bezahlfu
 
 ### 1.1 Methode
 
-Worktree `rpt-ux` (Commit `7bcefc6`), Dev-Harness auf Port 5401, Pro-Harness (`repotailor-pro/dev`, Stand Welle 6/7) auf Port 5411. Playwright-Skripte (nicht eingecheckt) fuhren die Hauptbildschirme ab, zählten Klicks und Tasten und listeten alle sichtbaren Bedienelemente. Gelesen: `CLAUDE.md`, `docs/wellen/welle-1..7.md`, `docs/UMSTEIGER-CHECKLISTE.md`, Quellen von `AppShell`, `Sidebar`, `StatusBar`, `extensions/ai.ts`, im Kit `GitPanel`, `CommandPalette`, `shortcuts`, `views`; aus dem Pro-Repository `editions.ts`, `KONZEPT.md` (Abschnitt „UX und Design“) und die Assistenten-Module.
+Worktree `rpt-ux` (Commit `7bcefc6`), Dev-Harness auf Port 5401, Pro-Harness (Stand Welle 6/7) auf Port 5411. Playwright-Skripte (nicht eingecheckt) fuhren die Hauptbildschirme ab, zählten Klicks und Tasten und listeten alle sichtbaren Bedienelemente. Gelesen: `CLAUDE.md`, `docs/wellen/welle-1..7.md`, `docs/UMSTEIGER-CHECKLISTE.md`, Quellen von `AppShell`, `Sidebar`, `StatusBar`, `extensions/ai.ts`, im Kit `GitPanel`, `CommandPalette`, `shortcuts`, `views`; aus dem Pro-Repository `editions.ts`, `KONZEPT.md` (Abschnitt „UX und Design“) und die Assistenten-Module.
 
 ### 1.2 Die zehn größten Probleme
 
@@ -214,7 +214,7 @@ Regel: jede Grafik ist reines SVG/Canvas im Kit (`packages/git-ui/src/viz/**`, k
 | V14 | **Blame nach Alter** (Rand in 6 Altersstufen) | Blame ohne Färbung | Blame | E |
 | V15 | **Zusammenfassungs-Sparklines** je Tab (Commits der letzten 4 Wochen) | neu | Tab-Tooltip, Schnellwechsel ⌘P | E |
 
-**Pro bleibt Pro:** Review-Laufzeiten, Wissensinseln je Modul, Code-Hotspots (Aktivität × Komplexität) und alle KI-Auswertungen aus „Insights“ (`repotailor-pro/ui/src/insights`). Free zeigt nur Rohzahlen aus dem lokalen Log (V9, V10, V15), keine Bewertung und keine Auswertung über Personen hinaus „Commits je Autor“. *Abgrenzung zu „Hotspots“: Entscheidung 3 in 2.1.* Die Berechnung liegt als Befehle im Kern (`rpt_app::stats`, Abschnitt 12), läuft im Hintergrund-Thread mit Abbruch, ohne Netz.
+**Pro bleibt Pro:** Review-Laufzeiten, Wissensinseln je Modul, Code-Hotspots (Aktivität × Komplexität) und alle KI-Auswertungen aus „Insights“ (Pro). Free zeigt nur Rohzahlen aus dem lokalen Log (V9, V10, V15), keine Bewertung und keine Auswertung über Personen hinaus „Commits je Autor“. *Abgrenzung zu „Hotspots“: Entscheidung 3 in 2.1.* Die Berechnung liegt als Befehle im Kern (`rpt_app::stats`, Abschnitt 12), läuft im Hintergrund-Thread mit Abbruch, ohne Netz.
 
 ---
 
@@ -235,7 +235,7 @@ Regel: jede Grafik ist reines SVG/Canvas im Kit (`packages/git-ui/src/viz/**`, k
 
 Das ✨ der Kontextleiste öffnet die Palette **gefiltert auf KI-Aktionen der aktuellen Auswahl** (Auswahl = Commit → „Explain commit“; Änderungen → „Suggest message“, „Explain changes“; Konflikt → „Explain conflict“). Aktionen kommen aus denselben Erweiterungspunkten wie alle anderen (Kit `ExtensionAction`), erhalten eine neue optionale Eigenschaft `group: "ai"` (Kit-Zweig `w8/ai-inline`) und erscheinen so auch in Menüs unter einer Überschrift „AI“. Der Kern weiß nichts von Pro.
 
-### 9.3 Pro (liegt in `repotailor-pro`, hier nur der Erweiterungspunkt)
+### 9.3 Pro (liegt im Pro-Repo, hier nur der Erweiterungspunkt)
 
 Heute hängt Pro 19 Einträge in das Repository-Menü und kennt kein Panel. Neu, ohne Änderung der Lizenzgrenze:
 
