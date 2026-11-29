@@ -100,9 +100,9 @@ describe("tab bar layout and switcher scope", () => {
     expect(items.map((i) => (i.kind === "group" ? `[${i.group.name} ${i.open}/${i.total}]` : i.tab.name))).toEqual([
       "repotailor",
       "[Work 1/2]",
-      "requesttailor",
+      "webshop",
       "[My Stuff 1/1]",
-      "requesttailor-review",
+      "webshop-review",
     ]);
     expect(items.find((i) => i.kind === "group")).toMatchObject({ hasActive: true });
     const folded = s();

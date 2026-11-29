@@ -15,7 +15,7 @@ const tab = (page: Page, name: string | RegExp) => page.getByRole("tab", { name 
 test.describe("click targets", () => {
   test("T-01 a repository opens in one action", async ({ page }) => {
     const inputs = await trackInputs(page);
-    await page.goto("/?picks=/Users/dev/src/requesttailor");
+    await page.goto("/?picks=/Users/dev/src/webshop");
     await expect(page.getByTestId("empty-state")).toBeVisible();
     await inputs.reset();
     await page.getByRole("button", { name: "Open repository" }).first().click();
@@ -272,7 +272,7 @@ test.describe("W8-11 first start", () => {
 
   test("a dropped folder opens as a tab", async ({ page }) => {
     await page.goto("/");
-    await page.evaluate(() => (window as unknown as { rptDrop: (p: string[]) => void }).rptDrop(["/Users/dev/src/requesttailor"]));
-    await expect(page.getByTestId("repository-view")).toHaveAccessibleName("requesttailor");
+    await page.evaluate(() => (window as unknown as { rptDrop: (p: string[]) => void }).rptDrop(["/Users/dev/src/webshop"]));
+    await expect(page.getByTestId("repository-view")).toHaveAccessibleName("webshop");
   });
 });

@@ -30,6 +30,7 @@ import { MockPractice } from "./mock/practice";
 import { MockProfiles } from "./mock/profiles";
 import { MockRadar } from "./mock/radar";
 import { MockRebase } from "./mock/rebase";
+import { withMockPullRebase } from "./mock/pull-rebase";
 import { MockSecrets } from "./mock/rescue";
 import { MockSigning } from "./mock/signing";
 import { MockSsh } from "./mock/ssh";
@@ -51,8 +52,8 @@ export { MockBranches } from "./mock/branches";
 
 export const MOCK_REPOSITORIES: readonly RepoTab[] = [
   { id: "/Users/dev/src/repotailor", name: "repotailor", location: "~/src/repotailor", linked: false },
-  { id: "/Users/dev/src/requesttailor", name: "requesttailor", location: "~/src/requesttailor", linked: false },
-  { id: "/Users/dev/src/requesttailor-review", name: "requesttailor-review", location: "~/src/requesttailor-review", linked: true },
+  { id: "/Users/dev/src/webshop", name: "webshop", location: "~/src/webshop", linked: false },
+  { id: "/Users/dev/src/webshop-review", name: "webshop-review", location: "~/src/webshop-review", linked: true },
 ];
 
 export interface MockOptions {
@@ -235,6 +236,7 @@ export class MockBackend implements Backend {
     this.back = new MockBack(git.git);
     this.undo = new MockUndo(git.git);
     this.rebase = new MockRebase(git.git);
+    withMockPullRebase(this.git, this.rebase);
     this.practice = new MockPractice(git.git, this.tabs);
     this.repositories = git.repositories;
     this.review = git.review;

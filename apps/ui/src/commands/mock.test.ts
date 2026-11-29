@@ -22,8 +22,8 @@ async function abc(): Promise<MockTabs> {
 describe("MockTabs follows rpt_app::RepoSet", () => {
   it("opens in order and activates", async () => {
     const s = await (await abc()).list();
-    expect(names(s)).toEqual(["repotailor", "requesttailor", "requesttailor-review"]);
-    expect(active(s)).toBe("requesttailor-review");
+    expect(names(s)).toEqual(["repotailor", "webshop", "webshop-review"]);
+    expect(active(s)).toBe("webshop-review");
   });
 
   it("opening an open repository, also from a subfolder, activates it without a second tab", async () => {
@@ -39,15 +39,15 @@ describe("MockTabs follows rpt_app::RepoSet", () => {
 
   it("activate needs an open tab", async () => {
     const tabs = await abc();
-    expect(active(await tabs.activate(B))).toBe("requesttailor");
+    expect(active(await tabs.activate(B))).toBe("webshop");
     await expect(tabs.activate("/x")).rejects.toBeInstanceOf(BackendError);
-    expect(active(await tabs.list())).toBe("requesttailor");
+    expect(active(await tabs.list())).toBe("webshop");
   });
 
   it("closing the active tab activates the right, then the left neighbour", async () => {
     const tabs = await abc();
     await tabs.activate(B);
-    expect(active(await tabs.close(B))).toBe("requesttailor-review");
+    expect(active(await tabs.close(B))).toBe("webshop-review");
     expect(active(await tabs.close(C))).toBe("repotailor");
     expect(await tabs.close(A)).toEqual({ tabs: [], active: null });
   });
@@ -55,26 +55,26 @@ describe("MockTabs follows rpt_app::RepoSet", () => {
   it("closing another tab keeps the active one", async () => {
     const tabs = await abc();
     const s = await tabs.close(A);
-    expect(names(s)).toEqual(["requesttailor", "requesttailor-review"]);
-    expect(active(s)).toBe("requesttailor-review");
+    expect(names(s)).toEqual(["webshop", "webshop-review"]);
+    expect(active(s)).toBe("webshop-review");
     await expect(tabs.close(A)).rejects.toMatchObject({ kind: "not-found" });
   });
 
   it("reorder moves and clamps", async () => {
     const tabs = await abc();
-    expect(names(await tabs.reorder(C, 0))).toEqual(["requesttailor-review", "repotailor", "requesttailor"]);
+    expect(names(await tabs.reorder(C, 0))).toEqual(["webshop-review", "repotailor", "webshop"]);
     const s = await tabs.reorder(C, 99);
-    expect(names(s)).toEqual(["repotailor", "requesttailor", "requesttailor-review"]);
-    expect(active(s)).toBe("requesttailor-review");
+    expect(names(s)).toEqual(["repotailor", "webshop", "webshop-review"]);
+    expect(active(s)).toBe("webshop-review");
   });
 
   it("the picker opens the next repository; a cancelled picker changes nothing", async () => {
     const tabs = new MockTabs({ picks: [B, null] });
-    expect(active(await tabs.pick())).toBe("requesttailor");
-    expect(names(await tabs.pick())).toEqual(["requesttailor"]);
+    expect(active(await tabs.pick())).toBe("webshop");
+    expect(names(await tabs.pick())).toEqual(["webshop"]);
     const auto = new MockTabs();
     await auto.pick();
-    expect(names(await auto.pick())).toEqual(["repotailor", "requesttailor"]);
+    expect(names(await auto.pick())).toEqual(["repotailor", "webshop"]);
   });
 
   it("returns copies: changing an answer does not change the set", async () => {
@@ -183,7 +183,7 @@ describe("MockBackend workspace part (wave 1, strand C)", () => {
     const backend = new MockBackend();
     await backend.tabs.open(MOCK_REPOSITORIES[1]!.id);
     await backend.tabs.open(MOCK_REPOSITORIES[0]!.id);
-    expect((await backend.workspace.recent()).map((t) => t.name)).toEqual(["repotailor", "requesttailor", "requesttailor-review"]);
+    expect((await backend.workspace.recent()).map((t) => t.name)).toEqual(["repotailor", "webshop", "webshop-review"]);
   });
 
   it("summaries come from the mock Git unless the scenario overrides them; sync settings keep a minimum", async () => {

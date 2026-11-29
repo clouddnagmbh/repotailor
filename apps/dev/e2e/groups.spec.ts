@@ -21,7 +21,7 @@ async function newGroup(page: Page, tab: string, name: string) {
 test("a group is made from a tab, shown as a section, renamed, folded and deleted", async ({ page }) => {
   await page.goto("/?open=3");
   await expect(headers(page)).toHaveCount(0);
-  await newGroup(page, "requesttailor-review", "Work");
+  await newGroup(page, "webshop-review", "Work");
   await expect(headers(page)).toHaveCount(1);
   await expect(headers(page).first()).toContainText("Work");
   await expect(headers(page).first()).toContainText("1/1");
@@ -47,23 +47,23 @@ test("a group is made from a tab, shown as a section, renamed, folded and delete
 
 test("tabs move between groups; a repository is in one group only", async ({ page }) => {
   await page.goto("/?open=3");
-  await newGroup(page, "requesttailor-review", "One");
-  await newGroup(page, "requesttailor-review", "Two");
+  await newGroup(page, "webshop-review", "One");
+  await newGroup(page, "webshop-review", "Two");
   await expect(headers(page)).toHaveCount(2);
   await expect(headers(page).nth(0)).toContainText("0/0");
   await expect(headers(page).nth(1)).toContainText("1/1");
-  await tabs(page).filter({ hasText: "requesttailor-review" }).click({ button: "right" });
+  await tabs(page).filter({ hasText: "webshop-review" }).click({ button: "right" });
   await page.getByRole("menuitem", { name: "Move to One" }).click();
   await expect(headers(page).nth(0)).toContainText("1/1");
   await expect(headers(page).nth(1)).toContainText("0/0");
-  await tabs(page).filter({ hasText: "requesttailor-review" }).click({ button: "right" });
+  await tabs(page).filter({ hasText: "webshop-review" }).click({ button: "right" });
   await page.getByRole("menuitem", { name: "Remove from One" }).click();
   await expect(headers(page).nth(0)).toContainText("0/0");
 });
 
 test("a name that exists is refused and shown", async ({ page }) => {
   await page.goto("/?open=3");
-  await newGroup(page, "requesttailor-review", "Work");
+  await newGroup(page, "webshop-review", "Work");
   await newGroup(page, "repotailor", "work");
   await expect(headers(page)).toHaveCount(1);
   await expect(page.getByRole("alert")).toContainText("exists");
@@ -71,8 +71,8 @@ test("a name that exists is refused and shown", async ({ page }) => {
 
 test("closing a group closes its tabs, opening it brings them back", async ({ page }) => {
   await page.goto("/?open=3");
-  await newGroup(page, "requesttailor-review", "Work");
-  await tabs(page).filter({ hasText: "requesttailor" }).first().click({ button: "right" });
+  await newGroup(page, "webshop-review", "Work");
+  await tabs(page).filter({ hasText: "webshop" }).first().click({ button: "right" });
   await page.getByRole("menuitem", { name: "Move to Work" }).click();
   await expect(headers(page).first()).toContainText("2/2");
 
@@ -89,14 +89,14 @@ test("closing a group closes its tabs, opening it brings them back", async ({ pa
 
 test("the quick switcher filters by group, with a prefix or a chip, closed repositories included", async ({ page }) => {
   await page.goto("/?open=2");
-  await newGroup(page, "requesttailor", "Work");
+  await newGroup(page, "webshop", "Work");
   await page.getByRole("button", { name: "Actions for group Work" }).click();
   await page.getByRole("menuitem", { name: "Close all" }).click();
 
   await page.keyboard.press(`${mod}+p`);
   await page.keyboard.type("group:work");
   await expect(options(page)).toHaveCount(1);
-  await expect(options(page).first()).toContainText("requesttailor");
+  await expect(options(page).first()).toContainText("webshop");
   await expect(options(page).first()).not.toContainText("open");
   await page.keyboard.type(" zzz");
   await expect(options(page)).toHaveCount(0);
@@ -110,12 +110,12 @@ test("the quick switcher filters by group, with a prefix or a chip, closed repos
   await expect(options(page)).toHaveCount(1);
   expect(all).toBeGreaterThan(1);
   await page.keyboard.press("Enter");
-  await expect(page.getByTestId("repository-view")).toHaveAccessibleName("requesttailor");
+  await expect(page.getByTestId("repository-view")).toHaveAccessibleName("webshop");
 });
 
 test("dragging a tab onto a group header puts it into the group", async ({ page }) => {
   await page.goto("/?open=3");
-  await newGroup(page, "requesttailor-review", "Work");
+  await newGroup(page, "webshop-review", "Work");
   await tabs(page).filter({ hasText: "repotailor" }).dragTo(headers(page).first());
   await expect(headers(page).first()).toContainText("2/2");
 });
@@ -123,21 +123,21 @@ test("dragging a tab onto a group header puts it into the group", async ({ page 
 test("the number shortcuts and Ctrl+Tab follow the order of the tab bar", async ({ page }) => {
   await page.goto("/?open=3");
   await newGroup(page, "repotailor", "Work");
-  await tabs(page).filter({ hasText: "requesttailor-review" }).click({ button: "right" });
+  await tabs(page).filter({ hasText: "webshop-review" }).click({ button: "right" });
   await page.getByRole("menuitem", { name: "Move to Work" }).click();
-  // On screen: requesttailor, then the group Work with repotailor and requesttailor-review.
-  await expect(tabs(page).nth(0)).toContainText("requesttailor");
+  // On screen: webshop, then the group Work with repotailor and webshop-review.
+  await expect(tabs(page).nth(0)).toContainText("webshop");
   const view = page.getByTestId("repository-view");
   await page.keyboard.press(`${mod}+1`);
-  await expect(view).toHaveAccessibleName("requesttailor");
+  await expect(view).toHaveAccessibleName("webshop");
   await page.keyboard.press(`${mod}+2`);
   await expect(view).toHaveAccessibleName("repotailor");
   await page.keyboard.press("Control+Tab");
-  await expect(view).toHaveAccessibleName("requesttailor-review");
+  await expect(view).toHaveAccessibleName("webshop-review");
   await page.keyboard.press("Control+Tab");
-  await expect(view).toHaveAccessibleName("requesttailor");
+  await expect(view).toHaveAccessibleName("webshop");
   // A collapsed group is skipped.
   await page.getByRole("button", { name: "Group Work", exact: true }).click();
   await page.keyboard.press("Control+Tab");
-  await expect(view).toHaveAccessibleName("requesttailor");
+  await expect(view).toHaveAccessibleName("webshop");
 });

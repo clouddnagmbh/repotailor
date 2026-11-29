@@ -15,9 +15,9 @@ const deliver = (page: Page, url: string) =>
   page.evaluate((u) => (window as unknown as { rptOpenLink: (u: string) => void }).rptOpenLink(u), url);
 
 test("an open link from the start of the app opens the folder as a tab", async ({ page }) => {
-  await page.goto(link("repotailor://open?path=%2FUsers%2Fdev%2Fsrc%2Frequesttailor"));
+  await page.goto(link("repotailor://open?path=%2FUsers%2Fdev%2Fsrc%2Fwebshop"));
   await expect(tabs(page)).toHaveCount(2);
-  await expect(page.getByTestId("repository-view")).toHaveAccessibleName("requesttailor");
+  await expect(page.getByTestId("repository-view")).toHaveAccessibleName("webshop");
 });
 
 test("an open link for a folder that is already a tab activates it, no second tab", async ({ page }) => {
@@ -30,8 +30,8 @@ test("an open link for a folder that is already a tab activates it, no second ta
 
 test("a folder inside a working tree opens that working tree", async ({ page }) => {
   await page.goto("/?open=1");
-  await deliver(page, "repotailor://open?path=%2FUsers%2Fdev%2Fsrc%2Frequesttailor%2Fcrates");
-  await expect(page.getByTestId("repository-view")).toHaveAccessibleName("requesttailor");
+  await deliver(page, "repotailor://open?path=%2FUsers%2Fdev%2Fsrc%2Fwebshop%2Fcrates");
+  await expect(page.getByTestId("repository-view")).toHaveAccessibleName("webshop");
 });
 
 test("a folder that is no working tree shows a plain message and changes no tab", async ({ page }) => {

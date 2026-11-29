@@ -20,6 +20,18 @@ test("every tab shows branch, ahead/behind and number of changes", async ({ page
   await expect(tabs(page).nth(1)).toHaveAccessibleDescription("Branch main, 2 to push, 3 changes");
 });
 
+test("a long tab name gives way; the summary stays on one line", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 700 });
+  await page.goto("/?open=3&summary=1:0:3:7");
+  const summaries = page.getByTestId("tab-summary");
+  await expect(summaries).toHaveCount(3);
+  const line = await summaries.nth(0).evaluate((e) => parseFloat(getComputedStyle(e).lineHeight) || 20);
+  for (const s of await summaries.all()) {
+    const box = (await s.boundingBox())!;
+    expect(box.height).toBeLessThan(line * 1.5);
+  }
+});
+
 test("a failed background fetch is a quiet sign at the tab, not a dialog", async ({ page }) => {
   await page.goto("/?open=2&fetchIssue=1");
   const sign = page.getByTestId("tab-fetch-issue");
@@ -45,7 +57,7 @@ test("the sidebar lists branches, remotes, tags, stashes and worktrees", async (
   await expect(sidebar.getByRole("region", { name: "Stashes" })).toHaveCount(0);
   const worktrees = items("Worktrees");
   await expect(worktrees).toHaveCount(3);
-  await expect(worktrees.nth(0)).toContainText("requesttailor");
+  await expect(worktrees.nth(0)).toContainText("webshop");
   await expect(worktrees.nth(0)).toContainText("main");
   await expect(worktrees.nth(1)).toContainText("review/pr-12");
   await expect(worktrees.nth(2)).toContainText("locked");
@@ -56,7 +68,7 @@ test("the sidebar lists branches, remotes, tags, stashes and worktrees", async (
 test("a worktree opens as its own tab", async ({ page }) => {
   await page.goto("/?open=2");
   const sidebar = page.getByRole("navigation", { name: "Repository" });
-  await sidebar.getByRole("region", { name: "Worktrees" }).getByRole("button", { name: /requesttailor-review/ }).click();
+  await sidebar.getByRole("region", { name: "Worktrees" }).getByRole("button", { name: /webshop-review/ }).click();
   await expect(tabs(page)).toHaveCount(3);
-  await expect(page.getByTestId("repository-view")).toHaveAccessibleName("requesttailor-review");
+  await expect(page.getByTestId("repository-view")).toHaveAccessibleName("webshop-review");
 });

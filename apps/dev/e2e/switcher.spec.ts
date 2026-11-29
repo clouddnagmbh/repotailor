@@ -12,16 +12,16 @@ const view = (page: Page) => page.getByTestId("repository-view");
 
 test("lists open and recent repositories; typing filters; Enter switches", async ({ page }) => {
   await page.goto("/?open=2");
-  await expect(view(page)).toHaveAccessibleName("requesttailor");
+  await expect(view(page)).toHaveAccessibleName("webshop");
   await page.keyboard.press(`${mod}+p`);
   await expect(page.getByRole("dialog", { name: "Switch repository" })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Repository" })).toBeFocused();
   // Open ones first (marked), then the recent one that is not open, then the commands.
   await expect(options(page).nth(0)).toContainText("repotailor");
   await expect(options(page).nth(0)).toContainText("open");
-  await expect(options(page).nth(1)).toContainText("requesttailor");
-  await expect(options(page).filter({ hasText: "requesttailor-review" })).toContainText("~/src/requesttailor-review");
-  await expect(options(page).filter({ hasText: "requesttailor-review" })).not.toContainText("open");
+  await expect(options(page).nth(1)).toContainText("webshop");
+  await expect(options(page).filter({ hasText: "webshop-review" })).toContainText("~/src/webshop-review");
+  await expect(options(page).filter({ hasText: "webshop-review" })).not.toContainText("open");
 
   await page.keyboard.type("rpotl");
   await expect(options(page)).toHaveCount(1);
@@ -48,7 +48,7 @@ test("a recent repository that is not open opens as a tab; arrows choose; Escape
   await page.keyboard.type("review");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("tablist", { name: "Repositories" }).getByRole("tab")).toHaveCount(2);
-  await expect(view(page)).toHaveAccessibleName("requesttailor-review");
+  await expect(view(page)).toHaveAccessibleName("webshop-review");
 });
 
 test("nothing matches: the list says so and Enter does nothing", async ({ page }) => {
@@ -68,7 +68,7 @@ test("works from the empty state too", async ({ page }) => {
   await page.keyboard.type("^"); // matches nothing but keeps the box usable
   await page.keyboard.press("Escape");
   await page.keyboard.press(`${mod}+p`);
-  await page.keyboard.type("requesttailor-review");
+  await page.keyboard.type("webshop-review");
   await page.keyboard.press("Enter");
-  await expect(view(page)).toHaveAccessibleName("requesttailor-review");
+  await expect(view(page)).toHaveAccessibleName("webshop-review");
 });

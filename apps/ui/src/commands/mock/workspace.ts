@@ -56,14 +56,14 @@ export class MockWorkspace implements WorkspaceApi {
     };
   };
 
-  /** The main working tree and, for requesttailor, its linked review worktree. */
+  /** The main working tree and, for webshop, its linked review worktree. */
   worktrees: WorkspaceApi["worktrees"] = async (id) => {
     const main: WorktreeInfo = { path: id, branch: "main", head: HEAD, main: true, locked: false, missing: false };
-    if (id !== `${SRC}/requesttailor`) return [main];
+    if (id !== `${SRC}/webshop`) return [main];
     return [
       main,
-      { path: `${SRC}/requesttailor-review`, branch: "review/pr-12", head: HEAD, main: false, locked: false, missing: false },
-      { path: `${SRC}/requesttailor-old`, head: HEAD, main: false, locked: true, missing: true },
+      { path: `${SRC}/webshop-review`, branch: "review/pr-12", head: HEAD, main: false, locked: false, missing: false },
+      { path: `${SRC}/webshop-old`, head: HEAD, main: false, locked: true, missing: true },
     ];
   };
 

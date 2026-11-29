@@ -220,9 +220,13 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    min-width: 0;
     cursor: default;
   }
+  /* The name gives way (ellipsis), the summary never wraps. */
   .summary {
+    flex-shrink: 0;
+    white-space: nowrap;
     margin-right: var(--rt-space-2);
     color: var(--rt-fg-muted);
     font-family: var(--rt-font-mono);

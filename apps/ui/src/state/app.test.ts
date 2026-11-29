@@ -23,7 +23,7 @@ describe("AppState", () => {
     expect(app.error).toMatch(/not inside a Git working tree/);
     await app.open(B);
     expect(app.error).toBeNull();
-    expect(app.activeTab?.name).toBe("requesttailor");
+    expect(app.activeTab?.name).toBe("webshop");
   });
 
   it("cycles through the tabs in both directions, wrapping around", async () => {
