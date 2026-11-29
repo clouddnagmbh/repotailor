@@ -18,14 +18,14 @@ The first release of RepoTailor: a fast, open Git client for macOS and Windows i
 
 ## Fast, and measured
 
-Every performance promise is a budget that gates the release; the numbers for macOS and Windows are on the benchmark page of the website.
+Every performance promise is a budget in `perf/budgets.toml` that the release is measured against.
 
 ## Install
 
-- macOS 11 or later (universal, signed and notarized): `brew install --cask clouddnagmbh/tap/repotailor`, or the DMG below.
-- Windows 10 or 11 (x64 and ARM64, signed): `winget install CloudDNA.RepoTailor`, or the installer below.
+- macOS 11 or later (universal for Apple silicon and Intel, signed and notarized): the DMG below. A Homebrew cask follows.
+- Windows 10 or 11 (x64 and ARM64): the signed installers follow and will be added to this release, then `winget install CloudDNA.RepoTailor`.
 
-Check files against `SHA256SUMS`. RepoTailor never checks for updates by itself; update with `brew upgrade --cask repotailor`, `winget upgrade CloudDNA.RepoTailor` or a new download.
+Check the file against `SHA256SUMS` (`shasum -a 256 -c SHA256SUMS`). RepoTailor never checks for updates by itself; update with a new download from this page or https://repotailor.com/download.
 
 ## Privacy
 
@@ -36,6 +36,5 @@ No account, no telemetry, no update check. The app talks to your Git host and, i
 - Rebase: `--rebase-merges` and `exec`/`break`/`label` steps are not supported in the editor; use the command line for those.
 - Pasted commands with pipes, redirects or variables are explained and declined.
 - Linux builds are not provided.
-- Windows: SmartScreen may warn until the signing certificate has a reputation.
 
 Documentation: https://repotailor.com/docs/index.html. Report problems at https://github.com/clouddnagmbh/repotailor/issues.

@@ -10,7 +10,7 @@ anything: every step that does is named as a hand step. There is no updater and 
 | `scripts/release/bump.mjs <version>` / `--check` | Sets the version in `Cargo.toml`, `tauri.conf.json` and the `package.json` files, or checks that they agree |
 | `scripts/release/macos.mjs` | Universal app and `repotailor`, signs (Hardened Runtime, timestamp), notarizes, staples, builds and signs the DMG, verifies |
 | `scripts/release/windows.mjs` | NSIS installers for x64 and arm64 with `repotailor.exe`, signs installer, app and CLI with `signtool`, verifies |
-| `scripts/release/sums.mjs <version>` | Writes `SHA256SUMS` for the three installers |
+| `scripts/release/sums.mjs <version> [--available]` | Writes `SHA256SUMS` for the three installers; `--available` lists only those present (macOS first, Windows later) |
 | `scripts/release/packaging.mjs <version>` | Renders the Homebrew cask and the winget manifests from `packaging/` and `SHA256SUMS` |
 | `scripts/release/website.mjs` | Builds the static website (`--check` verifies it, `--require-measured` is the release gate) |
 | `scripts/release/public-ready.mjs` | The checks before the repository goes public |
@@ -24,7 +24,8 @@ All of them take `--dry-run` where they run commands, which prints the commands 
    `RPT_APPLE_SIGNING_IDENTITY` for another machine.
 2. **Notarization profile.** `xcrun notarytool store-credentials repotailor-notary` once (Apple ID,
    app-specific password, team `D8U27Z2A6H`; the password goes into the keychain, never into a file).
-   Then `export RPT_NOTARY_PROFILE=repotailor-notary` for the release run.
+   Then `export RPT_NOTARY_PROFILE=repotailor-notary` for the release run. Any existing profile of the
+   same Apple team works; the variable names it.
 3. **Windows signing.** Install the code signing certificate in the certificate store of the Windows
    build machine; `export RPT_WINDOWS_CERT_THUMBPRINT=<SHA-1 thumbprint>` (`RPT_WINDOWS_TIMESTAMP_URL`
    optional, default `http://timestamp.digicert.com`). Needs Visual Studio build tools (x64 and ARM64),

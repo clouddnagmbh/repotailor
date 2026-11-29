@@ -7,7 +7,7 @@
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -91,13 +91,16 @@ export function sha256(path) {
 }
 
 /** `SHA256SUMS` text (`<hex>  <name>` per line, as `shasum -a 256` prints) for files in `dir`, in release order. */
-export function sumsText(dir, version) {
-  const files = artifacts(version).filter((f) => f !== "SHA256SUMS");
+export function sumsText(dir, version, { available = false } = {}) {
+  let files = artifacts(version).filter((f) => f !== "SHA256SUMS");
+  // `available`: a release that ships some platforms first (macOS before Windows) lists only the files present.
+  if (available) files = files.filter((f) => existsSync(join(dir, f)));
+  if (files.length === 0) throw new Error(`no installer of ${version} in ${dir}`);
   return files.map((f) => `${sha256(join(dir, f))}  ${f}`).join("\n") + "\n";
 }
 
-export function writeSums(dir, version) {
-  const text = sumsText(dir, version);
+export function writeSums(dir, version, options = {}) {
+  const text = sumsText(dir, version, options);
   writeFileSync(join(dir, "SHA256SUMS"), text);
   return text;
 }

@@ -49,6 +49,15 @@ test("SHA256SUMS lists the installers in release order and parses back", () => {
   assert.throws(() => sumsText(mkdtempSync(join(tmpdir(), "rpt-empty-")), "1.0.0"));
 });
 
+test("SHA256SUMS with available: only the installers present, none is an error", () => {
+  const dir = mkdtempSync(join(tmpdir(), "rpt-sums-mac-"));
+  writeFileSync(join(dir, "RepoTailor_1.0.0_macos_universal.dmg"), "dmg");
+  assert.throws(() => sumsText(dir, "1.0.0"));
+  const lines = sumsText(dir, "1.0.0", { available: true }).trim().split("\n");
+  assert.deepEqual(lines.map((l) => l.split("  ")[1]), ["RepoTailor_1.0.0_macos_universal.dmg"]);
+  assert.throws(() => sumsText(mkdtempSync(join(tmpdir(), "rpt-empty-")), "1.0.0", { available: true }));
+});
+
 test("macOS signing: Hardened Runtime and a timestamp, ad hoc without a timestamp", () => {
   const real = codesignArgs("Developer ID Application: X (ABCDE12345)", "/a.app");
   assert.deepEqual(real, ["--force", "--sign", "Developer ID Application: X (ABCDE12345)", "--options", "runtime", "--timestamp", "/a.app"]);
