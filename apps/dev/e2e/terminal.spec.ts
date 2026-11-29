@@ -95,3 +95,61 @@ test("the choices an older version kept in the window are taken over once", asyn
   await expect(page.getByRole("checkbox", { name: "Built-in terminal" })).toBeChecked();
   await expect(page.getByRole("spinbutton", { name: "Font size" })).toHaveValue("18");
 });
+
+test("search in the terminal: count, next and previous, Esc returns the focus, Ctrl+F stays with the shell", async ({ page }) => {
+  await page.goto("/?open=1");
+  await switchOn(page);
+  await page.keyboard.press("Control+`");
+  const screen = page.locator('[data-testid="terminal-pane"]:visible .xterm-rows');
+  await expect(screen).toContainText("Mock terminal in");
+  const helper = page.locator('[data-testid="terminal-pane"]:visible .xterm-helper-textarea');
+  await helper.focus();
+  for (const line of ["echo needle one", "echo hay", "echo needle two"]) {
+    await page.keyboard.type(line);
+    await page.keyboard.press("Enter");
+  }
+  await expect(screen).toContainText("needle two");
+
+  // Plain Ctrl+F is for the shell (readline): no search bar.
+  await page.keyboard.press("Control+f");
+  await expect(page.getByTestId("terminal-search")).toHaveCount(0);
+
+  const mac = await page.evaluate(() => /Mac|iPhone|iPad/.test(navigator.platform));
+  await page.keyboard.press(mac ? "Meta+f" : "Control+Shift+f");
+  const bar = page.getByTestId("terminal-search");
+  await expect(bar).toBeVisible();
+  const input = page.getByTestId("terminal-search-input");
+  await expect(input).toBeFocused();
+
+  // Each echo shows "needle" twice (the typed command and its output): four matches.
+  const count = page.getByTestId("terminal-search-count");
+  await input.fill("needle");
+  await expect(count).toHaveText(/\d of 4/);
+  await input.press("Enter");
+  const first = (await count.innerText()).trim();
+  await input.press("Enter");
+  const second = (await count.innerText()).trim();
+  expect(second).not.toBe(first);
+  await input.press("Shift+Enter");
+  await expect(count).toHaveText(first);
+
+  await input.fill("nothing-like-this");
+  await expect(count).toHaveText("No results");
+
+  // Case toggle and regex: an invalid expression is a note, not an error.
+  await input.fill("NEEDLE");
+  await expect(count).toHaveText(/of 4/);
+  await page.getByTestId("terminal-search-case").click();
+  await expect(count).toHaveText("No results");
+  await page.getByTestId("terminal-search-case").click();
+  await page.getByTestId("terminal-search-regex").click();
+  await input.fill("needle (");
+  await expect(count).toHaveText("Not a valid regular expression");
+  await input.fill("nee+dle \\w+");
+  await expect(count).toHaveText(/of 4/);
+
+  // Esc closes the bar and the terminal has the focus again.
+  await input.press("Escape");
+  await expect(bar).toHaveCount(0);
+  await expect(helper).toBeFocused();
+});
