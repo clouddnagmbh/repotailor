@@ -456,6 +456,18 @@ Branch-Karte (V1), Radar als Bild (V5), Zeitleiste (V6), Diff-Minimap (V8), Date
 
 ---
 
+### Folgepunkte nach dem Gate (29.11.2026)
+
+| Punkt | Umsetzung | Status |
+| --- | --- | --- |
+| Umbenennung zu RepoTailor | `rename-repotailor.py` auf Kern (`37d1c6c`, volles Gate grün), Kit `v0.8.7` (nur Text) und Pro (auf Kern-Welle 8 angehoben, Pro-Gate grün); GitHub-Repos noch unter den alten Namen | ◐ offen: Umbenennen der GitHub-Repos (Freigabe des Projektverantwortlichen) |
+| Auswahl im Graphen | Kit `v0.8.8` `GitHost.selected`; `shell/graph-selection.ts` macht das gewählte Commit zur Auswahl (ohne den Inspektor zu öffnen, `select(…, { reveal: false })`); ⌘⇧E und das ✨ der Kontextleiste erklären es (`w8-ai.spec.ts`) | ☑ |
+| Blame doppelt in den Commit-Details | Kit `v0.8.8`: der eigene Knopf des Kits weicht einer Inline-Aktion gleicher Id (`w8-graph.spec.ts`) | ☑ |
+| Editor-Wahl in der Änderungsansicht | `InlineDiff` zeigt `FileEditorSwitch` des Kits („Structure“, `fileEditors` der Zusätze; `structure.spec.ts`) | ☑ |
+| Startpunkt im Branch-Schnellwechsel | die Spitze des aktuellen Branches ist kein zweiter Startpunkt (Folge der Graph-Auswahl) | ☑ |
+| Reflog-Eintrag beim Wechsel im Kit | bleibt als Naht in `back.rs` (erkennt selbst, wenn das Kit einmal loggt); eine Kit-Änderung änderte auch das Reflog von RequestTailor | bewusst gelassen |
+| Konflikt-Hinweise im Zeilen-Editor | Kit-Hinweise sind synchron und wegklickbar, `conflictBanners` asynchron; eine Brücke bräuchte eigenen Zwischenspeicher. Einziger Nutzer wäre ein Zusatz | offen, bis ein Zusatz es braucht |
+
 ## 15. Bewusst ausgelassen
 
 - **Kein Web-Client, kein Mobil, keine Teamfunktion**; keine Änderungen am Git-Kern außer lesenden Übersichten (`branches_list`, `sync_overview`, `stats_*`).
