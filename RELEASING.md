@@ -33,7 +33,8 @@ All of them take `--dry-run` where they run commands, which prints the commands 
 4. **Homebrew tap.** Create the repository `clouddnagmbh/homebrew-tap`; the cask goes to `Casks/repotailor.rb`.
 5. **winget.** A fork of `microsoft/winget-pkgs` under the company account; manifests go to
    `manifests/c/CloudDNA/RepoTailor/<version>/`.
-6. **Website.** Register `repotailor.com`, point DNS at GitHub Pages, enable Pages for the branch `gh-pages`.
+6. **Website.** `repotailor.com` is served by Vercel from the repository `clouddnagmbh/repotailor-website`
+   (project `repotailor-website`, live since 29.11.2026; a push to its `main` deploys). `www` redirects to the apex.
 
 ## Release checklist
 
@@ -60,9 +61,10 @@ Work on a clean `main`. Replace `1.0.0` by the version.
    `repotailor --version` in a new terminal, and uninstall removes the PATH entry.
 8. **Checksums and packaging.** `node scripts/release/sums.mjs 1.0.0`, then
    `node scripts/release/packaging.mjs 1.0.0`. Result in `target/release-dist/packaging/`.
-9. **Website.** `node scripts/release/website.mjs --require-measured`, then
-   `node scripts/release/website.mjs --out target/website` and publish the contents of `target/website`
-   to the branch `gh-pages` (hand step; it contains `CNAME` and `.nojekyll`).
+9. **Website.** `node scripts/release/website.mjs --require-measured` (benchmark gate). Then, in
+   `repotailor-website`, enter the release in `site.config.mjs` (`downloads`, `version`, `releases`, the files
+   with size and SHA-256 from `SHA256SUMS`, `github` once the repository is public), run `npm run check` and
+   push after step 12 (hand step: the push deploys).
 10. **GitHub release (draft).** `gh release create v1.0.0 --draft --title "RepoTailor 1.0.0" --notes-file launch/release-notes.md target/release-dist/RepoTailor_1.0.0_* target/release-dist/SHA256SUMS`
     Review the draft by hand.
 11. **Homebrew.** Copy `packaging/homebrew/Casks/repotailor.rb` into the tap and push. On a fresh macOS user:
