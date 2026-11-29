@@ -5810,7 +5810,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-app"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -5841,7 +5841,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-cli"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "lexopt",
  "rpt-app",
@@ -5854,7 +5854,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-desktop"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "base64 0.22.1",
  "rpt-app",
@@ -5872,7 +5872,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-hosts"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -5887,7 +5887,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-plugin-sdk"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -5895,7 +5895,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-plugins"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "rpt-plugin-sdk",
  "serde",
@@ -5907,7 +5907,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-sign"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "gix-config",
  "rpt-app",
@@ -5923,7 +5923,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-ssh"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "base64 0.22.1",
  "futures",
@@ -5944,7 +5944,7 @@ dependencies = [
 
 [[package]]
 name = "rpt-terminal"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "base64 0.22.1",
  "portable-pty",

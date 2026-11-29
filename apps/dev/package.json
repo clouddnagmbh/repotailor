@@ -1,6 +1,6 @@
 {
   "name": "@repotailor/dev",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "license": "Apache-2.0",
   "description": "Development harness: the UI in the browser on the mock backend, for Playwright and fast UI work. Never shipped.",
@@ -12,7 +12,7 @@
     "e2e:tauri": "playwright test -c playwright.tauri.config.ts"
   },
   "dependencies": {
-    "@repotailor/ui": "0.0.0"
+    "@repotailor/ui": "1.0.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
